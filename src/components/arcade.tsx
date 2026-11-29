@@ -4,8 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import type { Route } from '../App';
 import { teamById } from '../data/teams';
 import { fame } from '../data/pools';
-import { useGamePlayers, useMode } from '../lib/arcade';
-import { LeagueCarousel } from './LeagueCarousel';
+import { useGamePlayers } from '../lib/arcade';
 import { normalize } from '../lib/core';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { inputClass } from './Account';
@@ -18,13 +17,9 @@ export function GameShell({
   title, kicker, go, children,
 }: { title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
   const data = useGamePlayers();
-  const [, setMode] = useMode();
   return (
     <>
       <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} />
-      <div className="mx-auto max-w-xl">
-        <LeagueCarousel value={data.mode} onChange={setMode} modes />
-      </div>
       {data.all.length ? (
         // Al cambiar de liga la partida empieza de cero
         <div key={data.mode} className="mx-auto max-w-xl">{children(data)}</div>

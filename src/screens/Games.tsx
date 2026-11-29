@@ -4,9 +4,8 @@ import { ArrowUpDown, CircleHelp, Dice5, Flame, Globe2, Goal, Grid3x3, Target, U
 import type { Route, ScreenProps } from '../App';
 import { PlayerPortrait } from '../components/club';
 import { ICON, PageHeader, PressCard, Stagger } from '../components/ui';
-import { LeagueCarousel } from '../components/LeagueCarousel';
 import { famous } from '../data/pools';
-import { useGamePlayers, useMode, useRewards } from '../lib/arcade';
+import { useGamePlayers, useRewards } from '../lib/arcade';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { useStored } from '../lib/storage';
 import { m, t } from '../i18n';
@@ -37,7 +36,6 @@ const CLASSICS: { to: Route; icon: LucideIcon; title: string }[] = [
 ];
 
 export function Games({ go }: ScreenProps) {
-  const [mode, setMode] = useMode();
   const { faces } = useGamePlayers();
   const art = useArt();
   const { playedToday, streak } = useRewards();
@@ -46,7 +44,6 @@ export function Games({ go }: ScreenProps) {
   return (
     <>
       <PageHeader title={t('Minijuegos')} kicker={t('Eventos en directo')} right={<Streak />} />
-      <LeagueCarousel value={mode} onChange={setMode} modes />
       <p className="mb-3 rounded-2xl border border-white/[0.08] bg-surface/80 px-4 py-2.5 text-xs text-muted">
         {playedToday
           ? t('Racha asegurada: {n} {unit}. Vuelve mañana para sumar otro.', { n: streak, unit: streak === 1 ? t('día') : t('días') })

@@ -7,10 +7,10 @@ import { MatchCard } from '../components/MatchCard';
 import { MatchSheet } from '../components/MatchSheet';
 import { Button, CountUp, EmptyState, ICON, Item, PageHeader, PressCard, Segmented, Sheet, SkeletonCard, SkeletonRows, Stagger } from '../components/ui';
 import { bestMatch, Hero } from '../components/Hero';
-import { LeagueCarousel } from '../components/LeagueCarousel';
 import { competitionByCode, LALIGA } from '../data/competitions';
 import { useStadiumTint } from '../lib/fx';
-import { useStored } from '../lib/storage';
+import { useMode } from '../lib/arcade';
+import { AllLeagues, Legends } from './AllLeagues';
 import { OtherLeague } from './OtherLeague';
 import { currentRound, kickoffOf, type Fixture } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
@@ -115,17 +115,26 @@ function Season({ go }: ScreenProps) {
 const FORM = { G: 'bg-volt text-night', E: 'bg-white/15 text-ink', P: 'bg-crimson text-white' };
 
 export function Liga({ go }: ScreenProps) {
-  const [code, setCode] = useStored('liga', LALIGA.code);
+  const [mode, setMode] = useMode();
   const [credits, setCredits] = useState(false);
-  const competition = competitionByCode(code);
-  useStadiumTint(competition.color);
+  const competition = competitionByCode(mode);
+  const one = mode !== 'todo' && mode !== 'leyendas';
+  useStadiumTint(one ? competition.color : mode === 'leyendas' ? '#f5b73b' : LALIGA.color);
 
   return (
     <>
-      <PageHeader title={t('Directo')} kicker={`${competition.name} 2026/27`} />
-      <LeagueCarousel value={competition.code} onChange={setCode} />
-      <Season go={go} />
-      {competition.code === LALIGA.code ? <Spain /> : <OtherLeague key={competition.code} competition={competition} />}
+      <PageHeader
+        title={mode === 'leyendas' ? t('Leyendas') : t('Directo')}
+        kicker={one ? `${competition.name} 2026/27` : mode === 'leyendas' ? t('La historia del fútbol') : t('Las siete ligas')}
+      />
+      {mode === 'leyendas' ? (
+        <Legends />
+      ) : (
+        <>
+          <Season go={go} />
+          {mode === 'todo' ? <AllLeagues onLeague={setMode} /> : competition.code === LALIGA.code ? <Spain /> : <OtherLeague key={competition.code} competition={competition} />}
+        </>
+      )}
       <Button variant="ghost" onClick={() => setCredits(true)} className="mx-auto mt-4">
         <Info {...ICON} size={16} /> {t('De dónde salen los datos')}
       </Button>

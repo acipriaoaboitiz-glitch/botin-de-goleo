@@ -10,7 +10,8 @@ import { teamById } from '../data/teams';
 import { t } from '../i18n';
 import { play } from '../lib/audio';
 import { spring } from '../lib/core';
-import { dismiss, toast, useToasts, vibrate } from '../lib/fx';
+import { dismiss, useToasts, vibrate } from '../lib/fx';
+import { notify } from '../lib/notices';
 import { closesAt, usePorraData } from '../lib/porra';
 import { useSession } from '../lib/session';
 import { useSettings } from '../lib/settings';
@@ -32,7 +33,7 @@ export function Alerts() {
       seenGoal.current[key] = at;
       const m = live.matches[key];
       if (!settings.goalAlerts || !m?.score) continue;
-      toast(t('¡Gol!'), `${teamById(m.home).name} ${m.score[0]}-${m.score[1]} ${teamById(m.away).name}`, 'gold');
+      notify(t('¡Gol!'), `${teamById(m.home).name} ${m.score[0]}-${m.score[1]} ${teamById(m.away).name}`, 'gold');
       play('goal');
       vibrate([60, 80, 120]);
     }
@@ -53,7 +54,7 @@ export function Alerts() {
     soon.forEach((f) => warned.current.add(f.id));
     const [first] = soon;
     const minutes = Math.ceil((closesAt(first) - Date.now()) / 60_000);
-    toast(
+    notify(
       t('La porra cierra en {n} min', { n: minutes }),
       `${teamById(first.home).name} - ${teamById(first.away).name}${soon.length > 1 ? ` (+${soon.length - 1})` : ''}`,
     );

@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, CircleHelp, Flame, Target, WifiOff } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
-import { LeagueCarousel } from '../components/LeagueCarousel';
 import { MatchSheet } from '../components/MatchSheet';
 import { PredictionCard } from '../components/PredictionCard';
 import {
@@ -17,7 +16,7 @@ import { spring } from '../lib/core';
 import { useStadiumTint } from '../lib/fx';
 import { closed, usePorra, usePorraData, type RankingRow } from '../lib/porra';
 import { useSession } from '../lib/session';
-import { useStored } from '../lib/storage';
+import { useMode } from '../lib/arcade';
 import { useNow } from '../lib/useRemote';
 import { MatchDetail } from './OtherLeague';
 import { t } from '../i18n';
@@ -26,8 +25,9 @@ type Tab = 'partidos' | 'tabla';
 
 export function Porra() {
   const [rules, setRules] = useState(false);
-  const [code, setCode] = useStored('porra-liga', LALIGA.code);
-  const competition = competitionByCode(code);
+  const [mode] = useMode();
+  // Con "Todas" o "Leyendas" elegido, la porra enseña LaLiga
+  const competition = competitionByCode(mode);
   useStadiumTint(competition.color);
   return (
     <>
@@ -41,7 +41,6 @@ export function Porra() {
         }
       />
       <ProfileGate>
-        <LeagueCarousel value={competition.code} onChange={setCode} />
         {competition.code === LALIGA.code ? <Spain /> : <Abroad key={competition.code} code={competition.code} />}
       </ProfileGate>
       <PorraRules open={rules} onClose={() => setRules(false)} />

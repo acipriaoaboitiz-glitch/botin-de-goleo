@@ -1,28 +1,45 @@
 /* Filtro de competición: se desliza con el dedo y la elegida queda a la vista. */
 import { motion } from 'framer-motion';
 import { Globe2, Star } from 'lucide-react';
-import { useEffect, useId, useRef } from 'react';
-import { COMPETITIONS } from '../data/competitions';
+import { useEffect, useId, useRef, useState } from 'react';
+import { COMPETITIONS, leagueLogo, type Competition } from '../data/competitions';
 import { t } from '../i18n';
 import { spring } from '../lib/core';
 import { Flag } from './club';
 
-export function LeagueCarousel({ value, onChange, modes }: {
+/** Logo de la liga; si no carga, la bandera del país. */
+export function LeagueLogo({ competition, size = 24 }: { competition: Competition; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <Flag nation={competition.nation} size={size} />;
+  return (
+    <img
+      src={leagueLogo(competition)}
+      alt=""
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="shrink-0 object-contain"
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
+export function LeagueCarousel({ value, onChange, modes, allLabel }: {
   value: string;
   onChange: (code: string) => void;
-  /** En los minijuegos: además de las ligas, "Todo" y "Leyendas" */
+  /** Además de las ligas, "Todas" y "Leyendas" */
   modes?: boolean;
+  allLabel?: string;
 }) {
   const strip = useRef<HTMLDivElement>(null);
   const id = useId();
   const options = [
     ...(modes
       ? [
-          { code: 'todo', name: t('Todo'), color: '#00f58c', icon: <Globe2 size={20} className="text-volt" /> },
+          { code: 'todo', name: allLabel ?? t('Todo'), color: '#00f58c', icon: <Globe2 size={20} className="text-volt" /> },
           { code: 'leyendas', name: t('Leyendas'), color: '#f5b73b', icon: <Star size={20} className="text-gold" fill="currentColor" /> },
         ]
       : []),
-    ...COMPETITIONS.map((c) => ({ code: c.code, name: c.name, color: c.color, icon: <Flag nation={c.nation} size={24} /> })),
+    ...COMPETITIONS.map((c) => ({ code: c.code, name: c.name, color: c.color, icon: <LeagueLogo competition={c} /> })),
   ];
 
   // Se desplaza solo la tira: scrollIntoView movería también la pantalla
@@ -33,7 +50,7 @@ export function LeagueCarousel({ value, onChange, modes }: {
   }, [value]);
 
   return (
-    <div ref={strip} role="group" aria-label={t('Competición')} className="no-scrollbar relative -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 py-1">
+    <div ref={strip} role="group" aria-label={t('Competición')} className="no-scrollbar relative flex gap-2 overflow-x-auto px-3 py-2">
       {options.map((o) => {
         const active = o.code === value;
         return (

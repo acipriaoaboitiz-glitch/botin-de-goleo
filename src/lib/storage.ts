@@ -29,20 +29,24 @@ function subscribe(listener: () => void) {
 export const readStored = <T>(key: string, fallback: T): T => read(key, fallback);
 export const onStored = subscribe;
 
+/** Guarda un valor y avisa a quien lo esté mirando. */
+export function writeStored<T>(key: string, value: T) {
+  cache.set(key, value);
+  try {
+    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  } catch {
+    /* almacenamiento lleno o bloqueado: queda solo en memoria */
+  }
+  listeners.forEach((l) => l());
+}
+
 /** Estado que se guarda en este dispositivo y se comparte entre pantallas. */
 export function useStored<T>(key: string, fallback: T) {
   const value = useSyncExternalStore(subscribe, () => read(key, fallback));
   const set = useCallback(
     (next: T | ((prev: T) => T)) => {
       const prev = read(key, fallback);
-      const resolved = typeof next === 'function' ? (next as (p: T) => T)(prev) : next;
-      cache.set(key, resolved);
-      try {
-        localStorage.setItem(PREFIX + key, JSON.stringify(resolved));
-      } catch {
-        /* almacenamiento lleno o bloqueado: queda solo en memoria */
-      }
-      listeners.forEach((l) => l());
+      writeStored(key, typeof next === 'function' ? (next as (p: T) => T)(prev) : next);
     },
     // `fallback` es una constante en cada llamada
     [key],

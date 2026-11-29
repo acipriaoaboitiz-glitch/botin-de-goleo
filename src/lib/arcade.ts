@@ -4,6 +4,7 @@ import { COMPETITIONS, competitionByCode } from '../data/competitions';
 import { photoOf } from '../data/live/portraits';
 import { loadLegends, loadSquads, OTHER_LEAGUES, type GamePlayer } from '../data/pools';
 import { currentStreak, NO_REWARDS, reward, type Rewards } from '../logic/arcade';
+import { useCollection } from './collection';
 import { usePlayerList } from './fantasy';
 import { useStored } from './storage';
 
@@ -13,7 +14,8 @@ export const today = () => new Date().toLocaleDateString('sv-SE');
 export type Mode = string;
 
 export function useMode(): [Mode, (mode: Mode) => void] {
-  const [stored, setMode] = useStored<Mode>('modo', 'todo');
+  // La misma elección vale para el directo, la porra y los juegos
+  const [stored, setMode] = useStored<Mode>('filtro', 'todo');
   const valid = stored === 'todo' || stored === 'leyendas' || COMPETITIONS.some((c) => c.code === stored);
   return [valid ? stored : 'todo', setMode];
 }
@@ -87,7 +89,9 @@ export const castFrom = (data: { all: GamePlayer[]; faces: GamePlayer[] }) => (d
 export function useRewards() {
   const [rewards, setRewards] = useStored<Rewards>('rewards', NO_REWARDS);
   const award = useCallback((coins: number) => setRewards((r) => reward(r, coins, today())), [setRewards]);
-  return { coins: rewards.coins, streak: currentStreak(rewards, today()), playedToday: rewards.day === today(), award };
+  const [{ spent }] = useCollection();
+  // `coins` son las que quedan; `earned`, todas las ganadas (dan el nivel)
+  return { coins: rewards.coins - spent, earned: rewards.coins, streak: currentStreak(rewards, today()), playedToday: rewards.day === today(), award };
 }
 
 /** El mejor resultado de un juego. */

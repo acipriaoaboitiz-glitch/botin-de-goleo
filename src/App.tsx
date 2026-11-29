@@ -1,27 +1,31 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { Gamepad2, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
+import { Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Alerts, Toasts } from './components/Alerts';
 import { GlassDock } from './components/GlassDock';
+import { LeagueCarousel } from './components/LeagueCarousel';
 import { SettingsSheet } from './components/SettingsSheet';
 import { TopBar } from './components/TopBar';
 import { SkeletonCard } from './components/ui';
+import { useMode } from './lib/arcade';
 import { spring } from './lib/core';
 import { useTapFeedback } from './lib/fx';
 import { useSettings } from './lib/settings';
+import { Club } from './screens/Club';
 import { Fantasy } from './screens/Fantasy';
 import { Games } from './screens/Games';
 import { Liga } from './screens/Liga';
 import { Porra } from './screens/Porra';
-import { m } from './i18n';
+import { m, t } from './i18n';
 
 export type Route =
-  | 'liga' | 'porra' | 'fantasy' | 'juegos'
+  | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club'
   | 'juegos/misterio' | 'juegos/mayor-menor' | 'juegos/grid' | 'juegos/penaltis' | 'juegos/falta' | 'juegos/once'
   | 'juegos/siete' | 'juegos/naciones';
 
 export interface ScreenProps {
   go: (r: Route) => void;
+  openSettings?: () => void;
 }
 
 /** Cada juego se descarga al abrirlo. */
@@ -32,6 +36,7 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
   liga: Liga,
   porra: Porra,
   fantasy: Fantasy,
+  club: Club,
   juegos: Games,
   'juegos/misterio': game(() => import('./screens/games/Misterio'), 'Misterio'),
   'juegos/mayor-menor': game(() => import('./screens/games/MayorMenor'), 'MayorMenor'),
@@ -48,6 +53,7 @@ export const TABS: { id: Route; label: string; icon: LucideIcon }[] = [
   { id: 'porra', label: m('La Porra'), icon: Trophy },
   { id: 'fantasy', label: m('Fantasy'), icon: Shirt },
   { id: 'juegos', label: m('Minijuegos'), icon: Gamepad2 },
+  { id: 'club', label: m('Menú'), icon: LayoutGrid },
 ];
 
 const fromHash = (): Route => {
@@ -60,6 +66,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings] = useSettings();
   const scroller = useRef<HTMLElement>(null);
+  const [mode, setMode] = useMode();
   useTapFeedback();
 
   // La URL manda: así funciona el botón "atrás" del móvil.
@@ -81,6 +88,7 @@ export default function App() {
     window.location.hash = `/${r}`;
   };
   const Screen = SCREENS[route];
+  const section = route.split('/')[0];
 
   return (
     <MotionConfig reducedMotion={settings.saver ? 'always' : 'user'}>
@@ -88,9 +96,21 @@ export default function App() {
       <div id="app-frame">
         {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos */}
         <div key={settings.lang} className="contents">
-          <TopBar onHome={() => go('liga')} onCoins={() => go('juegos')} onSettings={() => setSettingsOpen(true)} />
+          <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} />
+          {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" ni "Leyendas" */}
+          {(section === 'liga' || section === 'porra' || section === 'juegos') && (
+            <div className="shrink-0 border-b border-white/[0.06] bg-night/50">
+              <LeagueCarousel
+                key={section}
+                value={section === 'porra' && (mode === 'todo' || mode === 'leyendas') ? 'esp.1' : mode}
+                onChange={setMode}
+                modes={section !== 'porra'}
+                allLabel={t('Todas')}
+              />
+            </div>
+          )}
           <motion.main layoutScroll ref={scroller} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-            <div className="mx-auto w-full max-w-5xl px-4 pb-32 pt-4">
+            <div className="w-full px-4 pb-8 pt-4">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={route}
@@ -100,7 +120,7 @@ export default function App() {
                   transition={spring}
                 >
                   <Suspense fallback={<SkeletonCard />}>
-                    <Screen go={go} />
+                    <Screen go={go} openSettings={() => setSettingsOpen(true)} />
                   </Suspense>
                 </motion.div>
               </AnimatePresence>

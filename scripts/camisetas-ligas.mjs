@@ -69,9 +69,10 @@ for (const [code, countries] of Object.entries(COUNTRIES)) {
       if (match) break;
     }
     if (match) {
-      index.teams[id] = { jersey: match.strEquipment, badge: match.strBadge ?? undefined };
+      const fresh = await read(OUT);
+      fresh.teams[id] = index.teams[id] = { jersey: match.strEquipment, badge: match.strBadge ?? undefined };
       found++;
-      await writeFile(OUT, `${JSON.stringify(index, null, 1)}\n`);
+      await writeFile(OUT, `${JSON.stringify(fresh, null, 1)}\n`);
     } else console.log(`  sin camiseta: ${code} ${team.displayName}`);
   }
   console.log(`${code}: ${found} de ${total} hasta ahora`);
