@@ -13,7 +13,7 @@
   "page": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo,_2012_2.JPG"
  },
  "messi": {
-  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Lionel_Messi_Player_of_the_Year_3%2C_2011.jpg/500px-Lionel_Messi_Player_of_the_Year_3%2C_2011.jpg",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Lionel_Messi_Player_of_the_Year_3%2C_2011.jpg",
   "ratio": 0.736,
   "at": [
    0.504,
@@ -26,18 +26,18 @@
   "page": "https://commons.wikimedia.org/wiki/File:Lionel_Messi_Player_of_the_Year_3,_2011.jpg"
  },
  "zidane": {
-  "src": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Zinedine_Zidane_%28cropped%29.JPG",
-  "ratio": 0.742,
+  "src": "https://upload.wikimedia.org/wikipedia/commons/1/19/Zinedine_zidane_wcf_2006-edit.jpg",
+  "ratio": 0.53,
   "at": [
-   0.494,
-   0.175,
-   0.242
+   0.518,
+   0.133,
+   0.108
   ],
-  "year": 2003,
-  "author": "hywell",
+  "year": 2006,
+  "author": "David Ruddell modified by SuperManu",
   "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_(cropped).JPG",
-  "head": 0.45
+  "page": "https://commons.wikimedia.org/wiki/File:Zinedine_zidane_wcf_2006-edit.jpg",
+  "head": 0.36
  },
  "ronaldinho": {
   "src": "https://upload.wikimedia.org/wikipedia/commons/7/79/Ronaldinho_11feb2007.jpg",
@@ -287,17 +287,17 @@
   "page": "https://commons.wikimedia.org/wiki/File:Di_Stefano_1959.jpg"
  },
  "robertocarlos": {
-  "src": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Roberto_Carlos_in_Moscow.jpg",
-  "ratio": 1.373,
+  "src": "https://upload.wikimedia.org/wikipedia/commons/8/82/Roberto_Carlos.JPG",
+  "ratio": 0.656,
   "at": [
-   0.505,
-   0.302,
-   0.481
+   0.413,
+   0.096,
+   0.142
   ],
-  "year": 2007,
-  "author": "Мельников Александр",
+  "year": 2006,
+  "author": "Florian K",
   "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Roberto_Carlos_in_Moscow.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Roberto_Carlos.JPG"
  },
  "beckham": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/David_Beckham.jpg/500px-David_Beckham.jpg",
@@ -324,5 +324,59 @@
   "author": "Paulblank",
   "license": "CC BY 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Arjen-robben.jpg"
+ },
+ "etoo": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Samuel_Eto%27o_-_Inter_Mailand_%281%29.jpg/500px-Samuel_Eto%27o_-_Inter_Mailand_%281%29.jpg",
+  "ratio": 0.667,
+  "at": [
+   0.475,
+   0.3,
+   0.35
+  ],
+  "year": 2009,
+  "author": "Steindy",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Samuel_Eto%27o_-_Inter_Mailand_(1).jpg"
+ },
+ "delpiero": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Del_Piero_-_Juventus.jpg",
+  "ratio": 0.736,
+  "at": [
+   0.595,
+   0.2,
+   0.342
+  ],
+  "year": 2007,
+  "author": "Roberto Vicario",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Del_Piero_-_Juventus.jpg"
+ },
+ "totti": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/9/99/Italy_vs_France_-_FIFA_World_Cup_2006_final_-_Francesco_Totti.jpg",
+  "ratio": 0.531,
+  "at": [
+   0.534,
+   0.108,
+   0.133
+  ],
+  "year": 2006,
+  "author": "Original: David Ruddell",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Italy_vs_France_-_FIFA_World_Cup_2006_final_-_Francesco_Totti.jpg",
+  "head": 0.46
+ },
+ "torres": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Fernando_Torres_vs_Utrecht.jpg/1280px-Fernando_Torres_vs_Utrecht.jpg",
+  "ratio": 0.542,
+  "at": [
+   0.461,
+   0.083,
+   0.1
+  ],
+  "year": 2010,
+  "author": "Vincent Teeuwen",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fernando_Torres_vs_Utrecht.jpg",
+  "head": 0.42
  }
 }

@@ -89,7 +89,7 @@ export function FutCard({
             </span>
           )}
         </div>
-        <p className="display truncate border-t border-white/[0.12] bg-black/45 px-2 py-1.5 text-center uppercase" style={{ fontSize: Math.max(13, width * 0.115) }}>
+        <p className="display truncate border-t border-white/[0.12] bg-black/45 px-2 py-1.5 text-center uppercase" style={{ fontSize: Math.max(12, width * ((name ?? player.name).length > 18 ? 0.095 : 0.115)) }}>
           {name ?? player.name}
         </p>
         {footer && <div className="bg-black/45 px-2 pb-2 text-center">{footer}</div>}

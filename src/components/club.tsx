@@ -4,6 +4,7 @@ import { REAL_ART } from '../config';
 import { competitionByCode } from '../data/competitions';
 import { KITS, type KitDesign } from '../data/kits';
 import wikiKits from '../data/kits-2627.json';
+import { retroOf } from '../data/retro';
 import type { Kit } from '../data/live/league';
 import { primeOf, teamArt, useCutout } from '../data/live/portraits';
 import { headCrop } from '../logic/crop';
@@ -233,12 +234,8 @@ export interface PortraitPlayer {
   espn?: string;
 }
 
-/** Fotos que ya son solo la cara: ampliarlas les cortaría la cabeza. */
-const CLOSE_UPS = new Set(['leg:etoo', 'leg:totti', 'leg:delpiero']);
-
 /** Cada fuente encuadra distinto: aquí se deja en cabeza y hombros. */
-const frame = (url: string, id: string) => {
-  if (CLOSE_UPS.has(id)) return 'left-[4%] top-[2%] w-[92%]';
+const frame = (url: string) => {
   if (url.includes('thesportsdb')) return 'left-[-30%] top-[-1%] w-[160%]';
   if (url.includes('premierleague')) return 'left-[-22%] top-0 w-[144%]';
   return 'inset-0 size-full object-bottom';
@@ -283,7 +280,7 @@ export function PlayerPortrait({ player, size = 52, bare }: {
             onError={() => setFailed(url)}
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
-            className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${frame(url, player.id)}`}`}
+            className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${frame(url)}`}`}
             style={box && shot ? {
               height: `${100 / box.side}%`,
               width: `${(100 * shot.ratio) / box.side}%`,
@@ -304,7 +301,7 @@ function NoPhoto({ player, size, bare }: { player: PortraitPlayer; size: number;
     <span className="absolute inset-0 grid place-items-center">
       {/* La camiseta de esta temporada no es la de una leyenda: se dibuja con los colores del club */}
       {player.id.startsWith('leg:')
-        ? <AuthenticKit design={{ style: 'plain', a, b: '#f8fafc' }} crest={REAL_ART ? teamById(player.team).logo : undefined} size={size * 0.84} />
+        ? <AuthenticKit design={retroOf(player.id)?.design ?? { style: 'plain', a, b: '#f8fafc' }} size={size * 0.84} />
         : <TeamShirt team={player.team} number={player.no} size={size * 0.84} />}
       {!bare && (
         <span className="absolute -bottom-0.5 -right-0.5">
