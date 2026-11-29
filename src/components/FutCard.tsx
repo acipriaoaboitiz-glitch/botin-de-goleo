@@ -1,12 +1,24 @@
-/* Carta de jugador grande: la usan el mercado y los minijuegos. */
+/* Carta de jugador: marco metálico, cara, escudo, camiseta y cifra. La usan el fantasy, las leyendas y los minijuegos. */
 import type { ReactNode } from 'react';
 import { countryEs } from '../data/countries';
 import { teamById } from '../data/teams';
-import { Flag, PlayerPortrait, TeamCrest, type PortraitPlayer } from './club';
+import { Flag, PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
 import { t } from '../i18n';
 
+const METALS = {
+  plain: 'linear-gradient(160deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.06) 40%, rgb(255 255 255 / 0.18))',
+  bronze: 'linear-gradient(160deg, #f6cfae, #c07a45 30%, #5b3217 70%, #c07a45)',
+  silver: 'linear-gradient(160deg, #ffffff, #b6c2d2 30%, #56647a 70%, #cbd5e1)',
+  gold: 'linear-gradient(160deg, #ffe7a8, #f5b73b 30%, #7a5310 70%, #f5b73b)',
+};
+
+export type Tier = keyof typeof METALS;
+
+/** El metal de la carta según lo que vale el jugador. */
+export const tierOf = (value: number): Tier => (value >= 15e6 ? 'gold' : value >= 5e6 ? 'silver' : value > 0 ? 'bronze' : 'plain');
+
 export function FutCard({
-  player, width = 160, value, label, nation, face, footer, highlight, name,
+  player, width = 160, value, label, nation, face, footer, highlight, name, position, tier = 'plain',
 }: {
   player: PortraitPlayer;
   width?: number;
@@ -20,6 +32,9 @@ export function FutCard({
   name?: string;
   footer?: ReactNode;
   highlight?: boolean;
+  /** Puesto, ya traducido */
+  position?: string;
+  tier?: Tier;
 }) {
   const color = teamById(player.team).colors[0];
   // Las leyendas llevan carta dorada y marfil
@@ -29,9 +44,7 @@ export function FutCard({
       className={`relative shrink-0 rounded-[20px] ${legend ? 'p-[2px]' : 'p-px'}`}
       style={{
         width,
-        background: highlight || legend
-          ? 'linear-gradient(160deg, #ffe7a8, #f5b73b 30%, #7a5310 70%, #f5b73b)'
-          : 'linear-gradient(160deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.06) 40%, rgb(255 255 255 / 0.18))',
+        background: METALS[highlight || legend ? 'gold' : tier],
         boxShadow: '0 22px 40px -22px rgb(0 0 0 / 0.95)',
       }}
     >
@@ -51,10 +64,17 @@ export function FutCard({
                 {label && <span className="text-[8px] font-extrabold uppercase tracking-widest text-muted">{label}</span>}
               </span>
             )}
+            {position && <b className="display uppercase text-ink" style={{ fontSize: width * 0.1 }}>{position}</b>}
             <TeamCrest team={player.team} size={width * 0.15} />
             {nation && <Flag nation={countryEs(nation)} size={width * 0.15} />}
           </span>
           <span className="self-end">{face ?? <PlayerPortrait player={player} size={width * 0.76} bare />}</span>
+          {/* La camiseta de esta temporada no es la de una leyenda */}
+          {!legend && !face && (
+            <span className="absolute bottom-0.5 right-0.5">
+              <TeamShirt team={player.team} number={player.no} size={width * 0.24} />
+            </span>
+          )}
           {legend && (
             <span className="absolute bottom-1 left-2 rounded-full bg-gradient-to-r from-[#fff1cc] to-[#f5b73b] px-2 text-[9px] font-extrabold uppercase tracking-widest text-night">
               {t('Leyenda')}

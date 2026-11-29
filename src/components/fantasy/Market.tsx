@@ -6,7 +6,7 @@ import { rpc } from '../../lib/server';
 import type { League } from '../../lib/session';
 import { invalidate, useNow } from '../../lib/useRemote';
 import { ErrorNote, inputClass, InviteCard, useAction } from '../Account';
-import { FutCard } from '../FutCard';
+import { FutCard, tierOf } from '../FutCard';
 import { Avatar, Button, CountUp, ICON, Item, Segmented, Stagger } from '../ui';
 import { Confirm, PlayerRow, PlayerSheet, StatusBadge } from './PlayerSheet';
 import { locale, m, rich, t } from '../../i18n';
@@ -61,7 +61,7 @@ function Daily({ data, leagueId, token, me }: Props) {
           <Item key={p.id} className="card p-3">
             <div className="flex gap-3">
               <button type="button" onClick={() => setOpen(p)} aria-label={t('Ficha de {name}', { name: p.name })} className="shrink-0">
-                <FutCard player={art(p)} width={108} value={average(p).toLocaleString(locale())} label={t('media')} nation={p.nation} highlight={p.value >= 15e6} />
+                <FutCard player={art(p)} width={108} value={average(p).toLocaleString(locale())} label={t('media')} nation={p.nation} position={t(p.position)} tier={tierOf(p.value)} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>

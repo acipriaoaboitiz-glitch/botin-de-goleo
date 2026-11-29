@@ -9,7 +9,8 @@ import { spring } from '../../lib/core';
 import { average, money, useArt, type FPlayer, type PlayerGame } from '../../lib/fantasy';
 import { rpc } from '../../lib/server';
 import { useRemote } from '../../lib/useRemote';
-import { PlayerPortrait, TeamCrest, TeamShirt } from '../club';
+import { PlayerPortrait, TeamCrest } from '../club';
+import { FutCard, tierOf } from '../FutCard';
 import { Button, ICON, LiveBadge, Sheet, SkeletonRows } from '../ui';
 import { locale, t } from '../../i18n';
 
@@ -101,13 +102,12 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-end justify-between gap-3 rounded-2xl p-3" style={{ background: `linear-gradient(135deg, ${teamById(player.team).colors[0]}4d, transparent 70%)` }}>
-        <PlayerPortrait player={art(player)} size={120} />
-        <div className="flex flex-col items-end gap-2">
-          <span className="flex items-center gap-2"><TeamCrest team={player.team} size={34} /><TeamShirt team={player.team} number={player.number ?? undefined} size={58} /></span>
-          <span className="display text-lg">{teamById(player.team).name} · {t(player.position)}</span>
+      <div className="flex flex-col items-center gap-2 rounded-2xl p-3" style={{ background: `linear-gradient(160deg, ${teamById(player.team).colors[0]}4d, transparent 70%)` }}>
+        <FutCard player={art(player)} width={200} value={average(player).toLocaleString(locale())} label={t('media')} nation={player.nation} position={t(player.position)} tier={tierOf(player.value)} />
+        <span className="flex items-center gap-2">
+          <span className="display text-lg">{teamById(player.team).name}</span>
           <StatusBadge player={player} />
-        </div>
+        </span>
       </div>
 
       <dl className="grid grid-cols-4 gap-2 text-center">
