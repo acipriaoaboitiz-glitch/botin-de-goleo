@@ -41,6 +41,8 @@ export const mysteryCoins = (tries: number) => Math.max(0, 120 - (tries - 1) * 2
 export interface GridPlayer {
   id: string;
   team: string;
+  /** Las leyendas valen para cualquiera de sus clubes */
+  clubs?: string[];
   nation: string | null;
 }
 
@@ -49,7 +51,9 @@ export interface Grid {
   nations: string[];
 }
 
-export const fits = (player: GridPlayer, nation: string, team: string) => player.nation === nation && player.team === team;
+const clubsOf = (player: GridPlayer) => player.clubs ?? [player.team];
+
+export const fits = (player: GridPlayer, nation: string, team: string) => player.nation === nation && clubsOf(player).includes(team);
 
 /**
  * Tres países y tres clubes en los que las nueve casillas tienen respuesta.
@@ -60,7 +64,7 @@ export function makeGrid(players: GridPlayer[], rng: Rng = Math.random): Grid | 
   for (const p of players) {
     if (!p.nation) continue;
     const teams = count.get(p.nation) ?? new Map<string, number>();
-    teams.set(p.team, (teams.get(p.team) ?? 0) + 1);
+    for (const club of clubsOf(p)) teams.set(club, (teams.get(club) ?? 0) + 1);
     count.set(p.nation, teams);
   }
   for (const minimum of [2, 1]) {
@@ -105,6 +109,34 @@ export interface Shot {
   curve: number;
   /** 0 a 100 */
   power: number;
+}
+
+/**
+ * El gesto de chutar: se arrastra el dedo desde el balón. La dirección apunta,
+ * lo largo es la fuerza y lo que se arquea el recorrido, la comba.
+ * Los puntos van en unidades del dibujo (y crece hacia abajo).
+ */
+export function swipeShot(path: { x: number; y: number }[]): Shot | undefined {
+  const start = path[0];
+  const end = path.at(-1);
+  if (!start || !end) return undefined;
+  const dx = end.x - start.x;
+  const rise = start.y - end.y;
+  // Un toque o un gesto hacia abajo no es un disparo
+  if (rise < 8) return undefined;
+  // Lo que más se separa de la línea recta entre el principio y el final
+  let bend = 0;
+  for (const p of path) {
+    const along = Math.min(1, Math.max(0, (start.y - p.y) / rise));
+    const off = p.x - (start.x + dx * along);
+    if (Math.abs(off) > Math.abs(bend)) bend = off;
+  }
+  const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+  return {
+    aim: clamp(dx / 30, -1, 1),
+    curve: clamp(bend / 9, -1, 1),
+    power: Math.round(clamp(Math.hypot(dx * 0.5, rise) * 2, 0, 100)),
+  };
 }
 
 /** La portería va de -50 a 50 y mide 40 de alto. */

@@ -13,7 +13,8 @@ import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
 import { spring } from '../../lib/core';
-import { useArt, type FPlayer } from '../../lib/fantasy';
+import { fame, type GamePlayer } from '../../data/pools';
+import { useArt } from '../../lib/fantasy';
 import { fits, makeGrid } from '../../logic/arcade';
 import { rich, t } from '../../i18n';
 
@@ -29,7 +30,7 @@ export function Grid({ go }: ScreenProps) {
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [grid, setGrid] = useState(() => makeGrid(data.all));
-  const [filled, setFilled] = useState<Record<string, FPlayer>>({});
+  const [filled, setFilled] = useState<Record<string, GamePlayer>>({});
   const [cell, setCell] = useState<string>();
   const [tries, setTries] = useState(TRIES);
   const [message, setMessage] = useState('');
@@ -44,7 +45,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const over = count === 9 || tries === 0 || solution;
   const [nation, team] = cell?.split('|') ?? [];
 
-  const pick = (p: FPlayer) => {
+  const pick = (p: GamePlayer) => {
     if (!cell || over) return;
     if (Object.values(filled).some((x) => x.id === p.id)) return setMessage(t('{name} ya está en el tablero.', { name: p.name }));
     setTries(tries - 1);
@@ -52,7 +53,9 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       play('wrong');
       return setMessage(p.nation !== nation
         ? t('{name} no vale: no es de {country}.', { name: p.name, country: countryName(countryEs(nation)) })
-        : t('{name} no vale: no juega en {team}.', { name: p.name, team: teamById(team).name }));
+        : p.legend
+          ? t('{name} no vale: no ha jugado en {team}.', { name: p.name, team: teamById(team).name })
+          : t('{name} no vale: no juega en {team}.', { name: p.name, team: teamById(team).name }));
     }
     setFilled({ ...filled, [cell]: p });
     setCell(undefined);
@@ -70,7 +73,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     setSolution(false);
   };
   /** Un ejemplo para cada casilla que quedó vacía. */
-  const example = (n: string, club: string) => [...data.all].filter((p) => fits(p, n, club)).sort((a, b) => b.value - a.value)[0];
+  const example = (n: string, club: string) => data.all.filter((p) => fits(p, n, club)).sort((a, b) => fame(b) - fame(a))[0];
 
   return (
     <div className="space-y-3">
@@ -134,7 +137,10 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         {!over && <Button variant="ghost" className="flex-1" onClick={() => setSolution(true)}>{t('Rendirme')}</Button>}
         <Button variant={over ? 'volt' : 'ghost'} className="flex-1" onClick={again}>{t('Tablero nuevo')}</Button>
       </div>
-      <p className="text-center text-[11px] text-faint">{t('Cuentan las plantillas actuales y el país con el que figura cada jugador.')}</p>
+      <p className="text-center text-[11px] text-faint">
+        {data.mode !== 'leyendas' && t('Cuentan las plantillas actuales y el país con el que figura cada jugador.')}
+        {(data.mode === 'leyendas' || data.mode === 'todo') && ` ${t('Las leyendas cuentan con cualquiera de sus clubes.')}`}
+      </p>
     </div>
   );
 }

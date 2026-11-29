@@ -106,6 +106,7 @@ export function useArt() {
   const { players } = usePlayers();
   return useCallback(
     (p: { id: string; name: string; team: string; number?: number | null }): PortraitPlayer => {
+      if (p.id.startsWith('leg:')) return { id: p.id, name: p.name, team: p.team };
       const found = matchByName(players.filter((x) => x.team === p.team), p.name);
       return { id: found?.id ?? `espn:${p.id}`, espn: p.id, name: p.name, team: p.team, no: p.number ?? undefined };
     },

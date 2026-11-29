@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../lib/core';
-import { currentStreak, fits, freeKick, makeGrid, mysteryCoins, NO_REWARDS, penalty, reward, type GridPlayer } from './arcade';
+import { currentStreak, fits, freeKick, makeGrid, mysteryCoins, NO_REWARDS, penalty, reward, swipeShot, type GridPlayer } from './arcade';
 
 describe('monedas y rachas', () => {
   it('la racha sube un día seguido, no dos veces el mismo y se pierde si fallas uno', () => {
@@ -64,5 +64,29 @@ describe('falta directa', () => {
   });
   it('flojo hacia el portero es parada', () => {
     expect(freeKick({ aim: 0.25, curve: 0, power: 62 }, -12).result).toBe('parada');
+  });
+});
+
+describe('falta con el dedo', () => {
+  it('un toque o un gesto hacia abajo no chuta', () => {
+    expect(swipeShot([{ x: 0, y: 22 }])).toBeUndefined();
+    expect(swipeShot([{ x: 0, y: 0 }, { x: 0, y: 20 }])).toBeUndefined();
+  });
+  it('la dirección, la comba y la fuerza salen del dibujo', () => {
+    const straight = swipeShot([{ x: 0, y: 22 }, { x: 7.5, y: 2 }, { x: 15, y: -18 }])!;
+    expect(straight.aim).toBeCloseTo(0.5);
+    expect(straight.curve).toBeCloseTo(0);
+    const bent = swipeShot([{ x: 0, y: 22 }, { x: -9, y: 2 }, { x: 0, y: -18 }])!;
+    expect(bent.curve).toBe(-1);
+    expect(swipeShot([{ x: 0, y: 22 }, { x: 0, y: -40 }])!.power).toBeGreaterThan(swipeShot([{ x: 0, y: 22 }, { x: 0, y: 8 }])!.power);
+  });
+});
+
+describe('leyendas en la cuadrícula', () => {
+  it('vale cualquiera de sus clubes', () => {
+    const legend: GridPlayer = { id: 'leg:x', team: 'barcelona', clubs: ['barcelona', 'club:ac-milan'], nation: 'Brazil' };
+    expect(fits(legend, 'Brazil', 'club:ac-milan')).toBe(true);
+    expect(fits(legend, 'Brazil', 'real-madrid')).toBe(false);
+    expect(fits({ id: '1', team: 'barcelona', nation: 'Brazil' }, 'Brazil', 'barcelona')).toBe(true);
   });
 });

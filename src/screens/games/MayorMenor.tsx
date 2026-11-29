@@ -1,4 +1,4 @@
-/* Mayor o menor: dos cartas cara a cara, por valor de mercado o por goles. */
+/* Mayor o menor: dos cartas cara a cara, por valor, goles o títulos. */
 import { motion } from 'framer-motion';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -6,41 +6,78 @@ import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
 import { FutCard } from '../../components/FutCard';
 import { Button, CountUp, ICON, Segmented } from '../../components/ui';
-import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { famous, groupOf, legendTitles, type GamePlayer } from '../../data/pools';
+import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
 import { spring } from '../../lib/core';
-import { money, useArt, type FPlayer } from '../../lib/fantasy';
+import { money, useArt } from '../../lib/fantasy';
 import { m, rich, t } from '../../i18n';
 
-type Metric = 'value' | 'goals';
+type Metric = 'value' | 'goals' | 'career' | 'titles';
+
+/** Qué se puede comparar en cada modo: solo cosas que significan lo mismo para los dos. */
+const metricsOf = (mode: string): Metric[] =>
+  mode === 'leyendas' ? ['career', 'titles'] : mode === 'esp.1' ? ['value', 'goals'] : mode === 'todo' ? ['value', 'goals', 'career', 'titles'] : ['goals'];
+
+const NAMES: Record<Metric, string> = { value: m('Valor'), goals: m('Goles'), career: m('Carrera'), titles: m('Títulos') };
+
+const QUESTION: Record<Metric, string> = {
+  value: m('¿{a} tiene más o menos valor que {b}?'),
+  goals: m('¿{a} tiene más o menos goles que {b}?'),
+  career: m('¿{a} marcó más o menos goles en su carrera que {b}?'),
+  titles: m('¿{a} ganó más o menos grandes títulos que {b}?'),
+};
+
+const NOTE: Record<Metric, string> = {
+  value: m('Valor dentro del juego, calculado por la app con su rendimiento: no es una tasación real.'),
+  goals: m('Goles de liga de esta temporada. Fuera de LaLiga, a fecha del último repaso de plantillas.'),
+  career: m('Goles en liga y con su selección en toda su carrera, según la Wikipedia.'),
+  titles: m('Mundiales, Champions y Balones de Oro ganados como jugador, según la Wikipedia.'),
+};
 
 export function MayorMenor({ go }: ScreenProps) {
-  const [metric, setMetric] = useState<Metric>('value');
   return (
     <GameShell title={t('Mayor o menor')} kicker={t('Cara a cara')} go={go}>
-      {(data) => (
-        <>
-          <Segmented<Metric> label={t('Qué se compara')} value={metric} onChange={setMetric} options={[{ id: 'value', label: t('Valor de mercado') }, { id: 'goals', label: t('Goles') }]} />
-          <Play key={metric} data={data} metric={metric} />
-        </>
-      )}
+      {(data) => <Pick data={data} />}
     </GameShell>
   );
 }
 
-function draw(pool: FPlayer[], used: Set<string>): FPlayer {
+function Pick({ data }: { data: ReturnType<typeof useGamePlayers> }) {
+  const metrics = metricsOf(data.mode);
+  const [chosen, setMetric] = useState<Metric>(metrics[0]);
+  const metric = metrics.includes(chosen) ? chosen : metrics[0];
+  return (
+    <>
+      {metrics.length > 1 && (
+        <Segmented<Metric> label={t('Qué se compara')} value={metric} onChange={setMetric} options={metrics.map((id) => ({ id, label: t(NAMES[id]) }))} />
+      )}
+      <Play key={metric} data={data} metric={metric} />
+    </>
+  );
+}
+
+const amount = (p: GamePlayer, metric: Metric) =>
+  metric === 'value' ? p.value : metric === 'titles' ? legendTitles(p.legend!) : p.goals;
+
+/** Las cartas que entran en juego para cada cosa que se compara. */
+function poolFor(data: ReturnType<typeof useGamePlayers>, metric: Metric): GamePlayer[] {
+  if (metric === 'career' || metric === 'titles') return data.all.filter((p) => p.legend);
+  const played = castFrom(data).filter((p) => !p.legend && p.played > 0 && (metric !== 'value' || groupOf(p) === 'esp.1'));
+  if (metric === 'value') return famous(played, 220);
+  // Con goles, que no sean casi todos cero
+  return [...played].sort((a, b) => b.goals - a.goals || b.value - a.value).slice(0, 90);
+}
+
+function draw(pool: GamePlayer[], used: Set<string>): GamePlayer {
   const free = pool.filter((p) => !used.has(p.id));
-  const from = free.length ? free : pool;
+  const from = free.length ? free : pool.filter((p) => p.id !== [...used].at(-1));
   return from[Math.floor(Math.random() * from.length)];
 }
 
 function Play({ data, metric }: { data: ReturnType<typeof useGamePlayers>; metric: Metric }) {
-  const played = data.faces.filter((p) => p.played > 0);
-  // Con goles, que no sean casi todos cero
-  const pool = metric === 'goals'
-    ? [...played].sort((a, b) => b.goals - a.goals || b.value - a.value).slice(0, 90)
-    : [...played].sort((a, b) => b.value - a.value).slice(0, 220);
+  const [pool] = useState(() => poolFor(data, metric));
   const [pair, setPair] = useState(() => {
     const first = draw(pool, new Set());
     return [first, draw(pool, new Set([first?.id]))];
@@ -66,9 +103,9 @@ function Play({ data, metric }: { data: ReturnType<typeof useGamePlayers>; metri
 
   if (!left || !right) return <p className="card mt-3 p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores con foto.')}</p>;
 
-  const show = (p: FPlayer) => (metric === 'value' ? money(p.value) : String(p.goals));
+  const show = (p: GamePlayer) => (metric === 'value' ? money(p.value) : String(amount(p, metric)));
   const answer = (higher: boolean) => {
-    const diff = right[metric] - left[metric];
+    const diff = amount(right, metric) - amount(left, metric);
     // Un empate vale para cualquiera de las dos
     if (diff === 0 || diff > 0 === higher) {
       setState('right');
@@ -114,7 +151,7 @@ function Play({ data, metric }: { data: ReturnType<typeof useGamePlayers>; metri
       ) : (
         <>
           <p className="text-center text-sm">
-            {rich(metric === 'value' ? m('¿{a} tiene más o menos valor que {b}?') : m('¿{a} tiene más o menos goles que {b}?'), { a: <b>{right.name}</b>, b: <b>{left.name}</b> })}
+            {rich(QUESTION[metric], { a: <b>{right.name}</b>, b: <b>{left.name}</b> })}
           </p>
           <div className="grid grid-cols-2 gap-3">
             <Button disabled={state !== 'ask'} onClick={() => answer(true)}><ArrowUp {...ICON} size={18} /> {t('Más')}</Button>
@@ -122,9 +159,7 @@ function Play({ data, metric }: { data: ReturnType<typeof useGamePlayers>; metri
           </div>
         </>
       )}
-      <p className="text-center text-[11px] text-faint">
-        {metric === 'value' ? t('Valor dentro del juego, calculado por la app con su rendimiento: no es una tasación real.') : t('Goles de esta temporada en La Liga.')}
-      </p>
+      <p className="text-center text-[11px] text-faint">{t(NOTE[metric])}</p>
     </div>
   );
 }

@@ -15,6 +15,8 @@ export const teamArt = (team: string) => index.teams[team];
 
 /** Retrato ya localizado de un jugador por su número de ESPN (el del fantasy y los juegos). */
 export const faceOf = (espn: string): string | undefined => index.players[`espn:${espn}`];
+/** Igual, también para las leyendas (su identificador empieza por "leg:"). */
+export const photoOf = (id: string): string | undefined => (id.startsWith('leg:') ? index.players[id] : faceOf(id));
 
 const STORAGE = 'botin:v1:portraits';
 const RETRY_AFTER = 7 * 86_400_000;
@@ -78,7 +80,8 @@ export function useCutout(player: (Wanted & { espn?: string }) | undefined): str
   const saved = useSyncExternalStore(subscribe, () => found[id]);
 
   useEffect(() => {
-    if (!player || known) return;
+    // De otras ligas y leyendas no se busca sobre la marcha: sin su club no hay certeza de que sea él
+    if (!player || known || player.team.includes(':') || player.id.startsWith('leg:')) return;
     if (saved && (saved.url || Date.now() - saved.at < RETRY_AFTER)) return;
     queue.set(player.id, player);
     void work();

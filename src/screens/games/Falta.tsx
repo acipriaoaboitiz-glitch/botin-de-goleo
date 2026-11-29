@@ -5,12 +5,14 @@ import type { ScreenProps } from '../../App';
 import { GameShell, PowerMeter } from '../../components/arcade';
 import { PlayerPortrait } from '../../components/club';
 import { Button } from '../../components/ui';
-import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { famous, type GamePlayer } from '../../data/pools';
+import { useStored } from '../../lib/storage';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
 import { teamById } from '../../data/teams';
-import { useArt, type FPlayer } from '../../lib/fantasy';
-import { flight, freeKick, GOAL, KICK_POINTS, WALL, type KickResult, type Shot } from '../../logic/arcade';
+import { useArt } from '../../lib/fantasy';
+import { flight, freeKick, GOAL, KICK_POINTS, swipeShot, WALL, type KickResult, type Shot } from '../../logic/arcade';
 import { m, t } from '../../i18n';
 
 const SHOTS = 5;
@@ -25,11 +27,10 @@ export function Falta({ go }: ScreenProps) {
   );
 }
 
-const any = (list: FPlayer[]) => list[Math.floor(Math.random() * list.length)];
-const cast = (faces: FPlayer[]) => {
-  const top = [...faces].sort((a, b) => b.value - a.value);
-  const taker = any(top.filter((p) => p.position !== 'POR').slice(0, 40));
-  return { taker, keeper: any(top.filter((p) => p.position === 'POR' && p.team !== taker?.team).slice(0, 20)) };
+const any = (list: GamePlayer[]) => list[Math.floor(Math.random() * list.length)];
+const cast = (list: GamePlayer[]) => {
+  const taker = any(famous(list.filter((p) => p.position !== 'POR'), 42));
+  return { taker, keeper: any(famous(list.filter((p) => p.position === 'POR' && p.team !== taker?.team), 21)) };
 };
 const wallSide = () => (Math.random() < 0.5 ? -12 : 12);
 
@@ -44,7 +45,7 @@ const onScreen = (shot: Shot, t: number) => {
 };
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
-  const [players, setPlayers] = useState(() => cast(data.faces));
+  const [players, setPlayers] = useState(() => cast(castFrom(data)));
   const [aim, setAim] = useState(0.55);
   const [curve, setCurve] = useState(0);
   const [wallX, setWallX] = useState(wallSide);
@@ -53,6 +54,9 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [result, setResult] = useState<KickResult>();
   const [flying, setFlying] = useState(false);
   const [taken, setTaken] = useState<KickResult[]>([]);
+  const [buttons, setButtons] = useStored<boolean>('falta-botones', false);
+  const [swipe, setSwipe] = useState<{ x: number; y: number }[]>([]);
+  const path = useRef<{ x: number; y: number }[]>([]);
   const svg = useRef<SVGSVGElement>(null);
   const [, offerBest] = useBest('falta');
   const { award } = useRewards();
@@ -66,8 +70,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const home = wallX < 0 ? 16 : -16;
   const ready = !flying && !result && !over;
 
-  const kick = (power: number) => {
-    const shot: Shot = { aim, curve, power };
+  const kick = (shot: Shot) => {
     const outcome = freeKick(shot, wallX);
     // En la barrera el balón se queda a medio camino
     const end = outcome.result === 'barrera' ? WALL.at : 1;
@@ -100,23 +103,47 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     setWallX(wallSide());
   };
   const again = () => {
-    setPlayers(cast(data.faces));
+    setPlayers(cast(castFrom(data)));
     setTaken([]);
     resume();
   };
-  /** Tocar el dibujo mueve la mira a lo ancho. */
-  const point = (e: PointerEvent<SVGSVGElement>) => {
-    const box = svg.current?.getBoundingClientRect();
-    if (!box || !ready) return;
-    const x = ((e.clientX - box.left) / box.width) * 120 - 60;
-    setAim(Math.max(-1, Math.min(1, x / 62)));
+  /** Dedo o rat\u00f3n, en las unidades del dibujo. */
+  const at = (e: PointerEvent<SVGSVGElement>) => {
+    const box = svg.current!.getBoundingClientRect();
+    return { x: ((e.clientX - box.left) / box.width) * 120 - 60, y: ((e.clientY - box.top) / box.height) * 84 - 50 };
+  };
+  const down = (e: PointerEvent<SVGSVGElement>) => {
+    if (!ready) return;
+    if (buttons) {
+      // Con botones, tocar el dibujo mueve la mira a lo ancho
+      setAim(Math.max(-1, Math.min(1, at(e).x / 62)));
+      return;
+    }
+    e.currentTarget.setPointerCapture(e.pointerId);
+    path.current = [at(e)];
+    setSwipe(path.current);
+  };
+  const move = (e: PointerEvent<SVGSVGElement>) => {
+    if (!path.current.length) return;
+    path.current = [...path.current, at(e)];
+    setSwipe(path.current);
+  };
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    // El punto donde se levanta el dedo también cuenta: un gesto rápido casi no avisa por el camino
+    const shot = path.current.length && e.type === 'pointerup' ? swipeShot([...path.current, at(e)]) : undefined;
+    path.current = [];
+    setSwipe([]);
+    if (shot && ready) {
+      play('tap');
+      kick(shot);
+    }
   };
 
   // Primer tramo de la trayectoria, como pista de la comba
   const guide = Array.from({ length: 8 }, (_, i) => {
-    const at = (i / 7) * WALL.at;
-    const p = flight({ aim, curve, power: 75 }, at);
-    return `${p.x},${SPOT * (1 - at) - p.y}`;
+    const step = (i / 7) * WALL.at;
+    const p = flight({ aim, curve, power: 75 }, step);
+    return `${p.x},${SPOT * (1 - step) - p.y}`;
   }).join(' ');
   const color = teamById(keeper.team).colors[0];
 
@@ -134,7 +161,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       </div>
 
       <div className="card">
-        <svg ref={svg} viewBox="-60 -50 120 84" className="block w-full touch-none select-none" onPointerDown={point} role="img" aria-label={t('Portería, barrera y balón')}>
+        <svg ref={svg} viewBox="-60 -50 120 84" className="block w-full touch-none select-none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="img" aria-label={t('Portería, barrera y balón')}>
           <rect x="-60" y="-50" width="120" height="50" fill="#0b1524" />
           <rect x="-60" y="0" width="120" height="34" fill="#0d2417" />
           <path d="M-60 12h120" stroke="#fff" strokeOpacity="0.15" strokeWidth="0.5" />
@@ -161,7 +188,10 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
               </g>
             ))}
           </g>
-          {ready && (
+          {swipe.length > 1 && (
+            <polyline points={swipe.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#00f58c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          )}
+          {ready && buttons && (
             <>
               <polyline points={guide} fill="none" stroke="#00f58c" strokeWidth="0.8" strokeDasharray="2 2" />
               <g transform={`translate(${aim * 62} -20)`} stroke="#00f58c" strokeWidth="0.8" fill="none">
@@ -189,6 +219,11 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         </div>
       ) : result ? (
         <Button className="w-full" onClick={resume}>{taken.length === SHOTS ? t('Ver el resultado') : t('Siguiente falta')}</Button>
+      ) : !buttons ? (
+        <p className="text-center text-sm font-bold">
+          {t('Desliza el dedo desde el balón hacia la portería.')}
+          <span className="mt-1 block text-[11px] font-normal text-muted">{t('Cuanto más largo, más fuerte; si lo arqueas, el balón coge comba.')}</span>
+        </p>
       ) : (
         <>
           <label className="block text-[11px] font-extrabold uppercase tracking-widest text-muted">
@@ -199,9 +234,14 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
             {t('Comba')} {curve === 0 ? t('(recta)') : curve < 0 ? t('(a la izquierda)') : t('(a la derecha)')}
             <input type="range" min={-100} max={100} value={Math.round(curve * 100)} disabled={flying} onChange={(e) => setCurve(Number(e.target.value) / 100)} className="mt-1 block w-full accent-[#f5b73b]" />
           </label>
-          <PowerMeter onStop={kick} disabled={flying} />
+          <PowerMeter onStop={(power) => kick({ aim, curve, power })} disabled={flying} />
           <p className="text-center text-[11px] text-muted">{t('Más fuerza, más alto. Para las escuadras doradas, quédate en el tramo marcado.')}</p>
         </>
+      )}
+      {!over && !result && (
+        <Button variant="ghost" className="w-full" disabled={flying} onClick={() => setButtons(!buttons)}>
+          {buttons ? t('Chutar deslizando el dedo') : t('Prefiero chutar con botones')}
+        </Button>
       )}
     </div>
   );

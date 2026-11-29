@@ -1,20 +1,29 @@
-/* Adivina el once: el equipo titular de un partido real, hueco a hueco. */
-import { useState } from 'react';
+/* Adivina el once: el titular de un partido real o de un equipo de la historia, hueco a hueco. */
+import { useEffect, useState, type ReactNode } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PlayerSearch } from '../../components/arcade';
-import { TeamCrest } from '../../components/club';
+import { Flag, TeamCrest } from '../../components/club';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { Button, EmptyState, SkeletonPitch } from '../../components/ui';
-import { layoutLineup, type LiveMatch } from '../../data/live/espn';
+import { competitionByCode } from '../../data/competitions';
+import { countryEs } from '../../data/countries';
+import type { Slot } from '../../data/formations';
+import { layoutLineup, type LiveMatch, type TeamId } from '../../data/live/espn';
+import { useLeagueData } from '../../data/live/espnLeague';
+import { teamIdOf } from '../../data/live/leagueParse';
 import { useLiveFootballData, useMatchSummary } from '../../data/live/useLiveFootballData';
+import { loadHistoric, OTHER_LEAGUES, type GamePlayer, type HistoricXI } from '../../data/pools';
 import { teamById } from '../../data/teams';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { useArt, type FPlayer } from '../../lib/fantasy';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
 import { formatDay, rich, t } from '../../i18n';
+import { countryName } from '../../i18n/countries';
 
 const LIVES = 5;
+
+type Data = ReturnType<typeof useGamePlayers>;
 
 export function Once({ go }: ScreenProps) {
   return (
@@ -24,21 +33,108 @@ export function Once({ go }: ScreenProps) {
   );
 }
 
+const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+
+/** De dónde sale el once: 'leyendas' (historia) o el código de una liga. */
+function Pick({ data }: { data: Data }) {
+  const roll = () => (data.mode === 'todo' ? any(['leyendas', 'esp.1', ...OTHER_LEAGUES]) : data.mode);
+  const [turn, setTurn] = useState(() => ({ source: roll(), n: 0 }));
+  /** En "Todo", cada partida puede venir de un sitio distinto */
+  const reroll = data.mode === 'todo' ? () => setTurn({ source: roll(), n: turn.n + 1 }) : undefined;
+  if (turn.source === 'leyendas') return <History key={turn.n} data={data} reroll={reroll} />;
+  if (turn.source === 'esp.1') return <Spain key={turn.n} data={data} reroll={reroll} />;
+  return <Abroad key={turn.n} data={data} code={turn.source} reroll={reroll} />;
+}
+
+const offline = () => <EmptyState art="red" title={t('Sin partidos')} text={t('No se pudieron descargar los partidos. Revisa tu conexión.')} />;
+
+/** El tablero que hay que completar, venga de donde venga. */
+interface Board {
+  key: string;
+  starters: FPlayer[];
+  places: Pick<Slot, 'role' | 'x' | 'y'>[];
+  header: ReactNode;
+  title: ReactNode;
+  searchable: FPlayer[];
+  /** En los históricos el escudo delataría a qué equipo pertenece cada uno */
+  hideClub?: boolean;
+  note?: string;
+}
+
+/* ---------------------------------------------------------------- Equipos de la historia */
+
+function History({ data, reroll }: { data: Data; reroll?: () => void }) {
+  const [teams, setTeams] = useState<HistoricXI[]>();
+  const [current, setCurrent] = useState<HistoricXI>();
+  useEffect(() => {
+    let alive = true;
+    void loadHistoric().then((list) => {
+      if (!alive) return;
+      setTeams(list);
+      setCurrent(any(list));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (!teams || !current) return <SkeletonPitch />;
+
+  // Se puede escribir cualquier leyenda y cualquier titular de estos equipos
+  const names = new Map<string, GamePlayer>(data.all.filter((p) => p.legend).map((p) => [p.id, p]));
+  for (const x of teams) for (const { player } of x.players) if (!names.has(player.id)) names.set(player.id, player);
+  const nation = current.nation ? countryEs(current.nation) : undefined;
+  const label = `${nation ? countryName(nation) : current.name} ${current.season ? `${current.year - 1}-${String(current.year).slice(2)}` : current.year}`;
+
+  const board: Board = {
+    key: current.id,
+    starters: current.players.map((p) => p.player),
+    places: current.players.map((p) => ({ role: p.player.position, x: p.x, y: p.y })),
+    header: (
+      <div className="card flex items-center justify-center gap-3 p-3">
+        {nation ? <Flag nation={nation} size={40} /> : <TeamCrest team={current.team} size={40} />}
+        <span className="display text-3xl uppercase">{label}</span>
+      </div>
+    ),
+    title: rich('El once del {team}', { team: <b>{label}</b> }),
+    searchable: [...names.values()],
+    hideClub: true,
+    note: current.season
+      ? t('Los once que más partidos de liga empezaron esa temporada, según la Wikipedia.')
+      : t('El once que empezó aquella final, según la Wikipedia.'),
+  };
+  const next = reroll ?? (() => setCurrent(any(teams.filter((x) => x.id !== current.id))));
+  return <Play key={board.key} board={board} next={next} />;
+}
+
+/* ---------------------------------------------------------------- Partidos de esta temporada */
+
+function Spain({ data, reroll }: { data: Data; reroll?: () => void }) {
+  const live = useLiveFootballData();
+  return <FromMatches data={data} matches={Object.values(live.matches)} error={!!live.error} reroll={reroll} />;
+}
+
+function Abroad({ data, code, reroll }: { data: Data; code: string; reroll?: () => void }) {
+  const [source] = useState(() => ({ code, idOf: teamIdOf(code) }));
+  const league = useLeagueData(source.code);
+  return <FromMatches data={data} matches={league.matches} error={!!league.error} source={source} reroll={reroll} />;
+}
+
 interface Challenge {
   match: LiveMatch;
   team: string;
 }
 
 function choose(matches: LiveMatch[], not?: string): Challenge | undefined {
-  const options = matches.filter((m) => m.id !== not);
-  const match = options[Math.floor(Math.random() * options.length)];
+  const match = any(matches.filter((m) => m.id !== not));
   return match && { match, team: Math.random() < 0.5 ? match.home : match.away };
 }
 
-function Pick({ data }: { data: ReturnType<typeof useGamePlayers> }) {
-  const live = useLiveFootballData();
+type Source = { code: string; idOf: TeamId };
+
+function FromMatches({ data, matches, error, source, reroll }: { data: Data; matches: LiveMatch[]; error: boolean; source?: Source; reroll?: () => void }) {
   // Los últimos partidos terminados
-  const played = Object.values(live.matches)
+  const played = matches
     .filter((m) => m.completed)
     .sort((a, b) => b.kickoff.localeCompare(a.kickoff))
     .slice(0, 20);
@@ -47,25 +143,14 @@ function Pick({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const challenge = chosen ?? (played.length ? choose(played) : undefined);
   if (challenge && !chosen) setChallenge(challenge);
 
-  if (!challenge) {
-    return live.error
-      ? <EmptyState art="red" title={t('Sin partidos')} text={t('No se pudieron descargar los partidos. Revisa tu conexión.')} />
-      : <SkeletonPitch />;
-  }
-  return <Play key={`${challenge.match.id}-${challenge.team}`} data={data} challenge={challenge} next={() => setChallenge(choose(played, challenge.match.id) ?? challenge)} />;
+  if (!challenge) return error ? offline() : <SkeletonPitch />;
+  const next = reroll ?? (() => setChallenge(choose(played, challenge.match.id) ?? challenge));
+  return <FromMatch key={`${challenge.match.id}-${challenge.team}`} data={data} challenge={challenge} source={source} next={next} />;
 }
 
-function Play({ data, challenge, next }: { data: ReturnType<typeof useGamePlayers>; challenge: Challenge; next: () => void }) {
+function FromMatch({ data, challenge, source, next }: { data: Data; challenge: Challenge; source?: Source; next: () => void }) {
   const { match, team } = challenge;
-  const summary = useMatchSummary(match);
-  const [found, setFound] = useState<string[]>([]);
-  const [lives, setLives] = useState(LIVES);
-  const [message, setMessage] = useState('');
-  const [gaveUp, setGaveUp] = useState(false);
-  const [, offerBest] = useBest('once');
-  const { award } = useRewards();
-  const art = useArt();
-
+  const summary = useMatchSummary(match, source);
   const lineup = summary.data?.lineups.find((l) => l.team === team);
   const placed = lineup ? layoutLineup(lineup) : [];
 
@@ -76,57 +161,89 @@ function Play({ data, challenge, next }: { data: ReturnType<typeof useGamePlayer
 
   const byId = new Map(data.all.map((p) => [p.id, p]));
   // Quien ya no está en ninguna plantilla también tiene que poder escribirse
-  const starters: FPlayer[] = placed.map(({ player }) => byId.get(player.id) ?? {
-    id: player.id, team, name: player.name, position: player.role, number: player.number ?? null,
-    value: 0, points: 0, played: 0, goals: 0, assists: 0, minutes: 0, suspended: false, active: false, nation: null,
+  const starters: FPlayer[] = placed.map(({ player }) => {
+    const known = byId.get(player.id);
+    return known
+      ? { ...known, team, number: player.number ?? known.number }
+      : {
+          id: player.id, team, name: player.name, position: player.role, number: player.number ?? null,
+          value: 0, points: 0, played: 0, goals: 0, assists: 0, minutes: 0, suspended: false, active: false, nation: null,
+        };
   });
-  const searchable = [...data.all, ...starters.filter((p) => !byId.has(p.id))];
+  const league = source ? competitionByCode(source.code)?.name : 'LaLiga';
+
+  const board: Board = {
+    key: `${match.id}-${team}`,
+    starters,
+    places: placed.map((p) => ({ role: p.player.role, x: p.x, y: p.y })),
+    header: (
+      <div className="card flex items-center justify-center gap-3 p-3">
+        <TeamCrest team={match.home} size={36} />
+        <span className="display text-3xl">{match.score?.[0]}-{match.score?.[1]}</span>
+        <TeamCrest team={match.away} size={36} />
+        <span className="text-xs text-muted">{league} · {formatDay(new Date(match.kickoff))}</span>
+      </div>
+    ),
+    title: (
+      <>
+        {rich('El once inicial del {team}', { team: <b>{teamById(team).name}</b> })} {lineup!.formation && <span className="text-muted">({lineup!.formation})</span>}
+      </>
+    ),
+    searchable: [...data.all, ...starters.filter((p) => !byId.has(p.id))],
+  };
+  return <Play board={board} next={next} />;
+}
+
+/* ---------------------------------------------------------------- La partida */
+
+function Play({ board, next }: { board: Board; next: () => void }) {
+  const { starters, places } = board;
+  const [found, setFound] = useState<string[]>([]);
+  const [lives, setLives] = useState(LIVES);
+  const [message, setMessage] = useState('');
+  const [gaveUp, setGaveUp] = useState(false);
+  const [, offerBest] = useBest('once');
+  const { award } = useRewards();
+  const art = useArt();
   const done = found.length === starters.length;
   const over = done || lives === 0 || gaveUp;
 
   const guess = (p: FPlayer) => {
     if (over || found.includes(p.id)) return;
     if (starters.some((s) => s.id === p.id)) {
-      const next = [...found, p.id];
-      setFound(next);
+      const all = [...found, p.id];
+      setFound(all);
       setMessage('');
-      offerBest(next.length);
+      offerBest(all.length);
       award(10);
-      celebrate(next.length === 11 ? 'goal' : 'correct', next.length === 11);
+      celebrate(all.length === 11 ? 'goal' : 'correct', all.length === 11);
     } else {
       play('wrong');
       setLives(lives - 1);
-      setMessage(t('{name} no fue titular en ese partido.', { name: p.name }));
+      setMessage(t('{name} no está en este once.', { name: p.name }));
     }
   };
 
   const nodes: Record<string, PitchNode> = {};
-  placed.forEach(({ player }, i) => {
-    const starter = starters[i];
+  starters.forEach((starter, i) => {
     const show = over || found.includes(starter.id);
     nodes[`s${i}`] = show
-      ? { name: starter.name, player: { ...art({ ...starter, team }), no: player.number } }
-      : { name: '?', badge: player.number ? String(player.number) : '?' };
+      ? { name: starter.name, player: { ...art(starter), no: starter.number ?? undefined } }
+      : { name: '?', badge: starter.number ? String(starter.number) : '?' };
   });
-  const when = formatDay(new Date(match.kickoff));
 
   return (
     <div className="space-y-3">
-      <div className="card flex items-center justify-center gap-3 p-3">
-        <TeamCrest team={match.home} size={36} />
-        <span className="display text-3xl">{match.score?.[0]}-{match.score?.[1]}</span>
-        <TeamCrest team={match.away} size={36} />
-        <span className="text-xs text-muted">{when}</span>
-      </div>
-      <p className="text-center text-sm">{rich('El once inicial del {team}', { team: <b>{teamById(team).name}</b> })} {lineup!.formation && <span className="text-muted">({lineup!.formation})</span>}</p>
+      {board.header}
+      <p className="text-center text-sm">{board.title}</p>
       <div className="flex items-center justify-between text-sm font-bold">
         <span className="text-volt">{t('{n} de {total}', { n: found.length, total: 11 })}</span>
         <span className={lives <= 2 ? 'text-crimson' : 'text-muted'}>{t('Fallos permitidos')}: {lives}</span>
       </div>
       {/* El buscador va arriba: en el móvil se escribe sin bajar */}
-      {!over && <PlayerSearch players={searchable} onPick={guess} placeholder={t('Escribe un titular')} />}
+      {!over && <PlayerSearch players={board.searchable} onPick={guess} placeholder={t('Escribe un titular')} hideClub={board.hideClub} />}
       {message && <p role="status" className="text-sm font-bold text-crimson">{message}</p>}
-      <TacticalPitch slots={placed.map((p, i) => ({ id: `s${i}`, role: p.player.role, x: p.x, y: p.y }))} nodes={nodes} />
+      <TacticalPitch slots={places.map((p, i) => ({ id: `s${i}`, role: p.role, x: p.x, y: p.y }))} nodes={nodes} />
       {over ? (
         <>
           <p className="display text-center text-3xl uppercase">{done ? t('¡Once completo!') : t('Has sacado {n} de {total}', { n: found.length, total: 11 })}</p>
@@ -141,6 +258,7 @@ function Play({ data, challenge, next }: { data: ReturnType<typeof useGamePlayer
           <p className="text-center text-[11px] text-faint">{t('El número de cada hueco es el dorsal.')}</p>
         </>
       )}
+      {board.note && <p className="text-center text-[11px] text-faint">{board.note}</p>}
     </div>
   );
 }

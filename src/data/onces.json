@@ -1,0 +1,502 @@
+{
+ "generated": "2026-11-29",
+ "teams": [
+  {
+   "id": "barca-2009",
+   "name": "Barcelona",
+   "year": 2009,
+   "source": "https://en.wikipedia.org/wiki/2009_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+   "colors": [
+    "#a50044",
+    "#004d98"
+   ],
+   "players": [
+    {
+     "name": "Víctor Valdés",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Carles Puyol",
+     "place": "RB",
+     "number": 5,
+     "legend": "puyol"
+    },
+    {
+     "name": "Yaya Touré",
+     "place": "CB",
+     "number": 24
+    },
+    {
+     "name": "Gerard Piqué",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Sylvinho",
+     "place": "LB",
+     "number": 16
+    },
+    {
+     "name": "Sergio Busquets",
+     "place": "DM",
+     "number": 28
+    },
+    {
+     "name": "Xavi",
+     "place": "CM",
+     "number": 6,
+     "legend": "xavi"
+    },
+    {
+     "name": "Andrés Iniesta",
+     "place": "CM",
+     "number": 8,
+     "legend": "iniesta"
+    },
+    {
+     "name": "Lionel Messi",
+     "place": "RW",
+     "number": 10,
+     "legend": "messi"
+    },
+    {
+     "name": "Thierry Henry",
+     "place": "LW",
+     "number": 14,
+     "legend": "henry"
+    },
+    {
+     "name": "Samuel Eto'o",
+     "place": "CF",
+     "number": 9,
+     "legend": "etoo"
+    }
+   ]
+  },
+  {
+   "id": "madrid-2017",
+   "name": "Real Madrid",
+   "year": 2017,
+   "source": "https://en.wikipedia.org/wiki/2017_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#f5f5f5",
+    "#c8a951"
+   ],
+   "players": [
+    {
+     "name": "Keylor Navas",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dani Carvajal",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Sergio Ramos",
+     "place": "CB",
+     "number": 4,
+     "legend": "ramos"
+    },
+    {
+     "name": "Raphaël Varane",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Marcelo",
+     "place": "LB",
+     "number": 12
+    },
+    {
+     "name": "Casemiro",
+     "place": "DM",
+     "number": 14
+    },
+    {
+     "name": "Toni Kroos",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Luka Modrić",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Isco",
+     "place": "RF",
+     "number": 22
+    },
+    {
+     "name": "Karim Benzema",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "place": "LF",
+     "number": 7,
+     "legend": "cristiano"
+    }
+   ]
+  },
+  {
+   "id": "milan-2007",
+   "name": "Milan",
+   "year": 2007,
+   "source": "https://en.wikipedia.org/wiki/2007_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png",
+   "colors": [
+    "#c8102e",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Dida",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Massimo Oddo",
+     "place": "RB",
+     "number": 44
+    },
+    {
+     "name": "Alessandro Nesta",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "CB",
+     "number": 3,
+     "legend": "maldini"
+    },
+    {
+     "name": "Marek Jankulovski",
+     "place": "LB",
+     "number": 18
+    },
+    {
+     "name": "Gennaro Gattuso",
+     "place": "RM",
+     "number": 8
+    },
+    {
+     "name": "Andrea Pirlo",
+     "place": "CM",
+     "number": 21,
+     "legend": "pirlo"
+    },
+    {
+     "name": "Massimo Ambrosini",
+     "place": "CM",
+     "number": 23
+    },
+    {
+     "name": "Clarence Seedorf",
+     "place": "LM",
+     "number": 10,
+     "legend": "seedorf"
+    },
+    {
+     "name": "Kaká",
+     "place": "SS",
+     "number": 22,
+     "legend": "kaka"
+    },
+    {
+     "name": "Filippo Inzaghi",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "united-1999",
+   "name": "Manchester United",
+   "year": 1999,
+   "source": "https://en.wikipedia.org/wiki/1999_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+   "colors": [
+    "#da291c",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Peter Schmeichel",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Gary Neville",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Ronny Johnsen",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Jaap Stam",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Denis Irwin",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Ryan Giggs",
+     "place": "RM",
+     "number": 11
+    },
+    {
+     "name": "David Beckham",
+     "place": "CM",
+     "number": 7,
+     "legend": "beckham"
+    },
+    {
+     "name": "Nicky Butt",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Jesper Blomqvist",
+     "place": "LM",
+     "number": 15
+    },
+    {
+     "name": "Dwight Yorke",
+     "place": "CF",
+     "number": 19
+    },
+    {
+     "name": "Andy Cole",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "espana-2010",
+   "nation": "Spain",
+   "year": 2010,
+   "source": "https://en.wikipedia.org/wiki/2010_FIFA_World_Cup_final",
+   "colors": [
+    "#c60b1e",
+    "#ffc400"
+   ],
+   "players": [
+    {
+     "name": "Iker Casillas",
+     "place": "GK",
+     "number": 1,
+     "legend": "casillas"
+    },
+    {
+     "name": "Sergio Ramos",
+     "place": "RB",
+     "number": 15,
+     "legend": "ramos"
+    },
+    {
+     "name": "Gerard Piqué",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Carles Puyol",
+     "place": "CB",
+     "number": 5,
+     "legend": "puyol"
+    },
+    {
+     "name": "Joan Capdevila",
+     "place": "LB",
+     "number": 11
+    },
+    {
+     "name": "Sergio Busquets",
+     "place": "DM",
+     "number": 16
+    },
+    {
+     "name": "Xabi Alonso",
+     "place": "DM",
+     "number": 14
+    },
+    {
+     "name": "Xavi",
+     "place": "CM",
+     "number": 8,
+     "legend": "xavi"
+    },
+    {
+     "name": "Andrés Iniesta",
+     "place": "RW",
+     "number": 6,
+     "legend": "iniesta"
+    },
+    {
+     "name": "Pedro",
+     "place": "LW",
+     "number": 18
+    },
+    {
+     "name": "David Villa",
+     "place": "CF",
+     "number": 7,
+     "legend": "villa"
+    }
+   ]
+  },
+  {
+   "id": "argentina-2022",
+   "nation": "Argentina",
+   "year": 2022,
+   "source": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final",
+   "colors": [
+    "#75aadb",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Emiliano Martínez",
+     "place": "GK",
+     "number": 23
+    },
+    {
+     "name": "Nahuel Molina",
+     "place": "RB",
+     "number": 26
+    },
+    {
+     "name": "Cristian Romero",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Nicolás Otamendi",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Nicolás Tagliafico",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Enzo Fernández",
+     "place": "DM",
+     "number": 24
+    },
+    {
+     "name": "Alexis Mac Allister",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Rodrigo De Paul",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Lionel Messi",
+     "place": "RF",
+     "number": 10,
+     "legend": "messi"
+    },
+    {
+     "name": "Julián Alvarez",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Ángel Di María",
+     "place": "LF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "arsenal-2004",
+   "name": "Arsenal",
+   "year": 2004,
+   "season": true,
+   "source": "https://en.wikipedia.org/wiki/2003%E2%80%9304_Arsenal_F.C._season",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+   "colors": [
+    "#ef0107",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Jens Lehmann",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Kolo Touré",
+     "place": "CB",
+     "number": 28
+    },
+    {
+     "name": "Sol Campbell",
+     "place": "CB",
+     "number": 23
+    },
+    {
+     "name": "Ashley Cole",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Lauren",
+     "place": "RB",
+     "number": 12
+    },
+    {
+     "name": "Robert Pires",
+     "place": "LM",
+     "number": 7
+    },
+    {
+     "name": "Patrick Vieira",
+     "place": "CM",
+     "number": 4,
+     "legend": "vieira"
+    },
+    {
+     "name": "Gilberto Silva",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Freddie Ljungberg",
+     "place": "RM",
+     "number": 8
+    },
+    {
+     "name": "Thierry Henry",
+     "place": "CF",
+     "number": 14,
+     "legend": "henry"
+    },
+    {
+     "name": "Dennis Bergkamp",
+     "place": "CF",
+     "number": 10
+    }
+   ]
+  }
+ ]
+}

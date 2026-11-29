@@ -8,13 +8,15 @@ import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
 import { Button, ICON } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import { countryName } from '../../i18n/countries';
-import { faceOf } from '../../data/live/portraits';
+import { photoOf } from '../../data/live/portraits';
+import { competitionByCode } from '../../data/competitions';
+import { famous, groupOf, type GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
 import { spring } from '../../lib/core';
-import { useArt, type FPlayer } from '../../lib/fantasy';
+import { useArt } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
 import { mysteryCoins, MYSTERY_TRIES, PIXELS } from '../../logic/arcade';
 import { t } from '../../i18n';
@@ -27,16 +29,16 @@ export function Misterio({ go }: ScreenProps) {
   );
 }
 
-const random = (pool: FPlayer[], not?: string) => {
+const random = (pool: GamePlayer[], not?: string) => {
   const options = pool.filter((p) => p.id !== not);
   return options[Math.floor(Math.random() * options.length)];
 };
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   // Solo conocidos, con cara y país
-  const pool = [...data.faces].filter((p) => p.nation && p.played > 0).sort((a, b) => b.value - a.value).slice(0, 150);
+  const pool = famous(data.faces.filter((p) => p.nation && p.played > 0), 150);
   const [target, setTarget] = useState(() => random(pool));
-  const [guesses, setGuesses] = useState<FPlayer[]>([]);
+  const [guesses, setGuesses] = useState<GamePlayer[]>([]);
   const [run, setRun] = useStored<number>('run-misterio', 0);
   const [, offerBest] = useBest('misterio');
   const { award } = useRewards();
@@ -48,7 +50,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const over = won || guesses.length >= MYSTERY_TRIES;
   const step = Math.min(guesses.length, MYSTERY_TRIES - 1);
 
-  const guess = (p: FPlayer) => {
+  const guess = (p: GamePlayer) => {
     if (over || guesses.some((g) => g.id === p.id)) return;
     const next = [...guesses, p];
     setGuesses(next);
@@ -69,10 +71,16 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   };
 
   const clues = [
-    { label: t('Liga'), value: <span className="display text-xl">La Liga</span> },
+    { label: t('Liga'), value: <span className="display text-xl">{target.legend ? t('Leyenda') : competitionByCode(groupOf(target)).name}</span> },
     { label: t('Nacionalidad'), value: <span className="flex items-center justify-center gap-1.5"><Flag nation={countryEs(target.nation!)} size={26} /><b className="text-xs">{countryName(countryEs(target.nation!))}</b></span> },
     { label: t('Posición'), value: <span className="display text-2xl">{t(target.position)}</span> },
-    { label: t('Club'), value: <span className="flex items-center justify-center gap-1.5"><TeamCrest team={target.team} size={28} /><b className="truncate text-xs">{teamById(target.team).name}</b></span> },
+    {
+      label: t('Club'),
+      // De una leyenda, los tres clubes en los que más jugó
+      value: target.legend
+        ? <span className="flex items-center justify-center gap-1.5">{target.legend.clubs.slice(0, 3).map((id) => <TeamCrest key={id} team={id} size={28} />)}</span>
+        : <span className="flex items-center justify-center gap-1.5"><TeamCrest team={target.team} size={28} /><b className="truncate text-xs">{teamById(target.team).name}</b></span>,
+    },
   ];
 
   return (
@@ -89,7 +97,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           </motion.div>
         ) : (
           <>
-            <Pixelated url={faceOf(target.id)!} cells={PIXELS[step]} dark={step === 0} onError={again} />
+            <Pixelated url={photoOf(target.id)!} cells={PIXELS[step]} dark={step === 0} onError={again} />
             <p className="mt-2 text-xs font-bold text-muted">{t('Intento {n} de {total}', { n: guesses.length + 1, total: MYSTERY_TRIES })}</p>
           </>
         )}

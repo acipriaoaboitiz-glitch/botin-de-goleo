@@ -9,6 +9,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "retratos": "node scripts/retratos.mjs",
+    "leyendas": "node scripts/leyendas.mjs",
+    "onces": "node scripts/onces.mjs",
+    "retratos-extra": "node scripts/retratos-extra.mjs",
+    "ligas": "node scripts/ligas.mjs",
     "sincronizar": "node scripts/sincronizar.mjs"
   },
   "dependencies": {

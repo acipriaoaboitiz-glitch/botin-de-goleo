@@ -171,9 +171,13 @@ export function PlayerPortrait({ player, size = 52, bare }: {
 }
 
 function NoPhoto({ player, size, bare }: { player: PortraitPlayer; size: number; bare?: boolean }) {
+  const [a] = teamById(player.team).colors;
   return (
     <span className="absolute inset-0 grid place-items-center">
-      <TeamShirt team={player.team} number={player.no} size={size * 0.84} />
+      {/* La camiseta de esta temporada no es la de una leyenda: se dibuja con los colores del club */}
+      {player.id.startsWith('leg:')
+        ? <AuthenticKit kit={{ left: a, body: a, right: a }} size={size * 0.84} />
+        : <TeamShirt team={player.team} number={player.no} size={size * 0.84} />}
       {!bare && (
         <span className="absolute -bottom-0.5 -right-0.5">
           <TeamCrest team={player.team} size={Math.max(13, size * 0.3)} />
@@ -200,7 +204,8 @@ const FLAGS: Record<string, string> = {
   Albania: 'Albania', Angola: 'Angola', Australia: 'Australia', Bolivia: 'Bolivia', 'Cabo Verde': 'Cape Verde', Chequia: 'the Czech Republic',
   Finlandia: 'Finland', Gabón: 'Gabon', Grecia: 'Greece', Guadalupe: 'France', Guinea: 'Guinea', 'Guinea-Bisáu': 'Guinea-Bissau',
   Indonesia: 'Indonesia', Islandia: 'Iceland', Israel: 'Israel', Kenia: 'Kenya', Malasia: 'Malaysia', Mali: 'Mali', 'Macedonia del Norte': 'North Macedonia',
-  'RD Congo': 'the Democratic Republic of the Congo', 'Arabia Saudí': 'Saudi Arabia', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo', 'País Vasco': 'the Basque Country',
+  'RD Congo': 'the Democratic Republic of the Congo', 'Arabia Saudí': 'Saudi Arabia',
+  'Kosovo': 'Kosovo', 'Bosnia y Herzegovina': 'Bosnia and Herzegovina', 'Gambia': 'The Gambia', 'Túnez': 'Tunisia', 'Congo': 'the Republic of the Congo', 'Surinam': 'Suriname', 'Burkina Faso': 'Burkina Faso', 'Montenegro': 'Montenegro', 'Jamaica': 'Jamaica', 'Uzbekistán': 'Uzbekistan', 'Zambia': 'Zambia', 'Lituania': 'Lithuania', 'Mauritania': 'Mauritania', 'Benín': 'Benin', 'República Centroafricana': 'the Central African Republic', 'Jordania': 'Jordan', 'Curazao': 'Curaçao', 'Haití': 'Haiti', 'Armenia': 'Armenia', 'Guinea Ecuatorial': 'Equatorial Guinea', 'Luxemburgo': 'Luxembourg', 'Tanzania': 'Tanzania', 'Panamá': 'Panama', 'Emiratos Árabes': 'the United Arab Emirates', 'Liberia': 'Liberia', 'Azerbaiyán': 'Azerbaijan', 'Nueva Zelanda': 'New Zealand', 'Mozambique': 'Mozambique', 'Níger': 'Niger', 'Letonia': 'Latvia', 'Estonia': 'Estonia', 'Filipinas': 'the Philippines', 'Tailandia': 'Thailand', 'Sierra Leona': 'Sierra Leone', 'Burundi': 'Burundi', 'Martinica': 'France', 'Madagascar': 'Madagascar', 'Honduras': 'Honduras', 'Irak': 'Iraq', 'Nueva Caledonia': 'New Caledonia', 'Ruanda': 'Rwanda', 'Guayana Francesa': 'France', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo', 'País Vasco': 'the Basque Country',
 };
 
 /** Bandera del país (dominio público, desde Wikimedia Commons). */

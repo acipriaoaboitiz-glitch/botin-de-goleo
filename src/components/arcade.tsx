@@ -3,7 +3,9 @@ import { useAnimationFrame } from 'framer-motion';
 import { useRef, useState, type ReactNode } from 'react';
 import type { Route } from '../App';
 import { teamById } from '../data/teams';
-import { useGamePlayers } from '../lib/arcade';
+import { fame } from '../data/pools';
+import { useGamePlayers, useMode } from '../lib/arcade';
+import { LeagueCarousel } from './LeagueCarousel';
 import { normalize } from '../lib/core';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { inputClass } from './Account';
@@ -16,11 +18,16 @@ export function GameShell({
   title, kicker, go, children,
 }: { title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
   const data = useGamePlayers();
+  const [, setMode] = useMode();
   return (
     <>
       <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} />
+      <div className="mx-auto max-w-xl">
+        <LeagueCarousel value={data.mode} onChange={setMode} modes />
+      </div>
       {data.all.length ? (
-        <div className="mx-auto max-w-xl">{children(data)}</div>
+        // Al cambiar de liga la partida empieza de cero
+        <div key={data.mode} className="mx-auto max-w-xl">{children(data)}</div>
       ) : data.error ? (
         <EmptyState art="red" title={t('Sin jugadores')} text={t('No se pudo descargar la lista de jugadores. Revisa tu conexión.')} action={<Button onClick={data.reload}>{t('Reintentar')}</Button>} />
       ) : (
@@ -32,8 +39,8 @@ export function GameShell({
 
 /** Escribe y elige un futbolista. */
 export function PlayerSearch({
-  players, onPick, placeholder = t('Escribe un jugador…'), disabled,
-}: { players: FPlayer[]; onPick: (p: FPlayer) => void; placeholder?: string; disabled?: boolean }) {
+  players, onPick, placeholder = t('Escribe un jugador…'), disabled, hideClub,
+}: { players: FPlayer[]; onPick: (p: FPlayer) => void; placeholder?: string; disabled?: boolean; hideClub?: boolean }) {
   const [query, setQuery] = useState('');
   const art = useArt();
   const q = normalize(query);
@@ -41,7 +48,7 @@ export function PlayerSearch({
     ? []
     : players
         .filter((p) => ` ${normalize(p.name)}`.includes(` ${q}`))
-        .sort((a, b) => b.value - a.value)
+        .sort((a, b) => fame(b) - fame(a))
         .slice(0, 6);
   const pick = (p: FPlayer) => {
     setQuery('');
@@ -68,16 +75,16 @@ export function PlayerSearch({
           {found.map((p) => (
             <li key={p.id}>
               <button type="button" onClick={() => pick(p)} className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-surface p-1.5 text-left">
-                <PlayerPortrait player={art(p)} size={44} bare />
-                <span className="display min-w-0 flex-1 truncate text-lg">{p.name}</span>
-                <span className="text-[11px] text-muted">{teamById(p.team).code}</span>
-                <TeamCrest team={p.team} size={22} />
+                {!hideClub && <PlayerPortrait player={art(p)} size={44} bare />}
+                <span className={`display min-w-0 flex-1 truncate text-lg ${hideClub ? 'px-2 py-2' : ''}`}>{p.name}</span>
+                {!hideClub && <span className="text-[11px] text-muted">{teamById(p.team).code}</span>}
+                {!hideClub && <TeamCrest team={p.team} size={22} />}
               </button>
             </li>
           ))}
         </ul>
       )}
-      {q.length >= 2 && !found.length && <p className="mt-1.5 text-xs text-muted">{t('No hay ningún jugador de La Liga con ese nombre.')}</p>}
+      {q.length >= 2 && !found.length && <p className="mt-1.5 text-xs text-muted">{t('No hay ningún jugador con ese nombre.')}</p>}
     </form>
   );
 }

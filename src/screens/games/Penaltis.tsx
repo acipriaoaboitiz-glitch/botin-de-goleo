@@ -3,13 +3,15 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PowerMeter } from '../../components/arcade';
-import { PlayerPortrait, TeamCrest, TeamShirt } from '../../components/club';
+import { AuthenticKit, PlayerPortrait, TeamCrest, TeamShirt } from '../../components/club';
+import { famous, type GamePlayer } from '../../data/pools';
+import { teamById } from '../../data/teams';
 import { Ball, Button } from '../../components/ui';
-import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { celebrate, confetti } from '../../lib/fx';
 import { spring } from '../../lib/core';
-import { useArt, type FPlayer } from '../../lib/fantasy';
+import { useArt } from '../../lib/fantasy';
 import { penalty, type PenaltyResult, type Zone } from '../../logic/arcade';
 import { m, t } from '../../i18n';
 
@@ -23,12 +25,11 @@ export function Penaltis({ go }: ScreenProps) {
   );
 }
 
-const any = (list: FPlayer[]) => list[Math.floor(Math.random() * list.length)];
+const any = (list: GamePlayer[]) => list[Math.floor(Math.random() * list.length)];
 
-function duel(faces: FPlayer[]) {
-  const top = [...faces].sort((a, b) => b.value - a.value);
-  const kicker = any(top.filter((p) => p.position === 'DEL' || p.position === 'MED').slice(0, 40));
-  const keeper = any(top.filter((p) => p.position === 'POR' && p.team !== kicker?.team).slice(0, 20));
+function duel(cast: GamePlayer[]) {
+  const kicker = any(famous(cast.filter((p) => p.position === 'DEL' || p.position === 'MED'), 42));
+  const keeper = any(famous(cast.filter((p) => p.position === 'POR' && p.team !== kicker?.team), 21));
   return { kicker, keeper };
 }
 
@@ -43,7 +44,7 @@ const NAMES = [
 const TEXT: Record<PenaltyResult, string> = { gol: m('¡Gol!'), parada: m('¡Paradón!'), fuera: m('Por encima') };
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
-  const [players, setPlayers] = useState(() => duel(data.faces));
+  const [players, setPlayers] = useState(() => duel(castFrom(data)));
   const [aim, setAim] = useState<Zone>();
   const [shot, setShot] = useState<{ result: PenaltyResult; keeper: Zone; aim: Zone }>();
   const [results, setResults] = useState<PenaltyResult[]>([]);
@@ -77,7 +78,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     setAim(undefined);
   };
   const again = () => {
-    setPlayers(duel(data.faces));
+    setPlayers(duel(castFrom(data)));
     setResults([]);
     resume();
   };
@@ -141,7 +142,9 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         <motion.div className="pointer-events-none absolute flex w-[22%] flex-col items-center" style={{ x: '-50%', y: '-50%' }} initial={false} animate={dive} transition={{ ...spring, stiffness: 220 }}>
           <PlayerPortrait player={art(keeper)} size={58} bare />
           <span className="-mt-3">
-            <TeamShirt team={keeper.team} number={keeper.number ?? undefined} size={46} />
+            {keeper.legend
+              ? <AuthenticKit kit={{ left: teamById(keeper.team).colors[0], body: teamById(keeper.team).colors[0], right: teamById(keeper.team).colors[0] }} size={46} />
+              : <TeamShirt team={keeper.team} number={keeper.number ?? undefined} size={46} />}
           </span>
         </motion.div>
         <motion.span className="pointer-events-none absolute z-20" style={{ x: '-50%', y: '-50%' }} initial={false} animate={ball} transition={{ type: 'spring', stiffness: 190, damping: 24 }}>

@@ -1,19 +1,87 @@
-/* Lo que comparten los minijuegos: jugadores con cara real, monedas y récords. */
-import { useCallback, useMemo } from 'react';
-import { faceOf } from '../data/live/portraits';
+/* Lo que comparten los minijuegos: de dónde salen los jugadores, monedas y récords. */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { COMPETITIONS, competitionByCode } from '../data/competitions';
+import { photoOf } from '../data/live/portraits';
+import { loadLegends, loadSquads, OTHER_LEAGUES, type GamePlayer } from '../data/pools';
 import { currentStreak, NO_REWARDS, reward, type Rewards } from '../logic/arcade';
-import { usePlayerList, type FPlayer } from './fantasy';
+import { usePlayerList } from './fantasy';
 import { useStored } from './storage';
 
 export const today = () => new Date().toLocaleDateString('sv-SE');
 
-/** Todos los jugadores de la liga, y aparte los que tienen retrato. */
-export function useGamePlayers() {
-  const list = usePlayerList();
-  const all = useMemo<FPlayer[]>(() => (list.data ?? []).filter((p) => p.active), [list.data]);
-  const faces = useMemo(() => all.filter((p) => !!faceOf(p.id)), [all]);
-  return { all, faces, loading: list.loading, error: list.error, reload: list.reload };
+/** 'todo', 'leyendas' o el código de una liga. */
+export type Mode = string;
+
+export function useMode(): [Mode, (mode: Mode) => void] {
+  const [stored, setMode] = useStored<Mode>('modo', 'todo');
+  const valid = stored === 'todo' || stored === 'leyendas' || COMPETITIONS.some((c) => c.code === stored);
+  return [valid ? stored : 'todo', setMode];
 }
+
+export const modeName = (mode: Mode, all: string, legends: string) =>
+  mode === 'todo' ? all : mode === 'leyendas' ? legends : competitionByCode(mode).name;
+
+/** Lo ya descargado se guarda para no repetirlo al cambiar de juego. */
+const cache = new Map<string, Promise<GamePlayer[]>>();
+function load(source: string): Promise<GamePlayer[]> {
+  let found = cache.get(source);
+  if (!found) {
+    found = (source === 'leyendas' ? loadLegends() : loadSquads(source)).then((r) => r.players);
+    found.catch(() => cache.delete(source));
+    cache.set(source, found);
+  }
+  return found;
+}
+
+const sourcesOf = (mode: Mode) =>
+  mode === 'todo' ? [...OTHER_LEAGUES, 'leyendas'] : mode === 'esp.1' ? [] : [mode];
+
+/**
+ * Los jugadores del modo elegido, y aparte los que tienen retrato. LaLiga viene
+ * del servidor del fantasy; el resto, de los archivos de la app.
+ */
+export function useGamePlayers(chosen?: Mode) {
+  const [stored] = useMode();
+  const mode = chosen ?? stored;
+  const spain = mode === 'todo' || mode === 'esp.1';
+  const list = usePlayerList();
+  const [extra, setExtra] = useState<{ mode: Mode; players?: GamePlayer[]; failed?: boolean }>();
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all(sourcesOf(mode).map(load))
+      .then((lists) => alive && setExtra({ mode, players: lists.flat() }))
+      .catch(() => alive && setExtra({ mode, failed: true }));
+    return () => {
+      alive = false;
+    };
+  }, [mode, attempt]);
+
+  const ready = extra?.mode === mode ? extra : undefined;
+  const server = spain ? list.data : undefined;
+  const all = useMemo<GamePlayer[]>(() => {
+    // Hasta que llega todo no se da nada: los juegos reparten una sola vez
+    if (!ready?.players || (spain && !server)) return [];
+    return [...(server ?? []).filter((p) => p.active), ...ready.players];
+  }, [ready, server, spain]);
+  const faces = useMemo(() => all.filter((p) => !!photoOf(p.id)), [all]);
+
+  return {
+    mode,
+    all,
+    faces,
+    loading: !all.length,
+    error: ready?.failed || (spain && !server ? list.error : undefined),
+    reload: () => {
+      setAttempt((n) => n + 1);
+      list.reload();
+    },
+  };
+}
+
+/** Con quién jugar: los que tienen cara y, si son muy pocos, todos (se ve la camiseta). */
+export const castFrom = (data: { all: GamePlayer[]; faces: GamePlayer[] }) => (data.faces.length >= 40 ? data.faces : data.all);
 
 /** Monedas y racha diaria. Se guardan en este dispositivo y no dan ventaja en la porra ni en el fantasy. */
 export function useRewards() {

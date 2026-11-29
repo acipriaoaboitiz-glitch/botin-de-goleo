@@ -12,6 +12,7 @@ const ISO: Record<string, string> = {
   Perú: 'PE', Polonia: 'PL', Portugal: 'PT', 'RD Congo': 'CD', 'República Checa': 'CZ', 'República Dominicana': 'DO', Rumanía: 'RO',
   Rusia: 'RU', Senegal: 'SN', Serbia: 'RS', Suecia: 'SE', Suiza: 'CH', Togo: 'TG', Turquía: 'TR', Ucrania: 'UA', Uruguay: 'UY',
   Venezuela: 'VE',
+  'Arabia Saudí': 'SA', 'Kosovo': 'XK', 'Bosnia y Herzegovina': 'BA', 'Gambia': 'GM', 'Túnez': 'TN', 'Congo': 'CG', 'Surinam': 'SR', 'Burkina Faso': 'BF', 'Montenegro': 'ME', 'Jamaica': 'JM', 'Uzbekistán': 'UZ', 'Zambia': 'ZM', 'Lituania': 'LT', 'Mauritania': 'MR', 'Benín': 'BJ', 'República Centroafricana': 'CF', 'Jordania': 'JO', 'Curazao': 'CW', 'Haití': 'HT', 'Armenia': 'AM', 'Guinea Ecuatorial': 'GQ', 'Luxemburgo': 'LU', 'Tanzania': 'TZ', 'Panamá': 'PA', 'Emiratos Árabes': 'AE', 'Liberia': 'LR', 'Azerbaiyán': 'AZ', 'Nueva Zelanda': 'NZ', 'Mozambique': 'MZ', 'Níger': 'NE', 'Letonia': 'LV', 'Estonia': 'EE', 'Filipinas': 'PH', 'Tailandia': 'TH', 'Sierra Leona': 'SL', 'Burundi': 'BI', 'Martinica': 'MQ', 'Madagascar': 'MG', 'Honduras': 'HN', 'Irak': 'IQ', 'Nueva Caledonia': 'NC', 'Ruanda': 'RW', 'Guayana Francesa': 'GF',
 };
 
 /** El euskera no viene en todos los navegadores: nombres escritos a mano. */
@@ -30,6 +31,7 @@ const EU: Record<string, string> = {
   'República Dominicana': 'Dominikar Errepublika', Rumanía: 'Errumania', Rusia: 'Errusia', Senegal: 'Senegal', Serbia: 'Serbia',
   Suecia: 'Suedia', Suiza: 'Suitza', Togo: 'Togo', Turquía: 'Turkia', Ucrania: 'Ukraina', URSS: 'SESB', 'Unión Soviética': 'Sobietar Batasuna',
   Uruguay: 'Uruguai', Venezuela: 'Venezuela',
+  'Arabia Saudí': 'Saudi Arabia', 'Kosovo': 'Kosovo', 'Bosnia y Herzegovina': 'Bosnia-Herzegovina', 'Gambia': 'Gambia', 'Túnez': 'Tunisia', 'Congo': 'Kongo', 'Surinam': 'Surinam', 'Burkina Faso': 'Burkina Faso', 'Montenegro': 'Montenegro', 'Jamaica': 'Jamaika', 'Uzbekistán': 'Uzbekistan', 'Zambia': 'Zambia', 'Lituania': 'Lituania', 'Mauritania': 'Mauritania', 'Benín': 'Benin', 'República Centroafricana': 'Afrika Erdiko Errepublika', 'Jordania': 'Jordania', 'Curazao': 'Curaçao', 'Haití': 'Haiti', 'Armenia': 'Armenia', 'Guinea Ecuatorial': 'Ekuatore Ginea', 'Luxemburgo': 'Luxenburgo', 'Tanzania': 'Tanzania', 'Panamá': 'Panama', 'Emiratos Árabes': 'Arabiar Emirerri Batuak', 'Liberia': 'Liberia', 'Azerbaiyán': 'Azerbaijan', 'Nueva Zelanda': 'Zeelanda Berria', 'Mozambique': 'Mozambike', 'Níger': 'Niger', 'Letonia': 'Letonia', 'Estonia': 'Estonia', 'Filipinas': 'Filipinak', 'Tailandia': 'Thailandia', 'Sierra Leona': 'Sierra Leona', 'Burundi': 'Burundi', 'Martinica': 'Martinika', 'Madagascar': 'Madagaskar', 'Honduras': 'Honduras', 'Irak': 'Irak', 'Nueva Caledonia': 'Kaledonia Berria', 'Ruanda': 'Ruanda', 'Guayana Francesa': 'Guyana Frantsesa', 'Irlanda del Norte': 'Ipar Irlanda',
 };
 
 export function countryName(spanish: string): string {

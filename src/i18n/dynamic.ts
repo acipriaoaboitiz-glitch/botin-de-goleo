@@ -26,5 +26,5 @@ export const DYNAMIC = [
   // Racha de la tabla: ganado, empatado, perdido
   m('G'), m('E'), m('P'),
   // Países sin código propio
-  m('Inglaterra'), m('Escocia'), m('Gales'), m('Alemania Federal'), m('URSS'), m('Unión Soviética'),
+  m('Inglaterra'), m('Escocia'), m('Gales'), m('Irlanda del Norte'), m('Alemania Federal'), m('URSS'), m('Unión Soviética'),
 ];

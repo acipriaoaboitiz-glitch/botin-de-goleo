@@ -4,7 +4,9 @@ import { ArrowUpDown, CircleHelp, Dice5, Flame, Globe2, Goal, Grid3x3, Target, U
 import type { Route, ScreenProps } from '../App';
 import { PlayerPortrait } from '../components/club';
 import { ICON, PageHeader, PressCard, Stagger } from '../components/ui';
-import { useGamePlayers, useRewards } from '../lib/arcade';
+import { LeagueCarousel } from '../components/LeagueCarousel';
+import { famous } from '../data/pools';
+import { useGamePlayers, useMode, useRewards } from '../lib/arcade';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { useStored } from '../lib/storage';
 import { m, t } from '../i18n';
@@ -26,7 +28,7 @@ const EVENTS: Event[] = [
   { to: 'juegos/grid', icon: Grid3x3, title: m('Cuadrícula 3x3'), text: m('Cruza clubes y selecciones'), tint: '#00f58c', coins: m('15 monedas por casilla'), best: 'best-grid', record: (n) => t('{n} de {total}', { n, total: 9 }) },
   { to: 'juegos/penaltis', icon: Goal, title: m('Tanda de penaltis'), text: m('Cinco lanzamientos contra un portero real'), tint: '#ff2e4c', coins: m('20 monedas por gol'), best: 'best-penaltis', record: (n) => t('{n} de {total}', { n, total: 5 }) },
   { to: 'juegos/falta', icon: Target, title: m('Falta directa'), text: m('Comba por encima de la barrera'), tint: '#f5b73b', coins: m('1 moneda cada 10 puntos'), best: 'best-falta', record: (n) => t('{n} puntos', { n }) },
-  { to: 'juegos/once', icon: Users, title: m('Adivina el once'), text: m('El equipo titular de un partido real'), tint: '#2563eb', coins: m('10 monedas por jugador'), best: 'best-once', record: (n) => t('{n} de {total}', { n, total: 11 }) },
+  { to: 'juegos/once', icon: Users, title: m('Adivina el once'), text: m('Partidos reales y onces de la historia'), tint: '#2563eb', coins: m('10 monedas por jugador'), best: 'best-once', record: (n) => t('{n} de {total}', { n, total: 11 }) },
 ];
 
 const CLASSICS: { to: Route; icon: LucideIcon; title: string }[] = [
@@ -35,14 +37,16 @@ const CLASSICS: { to: Route; icon: LucideIcon; title: string }[] = [
 ];
 
 export function Games({ go }: ScreenProps) {
+  const [mode, setMode] = useMode();
   const { faces } = useGamePlayers();
   const art = useArt();
   const { playedToday, streak } = useRewards();
-  const stars = [...faces].sort((a, b) => b.value - a.value);
+  const stars = famous(faces, EVENTS.length * 2);
 
   return (
     <>
       <PageHeader title={t('Minijuegos')} kicker={t('Eventos en directo')} right={<Streak />} />
+      <LeagueCarousel value={mode} onChange={setMode} modes />
       <p className="mb-3 rounded-2xl border border-white/[0.08] bg-surface/80 px-4 py-2.5 text-xs text-muted">
         {playedToday
           ? t('Racha asegurada: {n} {unit}. Vuelve mañana para sumar otro.', { n: streak, unit: streak === 1 ? t('día') : t('días') })
