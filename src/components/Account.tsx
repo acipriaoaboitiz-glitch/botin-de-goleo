@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { hasServer } from '../lib/server';
 import { invitedCode, inviteLink, useSession, type League } from '../lib/session';
 import { Button, EmptyState, ICON, Sheet, SkeletonRows } from './ui';
+import { t } from '../i18n';
 
 export const inputClass =
   'min-h-11 min-w-0 flex-1 rounded-2xl border border-white/[0.1] bg-black/30 px-4 text-sm placeholder:text-faint';
@@ -20,7 +21,7 @@ export function useAction() {
       await action();
       return true;
     } catch (e) {
-      setError((e as Error).message);
+      setError(t((e as Error).message));
       return false;
     } finally {
       setBusy(false);
@@ -68,18 +69,18 @@ export function ProfileGate({ children }: { children: ReactNode }) {
   const { session, register } = useSession();
 
   if (!hasServer) {
-    return <EmptyState art="red" title="Sin servidor" text="Faltan los datos del servidor en el archivo .env de la app." />;
+    return <EmptyState art="red" title={t('Sin servidor')} text={t('Faltan los datos del servidor en el archivo .env de la app.')} />;
   }
   if (session) return <>{children}</>;
 
   return (
     <div className="card mx-auto max-w-md p-5">
       <span className="grid size-12 place-items-center rounded-2xl bg-volt text-night"><UserRound {...ICON} /></span>
-      <h2 className="display mt-4 text-3xl uppercase">Elige tu nombre</h2>
-      <p className="mb-4 mt-1 text-sm text-muted">Con él jugarás la porra y el fantasy. Sin correo ni contraseña.</p>
-      <OneField placeholder="Tu nombre de mánager" button="Entrar" maxLength={18} onSend={register} />
+      <h2 className="display mt-4 text-3xl uppercase">{t('Elige tu nombre')}</h2>
+      <p className="mb-4 mt-1 text-sm text-muted">{t('Con él jugarás la porra y el fantasy. Sin correo ni contraseña.')}</p>
+      <OneField placeholder={t('Tu nombre de mánager')} button={t('Entrar')} maxLength={18} onSend={register} />
       <p className="mt-3 text-xs text-faint">
-        La llave de tu cuenta se guarda solo en este dispositivo: si borras los datos del navegador, la pierdes.
+        {t('La llave de tu cuenta se guarda solo en este dispositivo: si borras los datos del navegador, la pierdes.')}
       </p>
     </div>
   );
@@ -102,16 +103,16 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
 
   if (me.loading) return <SkeletonRows rows={1} avatar="size-0" />;
 
-  const chips: { id: string | null; name: string }[] = [...(withGlobal ? [{ id: null, name: 'Global' }] : []), ...leagues];
+  const chips: { id: string | null; name: string }[] = [...(withGlobal ? [{ id: null, name: t('Global') }] : []), ...leagues];
   const forms = (
     <>
-      <h3 className="mb-2 text-xs font-extrabold uppercase tracking-widest text-muted">Unirme con un código</h3>
-      <OneField placeholder="CÓDIGO" button="Unirme" maxLength={6} upper initial={code ?? ''} onSend={async (v) => {
+      <h3 className="mb-2 text-xs font-extrabold uppercase tracking-widest text-muted">{t('Unirme con un código')}</h3>
+      <OneField placeholder={t('CÓDIGO')} button={t('Unirme')} maxLength={6} upper initial={code ?? ''} onSend={async (v) => {
         await joinLeague(v);
         setOpen(false);
       }} />
-      <h3 className="mb-2 mt-5 text-xs font-extrabold uppercase tracking-widest text-muted">Crear una liga nueva</h3>
-      <OneField placeholder="Nombre de la liga" button="Crear" maxLength={30} onSend={async (v) => {
+      <h3 className="mb-2 mt-5 text-xs font-extrabold uppercase tracking-widest text-muted">{t('Crear una liga nueva')}</h3>
+      <OneField placeholder={t('Nombre de la liga')} button={t('Crear')} maxLength={30} onSend={async (v) => {
         await createLeague(v);
         setOpen(false);
       }} />
@@ -120,15 +121,14 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
 
   return (
     <>
-      {me.error && <ErrorNote>{me.error}</ErrorNote>}
-      <div className="no-scrollbar flex gap-2 overflow-x-auto py-1" role="group" aria-label="Liga">
+      {me.error && <ErrorNote>{t(me.error)}</ErrorNote>}
+      <div className="no-scrollbar flex gap-2 overflow-x-auto py-1" role="group" aria-label={t('Liga')}>
         {chips.map((c) => {
           const on = c.id === selected;
           return (
             <motion.button
               key={c.id ?? 'global'}
               type="button"
-              whileTap={{ scale: 0.95 }}
               aria-pressed={on}
               onClick={() => setLeagueId(c.id)}
               className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-bold ${on ? 'border-volt bg-volt/15 text-volt' : 'border-white/[0.1] bg-surface/80 text-muted'}`}
@@ -137,11 +137,11 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
             </motion.button>
           );
         })}
-        <motion.button type="button" whileTap={{ scale: 0.95 }} onClick={() => setOpen(true)} className="flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-dashed border-white/25 px-4 text-sm font-bold">
-          <Plus {...ICON} size={16} /> Liga
+        <motion.button type="button" onClick={() => setOpen(true)} className="flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-dashed border-white/25 px-4 text-sm font-bold">
+          <Plus {...ICON} size={16} /> {t('Liga')}
         </motion.button>
       </div>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Ligas privadas">{forms}</Sheet>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Ligas privadas')}>{forms}</Sheet>
     </>
   );
 }
@@ -167,17 +167,17 @@ export function InviteCard({ league }: { league: League }) {
     <div className="card p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs text-muted">{league.name} · {league.members} {league.members === 1 ? 'miembro' : 'miembros'}</p>
+          <p className="truncate text-xs text-muted">{league.name} · {league.members} {league.members === 1 ? t('miembro') : t('miembros')}</p>
           <p className="display text-3xl tracking-[0.25em] text-volt">{league.code}</p>
         </div>
         <Button variant="ghost" onClick={copy} className="shrink-0">
-          {copied ? <Check {...ICON} size={16} /> : <Copy {...ICON} size={16} />} {copied ? 'Copiado' : 'Copiar enlace'}
+          {copied ? <Check {...ICON} size={16} /> : <Copy {...ICON} size={16} />} {copied ? t('Copiado') : t('Copiar enlace')}
         </Button>
       </div>
-      {manual && <input readOnly value={link} aria-label="Enlace de invitación" onFocus={(e) => e.target.select()} className={`${inputClass} mt-2 w-full`} />}
+      {manual && <input readOnly value={link} aria-label={t('Enlace de invitación')} onFocus={(e) => e.target.select()} className={`${inputClass} mt-2 w-full`} />}
       {local && (
         <p className="mt-2 text-[11px] text-gold">
-          La app aún no está publicada: el enlace solo se abre en este ordenador. Tus amigos podrán entrar cuando la publiquemos.
+          {t('La app aún no está publicada: el enlace solo se abre en este ordenador. Tus amigos podrán entrar cuando la publiquemos.')}
         </p>
       )}
     </div>

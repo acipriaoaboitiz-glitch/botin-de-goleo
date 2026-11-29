@@ -3,6 +3,7 @@ import { Flag, SkipForward, Timer, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../../App';
 import { Flag as NationFlag } from '../../components/club';
+import { countryName } from '../../i18n/countries';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { Button, ICON, PageHeader, Segmented } from '../../components/ui';
 import { useClubs } from '../../data/live/store';
@@ -10,6 +11,7 @@ import { NATION_PLAYERS, withLeaguePlayers, type NationPlayer } from '../../data
 import { spring } from '../../lib/core';
 import { useStored } from '../../lib/storage';
 import { FORMATION_11, nationOrder, nationPlayable, openSlot, tryGuess, type Lineup } from '../../logic/game';
+import { m, t } from '../../i18n';
 
 type Pool = 'top' | 'mundo';
 type Clock = '0' | '90' | '60';
@@ -17,9 +19,9 @@ type Mode = 'diario' | 'libre';
 type Status = 'setup' | 'playing' | 'won' | 'lost';
 
 const REASON = {
-  desconocido: 'No está en nuestra lista. Prueba con el apellido o con otro jugador.',
-  'otro-pais': 'Ese jugador es de otro país.',
-  'sin-hueco': 'Ya no te queda hueco en su posición.',
+  desconocido: m('No está en nuestra lista. Prueba con el apellido o con otro jugador.'),
+  'otro-pais': m('Ese jugador es de otro país.'),
+  'sin-hueco': m('Ya no te queda hueco en su posición.'),
 };
 
 export function Naciones({ go }: { go: (r: Route) => void }) {
@@ -46,7 +48,7 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
     if (status !== 'playing' || !timed) return;
     if (left <= 0) {
       setStatus('lost');
-      setMessage('Se acabó el tiempo.');
+      setMessage(t('Se acabó el tiempo.'));
       return;
     }
     const timer = setTimeout(() => setLeft((n) => n - 1), 1000);
@@ -70,7 +72,7 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
   const submit = () => {
     const result = tryGuess(query, nation, lineup, players);
     if (!result.ok) {
-      setMessage(REASON[result.reason]);
+      setMessage(t(REASON[result.reason]));
       return;
     }
     const next = { ...lineup, [result.slot.id]: result.player };
@@ -78,11 +80,11 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
     setLineup(next);
     setQueue(rest);
     setQuery('');
-    setMessage(`Dentro: ${result.player.name}`);
+    setMessage(t('Dentro: {name}', { name: result.player.name }));
     if (!rest.length) setStatus('won');
     else if (!rest.some((n) => nationPlayable(n, next))) {
       setStatus('lost');
-      setMessage('No queda ningún país que encaje en los huecos libres.');
+      setMessage(t('No queda ningún país que encaje en los huecos libres.'));
     }
     input.current?.focus();
   };
@@ -97,13 +99,13 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
   for (const [slot, p] of Object.entries(lineup)) if (p) nodes[slot] = { name: p.name };
 
   const example = (country: string) =>
-    NATION_PLAYERS.find((p) => p.nation === country && openSlot(FORMATION_11, lineup, p.role))?.name ?? 'sin hueco';
+    NATION_PLAYERS.find((p) => p.nation === country && openSlot(FORMATION_11, lineup, p.role))?.name ?? t('sin hueco');
 
   return (
     <>
       <PageHeader
-        title="Once Naciones"
-        kicker={status === 'setup' ? '11 países, 11 jugadores' : `${placed}/11 en el campo`}
+        title={t('Once Naciones')}
+        kicker={status === 'setup' ? t('11 países, 11 jugadores') : t('{n}/11 en el campo', { n: placed })}
         onBack={() => go('juegos')}
         right={
           status === 'playing' && timed ? (
@@ -117,12 +119,12 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
       {status === 'setup' ? (
         <div className="card mx-auto max-w-md space-y-4 p-5">
           <p className="text-sm text-muted">
-            Saldrán 11 países uno a uno. Escribe un jugador de cada uno hasta completar un 4-3-3.
+            {t('Saldrán 11 países uno a uno. Escribe un jugador de cada uno hasta completar un 4-3-3.')}
           </p>
-          <Segmented<Mode> label="Partida" value={mode} onChange={setMode} options={[{ id: 'diario', label: 'Reto del día' }, { id: 'libre', label: 'Libre' }]} />
-          <Segmented<Pool> label="Países" value={pool} onChange={setPool} options={[{ id: 'top', label: 'Potencias' }, { id: 'mundo', label: 'Todo el mundo' }]} />
-          <Segmented<Clock> label="Reloj" value={clock} onChange={setClock} options={[{ id: '0', label: 'Sin reloj' }, { id: '90', label: '90 s' }, { id: '60', label: '60 s' }]} />
-          <Button className="w-full" onClick={start}>Empezar</Button>
+          <Segmented<Mode> label={t('Partida')} value={mode} onChange={setMode} options={[{ id: 'diario', label: t('Reto del día') }, { id: 'libre', label: t('Libre') }]} />
+          <Segmented<Pool> label={t('Países')} value={pool} onChange={setPool} options={[{ id: 'top', label: t('Potencias') }, { id: 'mundo', label: t('Todo el mundo') }]} />
+          <Segmented<Clock> label={t('Reloj')} value={clock} onChange={setClock} options={[{ id: '0', label: t('Sin reloj') }, { id: '90', label: '90 s' }, { id: '60', label: '60 s' }]} />
+          <Button className="w-full" onClick={start}>{t('Empezar')}</Button>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -132,7 +134,7 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
           <div className="order-1 space-y-3 md:order-2">
             {status === 'playing' && (
               <div className="card p-5 text-center">
-                <p className="text-[11px] font-extrabold uppercase tracking-widest text-muted">Un jugador de</p>
+                <p className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Un jugador de')}</p>
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={nation}
@@ -143,7 +145,7 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
                     className="flex flex-col items-center gap-2 py-2"
                   >
                     <NationFlag nation={nation} size={86} />
-                    <p className="display text-5xl uppercase text-volt">{nation}</p>
+                    <p className="display text-5xl uppercase text-volt">{countryName(nation)}</p>
                   </motion.div>
                 </AnimatePresence>
                 <form
@@ -157,20 +159,20 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
                     ref={input}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Nombre o apellido"
-                    aria-label={`Jugador de ${nation}`}
+                    placeholder={t('Nombre o apellido')}
+                    aria-label={t('Jugador de {country}', { country: countryName(nation) })}
                     autoComplete="off"
                     autoFocus
                     className="min-h-11 min-w-0 flex-1 rounded-2xl border border-white/[0.1] bg-black/40 px-4"
                   />
-                  <Button type="submit" disabled={query.trim().length < 3}>Fichar</Button>
+                  <Button type="submit" disabled={query.trim().length < 3}>{t('Fichar')}</Button>
                 </form>
                 <div className="mt-2 flex gap-2">
                   <Button variant="ghost" className="flex-1" disabled={queue.length < 2} onClick={skip}>
-                    <SkipForward {...ICON} size={16} /> Luego
+                    <SkipForward {...ICON} size={16} /> {t('Luego')}
                   </Button>
-                  <Button variant="danger" className="flex-1" onClick={() => { setStatus('lost'); setMessage('Bandera blanca.'); }}>
-                    <Flag {...ICON} size={16} /> Rendirse
+                  <Button variant="danger" className="flex-1" onClick={() => { setStatus('lost'); setMessage(t('Bandera blanca.')); }}>
+                    <Flag {...ICON} size={16} /> {t('Rendirse')}
                   </Button>
                 </div>
               </div>
@@ -181,24 +183,24 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
             {status === 'won' && (
               <div className="card p-6 text-center">
                 <Trophy {...ICON} size={48} className="mx-auto text-gold" />
-                <p className="display mt-2 text-4xl uppercase text-gold">Once completo</p>
-                <Button className="mt-4" onClick={() => setStatus('setup')}>Otra partida</Button>
+                <p className="display mt-2 text-4xl uppercase text-gold">{t('Once completo')}</p>
+                <Button className="mt-4" onClick={() => setStatus('setup')}>{t('Otra partida')}</Button>
               </div>
             )}
 
             {status === 'lost' && (
               <div className="card p-5">
-                <p className="display text-3xl uppercase">{placed} de 11</p>
-                <p className="mt-2 text-xs text-muted">Podías haber puesto:</p>
+                <p className="display text-3xl uppercase">{t('{n} de {total}', { n: placed, total: 11 })}</p>
+                <p className="mt-2 text-xs text-muted">{t('Podías haber puesto')}:</p>
                 <ul className="mt-2 space-y-1 text-sm">
                   {queue.map((n) => (
                     <li key={n} className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-muted"><NationFlag nation={n} size={22} />{n}</span>
+                      <span className="flex items-center gap-2 text-muted"><NationFlag nation={n} size={22} />{countryName(n)}</span>
                       <span className="font-bold">{example(n)}</span>
                     </li>
                   ))}
                 </ul>
-                <Button className="mt-4 w-full" onClick={() => setStatus('setup')}>Otra partida</Button>
+                <Button className="mt-4 w-full" onClick={() => setStatus('setup')}>{t('Otra partida')}</Button>
               </div>
             )}
           </div>

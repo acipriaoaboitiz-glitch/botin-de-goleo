@@ -1,33 +1,17 @@
-/* Piezas de los minijuegos: cabecera con monedas, buscador de jugadores y barra de fuerza. */
-import { motion, useAnimationFrame } from 'framer-motion';
-import { Coins, Flame } from 'lucide-react';
+/* Piezas de los minijuegos: cabecera, buscador de jugadores y barra de fuerza. */
+import { useAnimationFrame } from 'framer-motion';
 import { useRef, useState, type ReactNode } from 'react';
 import type { Route } from '../App';
 import { teamById } from '../data/teams';
-import { useGamePlayers, useRewards } from '../lib/arcade';
-import { normalize, spring } from '../lib/core';
+import { useGamePlayers } from '../lib/arcade';
+import { normalize } from '../lib/core';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { inputClass } from './Account';
 import { PlayerPortrait, TeamCrest } from './club';
-import { Button, EmptyState, ICON, PageHeader, SkeletonCard } from './ui';
+import { Button, EmptyState, PageHeader, SkeletonCard } from './ui';
+import { t } from '../i18n';
 
-export function Wallet() {
-  const { coins, streak } = useRewards();
-  return (
-    <span className="flex shrink-0 items-center gap-2">
-      <span className="flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1.5" title="Días seguidos jugando">
-        <Flame {...ICON} size={16} className={streak ? 'text-gold' : 'text-faint'} />
-        <b className="display text-xl">{streak}</b>
-      </span>
-      <span className="flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-3 py-1.5" title="Monedas">
-        <Coins {...ICON} size={16} className="text-gold" />
-        <motion.b key={coins} initial={{ scale: 1.4 }} animate={{ scale: 1 }} transition={spring} className="display text-xl text-gold">{coins}</motion.b>
-      </span>
-    </span>
-  );
-}
-
-/** Marco común: título, volver, monedas y espera de los jugadores. */
+/** Marco común: título, volver y espera de los jugadores. */
 export function GameShell({
   title, kicker, go, children,
 }: { title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
@@ -35,14 +19,10 @@ export function GameShell({
   return (
     <>
       <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} />
-      {/* Las monedas van debajo: así los títulos largos caben en el móvil */}
-      <div className="-mt-3 mb-3 flex justify-end">
-        <Wallet />
-      </div>
       {data.all.length ? (
         <div className="mx-auto max-w-xl">{children(data)}</div>
       ) : data.error ? (
-        <EmptyState art="red" title="Sin jugadores" text="No se pudo descargar la lista de jugadores. Revisa tu conexión." action={<Button onClick={data.reload}>Reintentar</Button>} />
+        <EmptyState art="red" title={t('Sin jugadores')} text={t('No se pudo descargar la lista de jugadores. Revisa tu conexión.')} action={<Button onClick={data.reload}>{t('Reintentar')}</Button>} />
       ) : (
         <SkeletonCard />
       )}
@@ -52,7 +32,7 @@ export function GameShell({
 
 /** Escribe y elige un futbolista. */
 export function PlayerSearch({
-  players, onPick, placeholder = 'Escribe un jugador…', disabled,
+  players, onPick, placeholder = t('Escribe un jugador…'), disabled,
 }: { players: FPlayer[]; onPick: (p: FPlayer) => void; placeholder?: string; disabled?: boolean }) {
   const [query, setQuery] = useState('');
   const art = useArt();
@@ -97,13 +77,13 @@ export function PlayerSearch({
           ))}
         </ul>
       )}
-      {q.length >= 2 && !found.length && <p className="mt-1.5 text-xs text-muted">No hay ningún jugador de La Liga con ese nombre.</p>}
+      {q.length >= 2 && !found.length && <p className="mt-1.5 text-xs text-muted">{t('No hay ningún jugador de La Liga con ese nombre.')}</p>}
     </form>
   );
 }
 
 /** Barra que sube y baja sola; al parar se queda con el valor de ese instante. */
-export function PowerMeter({ onStop, label = '¡Chutar!', disabled }: { onStop: (power: number) => void; label?: string; disabled?: boolean }) {
+export function PowerMeter({ onStop, label = t('¡Chutar!'), disabled }: { onStop: (power: number) => void; label?: string; disabled?: boolean }) {
   const bar = useRef<HTMLSpanElement>(null);
   const value = useRef(0);
   const elapsed = useRef(0);

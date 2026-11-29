@@ -5,16 +5,16 @@ import { PORRA_CLOSE_MS } from '../logic/game';
 import { rpc } from './server';
 import { useSession } from './session';
 import { useRemote } from './useRemote';
+import { formatDay, locale } from '../i18n';
 
-const formatDate = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+const formatDate = (iso: string) => formatDay(new Date(`${iso}T12:00:00`), true);
 
 /** Fecha y, si se conoce, hora del partido. */
 export const formatWhen = (f: Pick<Fixture, 'date' | 'kickoff'>) => {
   const day = formatDate(f.date);
   const text = day.charAt(0).toUpperCase() + day.slice(1);
   return f.kickoff
-    ? `${text} · ${new Date(f.kickoff).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`
+    ? `${text} · ${new Date(f.kickoff).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`
     : text;
 };
 

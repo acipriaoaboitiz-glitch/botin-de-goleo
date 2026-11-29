@@ -198,7 +198,7 @@ const FLAGS: Record<string, string> = {
   Albania: 'Albania', Angola: 'Angola', Australia: 'Australia', Bolivia: 'Bolivia', 'Cabo Verde': 'Cape Verde', Chequia: 'the Czech Republic',
   Finlandia: 'Finland', Gabón: 'Gabon', Grecia: 'Greece', Guadalupe: 'France', Guinea: 'Guinea', 'Guinea-Bisáu': 'Guinea-Bissau',
   Indonesia: 'Indonesia', Islandia: 'Iceland', Israel: 'Israel', Kenia: 'Kenya', Malasia: 'Malaysia', Mali: 'Mali', 'Macedonia del Norte': 'North Macedonia',
-  'RD Congo': 'the Democratic Republic of the Congo', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo',
+  'RD Congo': 'the Democratic Republic of the Congo', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo', 'País Vasco': 'the Basque Country',
 };
 
 /** Bandera del país (dominio público, desde Wikimedia Commons). */

@@ -9,6 +9,7 @@ import type { PointLine } from '../logic/stats';
 import { rpc } from './server';
 import { useSession } from './session';
 import { useRemote } from './useRemote';
+import { locale } from '../i18n';
 
 export interface FPlayer {
   /** Identificador de ESPN */
@@ -86,7 +87,7 @@ export interface PlayerGame {
   breakdown: PointLine[];
 }
 
-export const money = (euros: number) => `${(euros / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 })} M€`;
+export const money = (euros: number) => `${(euros / 1e6).toLocaleString(locale(), { maximumFractionDigits: 1 })} M€`;
 
 export function useFantasy(leagueId: string | undefined, round: number, live: boolean) {
   const { session } = useSession();

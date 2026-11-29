@@ -6,6 +6,7 @@ import type { Team } from '../data/teams';
 import { itemVariants, spring } from '../lib/core';
 import { TeamCrest } from './club';
 import { CountUp, ICON, LiveBadge, StatBar } from './ui';
+import { t } from '../i18n';
 
 const GOAL_MS = 10_000;
 
@@ -72,11 +73,11 @@ export function MatchCard({
       <div className="relative flex min-h-10 items-center justify-between gap-2 px-4 pt-2 text-[11px] font-bold text-muted">
         <span className="flex min-w-0 items-center gap-2">
           {minute !== undefined ? <LiveBadge minute={minute} /> : meta}
-          {scored && <span role="status" className="goal-tag display rounded-full bg-volt px-2.5 py-0.5 text-sm text-night">¡GOL!</span>}
+          {scored && <span role="status" className="goal-tag display rounded-full bg-volt px-2.5 py-0.5 text-sm text-night">{t('¡GOL!')}</span>}
         </span>
         {onDetail && (
-          <motion.button type="button" whileTap={{ scale: 0.9 }} transition={spring} onClick={onDetail} aria-label={`Detalle de ${home.name} contra ${away.name}`} className="relative z-10 -mr-2 flex min-h-9 items-center gap-0.5 rounded-full px-2 text-volt">
-            Detalle <ChevronRight {...ICON} size={14} />
+          <motion.button type="button" transition={spring} onClick={onDetail} aria-label={t('Detalle de {home} contra {away}', { home: home.name, away: away.name })} className="relative z-10 -my-1 -mr-2 flex min-h-11 items-center gap-0.5 rounded-full px-2 text-volt">
+            {t('Detalle')} <ChevronRight {...ICON} size={14} />
           </motion.button>
         )}
       </div>
@@ -102,7 +103,7 @@ export function MatchCard({
         label={splitLabel}
         parts={[
           { value: split[0], color: '#00F58C', name: home.name },
-          { value: split[1], color: '#64748B', name: 'Empate' },
+          { value: split[1], color: '#64748B', name: t('Empate') },
           { value: split[2], color: '#F5B73B', name: away.name },
         ]}
       />

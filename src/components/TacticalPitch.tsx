@@ -6,6 +6,7 @@ import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
 import { PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
 import { Ball, ICON, initials } from './ui';
+import { locale, t } from '../i18n';
 
 export interface PitchNode {
   name: string;
@@ -97,10 +98,9 @@ export function TacticalPitch({
           >
             <motion.button
               type="button"
-              whileTap={onSlot ? { scale: 0.92 } : undefined}
               onClick={() => onSlot?.(slot)}
               disabled={!onSlot}
-              aria-label={node ? `${node.name}, ${slot.role}` : `Hueco de ${slot.role}`}
+              aria-label={node ? `${node.name}, ${t(slot.role)}` : t('Hueco de {role}', { role: t(slot.role) })}
               className="flex w-full flex-col items-center disabled:!cursor-default"
             >
               {node?.player ? <Card node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} />}
@@ -165,12 +165,12 @@ function Chip({ node, slot, empty, highlight }: { node?: PitchNode; slot: Slot; 
         ) : empty ? (
           <Plus {...ICON} size={18} />
         ) : (
-          <span className="text-[10px] font-extrabold">{slot.role}</span>
+          <span className="text-[10px] font-extrabold">{t(slot.role)}</span>
         )}
         {node && <Marks node={node} />}
       </span>
       <span className="display mt-1 max-w-[118%] truncate rounded-full border border-white/10 bg-night/85 px-1.5 py-0.5 text-[12px] font-bold">
-        {node ? surname(node.name) : slot.role}
+        {node ? surname(node.name) : t(slot.role)}
       </span>
     </>
   );
@@ -204,18 +204,18 @@ function Marks({ node }: { node: PitchNode }) {
   return (
     <>
       {node.out && (
-        <span className="display absolute inset-x-0 top-5 z-10 rounded bg-crimson px-0.5 text-center text-[10px] text-white">Sancionado</span>
+        <span className="display absolute inset-x-0 top-5 z-10 rounded bg-crimson px-0.5 text-center text-[10px] text-white">{t('Sancionado')}</span>
       )}
       {node.score !== undefined && (
         <span
           className="display absolute -right-1.5 -top-1.5 z-10 rounded-md px-1 text-[13px] text-night shadow-lg"
           style={{ background: scoreColor(node.score, node.scoreKind ?? 'rating') }}
         >
-          {node.score.toLocaleString('es-ES')}
+          {node.score.toLocaleString(locale())}
         </span>
       )}
       {node.captain && (
-        <span aria-label="Capitán" className="display absolute -top-2.5 left-[calc(50%-10px)] z-10 grid size-5 place-items-center rounded-full border border-night bg-gold text-[12px] text-night shadow-[0_0_14px_rgb(245_183_59/0.8)]">C</span>
+        <span aria-label={t('Capitán')} className="display absolute -top-2.5 left-[calc(50%-10px)] z-10 grid size-5 place-items-center rounded-full border border-night bg-gold text-[12px] text-night shadow-[0_0_14px_rgb(245_183_59/0.8)]">C</span>
       )}
       {!!node.goals && (
         <span className="display absolute -left-1.5 bottom-3 z-10 flex items-center gap-0.5 text-[13px] text-white [text-shadow:0_1px_3px_#000]">

@@ -19,6 +19,7 @@ import { useJustScored } from './MatchCard';
 import { PointsBadge, Rivals } from './PredictionCard';
 import { TacticalPitch, type PitchNode } from './TacticalPitch';
 import { Avatar, Ball, Button, CountUp, LiveBadge, Segmented, Sheet, SkeletonPitch, SkeletonRows } from './ui';
+import { m, t } from '../i18n';
 
 type Tab = 'resumen' | 'onces' | 'datos' | 'porra';
 
@@ -57,20 +58,20 @@ function Match({ fixture }: { fixture: Fixture }) {
         </div>
         <div className="mt-2 flex items-center justify-center gap-2">
           {fixture.live && <LiveBadge minute={fixture.live.minute} />}
-          {scored && <span role="status" className="goal-tag display rounded-full bg-volt px-2.5 py-0.5 text-sm text-night">¡GOL!</span>}
+          {scored && <span role="status" className="goal-tag display rounded-full bg-volt px-2.5 py-0.5 text-sm text-night">{t('¡GOL!')}</span>}
         </div>
         <p className="mt-1 text-center text-xs text-muted">
           {formatWhen(fixture)}
-          {fixture.score ? ' · Final' : ''}
+          {fixture.score ? ` · ${t('Final')}` : ''}
           {stadium ? ` · ${stadium}` : ''}
         </p>
       </div>
 
       <Segmented<Tab>
-        label="Sección"
+        label={t('Sección')}
         value={tab}
         onChange={setTab}
-        options={[{ id: 'resumen', label: 'Resumen' }, { id: 'onces', label: 'Onces' }, { id: 'datos', label: 'Datos' }, { id: 'porra', label: 'Porra' }]}
+        options={[{ id: 'resumen', label: t('Resumen') }, { id: 'onces', label: t('Onces') }, { id: 'datos', label: t('Datos') }, { id: 'porra', label: t('Porra') }]}
       />
 
       {tab === 'resumen' && <Timeline fixture={fixture} />}
@@ -88,7 +89,7 @@ function Match({ fixture }: { fixture: Fixture }) {
                 <li key={s.label}>
                   <p className="flex justify-between text-sm">
                     <b className="display text-xl">{s.home}{s.suffix}</b>
-                    <span className="text-xs font-bold uppercase tracking-widest text-muted">{s.label}</span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-muted">{t(s.label)}</span>
                     <b className="display text-xl">{s.away}{s.suffix}</b>
                   </p>
                   <span className="mt-1 flex h-1.5 gap-1 overflow-hidden rounded-full">
@@ -100,10 +101,10 @@ function Match({ fixture }: { fixture: Fixture }) {
             })}
           </ul>
         ) : (
-          <Nothing text="Las estadísticas aparecen cuando empieza el partido." />
+          <Nothing text={t('Las estadísticas aparecen cuando empieza el partido.')} />
         ))}
       {tab === 'porra' && <Predictions fixture={fixture} />}
-      {summary.error && <p className="text-center text-xs text-gold">No se pudo consultar el directo.</p>}
+      {summary.error && <p className="text-center text-xs text-gold">{t('No se pudo consultar el directo.')}</p>}
     </div>
   );
 }
@@ -112,12 +113,12 @@ const Nothing = ({ text }: { text: string }) => <p className="rounded-2xl bg-whi
 
 function EventIcon({ kind }: { kind: EventKind }) {
   if (kind === 'amarilla' || kind === 'roja') {
-    return <span aria-label={`Tarjeta ${kind}`} className={`h-4 w-3 shrink-0 rounded-[2px] ${kind === 'roja' ? 'bg-crimson' : 'bg-gold'}`} />;
+    return <span aria-label={kind === 'roja' ? t('Tarjeta roja') : t('Tarjeta amarilla')} className={`h-4 w-3 shrink-0 rounded-[2px] ${kind === 'roja' ? 'bg-crimson' : 'bg-gold'}`} />;
   }
   return <Ball />;
 }
 
-const NOTE: Partial<Record<EventKind, string>> = { penalti: 'penalti', propia: 'en propia' };
+const NOTE: Partial<Record<EventKind, string>> = { penalti: m('penalti'), propia: m('en propia') };
 
 /** Goles y tarjetas. Con minuto desde el directo; si no lo hay, los de Wikipedia. */
 function Timeline({ fixture }: { fixture: Fixture }) {
@@ -148,7 +149,7 @@ function Timeline({ fixture }: { fixture: Fixture }) {
       });
 
   if (!rows.length) {
-    return <Nothing text={fixture.score || fixture.live ? 'Sin goles ni tarjetas registrados.' : 'El partido no ha empezado.'} />;
+    return <Nothing text={fixture.score || fixture.live ? t('Sin goles ni tarjetas registrados.') : t('El partido no ha empezado.')} />;
   }
 
   return (
@@ -167,7 +168,7 @@ function Timeline({ fixture }: { fixture: Fixture }) {
             <PlayerPortrait player={r.player ?? { id: '', name: r.name, team: r.side }} size={34} />
             <span className="min-w-0">
               <span className="display block truncate text-base">{r.name}</span>
-              {NOTE[r.kind] && <span className="block text-[11px] text-muted">{NOTE[r.kind]}</span>}
+              {NOTE[r.kind] && <span className="block text-[11px] text-muted">{t(NOTE[r.kind]!)}</span>}
             </span>
             <EventIcon kind={r.kind} />
           </motion.li>
@@ -193,7 +194,7 @@ function Lineups({ fixture, lineups, raw }: { fixture: Fixture; lineups: Lineup[
   const lineup = lineups.find((l) => l.team === team);
 
   if (!lineups.some((l) => l.players.some((p) => p.starter))) {
-    return <Nothing text="Las alineaciones se confirman aproximadamente una hora antes del partido." />;
+    return <Nothing text={t('Las alineaciones se confirman aproximadamente una hora antes del partido.')} />;
   }
 
   const squad = players.filter((p) => p.team === team);
@@ -217,14 +218,14 @@ function Lineups({ fixture, lineups, raw }: { fixture: Fixture; lineups: Lineup[
   return (
     <div className="space-y-3">
       <Segmented
-        label="Equipo"
+        label={t('Equipo')}
         value={team}
         onChange={setTeam}
         options={[fixture.home, fixture.away].map((id) => ({ id, label: `${teamById(id).name} ${lineups.find((l) => l.team === id)?.formation ?? ''}` }))}
       />
       <TacticalPitch key={team} slots={placed.map((p, i) => ({ id: `${team}-${i}`, role: p.player.role, x: p.x, y: p.y }))} nodes={nodes} />
-      {points.size > 0 && <p className="text-center text-[11px] text-muted">El número de color son puntos fantasy{fixture.live ? ', en directo' : ''} (no hay notas oficiales gratuitas).</p>}
-      <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-muted">Banquillo</h3>
+      {points.size > 0 && <p className="text-center text-[11px] text-muted">{fixture.live ? t('El número de color son puntos fantasy, en directo (no hay notas oficiales gratuitas).') : t('El número de color son puntos fantasy (no hay notas oficiales gratuitas).')}</p>}
+      <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')}</h3>
       <ul className="grid grid-cols-2 gap-1.5">
         {bench.map((p) => {
           const own = match(p);
@@ -233,7 +234,7 @@ function Lineups({ fixture, lineups, raw }: { fixture: Fixture; lineups: Lineup[
               <PlayerPortrait player={{ id: own?.id ?? '', name: p.name, team, no: p.number }} size={36} />
               <span className="min-w-0">
                 <span className="display block truncate text-[15px]">{own?.name ?? p.name}</span>
-                <span className="block text-[10px] text-muted">{p.subbedIn ? 'Ha entrado' : `Dorsal ${p.number ?? '–'}`}</span>
+                <span className="block text-[10px] text-muted">{p.subbedIn ? t('Ha entrado') : `${t('Dorsal')} ${p.number ?? '–'}`}</span>
               </span>
             </li>
           );
@@ -250,11 +251,11 @@ function Predictions({ fixture }: { fixture: Fixture }) {
   const locked = closed(fixture, now);
   const toPorra = (
     <Button variant="ghost" className="w-full" onClick={() => { window.location.hash = '/porra'; }}>
-      {session ? 'Ir a la porra' : 'Entrar en la porra'}
+      {session ? t('Ir a la porra') : t('Entrar en la porra')}
     </Button>
   );
 
-  if (!session) return <div className="space-y-3"><Nothing text="Elige tu nombre en La porra para pronosticar." />{toPorra}</div>;
+  if (!session) return <div className="space-y-3"><Nothing text={t('Elige tu nombre en La porra para pronosticar.')} />{toPorra}</div>;
   if (loading) return <SkeletonRows rows={2} />;
 
   const mine = myPick(data, session.id, fixture);
@@ -262,11 +263,11 @@ function Predictions({ fixture }: { fixture: Fixture }) {
 
   return (
     <div className="space-y-3">
-      {error && <Nothing text={error} />}
+      {error && <Nothing text={t(error)} />}
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.04] p-3">
         <Avatar name={session.name} size={32} />
-        <span className="flex-1 truncate font-bold">Tú</span>
-        {mine ? <span className="display text-3xl">{mine.home}-{mine.away}</span> : <span className="text-xs text-faint">Sin pronóstico</span>}
+        <span className="flex-1 truncate font-bold">{t('Tú')}</span>
+        {mine ? <span className="display text-3xl">{mine.home}-{mine.away}</span> : <span className="text-xs text-faint">{t('Sin pronóstico')}</span>}
         <PointsBadge pick={mine} fixture={fixture} />
       </div>
       {members.length > 0 && <Rivals fixture={fixture} data={data} members={members} locked={locked} />}

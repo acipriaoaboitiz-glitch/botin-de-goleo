@@ -9,6 +9,7 @@ import { ErrorNote, inputClass, InviteCard, useAction } from '../Account';
 import { FutCard } from '../FutCard';
 import { Avatar, Button, CountUp, ICON, Item, Segmented, Stagger } from '../ui';
 import { Confirm, PlayerRow, PlayerSheet, StatusBadge } from './PlayerSheet';
+import { locale, m, rich, t } from '../../i18n';
 
 interface Props {
   data: FantasyState;
@@ -23,10 +24,10 @@ export function Market(props: Props) {
   return (
     <div className="mt-4 space-y-3">
       <Segmented
-        label="Mercado"
+        label={t('Mercado')}
         value={view}
         onChange={setView}
-        options={[{ id: 'libres', label: 'Libres de hoy' }, { id: 'clausulas', label: 'Clausulazos' }]}
+        options={[{ id: 'libres', label: t('Libres de hoy') }, { id: 'clausulas', label: t('Clausulazos') }]}
       />
       {view === 'libres' ? <Daily {...props} /> : <Rivals {...props} />}
     </div>
@@ -43,36 +44,36 @@ function Daily({ data, leagueId, token, me }: Props) {
   return (
     <>
       <div className="card flex items-center justify-between gap-3 p-4">
-        <span className="flex items-center gap-2 text-sm text-muted"><Clock {...ICON} size={18} /> El mercado cierra en</span>
+        <span className="flex items-center gap-2 text-sm text-muted"><Clock {...ICON} size={18} /> {t('El mercado cierra en')}</span>
         <span className="display text-3xl text-volt">{countdown(left)}</span>
       </div>
       <p className="flex items-center gap-1.5 text-xs text-muted">
-        <Lock {...ICON} size={14} /> Pujas secretas: al cerrar, cada jugador va para la más alta.
+        <Lock {...ICON} size={14} /> {t('Pujas secretas: al cerrar, cada jugador va para la más alta.')}
       </p>
       {bids > data.balance && (
         <p className="rounded-2xl border border-crimson bg-crimson/15 p-3 text-xs font-bold text-crimson">
-          Tus pujas suman {money(bids)} y tienes {money(data.balance)}: si ganas varias puedes quedarte en negativo.
+          {t('Tus pujas suman {bids} y tienes {balance}: si ganas varias puedes quedarte en negativo.', { bids: money(bids), balance: money(data.balance) })}
         </p>
       )}
-      {!data.market.length && <p className="card p-5 text-center text-sm text-muted">Hoy ya no queda nadie en el mercado.</p>}
+      {!data.market.length && <p className="card p-5 text-center text-sm text-muted">{t('Hoy ya no queda nadie en el mercado.')}</p>}
       <Stagger className="grid gap-3 md:grid-cols-2">
         {data.market.map((p) => (
           <Item key={p.id} className="card p-3">
             <div className="flex gap-3">
-              <button type="button" onClick={() => setOpen(p)} aria-label={`Ficha de ${p.name}`} className="shrink-0">
-                <FutCard player={art(p)} width={108} value={average(p).toLocaleString('es-ES')} label="media" nation={p.nation} highlight={p.value >= 15e6} />
+              <button type="button" onClick={() => setOpen(p)} aria-label={t('Ficha de {name}', { name: p.name })} className="shrink-0">
+                <FutCard player={art(p)} width={108} value={average(p).toLocaleString(locale())} label={t('media')} nation={p.nation} highlight={p.value >= 15e6} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>
                   <p className="display truncate text-xl">{p.name}</p>
                   <p className="text-[11px] text-muted">
-                    <b className="text-ink">{p.position}</b> · {p.sellerName ? `de ${p.sellerName}` : 'Libre'}
+                    <b className="text-ink">{t(p.position)}</b> · {p.sellerName ? t('de {name}', { name: p.sellerName }) : t('Libre')}
                   </p>
                   {(p.suspended || !p.active) && <StatusBadge player={p} />}
                 </div>
                 <p className="display text-3xl text-volt">{money(p.price)}</p>
                 <dl className="grid grid-cols-3 gap-1 text-center">
-                  {[['Puntos', p.points], ['Goles', p.goals], ['Asist.', p.assists]].map(([label, value]) => (
+                  {[[t('Puntos'), p.points], [t('Goles'), p.goals], [t('Asist.'), p.assists]].map(([label, value]) => (
                     <div key={label} className="rounded-xl bg-white/[0.05] py-1">
                       <dt className="text-[8px] font-extrabold uppercase tracking-widest text-muted">{label}</dt>
                       <dd className="display text-lg">{value}</dd>
@@ -100,20 +101,20 @@ function Bid({ player, mine, balance, leagueId, token }: { player: MarketPlayer;
       invalidate();
     });
 
-  if (mine) return <p className="mt-2 text-center text-xs font-bold text-gold">Lo tienes en venta</p>;
+  if (mine) return <p className="mt-2 text-center text-xs font-bold text-gold">{t('Lo tienes en venta')}</p>;
 
   return (
     <div className="mt-2 border-t border-white/[0.06] pt-2">
       <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void send(amount); }}>
-        <input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" aria-label={`Puja por ${player.name} en millones`} className={`${inputClass} display text-lg`} />
+        <input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" aria-label={t('Puja por {name} en millones', { name: player.name })} className={`${inputClass} display text-lg`} />
         <span className="text-xs text-muted">M€</span>
         <Button type="submit" disabled={busy || !(amount >= player.price) || amount > balance || amount === player.myBid}>
-          {player.myBid ? 'Cambiar' : 'Pujar'}
+          {player.myBid ? t('Cambiar') : t('Pujar')}
         </Button>
-        {player.myBid !== null && <Button variant="ghost" disabled={busy} onClick={() => void send(0)}>Retirar</Button>}
+        {player.myBid !== null && <Button variant="ghost" disabled={busy} onClick={() => void send(0)}>{t('Retirar')}</Button>}
       </form>
-      {player.myBid !== null && <p className="mt-1 text-xs font-bold text-volt">Tu puja: {money(player.myBid)}</p>}
-      {amount > balance && <p className="mt-1 text-xs text-crimson">Es más de lo que tienes.</p>}
+      {player.myBid !== null && <p className="mt-1 text-xs font-bold text-volt">{t('Tu puja')}: {money(player.myBid)}</p>}
+      {amount > balance && <p className="mt-1 text-xs text-crimson">{t('Es más de lo que tienes.')}</p>}
       <ErrorNote>{error}</ErrorNote>
     </div>
   );
@@ -125,18 +126,18 @@ function Rivals({ data, leagueId, token }: Props) {
   const [open, setOpen] = useState<string>();
   const rival = data.rivals.find((r) => r.id === chosen) ?? data.rivals[0];
 
-  if (!rival) return <p className="card p-5 text-center text-sm text-muted">Aún no hay rivales en esta liga. Comparte el código (está en Clasificación) para que se unan.</p>;
+  if (!rival) return <p className="card p-5 text-center text-sm text-muted">{t('Aún no hay rivales en esta liga. Comparte el código (está en Clasificación) para que se unan.')}</p>;
 
   return (
     <div className="space-y-3">
-      <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label="Rival">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label={t('Rival')}>
         {data.rivals.map((r) => (
           <button key={r.id} type="button" aria-pressed={r.id === rival.id} onClick={() => setChosen(r.id)} className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm font-bold ${r.id === rival.id ? 'border-volt bg-volt/15' : 'border-white/[0.1] text-muted'}`}>
             <Avatar name={r.name} size={28} /> {r.name}
           </button>
         ))}
       </div>
-      <p className="text-xs text-muted">Paga su cláusula y el jugador es tuyo al instante. Tu saldo: <b className="text-ink">{money(data.balance)}</b></p>
+      <p className="text-xs text-muted">{t('Paga su cláusula y el jugador es tuyo al instante.')} {t('Tu saldo')}: <b className="text-ink">{money(data.balance)}</b></p>
       <ErrorNote>{error}</ErrorNote>
       <ul className="space-y-2">
         {rival.players.map((p) => (
@@ -149,7 +150,7 @@ function Rivals({ data, leagueId, token }: Props) {
                 variant={p.clause <= data.balance ? 'volt' : 'ghost'}
                 className="!px-3"
                 disabled={busy || p.clause > data.balance}
-                confirm="¿Pagar?"
+                confirm={t('¿Pagar?')}
                 onConfirm={() => void run(async () => {
                   await rpc('botin_pay_clause', { p_token: token, p_league: leagueId, p_player: p.id });
                   invalidate();
@@ -166,7 +167,11 @@ function Rivals({ data, leagueId, token }: Props) {
   );
 }
 
-const NEWS = { puja: 'ha ganado la puja por', clausula: 'ha pagado la cláusula de', 'venta-mercado': 'ha vendido al mercado a' } as const;
+const NEWS = {
+  puja: m('{who} ha ganado la puja por {player} por {amount}'),
+  clausula: m('{who} ha pagado la cláusula de {player} por {amount}'),
+  'venta-mercado': m('{who} ha vendido al mercado a {player} por {amount}'),
+} as const;
 
 export function Standings({ data, league, round, me }: { data: FantasyState; league: League; round: number; me: string }) {
   return (
@@ -178,8 +183,8 @@ export function Standings({ data, league, round, me }: { data: FantasyState; lea
             <span className={`display w-6 text-center text-2xl ${i === 0 && s.total > 0 ? 'text-gold' : 'text-faint'}`}>{i + 1}</span>
             <Avatar name={s.name} color={i === 0 && s.total > 0 ? '#F5B73B' : '#00F58C'} />
             <div className="min-w-0 flex-1">
-              <p className="display truncate text-xl">{s.name}{s.id === me && <span className="text-sm text-muted"> · tú</span>}</p>
-              <p className="text-[11px] text-muted">J{round}: <b className="text-ink">{s.round_points}</b> · plantilla <b className="text-gold">{money(s.squad_value ?? 0)}</b>{s.in_red && <b className="text-crimson"> · en números rojos</b>}</p>
+              <p className="display truncate text-xl">{s.name}{s.id === me && <span className="text-sm text-muted"> · {t('tú')}</span>}</p>
+              <p className="text-[11px] text-muted">J{round}: <b className="text-ink">{s.round_points}</b> · {t('plantilla')} <b className="text-gold">{money(s.squad_value ?? 0)}</b>{s.in_red && <b className="text-crimson"> · {t('en números rojos')}</b>}</p>
             </div>
             <p className="display text-3xl"><CountUp value={s.total} /></p>
           </Item>
@@ -187,11 +192,15 @@ export function Standings({ data, league, round, me }: { data: FantasyState; lea
       </Stagger>
       {data.news.length > 0 && (
         <section>
-          <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">Últimos movimientos</h3>
+          <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Últimos movimientos')}</h3>
           <ul className="space-y-1.5">
             {data.news.map((n) => (
               <li key={`${n.at}-${n.player}-${n.who}`} className="rounded-2xl bg-white/[0.04] p-2.5 text-xs text-muted">
-                <b className="text-ink">{n.who}</b> {NEWS[n.reason]} <b className="text-ink">{n.player}</b> por <b className="text-gold">{money(n.amount)}</b>
+                {rich(NEWS[n.reason], {
+                  who: <b className="text-ink">{n.who}</b>,
+                  player: <b className="text-ink">{n.player}</b>,
+                  amount: <b className="text-gold">{money(n.amount)}</b>,
+                })}
               </li>
             ))}
           </ul>

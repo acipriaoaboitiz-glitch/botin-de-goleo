@@ -1,0 +1,112 @@
+/* Respuesta física y celebraciones: vibración, confeti, avisos y luces. */
+import { useEffect, useSyncExternalStore } from 'react';
+import { play, unlockAudio, type Sound } from './audio';
+import { getSettings } from './settings';
+
+export const canVibrate = () => typeof navigator !== 'undefined' && 'vibrate' in navigator;
+
+export function vibrate(pattern: number | number[]) {
+  if (canVibrate() && getSettings().haptics) navigator.vibrate(pattern);
+}
+
+const quiet = () => getSettings().saver || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Lluvia de confeti con la API de animaciones; se limpia sola. */
+export function confetti(colors = ['#00f58c', '#f5b73b', '#f8fafc', '#38bdf8']) {
+  if (quiet()) return;
+  const layer = document.createElement('div');
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden';
+  document.body.append(layer);
+  for (let i = 0; i < 70; i++) {
+    const piece = document.createElement('span');
+    const size = 6 + Math.random() * 6;
+    piece.style.cssText = `position:absolute;left:50%;top:38%;width:${size}px;height:${size * 0.5}px;border-radius:1px;background:${colors[i % colors.length]}`;
+    layer.append(piece);
+    const x = (Math.random() - 0.5) * window.innerWidth;
+    const y = window.innerHeight * (0.3 + Math.random() * 0.5);
+    piece.animate(
+      [
+        { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+        { transform: `translate(${x * 0.6}px,${-120 - Math.random() * 160}px) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: 0.3 },
+        { transform: `translate(${x}px,${y}px) rotate(${Math.random() * 900}deg)`, opacity: 0 },
+      ],
+      { duration: 1300 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' },
+    );
+  }
+  setTimeout(() => layer.remove(), 2200);
+}
+
+/** Sonido, vibración y, si toca, confeti. */
+export function celebrate(sound: Sound = 'correct', big = false) {
+  play(sound);
+  vibrate(big ? [30, 50, 30, 50, 60] : [25, 40, 25]);
+  if (big) confetti();
+}
+
+/** Cada botón suena y vibra al tocarlo, sin tener que cablearlos uno a uno. */
+export function useTapFeedback() {
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      unlockAudio();
+      const button = (e.target as HTMLElement).closest?.('button, [role="switch"]');
+      if (!button || (button as HTMLButtonElement).disabled) return;
+      vibrate(8);
+      // El primer toque aún está despertando el audio
+      requestAnimationFrame(() => play('tap'));
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, []);
+}
+
+/* ---------------------------------------------------------------- Avisos dentro de la app */
+
+export interface Toast {
+  id: number;
+  title: string;
+  text: string;
+  tone: 'volt' | 'gold';
+}
+
+let toasts: Toast[] = [];
+let next = 1;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
+export function toast(title: string, text: string, tone: Toast['tone'] = 'volt') {
+  const id = next++;
+  toasts = [...toasts.slice(-2), { id, title, text, tone }];
+  emit();
+  setTimeout(() => dismiss(id), 6000);
+}
+
+export function dismiss(id: number) {
+  toasts = toasts.filter((t) => t.id !== id);
+  emit();
+}
+
+export const useToasts = () =>
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+      };
+    },
+    () => toasts,
+  );
+
+/* ---------------------------------------------------------------- Luces del estadio */
+
+/** Tiñe los focos del fondo con el color del club o la liga que se está viendo. */
+export function useStadiumTint(color: string | undefined) {
+  useEffect(() => {
+    if (!color) return;
+    const root = document.documentElement.style;
+    root.setProperty('--tint', color);
+    return () => {
+      root.removeProperty('--tint');
+    };
+  }, [color]);
+}

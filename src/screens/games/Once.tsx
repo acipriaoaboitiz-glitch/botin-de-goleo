@@ -10,12 +10,15 @@ import { useLiveFootballData, useMatchSummary } from '../../data/live/useLiveFoo
 import { teamById } from '../../data/teams';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { useArt, type FPlayer } from '../../lib/fantasy';
+import { play } from '../../lib/audio';
+import { celebrate } from '../../lib/fx';
+import { formatDay, rich, t } from '../../i18n';
 
 const LIVES = 5;
 
 export function Once({ go }: ScreenProps) {
   return (
-    <GameShell title="El once" kicker="Titulares" go={go}>
+    <GameShell title={t('El once')} kicker={t('Titulares')} go={go}>
       {(data) => <Pick data={data} />}
     </GameShell>
   );
@@ -46,7 +49,7 @@ function Pick({ data }: { data: ReturnType<typeof useGamePlayers> }) {
 
   if (!challenge) {
     return live.error
-      ? <EmptyState art="red" title="Sin partidos" text="No se pudieron descargar los partidos. Revisa tu conexión." />
+      ? <EmptyState art="red" title={t('Sin partidos')} text={t('No se pudieron descargar los partidos. Revisa tu conexión.')} />
       : <SkeletonPitch />;
   }
   return <Play key={`${challenge.match.id}-${challenge.team}`} data={data} challenge={challenge} next={() => setChallenge(choose(played, challenge.match.id) ?? challenge)} />;
@@ -68,7 +71,7 @@ function Play({ data, challenge, next }: { data: ReturnType<typeof useGamePlayer
 
   if (summary.loading) return <SkeletonPitch />;
   if (placed.length < 11) {
-    return <EmptyState art="campo" title="Sin alineación" text="Este partido no tiene la alineación completa." action={<Button onClick={next}>Otro partido</Button>} />;
+    return <EmptyState art="campo" title={t('Sin alineación')} text={t('Este partido no tiene la alineación completa.')} action={<Button onClick={next}>{t('Otro partido')}</Button>} />;
   }
 
   const byId = new Map(data.all.map((p) => [p.id, p]));
@@ -89,9 +92,11 @@ function Play({ data, challenge, next }: { data: ReturnType<typeof useGamePlayer
       setMessage('');
       offerBest(next.length);
       award(10);
+      celebrate(next.length === 11 ? 'goal' : 'correct', next.length === 11);
     } else {
+      play('wrong');
       setLives(lives - 1);
-      setMessage(`${p.name} no fue titular en ese partido.`);
+      setMessage(t('{name} no fue titular en ese partido.', { name: p.name }));
     }
   };
 
@@ -103,7 +108,7 @@ function Play({ data, challenge, next }: { data: ReturnType<typeof useGamePlayer
       ? { name: starter.name, player: { ...art({ ...starter, team }), no: player.number } }
       : { name: '?', badge: player.number ? String(player.number) : '?' };
   });
-  const when = new Date(match.kickoff).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+  const when = formatDay(new Date(match.kickoff));
 
   return (
     <div className="space-y-3">
@@ -113,27 +118,27 @@ function Play({ data, challenge, next }: { data: ReturnType<typeof useGamePlayer
         <TeamCrest team={match.away} size={36} />
         <span className="text-xs text-muted">{when}</span>
       </div>
-      <p className="text-center text-sm">El once inicial del <b>{teamById(team).name}</b> {lineup!.formation && <span className="text-muted">({lineup!.formation})</span>}</p>
+      <p className="text-center text-sm">{rich('El once inicial del {team}', { team: <b>{teamById(team).name}</b> })} {lineup!.formation && <span className="text-muted">({lineup!.formation})</span>}</p>
       <div className="flex items-center justify-between text-sm font-bold">
-        <span className="text-volt">{found.length} de 11</span>
-        <span className={lives <= 2 ? 'text-crimson' : 'text-muted'}>Fallos permitidos: {lives}</span>
+        <span className="text-volt">{t('{n} de {total}', { n: found.length, total: 11 })}</span>
+        <span className={lives <= 2 ? 'text-crimson' : 'text-muted'}>{t('Fallos permitidos')}: {lives}</span>
       </div>
       {/* El buscador va arriba: en el móvil se escribe sin bajar */}
-      {!over && <PlayerSearch players={searchable} onPick={guess} placeholder="Escribe un titular" />}
+      {!over && <PlayerSearch players={searchable} onPick={guess} placeholder={t('Escribe un titular')} />}
       {message && <p role="status" className="text-sm font-bold text-crimson">{message}</p>}
       <TacticalPitch slots={placed.map((p, i) => ({ id: `s${i}`, role: p.player.role, x: p.x, y: p.y }))} nodes={nodes} />
       {over ? (
         <>
-          <p className="display text-center text-3xl uppercase">{done ? '¡Once completo!' : `Has sacado ${found.length} de 11`}</p>
-          <Button className="w-full" onClick={next}>Otro partido</Button>
+          <p className="display text-center text-3xl uppercase">{done ? t('¡Once completo!') : t('Has sacado {n} de {total}', { n: found.length, total: 11 })}</p>
+          <Button className="w-full" onClick={next}>{t('Otro partido')}</Button>
         </>
       ) : (
         <>
           <div className="flex gap-2">
-            <Button variant="ghost" className="flex-1" onClick={() => setGaveUp(true)}>Rendirme</Button>
-            <Button variant="ghost" className="flex-1" onClick={next}>Otro partido</Button>
+            <Button variant="ghost" className="flex-1" onClick={() => setGaveUp(true)}>{t('Rendirme')}</Button>
+            <Button variant="ghost" className="flex-1" onClick={next}>{t('Otro partido')}</Button>
           </div>
-          <p className="text-center text-[11px] text-faint">El número de cada hueco es el dorsal.</p>
+          <p className="text-center text-[11px] text-faint">{t('El número de cada hueco es el dorsal.')}</p>
         </>
       )}
     </div>

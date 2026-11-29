@@ -1,13 +1,19 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Gamepad2, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { Alerts, Toasts } from './components/Alerts';
 import { GlassDock } from './components/GlassDock';
+import { SettingsSheet } from './components/SettingsSheet';
+import { TopBar } from './components/TopBar';
 import { SkeletonCard } from './components/ui';
 import { spring } from './lib/core';
+import { useTapFeedback } from './lib/fx';
+import { useSettings } from './lib/settings';
 import { Fantasy } from './screens/Fantasy';
 import { Games } from './screens/Games';
 import { Liga } from './screens/Liga';
 import { Porra } from './screens/Porra';
+import { m } from './i18n';
 
 export type Route =
   | 'liga' | 'porra' | 'fantasy' | 'juegos'
@@ -38,10 +44,10 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
 };
 
 export const TABS: { id: Route; label: string; icon: LucideIcon }[] = [
-  { id: 'liga', label: 'Partidos', icon: Radio },
-  { id: 'porra', label: 'La Porra', icon: Trophy },
-  { id: 'fantasy', label: 'Fantasy', icon: Shirt },
-  { id: 'juegos', label: 'Minijuegos', icon: Gamepad2 },
+  { id: 'liga', label: m('Directo'), icon: Radio },
+  { id: 'porra', label: m('La Porra'), icon: Trophy },
+  { id: 'fantasy', label: m('Fantasy'), icon: Shirt },
+  { id: 'juegos', label: m('Minijuegos'), icon: Gamepad2 },
 ];
 
 const fromHash = (): Route => {
@@ -51,16 +57,25 @@ const fromHash = (): Route => {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(fromHash);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings] = useSettings();
+  const scroller = useRef<HTMLElement>(null);
+  useTapFeedback();
 
   // La URL manda: así funciona el botón "atrás" del móvil.
   useEffect(() => {
     const onHash = () => {
       setRoute(fromHash());
-      window.scrollTo(0, 0);
+      scroller.current?.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = settings.lang;
+    document.documentElement.toggleAttribute('data-saver', settings.saver);
+  }, [settings.lang, settings.saver]);
 
   const go = (r: Route) => {
     window.location.hash = `/${r}`;
@@ -68,23 +83,35 @@ export default function App() {
   const Screen = SCREENS[route];
 
   return (
-    <MotionConfig reducedMotion="user">
-      <main className="mx-auto w-full max-w-5xl px-4 pb-32 pt-[calc(env(safe-area-inset-top)+1.25rem)]">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={route}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
-            transition={spring}
-          >
-            <Suspense fallback={<SkeletonCard />}>
-              <Screen go={go} />
-            </Suspense>
-          </motion.div>
-        </AnimatePresence>
-      </main>
-      <GlassDock active={route.split('/')[0] as Route} onSelect={go} />
+    <MotionConfig reducedMotion={settings.saver ? 'always' : 'user'}>
+      {/* Armazón de app nativa: solo se desplaza el contenido */}
+      <div className="flex h-dvh w-full flex-col overflow-hidden">
+        {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos */}
+        <div key={settings.lang} className="contents">
+          <TopBar onHome={() => go('liga')} onCoins={() => go('juegos')} onSettings={() => setSettingsOpen(true)} />
+          <motion.main layoutScroll ref={scroller} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+            <div className="mx-auto w-full max-w-5xl px-4 pb-32 pt-4">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={route}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
+                  transition={spring}
+                >
+                  <Suspense fallback={<SkeletonCard />}>
+                    <Screen go={go} />
+                  </Suspense>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </motion.main>
+          <GlassDock active={route.split('/')[0] as Route} onSelect={go} />
+          <Alerts />
+        </div>
+      </div>
+      <Toasts />
+      <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </MotionConfig>
   );
 }

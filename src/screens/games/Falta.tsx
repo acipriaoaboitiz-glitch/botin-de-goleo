@@ -6,9 +6,12 @@ import { GameShell, PowerMeter } from '../../components/arcade';
 import { PlayerPortrait } from '../../components/club';
 import { Button } from '../../components/ui';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { play } from '../../lib/audio';
+import { celebrate } from '../../lib/fx';
 import { teamById } from '../../data/teams';
 import { useArt, type FPlayer } from '../../lib/fantasy';
 import { flight, freeKick, GOAL, KICK_POINTS, WALL, type KickResult, type Shot } from '../../logic/arcade';
+import { m, t } from '../../i18n';
 
 const SHOTS = 5;
 /** Altura del balón antes de chutar, en el dibujo */
@@ -16,7 +19,7 @@ const SPOT = 25;
 
 export function Falta({ go }: ScreenProps) {
   return (
-    <GameShell title="Falta directa" kicker="Cinco disparos" go={go}>
+    <GameShell title={t('Falta directa')} kicker={t('Cinco disparos')} go={go}>
       {(data) => <Play data={data} />}
     </GameShell>
   );
@@ -31,7 +34,7 @@ const cast = (faces: FPlayer[]) => {
 const wallSide = () => (Math.random() < 0.5 ? -12 : 12);
 
 const TEXT: Record<KickResult, string> = {
-  diana: '¡Por la escuadra!', gol: '¡Golazo!', parada: 'La saca el portero', barrera: 'En la barrera', fuera: 'Fuera',
+  diana: m('¡Por la escuadra!'), gol: m('¡Golazo!'), parada: m('La saca el portero'), barrera: m('En la barrera'), fuera: m('Fuera'),
 };
 
 /** El balón en el dibujo: avanza hacia la portería y sube. */
@@ -56,7 +59,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const art = useArt();
   const { taker, keeper } = players;
 
-  if (!taker || !keeper) return <p className="card p-5 text-center text-sm text-muted">Todavía no hay suficientes jugadores con foto.</p>;
+  if (!taker || !keeper) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores con foto.')}</p>;
 
   const points = taken.reduce((a, r) => a + KICK_POINTS[r], 0);
   const over = taken.length === SHOTS && !result && !flying;
@@ -72,9 +75,9 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     animate(0, end, {
       duration: 0.95 * end,
       ease: 'easeOut',
-      onUpdate: (t) => {
-        setBall({ ...onScreen(shot, t), r: 4 - 1.8 * t });
-        setKeeperX(home + (outcome.keeperX - home) * Math.min(1, t * 1.15));
+      onUpdate: (at) => {
+        setBall({ ...onScreen(shot, at), r: 4 - 1.8 * at });
+        setKeeperX(home + (outcome.keeperX - home) * Math.min(1, at * 1.15));
       },
       onComplete: () => {
         const next = [...taken, outcome.result];
@@ -82,7 +85,10 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         setResult(outcome.result);
         setFlying(false);
         const won = KICK_POINTS[outcome.result];
-        if (won) award(won / 10);
+        if (won) {
+          award(won / 10);
+          celebrate('goal', outcome.result === 'diana');
+        } else play('wrong');
         if (next.length === SHOTS) offerBest(next.reduce((a, r) => a + KICK_POINTS[r], 0));
       },
     });
@@ -108,8 +114,9 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
 
   // Primer tramo de la trayectoria, como pista de la comba
   const guide = Array.from({ length: 8 }, (_, i) => {
-    const t = (i / 7) * WALL.at;
-    return `${flight({ aim, curve, power: 75 }, t).x},${SPOT * (1 - t) - flight({ aim, curve, power: 75 }, t).y}`;
+    const at = (i / 7) * WALL.at;
+    const p = flight({ aim, curve, power: 75 }, at);
+    return `${p.x},${SPOT * (1 - at) - p.y}`;
   }).join(' ');
   const color = teamById(keeper.team).colors[0];
 
@@ -120,14 +127,14 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           <PlayerPortrait player={art(taker)} size={48} />
           <span className="min-w-0">
             <span className="display block truncate text-lg">{taker.name}</span>
-            <span className="block text-[10px] font-bold text-muted">Disparo {Math.min(taken.length + (result ? 0 : 1), SHOTS)} de {SHOTS}</span>
+            <span className="block text-[10px] font-bold text-muted">{t('Disparo {n} de {total}', { n: Math.min(taken.length + (result ? 0 : 1), SHOTS), total: SHOTS })}</span>
           </span>
         </span>
-        <span className="display text-4xl text-gold">{points}<span className="text-sm text-muted"> pts</span></span>
+        <span className="display text-4xl text-gold">{points}<span className="text-sm text-muted"> {t('pts')}</span></span>
       </div>
 
       <div className="card">
-        <svg ref={svg} viewBox="-60 -50 120 84" className="block w-full touch-none select-none" onPointerDown={point} role="img" aria-label="Portería, barrera y balón">
+        <svg ref={svg} viewBox="-60 -50 120 84" className="block w-full touch-none select-none" onPointerDown={point} role="img" aria-label={t('Portería, barrera y balón')}>
           <rect x="-60" y="-50" width="120" height="50" fill="#0b1524" />
           <rect x="-60" y="0" width="120" height="34" fill="#0d2417" />
           <path d="M-60 12h120" stroke="#fff" strokeOpacity="0.15" strokeWidth="0.5" />
@@ -170,30 +177,30 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
 
       {result && (
         <p role="status" className={`display text-center text-4xl uppercase ${KICK_POINTS[result] ? (result === 'diana' ? 'text-gold' : 'text-volt') : 'text-crimson'}`}>
-          {TEXT[result]}{KICK_POINTS[result] ? ` +${KICK_POINTS[result]}` : ''}
+          {t(TEXT[result])}{KICK_POINTS[result] ? ` +${KICK_POINTS[result]}` : ''}
         </p>
       )}
 
       {over ? (
         <div className="card p-4 text-center">
-          <p className="display text-4xl text-gold">{points} puntos</p>
-          <p className="text-sm text-muted">+{points / 10} monedas</p>
-          <Button className="mt-3 w-full" onClick={again}>Otra ronda</Button>
+          <p className="display text-4xl text-gold">{t('{n} puntos', { n: points })}</p>
+          <p className="text-sm text-muted">+{points / 10} {t('monedas')}</p>
+          <Button className="mt-3 w-full" onClick={again}>{t('Otra ronda')}</Button>
         </div>
       ) : result ? (
-        <Button className="w-full" onClick={resume}>{taken.length === SHOTS ? 'Ver el resultado' : 'Siguiente falta'}</Button>
+        <Button className="w-full" onClick={resume}>{taken.length === SHOTS ? t('Ver el resultado') : t('Siguiente falta')}</Button>
       ) : (
         <>
           <label className="block text-[11px] font-extrabold uppercase tracking-widest text-muted">
-            Puntería
+            {t('Puntería')}
             <input type="range" min={-100} max={100} value={Math.round(aim * 100)} disabled={flying} onChange={(e) => setAim(Number(e.target.value) / 100)} className="mt-1 block w-full accent-[#00f58c]" />
           </label>
           <label className="block text-[11px] font-extrabold uppercase tracking-widest text-muted">
-            Comba {curve === 0 ? '(recta)' : curve < 0 ? '(a la izquierda)' : '(a la derecha)'}
+            {t('Comba')} {curve === 0 ? t('(recta)') : curve < 0 ? t('(a la izquierda)') : t('(a la derecha)')}
             <input type="range" min={-100} max={100} value={Math.round(curve * 100)} disabled={flying} onChange={(e) => setCurve(Number(e.target.value) / 100)} className="mt-1 block w-full accent-[#f5b73b]" />
           </label>
           <PowerMeter onStop={kick} disabled={flying} />
-          <p className="text-center text-[11px] text-muted">Más fuerza, más alto. Para las escuadras doradas, quédate en el tramo marcado.</p>
+          <p className="text-center text-[11px] text-muted">{t('Más fuerza, más alto. Para las escuadras doradas, quédate en el tramo marcado.')}</p>
         </>
       )}
     </div>

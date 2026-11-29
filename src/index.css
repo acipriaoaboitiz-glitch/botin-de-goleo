@@ -14,14 +14,26 @@
   --font-display: 'Barlow Condensed', 'Oswald', system-ui, sans-serif;
 }
 
+/* Color de los focos: cambia con el club o la liga que se mira */
+@property --tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #00f58c;
+}
+
 html {
   background: var(--color-night);
   color-scheme: dark;
+  overflow: hidden;
+  overscroll-behavior: none;
+  transition: --tint 0.8s ease;
 }
 
 body {
   margin: 0;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
@@ -29,7 +41,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Focos de estadio */
+/* Focos de estadio: dos haces desde las torres y el resplandor del club */
 body::before {
   content: '';
   position: fixed;
@@ -37,10 +49,22 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(60% 40% at 18% -6%, rgb(150 190 255 / 0.16), transparent 70%),
-    radial-gradient(60% 40% at 82% -6%, rgb(150 190 255 / 0.13), transparent 70%),
-    radial-gradient(80% 50% at 50% 0%, rgb(0 245 140 / 0.07), transparent 70%),
+    conic-gradient(from 150deg at 8% -4%, transparent 0 8deg, rgb(170 200 255 / 0.12) 18deg, transparent 30deg),
+    conic-gradient(from 180deg at 92% -4%, transparent 0 0deg, rgb(170 200 255 / 0.11) 12deg, transparent 24deg),
+    radial-gradient(60% 34% at 12% -4%, rgb(150 190 255 / 0.18), transparent 70%),
+    radial-gradient(60% 34% at 88% -4%, rgb(150 190 255 / 0.15), transparent 70%),
+    radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 72%),
+    radial-gradient(70% 40% at 50% 108%, color-mix(in srgb, var(--tint) 14%, transparent), transparent 70%),
     var(--color-night);
+  animation: lights 7s ease-in-out infinite alternate;
+}
+@keyframes lights {
+  from {
+    filter: brightness(0.9);
+  }
+  to {
+    filter: brightness(1.18);
+  }
 }
 
 /* Grano */
@@ -67,11 +91,13 @@ body::after {
   border-radius: 1.25rem;
   border: 1px solid rgb(255 255 255 / 0.08);
   border-top-color: rgb(255 255 255 / 0.15);
-  background: rgb(12 17 27 / 0.9);
+  background: rgb(13 19 32 / 0.9);
   backdrop-filter: blur(24px);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 18px 40px -28px rgb(0 0 0 / 0.9);
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 2px 6px rgb(0 0 0 / 0.35),
+    0 14px 28px -18px rgb(0 0 0 / 0.8),
+    0 30px 50px -36px rgb(0 0 0 / 0.95);
   transition: border-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -128,11 +154,71 @@ body::after {
   }
 }
 
-button {
-  cursor: pointer;
+@layer base {
+  /* Tamaño cómodo para el pulgar; una clase puede cambiarlo donde haga falta */
+  button,
+  input:not([type='checkbox']),
+  select {
+    min-height: 2.75rem;
+  }
+  button {
+    min-width: 2.75rem;
+    cursor: pointer;
+    transition: scale 0.12s ease, border-color 0.2s, background-color 0.2s;
+  }
+  /* Respuesta inmediata al tocar */
+  button:active:not(:disabled) {
+    scale: 0.94;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
-button:disabled {
-  cursor: not-allowed;
+
+/* Relieve y brillo especular */
+@utility gloss {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -2px 0 rgb(0 0 0 / 0.25),
+    0 8px 18px -12px rgb(0 0 0 / 0.9);
+}
+
+/* Marca metálica */
+.brand {
+  background: linear-gradient(180deg, #fff 10%, #ffe3a1 45%, #b7832a 55%, #ffd978 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgb(245 183 59 / 0.35));
+  padding-right: 0.1em;
+}
+
+/* Destello dorado al acertar */
+.gold-flash {
+  animation: gold-flash 1.4s ease-out 2;
+}
+@keyframes gold-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgb(245 183 59 / 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgb(245 183 59 / 0);
+  }
+}
+
+/* Ahorro de batería: nada se mueve solo */
+[data-saver] body::before,
+[data-saver] .skeleton::after,
+[data-saver] .goal-tag,
+[data-saver] .gold-flash,
+[data-saver] .animate-ping {
+  animation: none;
+}
+[data-saver] body::after {
+  display: none;
+}
+[data-saver] .card {
+  backdrop-filter: none;
 }
 :focus-visible {
   outline: 2px solid var(--color-volt);
@@ -146,6 +232,8 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body::before,
+  .gold-flash,
   .skeleton::after,
   .goal-tag {
     animation: none;

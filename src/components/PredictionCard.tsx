@@ -12,6 +12,7 @@ import { invalidate } from '../lib/useRemote';
 import { pointsFor } from '../logic/game';
 import { MatchCard } from './MatchCard';
 import { Avatar, ICON, Stepper } from './ui';
+import { t } from '../i18n';
 
 export interface Member {
   id: string;
@@ -32,9 +33,9 @@ export function PointsBadge({ pick, fixture }: { pick: Prediction | undefined; f
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={spring}
-      className={`display whitespace-nowrap rounded-full px-2.5 py-1 text-base ${tone} ${live && points ? 'shadow-[0_0_22px_rgb(0_245_140/0.6)]' : ''}`}
+      className={`display whitespace-nowrap rounded-full px-2.5 py-1 text-base ${tone} ${points && exact ? 'gold-flash' : ''} ${live && points ? 'shadow-[0_0_22px_rgb(0_245_140/0.6)]' : ''}`}
     >
-      +{points} PTS{live ? ' EN VIVO' : ''}
+      +{points} {t('PTS')}{live ? ` ${t('EN VIVO')}` : ''}
     </motion.span>
   );
 }
@@ -81,7 +82,7 @@ export function PredictionCard({
       } catch (e) {
         setDraft(undefined);
         setStatus('idle');
-        setError((e as Error).message);
+        setError(t((e as Error).message));
       }
     }, 500);
   };
@@ -92,7 +93,7 @@ export function PredictionCard({
       await rpc('botin_joker', { p_token: token, p_match: key });
       invalidate();
     } catch (e) {
-      setError((e as Error).message);
+      setError(t((e as Error).message));
     }
   };
 
@@ -110,25 +111,25 @@ export function PredictionCard({
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>{formatWhen(fixture)}</span>
           {fixture.score ? (
-            <span>Final</span>
+            <span>{t('Final')}</span>
           ) : locked ? (
-            <span className="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-extrabold text-ink"><Lock {...ICON} size={11} /> Cerrado</span>
+            <span className="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-extrabold text-ink"><Lock {...ICON} size={11} /> {t('Cerrado')}</span>
           ) : (
-            <span className="flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 font-extrabold text-gold"><Clock {...ICON} size={11} /> Cierra en {timeLeft(closesAt(fixture) - now)}</span>
+            <span className="flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 font-extrabold text-gold"><Clock {...ICON} size={11} /> {t('Cierra en {time}', { time: timeLeft(closesAt(fixture) - now) })}</span>
           )}
         </span>
       }
       onDetail={onDetail}
       split={community ?? [0, 0, 0]}
-      splitLabel="Pronósticos de todos"
+      splitLabel={t('Pronósticos de todos')}
       footer={
         <div className="space-y-2.5">
           {locked ? (
             <div className="flex min-h-9 items-center justify-between gap-2 text-sm">
               <span className="flex items-center gap-1.5 text-muted">
                 <Lock {...ICON} size={14} />
-                {mine ? <>Pusiste <b className="display text-xl text-ink">{mine.home}-{mine.away}</b></> : 'No pronosticaste'}
-                {joker && <Star size={15} className="fill-gold text-gold" aria-label="Con comodín" />}
+                {mine ? <>{t('Pusiste')} <b className="display text-xl text-ink">{mine.home}-{mine.away}</b></> : t('No pronosticaste')}
+                {joker && <Star size={15} className="fill-gold text-gold" aria-label={t('Con comodín')} />}
               </span>
               <PointsBadge pick={mine} fixture={fixture} />
             </div>
@@ -140,18 +141,17 @@ export function PredictionCard({
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-muted" role="status">
-                  {status === 'saving' ? 'Guardando…' : shown ? 'Guardado ✓' : 'Sin pronóstico'}
+                  {status === 'saving' ? t('Guardando…') : shown ? t('Guardado ✓') : t('Sin pronóstico')}
                 </span>
                 <motion.button
                   type="button"
-                  whileTap={{ scale: 0.93 }}
                   onClick={toggleJoker}
                   disabled={!mine || (jokerBusy && !joker)}
                   aria-pressed={joker}
-                  title={!mine ? 'Pon primero un marcador' : jokerBusy ? 'El comodín de esta jornada ya está jugado' : 'Duplica los puntos de este partido'}
+                  title={!mine ? t('Pon primero un marcador') : jokerBusy ? t('El comodín de esta jornada ya está jugado') : t('Duplica los puntos de este partido')}
                   className={`flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-extrabold disabled:opacity-35 ${joker ? 'border-gold bg-gold text-night shadow-[0_0_22px_rgb(245_183_59/0.5)]' : 'border-gold/40 text-gold'}`}
                 >
-                  <Star size={14} className={joker ? 'fill-night' : ''} /> {joker ? 'Comodín x2 puesto' : 'Comodín x2'}
+                  <Star size={14} className={joker ? 'fill-night' : ''} /> {joker ? t('Comodín x2 puesto') : t('Comodín x2')}
                 </motion.button>
               </div>
             </>
@@ -159,10 +159,10 @@ export function PredictionCard({
           {error && <p role="alert" className="text-xs font-bold text-crimson">{error}</p>}
           <p className="text-center text-[11px] text-muted">
             {community
-              ? <><b className="text-volt">{community[0]}% Local</b> · {community[1]}% Empate · <b className="text-gold">{community[2]}% Visitante</b></>
+              ? <><b className="text-volt">{community[0]}% {t('Local')}</b> · {community[1]}% {t('Empate')} · <b className="text-gold">{community[2]}% {t('Visitante')}</b></>
               : locked
-                ? 'Nadie pronosticó este partido'
-                : 'Los porcentajes salen con 3 votos o al cerrarse el partido'}
+                ? t('Nadie pronosticó este partido')
+                : t('Los porcentajes salen con 3 votos o al cerrarse el partido')}
           </p>
           {members.length > 0 && <Rivals fixture={fixture} data={data} members={members} locked={locked} />}
         </div>
@@ -175,7 +175,7 @@ export function PredictionCard({
 export function Rivals({ fixture, data, members, locked }: { fixture: Fixture; data: PorraRound | undefined; members: Member[]; locked: boolean }) {
   const key = matchKey(fixture);
   return (
-    <ul className="no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Pronósticos de la liga">
+    <ul className="no-scrollbar flex gap-1.5 overflow-x-auto" aria-label={t('Pronósticos de la liga')}>
       {members.map((m) => {
         const pick = data?.predictions.find((p) => p.user === m.id && p.match === key);
         const hidden = data?.hidden.some((h) => h.user === m.id && h.match === key);
@@ -186,10 +186,10 @@ export function Rivals({ fixture, data, members, locked }: { fixture: Fixture; d
             {pick ? (
               <span className="display flex items-center gap-1 text-base">
                 {pick.home}-{pick.away}
-                {pick.joker && <Star size={11} className="fill-gold text-gold" aria-label="Con comodín" />}
+                {pick.joker && <Star size={11} className="fill-gold text-gold" aria-label={t('Con comodín')} />}
               </span>
             ) : hidden && !locked ? (
-              <Lock {...ICON} size={12} className="text-muted" aria-label="Oculto hasta el cierre" />
+              <Lock {...ICON} size={12} className="text-muted" aria-label={t('Oculto hasta el cierre')} />
             ) : (
               <span className="text-[11px] text-faint">{hidden ? '…' : '—'}</span>
             )}

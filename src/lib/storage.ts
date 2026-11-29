@@ -25,6 +25,10 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Lectura y escucha fuera de React (sonido, vibración, idioma). */
+export const readStored = <T>(key: string, fallback: T): T => read(key, fallback);
+export const onStored = subscribe;
+
 /** Estado que se guarda en este dispositivo y se comparte entre pantallas. */
 export function useStored<T>(key: string, fallback: T) {
   const value = useSyncExternalStore(subscribe, () => read(key, fallback));

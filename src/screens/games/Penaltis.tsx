@@ -6,15 +6,18 @@ import { GameShell, PowerMeter } from '../../components/arcade';
 import { PlayerPortrait, TeamCrest, TeamShirt } from '../../components/club';
 import { Ball, Button } from '../../components/ui';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { play } from '../../lib/audio';
+import { celebrate, confetti } from '../../lib/fx';
 import { spring } from '../../lib/core';
 import { useArt, type FPlayer } from '../../lib/fantasy';
 import { penalty, type PenaltyResult, type Zone } from '../../logic/arcade';
+import { m, t } from '../../i18n';
 
 const SHOTS = 5;
 
 export function Penaltis({ go }: ScreenProps) {
   return (
-    <GameShell title="Penaltis" kicker="Tanda de cinco" go={go}>
+    <GameShell title={t('Penaltis')} kicker={t('Tanda de cinco')} go={go}>
       {(data) => <Play data={data} />}
     </GameShell>
   );
@@ -32,8 +35,12 @@ function duel(faces: FPlayer[]) {
 /** Centro de cada zona de la portería, en % del dibujo. */
 const spot = (z: Zone) => ({ left: [22, 50, 78][z.col], top: z.row === 1 ? 24 : 49 });
 const ZONES: Zone[] = [1, 0].flatMap((row) => [0, 1, 2].map((col) => ({ col, row }) as Zone));
-const NAMES = (z: Zone) => `${z.row ? 'arriba' : 'abajo'} ${['a la izquierda', 'al centro', 'a la derecha'][z.col]}`;
-const TEXT: Record<PenaltyResult, string> = { gol: '¡Gol!', parada: '¡Paradón!', fuera: 'Por encima' };
+/** Fila de abajo y de arriba, de izquierda a derecha. */
+const NAMES = [
+  [m('Chutar abajo a la izquierda'), m('Chutar abajo al centro'), m('Chutar abajo a la derecha')],
+  [m('Chutar arriba a la izquierda'), m('Chutar arriba al centro'), m('Chutar arriba a la derecha')],
+];
+const TEXT: Record<PenaltyResult, string> = { gol: m('¡Gol!'), parada: m('¡Paradón!'), fuera: m('Por encima') };
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [players, setPlayers] = useState(() => duel(data.faces));
@@ -45,7 +52,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const art = useArt();
   const { kicker, keeper } = players;
 
-  if (!kicker || !keeper) return <p className="card p-5 text-center text-sm text-muted">Todavía no hay suficientes jugadores con foto.</p>;
+  if (!kicker || !keeper) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores con foto.')}</p>;
 
   const goals = results.filter((r) => r === 'gol').length;
   const over = results.length === SHOTS && !shot;
@@ -56,8 +63,14 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     setShot({ ...outcome, aim });
     const next = [...results, outcome.result];
     setResults(next);
-    if (outcome.result === 'gol') award(20);
-    if (next.length === SHOTS) offerBest(next.filter((r) => r === 'gol').length);
+    if (outcome.result === 'gol') {
+      award(20);
+      celebrate('goal');
+    } else play('wrong');
+    if (next.length === SHOTS) {
+      offerBest(next.filter((r) => r === 'gol').length);
+      if (next.filter((r) => r === 'gol').length >= 3) confetti();
+    }
   };
   const resume = () => {
     setShot(undefined);
@@ -88,10 +101,10 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           <PlayerPortrait player={art(kicker)} size={48} />
           <span className="min-w-0">
             <span className="display block truncate text-lg">{kicker.name}</span>
-            <span className="block text-[10px] font-bold text-muted">Lanzas tú</span>
+            <span className="block text-[10px] font-bold text-muted">{t('Lanzas tú')}</span>
           </span>
         </span>
-        <ul className="flex gap-1.5" aria-label={`${goals} goles de ${results.length}`}>
+        <ul className="flex gap-1.5" aria-label={t('Goles: {n} de {total}', { n: goals, total: results.length })}>
           {Array.from({ length: SHOTS }, (_, i) => (
             <li key={i} className={`size-4 rounded-full border ${results[i] === 'gol' ? 'border-volt bg-volt' : results[i] ? 'border-crimson bg-crimson' : 'border-white/30'}`} />
           ))}
@@ -106,15 +119,18 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           style={{ backgroundImage: 'repeating-linear-gradient(45deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 12px), repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 12px)' }}
         />
         {!shot && !over && (
-          <div className="absolute left-[8%] right-[8%] top-[12%] grid h-[52%] grid-cols-3 grid-rows-2 gap-1" role="group" aria-label="Dónde chutas">
+          <div className="absolute left-[8%] right-[8%] top-[12%] grid h-[52%] grid-cols-3 grid-rows-2 gap-1" role="group" aria-label={t('Dónde chutas')}>
             {ZONES.map((z) => {
               const on = aim?.col === z.col && aim.row === z.row;
               return (
                 <button
                   key={`${z.col}${z.row}`}
                   type="button"
-                  onClick={() => setAim(z)}
-                  aria-label={`Chutar ${NAMES(z)}`}
+                  onClick={() => {
+                    if (!aim) play('whistle');
+                    setAim(z);
+                  }}
+                  aria-label={t(NAMES[z.row][z.col])}
                   aria-pressed={on}
                   className={`z-10 rounded-lg border border-dashed ${on ? 'border-volt bg-volt/25' : 'border-white/20'}`}
                 />
@@ -139,30 +155,30 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
             transition={{ ...spring, delay: 0.35 }}
             className={`display absolute inset-x-0 bottom-[12%] z-30 text-center text-5xl uppercase [text-shadow:0_4px_16px_#000] ${shot.result === 'gol' ? 'text-volt' : 'text-crimson'}`}
           >
-            {TEXT[shot.result]}
+            {t(TEXT[shot.result])}
           </motion.p>
         )}
       </div>
 
       <p className="flex items-center justify-center gap-2 text-xs text-muted">
-        En la portería: <b className="text-ink">{keeper.name}</b> <TeamCrest team={keeper.team} size={18} />
+        {t('En la portería')}: <b className="text-ink">{keeper.name}</b> <TeamCrest team={keeper.team} size={18} />
       </p>
 
       {over ? (
         <div className="card p-4 text-center">
-          <p className="display text-4xl">{goals} de {SHOTS}</p>
-          <p className="text-sm text-muted">+{goals * 20} monedas</p>
-          <Button className="mt-3 w-full" onClick={again}>Otra tanda</Button>
+          <p className="display text-4xl">{t('{n} de {total}', { n: goals, total: SHOTS })}</p>
+          <p className="text-sm text-muted">+{goals * 20} {t('monedas')}</p>
+          <Button className="mt-3 w-full" onClick={again}>{t('Otra tanda')}</Button>
         </div>
       ) : shot ? (
-        <Button className="w-full" onClick={resume}>{results.length === SHOTS ? 'Ver el resultado' : 'Siguiente penalti'}</Button>
+        <Button className="w-full" onClick={resume}>{results.length === SHOTS ? t('Ver el resultado') : t('Siguiente penalti')}</Button>
       ) : aim ? (
         <>
           <PowerMeter onStop={kick} />
-          <p className="text-center text-[11px] text-muted">Para la barra en la zona marcada: floja la para, pasada se va alta.</p>
+          <p className="text-center text-[11px] text-muted">{t('Para la barra en la zona marcada: floja la para, pasada se va alta.')}</p>
         </>
       ) : (
-        <p className="text-center text-sm text-muted">Toca dónde quieres colocarla.</p>
+        <p className="text-center text-sm text-muted">{t('Toca dónde quieres colocarla.')}</p>
       )}
     </div>
   );

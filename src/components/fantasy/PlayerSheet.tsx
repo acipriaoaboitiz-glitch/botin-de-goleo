@@ -1,7 +1,8 @@
 /* Ficha de un jugador: estado, números y de dónde sale cada punto. */
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { play } from '../../lib/audio';
 import { teamById } from '../../data/teams';
 import { spring } from '../../lib/core';
 import { average, money, useArt, type FPlayer, type PlayerGame } from '../../lib/fantasy';
@@ -9,14 +10,15 @@ import { rpc } from '../../lib/server';
 import { useRemote } from '../../lib/useRemote';
 import { PlayerPortrait, TeamCrest, TeamShirt } from '../club';
 import { Button, ICON, LiveBadge, Sheet, SkeletonRows } from '../ui';
+import { locale, t } from '../../i18n';
 
 /** Solo hay dos estados que se puedan saber: la fuente no publica lesiones ni dudas. */
 export function StatusBadge({ player }: { player: FPlayer }) {
   const [text, tone] = !player.active
-    ? ['Fuera de la plantilla', 'bg-white/10 text-muted']
+    ? [t('Fuera de la plantilla'), 'bg-white/10 text-muted']
     : player.suspended
-      ? ['Sancionado', 'bg-crimson text-white']
-      : ['Disponible', 'bg-volt/15 text-volt'];
+      ? [t('Sancionado'), 'bg-crimson text-white']
+      : [t('Disponible'), 'bg-volt/15 text-volt'];
   return <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${tone}`}>{text}</span>;
 }
 
@@ -34,8 +36,8 @@ export function PlayerRow({
             <span className="display block truncate text-xl">{player.name}</span>
             <span className="flex items-center gap-1.5 text-[11px] text-muted">
               <TeamCrest team={player.team} size={13} />
-              <b className="text-ink">{player.position}</b>
-              <span className="truncate">{detail ?? `${player.points} pts · media ${average(player).toLocaleString('es-ES')}`}</span>
+              <b className="text-ink">{t(player.position)}</b>
+              <span className="truncate">{detail ?? t('{points} pts · media {average}', { points: player.points, average: average(player).toLocaleString(locale()) })}</span>
             </span>
             {(player.suspended || !player.active) && <StatusBadge player={player} />}
           </span>
@@ -72,6 +74,14 @@ export function Confirm({
   );
 }
 
+/** Los motivos de los puntos llegan escritos en español desde el servidor. */
+function breakdownLabel(label: string): string {
+  const played = /^(Más de 60 minutos|Ha jugado) \((\d+)'\)$/.exec(label);
+  if (played) return `${t(played[1])} (${played[2]}')`;
+  const [, name, times = ''] = /^(.*?)( ×\d+)?$/.exec(label)!;
+  return t(name) + times;
+}
+
 export function PlayerSheet({ player, onClose, actions }: { player: FPlayer | undefined; onClose: () => void; actions?: ReactNode }) {
   return (
     <Sheet open={!!player} onClose={onClose} title={player?.name ?? ''}>
@@ -84,6 +94,7 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
   const art = useArt();
   const games = useRemote(`player:${player.id}`, () => rpc<PlayerGame[]>('botin_player', { p_player: player.id }), 20_000);
   const [open, setOpen] = useState<string>();
+  useEffect(() => play('card'), []);
   const list = games.data ?? [];
   const shown = open ?? list[0]?.match;
 
@@ -93,15 +104,15 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
         <PlayerPortrait player={art(player)} size={120} />
         <div className="flex flex-col items-end gap-2">
           <span className="flex items-center gap-2"><TeamCrest team={player.team} size={34} /><TeamShirt team={player.team} number={player.number ?? undefined} size={58} /></span>
-          <span className="display text-lg">{teamById(player.team).name} · {player.position}</span>
+          <span className="display text-lg">{teamById(player.team).name} · {t(player.position)}</span>
           <StatusBadge player={player} />
         </div>
       </div>
 
       <dl className="grid grid-cols-4 gap-2 text-center">
         {[
-          ['Valor', money(player.value)], ['Puntos', player.points], ['Media', average(player).toLocaleString('es-ES')], ['Partidos', player.played],
-          ['Goles', player.goals], ['Asist.', player.assists], ['Minutos', player.minutes], ['Dorsal', player.number ?? '–'],
+          [t('Valor'), money(player.value)], [t('Puntos'), player.points], [t('Media'), average(player).toLocaleString(locale())], [t('Partidos'), player.played],
+          [t('Goles'), player.goals], [t('Asist.'), player.assists], [t('Minutos'), player.minutes], [t('Dorsal'), player.number ?? '–'],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-white/[0.04] px-1 py-2">
             <dt className="text-[9px] font-extrabold uppercase tracking-widest text-muted">{label}</dt>
@@ -113,10 +124,10 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
       {actions}
 
       <section>
-        <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-volt">De dónde salen sus puntos</h3>
+        <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-volt">{t('De dónde salen sus puntos')}</h3>
         {games.loading && <SkeletonRows rows={3} avatar="size-7" />}
-        {games.error && <p className="text-sm text-gold">{games.error}</p>}
-        {games.data && !list.length && <p className="rounded-2xl bg-white/[0.04] p-3 text-center text-sm text-muted">Todavía no ha jugado.</p>}
+        {games.error && <p className="text-sm text-gold">{t(games.error)}</p>}
+        {games.data && !list.length && <p className="rounded-2xl bg-white/[0.04] p-3 text-center text-sm text-muted">{t('Todavía no ha jugado.')}</p>}
         <ul className="space-y-1.5">
           {list.map((g) => (
             <li key={g.match} className="rounded-2xl bg-white/[0.04]">
@@ -133,7 +144,7 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
                 <motion.ul initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="space-y-1 border-t border-white/[0.06] px-3 py-2">
                   {g.breakdown.map((line) => (
                     <li key={line.label} className="flex justify-between gap-3 text-sm">
-                      <span className="text-muted">{line.label}</span>
+                      <span className="text-muted">{breakdownLabel(line.label)}</span>
                       <span className={`display text-lg ${line.points < 0 ? 'text-crimson' : 'text-volt'}`}>{line.points > 0 ? `+${line.points}` : line.points}</span>
                     </li>
                   ))}
@@ -142,7 +153,7 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-faint">El extra por rendimiento lo calcula la app con las estadísticas del partido: no es una nota oficial.</p>
+        <p className="mt-2 text-[11px] text-faint">{t('El extra por rendimiento lo calcula la app con las estadísticas del partido: no es una nota oficial.')}</p>
       </section>
     </div>
   );

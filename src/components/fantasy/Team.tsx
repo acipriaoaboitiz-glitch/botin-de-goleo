@@ -13,6 +13,7 @@ import { ErrorNote, inputClass, useAction } from '../Account';
 import { TacticalPitch, type PitchNode } from '../TacticalPitch';
 import { Button, CountUp, ICON, Segmented, Sheet } from '../ui';
 import { Confirm, PlayerRow, PlayerSheet } from './PlayerSheet';
+import { t } from '../../i18n';
 
 interface Props {
   data: FantasyState;
@@ -34,14 +35,14 @@ export function Team(props: Props) {
     <div className="mt-4 space-y-3">
       {playing && data.lockedLineup && (
         <Segmented
-          label="Alineación"
+          label={t('Alineación')}
           value={view}
           onChange={setView}
-          options={[{ id: 'jornada', label: `Jornada ${round} en juego` }, { id: 'once', label: `Once para la J${editRound}` }]}
+          options={[{ id: 'jornada', label: t('Jornada {n} en juego', { n: round }) }, { id: 'once', label: t('Once para la J{n}', { n: editRound }) }]}
         />
       )}
       {playing && !data.lockedLineup && (
-        <p className="text-center text-xs text-gold">La jornada {round} empezó sin once tuyo: puntúas desde la {editRound}.</p>
+        <p className="text-center text-xs text-gold">{t('La jornada {round} empezó sin once tuyo: puntúas desde la {next}.', { round, next: editRound })}</p>
       )}
       {playing && data.lockedLineup && view === 'jornada'
         ? <Matchday {...props} lineup={data.lockedLineup} />
@@ -82,12 +83,12 @@ function Matchday({ data, fixtures, round, lineup }: Props & { lineup: SavedLine
   return (
     <>
       <div className="card flex items-center justify-between p-4">
-        <p className="text-sm text-muted">Puntos de la jornada {round}{live ? ' · en directo' : ''}</p>
+        <p className="text-sm text-muted">{t('Puntos de la jornada {n}', { n: round })}{live ? ` · ${t('en directo')}` : ''}</p>
         <p className={`display text-5xl ${live ? 'text-volt' : ''}`}><CountUp value={total} /></p>
       </div>
-      {data.inRed && <p className="rounded-2xl border border-crimson bg-crimson/15 p-3 text-center text-sm font-bold text-crimson">Empezaste la jornada en números rojos: puntúas 0.</p>}
+      {data.inRed && <p className="rounded-2xl border border-crimson bg-crimson/15 p-3 text-center text-sm font-bold text-crimson">{t('Empezaste la jornada en números rojos: puntúas 0.')}</p>}
       <TacticalPitch formation={lineup.formation} nodes={nodes} onSlot={(s) => setOpen(placed[s.id])} />
-      <p className="text-center text-xs text-muted">Alineación congelada. El número son sus puntos (el capitán ya cuenta doble).</p>
+      <p className="text-center text-xs text-muted">{t('Alineación congelada. El número son sus puntos (el capitán ya cuenta doble).')}</p>
       <PlayerSheet player={open ? byId.get(open) : undefined} onClose={() => setOpen(undefined)} />
     </>
   );
@@ -152,41 +153,41 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
   return (
     <>
       <Segmented
-        label="Formación"
+        label={t('Formación')}
         value={lineup.formation}
         onChange={(f) => save(fitFormation(f, { ...lineup, players: Object.values(placed) }, position))}
         options={FORMATION_NAMES.map((f) => ({ id: f, label: f }))}
       />
       <div className="flex items-center justify-between gap-2 text-xs font-bold">
         <span className={starters.size === 11 && lineup.captain ? 'text-volt' : 'text-gold'}>
-          {starters.size < 11 ? `${starters.size} de 11 titulares` : !lineup.captain ? 'Elige capitán: toca un titular' : 'Once listo'}
+          {starters.size < 11 ? t('{n} de 11 titulares', { n: starters.size }) : !lineup.captain ? t('Elige capitán: toca un titular') : t('Once listo')}
         </span>
         <Button variant="ghost" onClick={() => save(autoLineup(lineup.formation, data.squad))}>
-          <Wand2 {...ICON} size={16} /> Once automático
+          <Wand2 {...ICON} size={16} /> {t('Once automático')}
         </Button>
       </div>
       <ErrorNote>{error}</ErrorNote>
       <TacticalPitch formation={lineup.formation} nodes={nodes} onSlot={(s) => (placed[s.id] ? setSelected(placed[s.id]) : setSlot(s))} />
-      <p className="text-center text-xs text-muted">El número es su media de puntos; el escudo, el rival de la jornada {editRound}.</p>
+      <p className="text-center text-xs text-muted">{t('El número es su media de puntos; el escudo, el rival de la jornada {n}.', { n: editRound })}</p>
 
-      <h3 className="pt-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">Banquillo ({bench.length})</h3>
+      <h3 className="pt-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')} ({bench.length})</h3>
       <ul className="space-y-2">
         {[...bench].sort((a, b) => 'POR DEF MED DEL'.indexOf(a.position) - 'POR DEF MED DEL'.indexOf(b.position) || b.value - a.value).map((p) => (
           <PlayerRow
             key={p.id}
             player={p}
             onClick={() => setSelected(p.id)}
-            right={<span className="text-right"><span className="display block text-xl">{money(p.value)}</span>{p.ask !== null && <span className="text-[10px] font-bold text-gold">En venta</span>}</span>}
+            right={<span className="text-right"><span className="display block text-xl">{money(p.value)}</span>{p.ask !== null && <span className="text-[10px] font-bold text-gold">{t('En venta')}</span>}</span>}
           />
         ))}
       </ul>
 
-      <Sheet open={!!slot} onClose={() => setSlot(undefined)} title={`Elegir ${slot?.role ?? ''}`}>
+      <Sheet open={!!slot} onClose={() => setSlot(undefined)} title={t('Elegir {role}', { role: slot ? t(slot.role) : '' })}>
         {slot && (
           <ul className="space-y-2">
-            {!bencherFor(slot.role).length && <li className="p-4 text-center text-sm text-muted">No tienes más jugadores de ese puesto. Fíchalos en el mercado.</li>}
+            {!bencherFor(slot.role).length && <li className="p-4 text-center text-sm text-muted">{t('No tienes más jugadores de ese puesto. Fíchalos en el mercado.')}</li>}
             {bencherFor(slot.role).map((p) => (
-              <PlayerRow key={p.id} player={p} onClick={() => field(p.id)} right={<Button onClick={() => field(p.id)}>Alinear</Button>} />
+              <PlayerRow key={p.id} player={p} onClick={() => field(p.id)} right={<Button onClick={() => field(p.id)}>{t('Alinear')}</Button>} />
             ))}
           </ul>
         )}
@@ -253,48 +254,48 @@ function Actions({
       <div className="flex flex-wrap gap-2">
         {starter ? (
           <>
-            <Button className="flex-1" disabled={captain} onClick={onCaptain}><Crown {...ICON} size={16} /> {captain ? 'Es tu capitán' : 'Hacer capitán (x2)'}</Button>
-            <Button variant="ghost" className="flex-1" onClick={onBench}>Al banquillo</Button>
+            <Button className="flex-1" disabled={captain} onClick={onCaptain}><Crown {...ICON} size={16} /> {captain ? t('Es tu capitán') : t('Hacer capitán (x2)')}</Button>
+            <Button variant="ghost" className="flex-1" onClick={onBench}>{t('Al banquillo')}</Button>
           </>
         ) : hasRoom ? (
-          <Button className="flex-1" onClick={() => onField()}>Alinear</Button>
+          <Button className="flex-1" onClick={() => onField()}>{t('Alinear')}</Button>
         ) : null}
       </div>
       {swaps.length > 0 && (starter || !hasRoom) && (
         <div className="flex flex-wrap gap-2">
           {swaps.map((p) => (
             <Button key={p.id} variant="ghost" onClick={() => (starter ? onSwapIn(p.id) : onField(p.id))}>
-              {starter ? 'Entra' : 'Por'} {p.name}
+              {starter ? t('Entra') : t('Por')} {p.name}
             </Button>
           ))}
         </div>
       )}
 
       <div className="space-y-2 rounded-2xl bg-white/[0.04] p-3">
-        <p className="text-xs text-muted">Cláusula: <b className="display text-lg text-gold">{money(player.clause)}</b> · Tu saldo: {money(balance)}</p>
+        <p className="text-xs text-muted">{t('Cláusula')}: <b className="display text-lg text-gold">{money(player.clause)}</b> · {t('Tu saldo')}: {money(balance)}</p>
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void call('botin_raise_clause', { p_invest: millions(invest) }); }}>
-          <input value={invest} onChange={(e) => setInvest(e.target.value)} inputMode="decimal" aria-label="Millones a invertir en la cláusula" className={inputClass} />
-          <Button type="submit" variant="ghost" disabled={busy || !(millions(invest) > 0) || millions(invest) > balance}>Blindar</Button>
+          <input value={invest} onChange={(e) => setInvest(e.target.value)} inputMode="decimal" aria-label={t('Millones a invertir en la cláusula')} className={inputClass} />
+          <Button type="submit" variant="ghost" disabled={busy || !(millions(invest) > 0) || millions(invest) > balance}>{t('Blindar')}</Button>
         </form>
-        <p className="text-[11px] text-faint">Cada millón que inviertes sube la cláusula dos.</p>
+        <p className="text-[11px] text-faint">{t('Cada millón que inviertes sube la cláusula dos.')}</p>
       </div>
 
       <div className="space-y-2 rounded-2xl bg-white/[0.04] p-3">
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void call('botin_set_sale', { p_ask: millions(ask) }); }}>
-          <input value={ask} onChange={(e) => setAsk(e.target.value)} inputMode="decimal" aria-label="Precio de venta en millones" className={inputClass} />
-          <Button type="submit" variant="ghost" disabled={busy || !(millions(ask) > 0)}>{player.ask === null ? 'Poner en venta' : 'Cambiar precio'}</Button>
+          <input value={ask} onChange={(e) => setAsk(e.target.value)} inputMode="decimal" aria-label={t('Precio de venta en millones')} className={inputClass} />
+          <Button type="submit" variant="ghost" disabled={busy || !(millions(ask) > 0)}>{player.ask === null ? t('Poner en venta') : t('Cambiar precio')}</Button>
         </form>
         {player.ask !== null && (
-          <Button variant="ghost" className="w-full" disabled={busy} onClick={() => void call('botin_set_sale', { p_ask: null })}>Quitar de la venta ({money(player.ask)})</Button>
+          <Button variant="ghost" className="w-full" disabled={busy} onClick={() => void call('botin_set_sale', { p_ask: null })}>{t('Quitar de la venta')} ({money(player.ask)})</Button>
         )}
         <Confirm
           variant="danger"
           className="w-full"
           disabled={busy}
-          confirm={`Toca otra vez para vender por ${money(player.value)}`}
+          confirm={t('Toca otra vez para vender por {price}', { price: money(player.value) })}
           onConfirm={() => void call('botin_sell_now', {}).then((ok) => ok && onSold())}
         >
-          Vender ya al mercado ({money(player.value)})
+          {t('Vender ya al mercado')} ({money(player.value)})
         </Confirm>
       </div>
       <ErrorNote>{error}</ErrorNote>

@@ -7,17 +7,21 @@ import { GameShell, PlayerSearch } from '../../components/arcade';
 import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
 import { Button, ICON } from '../../components/ui';
 import { countryEs } from '../../data/countries';
+import { countryName } from '../../i18n/countries';
 import { faceOf } from '../../data/live/portraits';
 import { teamById } from '../../data/teams';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { play } from '../../lib/audio';
+import { celebrate } from '../../lib/fx';
 import { spring } from '../../lib/core';
 import { useArt, type FPlayer } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
 import { mysteryCoins, MYSTERY_TRIES, PIXELS } from '../../logic/arcade';
+import { t } from '../../i18n';
 
 export function Misterio({ go }: ScreenProps) {
   return (
-    <GameShell title="¿Quién es?" kicker="Jugador misterioso" go={go}>
+    <GameShell title={t('¿Quién es?')} kicker={t('Jugador misterioso')} go={go}>
       {(data) => <Play data={data} />}
     </GameShell>
   );
@@ -38,7 +42,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const { award } = useRewards();
   const art = useArt();
 
-  if (!target) return <p className="card p-5 text-center text-sm text-muted">Todavía no hay suficientes jugadores con foto.</p>;
+  if (!target) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores con foto.')}</p>;
 
   const won = guesses.some((g) => g.id === target.id);
   const over = won || guesses.length >= MYSTERY_TRIES;
@@ -52,18 +56,23 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       award(mysteryCoins(next.length));
       setRun(run + 1);
       offerBest(run + 1);
-    } else if (next.length >= MYSTERY_TRIES) setRun(0);
+      celebrate('correct', true);
+    } else {
+      play(next.length >= MYSTERY_TRIES ? 'wrong' : 'card');
+      if (next.length >= MYSTERY_TRIES) setRun(0);
+    }
   };
   const again = () => {
+    play('card');
     setTarget(random(pool, target.id));
     setGuesses([]);
   };
 
   const clues = [
-    { label: 'Liga', value: <span className="display text-xl">La Liga</span> },
-    { label: 'Nacionalidad', value: <span className="flex items-center justify-center gap-1.5"><Flag nation={countryEs(target.nation!)} size={26} /><b className="text-xs">{countryEs(target.nation!)}</b></span> },
-    { label: 'Posición', value: <span className="display text-2xl">{target.position}</span> },
-    { label: 'Club', value: <span className="flex items-center justify-center gap-1.5"><TeamCrest team={target.team} size={28} /><b className="truncate text-xs">{teamById(target.team).name}</b></span> },
+    { label: t('Liga'), value: <span className="display text-xl">La Liga</span> },
+    { label: t('Nacionalidad'), value: <span className="flex items-center justify-center gap-1.5"><Flag nation={countryEs(target.nation!)} size={26} /><b className="text-xs">{countryName(countryEs(target.nation!))}</b></span> },
+    { label: t('Posición'), value: <span className="display text-2xl">{t(target.position)}</span> },
+    { label: t('Club'), value: <span className="flex items-center justify-center gap-1.5"><TeamCrest team={target.team} size={28} /><b className="truncate text-xs">{teamById(target.team).name}</b></span> },
   ];
 
   return (
@@ -74,14 +83,14 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
             <PlayerPortrait player={art(target)} size={200} />
             <p className="display mt-1 text-3xl uppercase">{target.name}</p>
             <p className={`text-sm font-bold ${won ? 'text-volt' : 'text-crimson'}`}>
-              {won ? `¡Es él! +${mysteryCoins(guesses.length)} monedas` : 'Se te escapó'}
+              {won ? t('¡Es él! +{n} monedas', { n: mysteryCoins(guesses.length) }) : t('Se te escapó')}
             </p>
-            <Button className="mt-3" onClick={again}>Otro jugador</Button>
+            <Button className="mt-3" onClick={again}>{t('Otro jugador')}</Button>
           </motion.div>
         ) : (
           <>
             <Pixelated url={faceOf(target.id)!} cells={PIXELS[step]} dark={step === 0} onError={again} />
-            <p className="mt-2 text-xs font-bold text-muted">Intento {guesses.length + 1} de {MYSTERY_TRIES}</p>
+            <p className="mt-2 text-xs font-bold text-muted">{t('Intento {n} de {total}', { n: guesses.length + 1, total: MYSTERY_TRIES })}</p>
           </>
         )}
       </div>
@@ -98,7 +107,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         })}
       </ul>
 
-      {!over && <PlayerSearch players={data.all} onPick={guess} placeholder="¿Quién crees que es?" />}
+      {!over && <PlayerSearch players={data.all} onPick={guess} placeholder={t('¿Quién crees que es?')} />}
 
       <ul className="space-y-1.5">
         {guesses.map((g) => (
@@ -109,7 +118,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
               <Check {...ICON} className="text-volt" />
             ) : (
               <span className="flex gap-1 text-[10px] font-extrabold">
-                {[['País', g.nation === target.nation], ['Puesto', g.position === target.position], ['Club', g.team === target.team]].map(([label, ok]) => (
+                {[[t('País'), g.nation === target.nation], [t('Puesto'), g.position === target.position], [t('Club'), g.team === target.team]].map(([label, ok]) => (
                   <span key={String(label)} className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 ${ok ? 'bg-volt text-night' : 'bg-white/[0.06] text-muted'}`}>
                     {ok ? <Check size={10} /> : <X size={10} />}{label}
                   </span>
@@ -160,7 +169,7 @@ function Pixelated({ url, cells, dark, onError }: { url: string; cells: number; 
       width={cells}
       height={cells}
       role="img"
-      aria-label="Foto pixelada del jugador misterioso"
+      aria-label={t('Foto pixelada del jugador misterioso')}
       className="size-52 [image-rendering:pixelated] [mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)]"
       style={{ filter: dark ? 'brightness(0) invert(0.35)' : undefined }}
     />

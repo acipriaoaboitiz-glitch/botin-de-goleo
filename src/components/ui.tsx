@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Team } from '../data/teams';
 import { itemVariants, listVariants, spring } from '../lib/core';
+import { t } from '../i18n';
 
 export const ICON = { strokeWidth: 1.75 } as const;
 
@@ -32,7 +33,6 @@ export function PressCard({
     <motion.button
       type="button"
       variants={itemVariants}
-      whileTap={{ scale: 0.97 }}
       transition={spring}
       onClick={onClick}
       aria-label={label}
@@ -62,7 +62,6 @@ export function Button({ children, onClick, variant = 'volt', disabled, type = '
   return (
     <motion.button
       type={type}
-      whileTap={disabled ? undefined : { scale: 0.97 }}
       transition={spring}
       onClick={onClick}
       disabled={disabled}
@@ -92,9 +91,8 @@ export function Segmented<T extends string>({
             key={o.id}
             type="button"
             aria-pressed={active}
-            whileTap={{ scale: 0.97 }}
             onClick={() => onChange(o.id)}
-            className={`relative min-h-10 flex-1 whitespace-nowrap rounded-xl px-3 text-[13px] font-bold ${active ? 'text-night' : 'text-muted'}`}
+            className={`relative min-h-11 flex-1 whitespace-nowrap rounded-xl px-3 text-[13px] font-bold ${active ? 'text-night' : 'text-muted'}`}
           >
             {active && <motion.span layoutId={id} transition={spring} className="absolute inset-0 rounded-xl bg-volt" />}
             <span className="relative">{o.label}</span>
@@ -160,9 +158,8 @@ export function Sheet({
               <h2 className="display text-2xl">{title}</h2>
               <motion.button
                 type="button"
-                whileTap={{ scale: 0.9 }}
                 onClick={onClose}
-                aria-label="Cerrar"
+                aria-label={t('Cerrar')}
                 className="grid size-10 place-items-center rounded-full bg-white/[0.06]"
               >
                 <X {...ICON} size={18} />
@@ -245,7 +242,7 @@ export function LiveBadge({ minute }: { minute: string }) {
         <span className="absolute inset-0 animate-ping rounded-full bg-crimson opacity-70 motion-reduce:hidden" />
         <span className="relative size-2 rounded-full bg-crimson" />
       </span>
-      EN VIVO{minute ? ` · ${minute}` : ''}
+      {t('EN VIVO')}{minute ? ` · ${t(minute)}` : ''}
     </span>
   );
 }
@@ -329,7 +326,7 @@ export function SkeletonPitch() {
 
 export function Ball({ className = 'size-4' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 20 20" className={`shrink-0 ${className}`} role="img" aria-label="Gol">
+    <svg viewBox="0 0 20 20" className={`shrink-0 ${className}`} role="img" aria-label={t('Gol')}>
       <circle cx="10" cy="10" r="9" fill="#f8fafc" />
       <path d="m10 5.500 4 3-1.500 4.800h-5L6 8.500ZM10 1v4.500M14 8.500 18.500 7M12.500 13.300 15 17M7.500 13.300 5 17M6 8.500 1.500 7" fill="#05070b" stroke="#05070b" strokeWidth="1.100" />
     </svg>
@@ -361,11 +358,11 @@ export function Stepper({ value, onChange, label }: { value: number | undefined;
   const btn = 'grid size-10 place-items-center rounded-xl border border-white/[0.1] bg-white/[0.05] disabled:opacity-30';
   return (
     <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <motion.button type="button" whileTap={{ scale: 0.9 }} className={btn} aria-label={`Restar gol a ${label}`} disabled={!value} onClick={() => onChange(Math.max(0, (value ?? 0) - 1))}>
+      <motion.button type="button" className={btn} aria-label={t('Restar gol a {name}', { name: label })} disabled={!value} onClick={() => onChange(Math.max(0, (value ?? 0) - 1))}>
         <Minus {...ICON} size={16} />
       </motion.button>
       <output className="display w-8 text-center text-4xl">{value ?? '–'}</output>
-      <motion.button type="button" whileTap={{ scale: 0.9 }} className={btn} aria-label={`Sumar gol a ${label}`} onClick={() => onChange(value === undefined ? 0 : Math.min(15, value + 1))}>
+      <motion.button type="button" className={btn} aria-label={t('Sumar gol a {name}', { name: label })} onClick={() => onChange(value === undefined ? 0 : Math.min(15, value + 1))}>
         <Plus {...ICON} size={16} />
       </motion.button>
     </div>
@@ -379,7 +376,7 @@ export function PageHeader({
     <header className="mb-5 flex items-end justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
         {onBack && (
-          <motion.button type="button" whileTap={{ scale: 0.9 }} onClick={onBack} aria-label="Volver" className="grid size-11 shrink-0 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
+          <motion.button type="button" onClick={onBack} aria-label={t('Volver')} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
             <ArrowLeft {...ICON} size={20} />
           </motion.button>
         )}
