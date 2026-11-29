@@ -6,13 +6,28 @@ import '@fontsource/barlow-condensed/800.css';
 import '@fontsource-variable/plus-jakarta-sans';
 import './index.css';
 import App from './App';
+import { redirectTarget } from './lib/redirect';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const target = redirectTarget(window.location, readSession());
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (target) {
+  window.location.replace(target);
+} else {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+function readSession(): string | null {
+  try {
+    return localStorage.getItem('botin:v1:session');
+  } catch {
+    return null;
+  }
 }
