@@ -1,6 +1,8 @@
 /* Identidad de los clubes: escudo, camiseta, retrato de jugador y bandera. */
 import { useId, useState } from 'react';
 import { REAL_ART } from '../config';
+import { competitionByCode } from '../data/competitions';
+import { KITS, type KitDesign } from '../data/kits';
 import type { Kit } from '../data/live/league';
 import { teamArt, useCutout } from '../data/live/portraits';
 import { useClubs } from '../data/live/store';
@@ -36,11 +38,47 @@ export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) 
 /* ---------------------------------------------------------------- Camisetas */
 
 const SHAPE = 'M31 5 43 3.500Q50 10 57 3.500L69 5 89 24 78.500 39 69 32.500V59H31V32.500L21.500 39 11 24Z';
+const COLLARS = {
+  crew: 'M43 3.500Q50 10 57 3.500',
+  v: 'M43 3.500 50 12 57 3.500',
+  polo: 'M43 3.500 45 11 50 7.500 55 11 57 3.500',
+};
 
-/** Camiseta dibujada: patrón del club, cuello, pliegues, tejido y dorsal. */
-export function AuthenticKit({ kit, size = 48, number }: { kit: Kit; size?: number; number?: number }) {
+/** Colores de las mangas y dibujo del tronco según el patrón del club. */
+function Pattern({ design: { style, a, b } }: { design: KitDesign }) {
+  const [left, right] = style === 'sleeves' ? [b, b] : style === 'halves' ? [b, a] : [a, a];
+  return (
+    <>
+      <rect width="31" height="59" fill={left} />
+      <rect x="69" width="31" height="59" fill={right} />
+      <rect x="31" width="38" height="59" fill={a} />
+      {style === 'stripes' && [34, 44.600, 55.200].map((x) => <rect key={x} x={x} width="5.300" height="59" fill={b} />)}
+      {style === 'halves' && <rect x="50" width="19" height="59" fill={b} />}
+      {style === 'band' && <rect x="43" width="14" height="59" fill={b} />}
+      {style === 'chest' && <rect x="31" y="22" width="38" height="10" fill={b} />}
+      {style === 'diagonal' && <path d="M69 3V59H31Z" fill={b} />}
+    </>
+  );
+}
+
+/** Camiseta dibujada: patrón del club, cuello, escudo, bandera en la manga, tejido y dorsal. */
+export function AuthenticKit({ kit, design, crest, patch, size = 48, number }: {
+  /** Equipación tal como la describe Wikipedia (LaLiga) */
+  kit?: Kit;
+  /** Patrón y colores del club, si no hay lo anterior */
+  design?: KitDesign;
+  /** Escudo en el pecho */
+  crest?: string;
+  /** Bandera de la liga en la manga */
+  patch?: string;
+  size?: number;
+  number?: number;
+}) {
   const id = useId();
-  const pieces = [
+  const plan: KitDesign = design ?? { style: 'plain', a: '#334155', b: '#64748b' };
+  const collar = COLLARS[plan.collar ?? 'crew'];
+  const trim = kit ? kit.right : (plan.trim ?? plan.b);
+  const pieces = kit && [
     { x: 0, width: 31, color: kit.left, image: kit.la },
     { x: 31, width: 38, color: kit.body, image: kit.b },
     { x: 69, width: 31, color: kit.right, image: kit.ra },
@@ -62,22 +100,32 @@ export function AuthenticKit({ kit, size = 48, number }: { kit: Kit; size?: numb
         <circle cx="1.200" cy="1.200" r="0.350" fill="#000" opacity="0.14" />
       </pattern>
       <g clipPath={`url(#${id}c)`}>
-        {pieces.map((p) => (
-          <g key={p.x}>
-            <rect x={p.x} width={p.width} height="59" fill={p.color} />
-            {p.image && <image href={p.image} x={p.x} y="0" width={p.width} height="59" preserveAspectRatio="none" />}
-          </g>
-        ))}
+        {pieces ? (
+          pieces.map((p) => (
+            <g key={p.x}>
+              <rect x={p.x} width={p.width} height="59" fill={p.color} />
+              {p.image && <image href={p.image} x={p.x} y="0" width={p.width} height="59" preserveAspectRatio="none" />}
+            </g>
+          ))
+        ) : (
+          <Pattern design={plan} />
+        )}
         <rect x="9" width="82" height="62" fill={`url(#${id}t)`} />
         <rect x="9" width="82" height="62" fill={`url(#${id}s)`} />
-        {/* costuras de las mangas */}
+        {/* costuras, puños y bajo */}
         <path d="M31 8V33M69 8V33" stroke="#000" strokeOpacity="0.25" strokeWidth="0.700" />
+        <path d="M11 24 21.500 39M89 24 78.500 39" stroke={trim} strokeWidth="4" />
+        <path d="M31 57.500H69" stroke="#000" strokeOpacity="0.3" strokeWidth="0.600" />
+        {/* pliegues */}
+        <path d="M34 30Q40 42 36 58M66 34Q60 46 64 58" fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="1.400" />
       </g>
-      <path d="M43 3.500Q50 10 57 3.500" fill="none" stroke={kit.right} strokeWidth="2.600" strokeLinecap="round" />
-      <path d="M43 3.500Q50 10 57 3.500" fill="none" stroke="#000" strokeOpacity="0.3" strokeWidth="0.800" />
+      <path d={collar} fill="none" stroke={trim} strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={collar} fill="none" stroke="#000" strokeOpacity="0.3" strokeWidth="0.800" />
       <path d={SHAPE} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="0.700" />
+      {crest && <image href={crest} x="54.500" y="13" width="12" height="12" preserveAspectRatio="xMidYMid meet" />}
+      {patch && <image href={patch} x="74" y="19" width="8" height="5.400" preserveAspectRatio="xMidYMid slice" />}
       {number !== undefined && (
-        <text x="50" y="39" textAnchor="middle" fontSize="22" fontWeight="800" fontFamily="'Barlow Condensed', sans-serif" fill="#fff" stroke="#05070b" strokeWidth="3" paintOrder="stroke">
+        <text x="50" y="45" textAnchor="middle" fontSize="21" fontWeight="800" fontFamily="'Barlow Condensed', sans-serif" fill="#fff" stroke="#05070b" strokeWidth="3" paintOrder="stroke">
           {number}
         </text>
       )}
@@ -85,15 +133,26 @@ export function AuthenticKit({ kit, size = 48, number }: { kit: Kit; size?: numb
   );
 }
 
-/** Equipación real de la temporada; si no está, la dibujada. */
+/** Equipación real de la temporada; si no está, la dibujada con el escudo del club. */
 export function TeamShirt({ team, size = 48, number }: { team: string; size?: number; number?: number }) {
   const club = useClubs().data?.[team];
   const jersey = REAL_ART ? teamArt(team)?.jersey : undefined;
   const [failed, setFailed] = useState<string>();
 
   if (!jersey || failed === jersey) {
-    const [a] = teamById(team).colors;
-    return <AuthenticKit kit={club?.kit ?? { left: a, body: a, right: a }} size={size} number={number} />;
+    const [a, b] = teamById(team).colors;
+    const abroad = team.includes(':') && !team.startsWith('club:') ? team.split(':')[0] : undefined;
+    const nation = abroad ? competitionByCode(abroad).nation : team.includes(':') ? undefined : 'España';
+    return (
+      <AuthenticKit
+        kit={club?.kit}
+        design={KITS[team] ?? { style: 'plain', a, b: b === a ? '#f8fafc' : b }}
+        crest={REAL_ART ? (club?.crest ?? teamArt(team)?.badge ?? teamById(team).logo) : undefined}
+        patch={nation ? flagUrl(nation) : undefined}
+        size={size}
+        number={number}
+      />
+    );
   }
   return (
     <span className="relative grid aspect-square shrink-0 place-items-center" style={{ width: size, height: size }} aria-hidden>
@@ -183,7 +242,7 @@ function NoPhoto({ player, size, bare }: { player: PortraitPlayer; size: number;
     <span className="absolute inset-0 grid place-items-center">
       {/* La camiseta de esta temporada no es la de una leyenda: se dibuja con los colores del club */}
       {player.id.startsWith('leg:')
-        ? <AuthenticKit kit={{ left: a, body: a, right: a }} size={size * 0.84} />
+        ? <AuthenticKit design={{ style: 'plain', a, b: '#f8fafc' }} crest={REAL_ART ? teamById(player.team).logo : undefined} size={size * 0.84} />
         : <TeamShirt team={player.team} number={player.no} size={size * 0.84} />}
       {!bare && (
         <span className="absolute -bottom-0.5 -right-0.5">
@@ -215,6 +274,9 @@ const FLAGS: Record<string, string> = {
   'Kosovo': 'Kosovo', 'Bosnia y Herzegovina': 'Bosnia and Herzegovina', 'Gambia': 'The Gambia', 'Túnez': 'Tunisia', 'Congo': 'the Republic of the Congo', 'Surinam': 'Suriname', 'Burkina Faso': 'Burkina Faso', 'Montenegro': 'Montenegro', 'Jamaica': 'Jamaica', 'Uzbekistán': 'Uzbekistan', 'Zambia': 'Zambia', 'Lituania': 'Lithuania', 'Mauritania': 'Mauritania', 'Benín': 'Benin', 'República Centroafricana': 'the Central African Republic', 'Jordania': 'Jordan', 'Curazao': 'Curaçao', 'Haití': 'Haiti', 'Armenia': 'Armenia', 'Guinea Ecuatorial': 'Equatorial Guinea', 'Luxemburgo': 'Luxembourg', 'Tanzania': 'Tanzania', 'Panamá': 'Panama', 'Emiratos Árabes': 'the United Arab Emirates', 'Liberia': 'Liberia', 'Azerbaiyán': 'Azerbaijan', 'Nueva Zelanda': 'New Zealand', 'Mozambique': 'Mozambique', 'Níger': 'Niger', 'Letonia': 'Latvia', 'Estonia': 'Estonia', 'Filipinas': 'the Philippines', 'Tailandia': 'Thailand', 'Sierra Leona': 'Sierra Leone', 'Burundi': 'Burundi', 'Martinica': 'France', 'Madagascar': 'Madagascar', 'Honduras': 'Honduras', 'Irak': 'Iraq', 'Nueva Caledonia': 'New Caledonia', 'Ruanda': 'Rwanda', 'Guayana Francesa': 'France', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo', 'País Vasco': 'the Basque Country',
 };
 
+const flagUrl = (nation: string) =>
+  FLAGS[nation] && `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(`Flag of ${FLAGS[nation]}.svg`)}?width=120`;
+
 /** Bandera del país (dominio público, desde Wikimedia Commons). */
 export function Flag({ nation, size = 34 }: { nation: string; size?: number }) {
   const name = FLAGS[nation];
@@ -224,7 +286,7 @@ export function Flag({ nation, size = 34 }: { nation: string; size?: number }) {
   }
   return (
     <img
-      src={`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(`Flag of ${name}.svg`)}?width=120`}
+      src={flagUrl(nation)}
       alt=""
       loading="lazy"
       referrerPolicy="no-referrer"
