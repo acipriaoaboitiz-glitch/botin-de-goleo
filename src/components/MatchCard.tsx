@@ -35,9 +35,9 @@ export function MatchCard({
   goalAt?: number;
   meta: ReactNode;
   onDetail?: () => void;
-  /** Reparto local / empate / visitante para la barra inferior */
-  split: [number, number, number];
-  splitLabel: string;
+  /** Reparto local / empate / visitante para la barra inferior (solo donde hay porra) */
+  split?: [number, number, number];
+  splitLabel?: string;
   /** Sustituye el marcador central */
   center?: ReactNode;
   footer?: ReactNode;
@@ -99,14 +99,16 @@ export function MatchCard({
         {side(away)}
       </div>
       {footer && <div className="relative border-t border-white/[0.06] px-4 py-2.5">{footer}</div>}
-      <StatBar
-        label={splitLabel}
-        parts={[
-          { value: split[0], color: '#00F58C', name: home.name },
-          { value: split[1], color: '#64748B', name: t('Empate') },
-          { value: split[2], color: '#F5B73B', name: away.name },
-        ]}
-      />
+      {split && (
+        <StatBar
+          label={splitLabel ?? ''}
+          parts={[
+            { value: split[0], color: '#00F58C', name: home.name },
+            { value: split[1], color: '#64748B', name: t('Empate') },
+            { value: split[2], color: '#F5B73B', name: away.name },
+          ]}
+        />
+      )}
     </motion.article>
   );
 }

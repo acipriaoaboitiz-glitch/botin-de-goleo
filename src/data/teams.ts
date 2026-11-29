@@ -9,6 +9,8 @@ export interface Team {
   colors: [string, string];
   /** Otras formas de escribir el nombre */
   aliases: string[];
+  /** Escudo publicado por la fuente (equipos de otras ligas) */
+  logo?: string;
 }
 
 const t = (
@@ -40,8 +42,12 @@ export const TEAMS: Team[] = [
   t('vil', 'Villarreal CF', 'Villarreal CF', 'Villarreal', 'VIL', '#facc15', '#ca8a04'),
 ];
 
+/* Equipos de otras ligas, según se van descargando. Van aparte: TEAMS es solo LaLiga. */
+const EXTRA = new Map<string, Team>();
+export const registerTeams = (teams: Team[]) => teams.forEach((team) => EXTRA.set(team.id, team));
+
 export const teamById = (id: string): Team =>
-  TEAMS.find((x) => x.id === id) ?? t(id, id, id, id, id.slice(0, 3).toUpperCase(), '#334155', '#64748b');
+  TEAMS.find((x) => x.id === id) ?? EXTRA.get(id) ?? t(id, id, id, id, id.slice(0, 3).toUpperCase(), '#334155', '#64748b');
 
 export const teamBySource = (source: string): Team | undefined => TEAMS.find((x) => x.source === source);
 

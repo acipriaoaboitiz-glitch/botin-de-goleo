@@ -11,7 +11,7 @@ export interface Resource<T> {
 
 const HOUR = 3_600_000;
 
-function resource<T>(key: string, ttl: number, load: () => Promise<T>) {
+export function resource<T>(key: string, ttl: number, load: () => Promise<T>) {
   const storageKey = `botin:v1:${key}`;
   let at = 0;
   let state: Resource<T> = { loading: false, error: false };

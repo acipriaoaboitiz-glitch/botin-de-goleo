@@ -6,7 +6,11 @@ import type { Role } from '../formations';
 import { teamIdByName } from '../teams';
 import type { PlayerEvent, Score } from './parse';
 
-const BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1';
+export const ESPN_SITE = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
+
+/** Cómo se reconoce un equipo de ESPN: en LaLiga, por el nombre (los ids propios de la app). */
+export type TeamId = (team: { id?: string; displayName?: string } | undefined) => string | undefined;
+const byName: TeamId = (team) => teamIdByName(team?.displayName ?? '');
 
 export type MatchState = 'pre' | 'in' | 'post';
 export type EventKind = 'gol' | 'penalti' | 'propia' | 'amarilla' | 'roja';
@@ -68,7 +72,7 @@ const kindOf = (d: RawDetail): EventKind | undefined => {
 
 const iso = (date: string) => new Date(date).toISOString();
 
-export function parseScoreboard(data: unknown): LiveMatch[] {
+export function parseScoreboard(data: unknown, idOf: TeamId = byName): LiveMatch[] {
   const events = (data as { events?: RawEvent[] })?.events;
   if (!Array.isArray(events)) return [];
 
@@ -76,8 +80,8 @@ export function parseScoreboard(data: unknown): LiveMatch[] {
     const competition = e.competitions?.[0];
     const side = (which: string) => competition?.competitors?.find((c) => c.homeAway === which);
     const [h, a] = [side('home'), side('away')];
-    const home = teamIdByName(h?.team?.displayName ?? '');
-    const away = teamIdByName(a?.team?.displayName ?? '');
+    const home = idOf(h?.team);
+    const away = idOf(a?.team);
     if (!home || !away) return [];
 
     const state = (e.status?.type?.state ?? 'pre') as MatchState;
@@ -233,14 +237,14 @@ interface RawRosterEntry {
   stats?: { name: string; value: number }[];
 }
 
-export function parseSummary(data: unknown): Summary {
+export function parseSummary(data: unknown, idOf: TeamId = byName): Summary {
   const raw = data as {
-    rosters?: { homeAway?: string; formation?: string; team?: { displayName?: string }; roster?: RawRosterEntry[] }[];
+    rosters?: { homeAway?: string; formation?: string; team?: { id?: string; displayName?: string }; roster?: RawRosterEntry[] }[];
     boxscore?: { teams?: { team?: { displayName?: string }; homeAway?: string; statistics?: { name: string; displayValue: string }[] }[] };
   };
 
   const lineups = (raw?.rosters ?? []).flatMap((r) => {
-    const team = teamIdByName(r.team?.displayName ?? '');
+    const team = idOf(r.team);
     if (!team || !r.roster?.length) return [];
     return [{
       team,
@@ -282,8 +286,8 @@ export function parseSummary(data: unknown): Summary {
   return { lineups, stats };
 }
 
-async function get(path: string): Promise<unknown> {
-  const response = await fetch(`${BASE}/${path}`, { cache: 'no-store' });
+async function get(path: string, code = 'esp.1'): Promise<unknown> {
+  const response = await fetch(`${ESPN_SITE}/${code}/${path}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`ESPN respondió ${response.status}`);
   return response.json();
 }
@@ -293,7 +297,7 @@ const compact = (d: Date) => `${d.getFullYear()}${String(d.getMonth() + 1).padSt
 export const fetchDay = async (day: Date) => parseScoreboard(await get(`scoreboard?dates=${compact(day)}`));
 /** Un mes completo (la fuente no admite rangos de fechas). */
 export const fetchMonth = async (day: Date) => parseScoreboard(await get(`scoreboard?dates=${compact(day).slice(0, 6)}`));
-export async function fetchSummary(id: string): Promise<Summary> {
-  const raw = await get(`summary?event=${encodeURIComponent(id)}`);
-  return { ...parseSummary(raw), raw };
+export async function fetchSummary(id: string, code = 'esp.1', idOf: TeamId = byName): Promise<Summary> {
+  const raw = await get(`summary?event=${encodeURIComponent(id)}`, code);
+  return { ...parseSummary(raw, idOf), raw };
 }

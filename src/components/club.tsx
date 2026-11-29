@@ -9,9 +9,11 @@ import { Crest } from './ui';
 
 /** Escudo oficial en un hueco cuadrado; si no carga, el escudo propio. */
 export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) {
-  const official = useClubs().data?.[team]?.crest ?? teamArt(team)?.badge;
-  const [failed, setFailed] = useState<string>();
-  const url = REAL_ART && official !== failed ? official : undefined;
+  // El de otras ligas tiene una versión para fondos oscuros; no todos, así que se prueba y se sigue
+  const logo = teamById(team).logo;
+  const sources = [useClubs().data?.[team]?.crest, teamArt(team)?.badge, logo?.replace('/500/', '/500-dark/'), logo];
+  const [failed, setFailed] = useState<string[]>([]);
+  const url = REAL_ART ? sources.find((s) => !!s && !failed.includes(s)) : undefined;
   return (
     <span className="grid aspect-square shrink-0 place-items-center" style={{ width: size, height: size }} aria-hidden>
       {url ? (
@@ -21,7 +23,7 @@ export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) 
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailed(url)}
+          onError={() => setFailed((list) => [...list, url])}
           className="aspect-square size-full min-h-0 object-contain drop-shadow-[0_4px_12px_rgb(0_0_0/0.5)]"
         />
       ) : (
@@ -198,7 +200,7 @@ const FLAGS: Record<string, string> = {
   Albania: 'Albania', Angola: 'Angola', Australia: 'Australia', Bolivia: 'Bolivia', 'Cabo Verde': 'Cape Verde', Chequia: 'the Czech Republic',
   Finlandia: 'Finland', Gabón: 'Gabon', Grecia: 'Greece', Guadalupe: 'France', Guinea: 'Guinea', 'Guinea-Bisáu': 'Guinea-Bissau',
   Indonesia: 'Indonesia', Islandia: 'Iceland', Israel: 'Israel', Kenia: 'Kenya', Malasia: 'Malaysia', Mali: 'Mali', 'Macedonia del Norte': 'North Macedonia',
-  'RD Congo': 'the Democratic Republic of the Congo', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo', 'País Vasco': 'the Basque Country',
+  'RD Congo': 'the Democratic Republic of the Congo', 'Arabia Saudí': 'Saudi Arabia', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo', 'País Vasco': 'the Basque Country',
 };
 
 /** Bandera del país (dominio público, desde Wikimedia Commons). */

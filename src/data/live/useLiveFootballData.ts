@@ -3,7 +3,7 @@
  * resto del tiempo. Con la app en segundo plano no consulta.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { fetchDay, fetchMonth, fetchSummary, matchKey, newGoals, type LiveMatch, type Summary } from './espn';
+import { fetchDay, fetchMonth, fetchSummary, matchKey, newGoals, type LiveMatch, type Summary, type TeamId } from './espn';
 
 export interface LiveData {
   /** Clave "local-visitante" */
@@ -100,7 +100,7 @@ function subscribe(listener: () => void) {
 export const useLiveFootballData = (): LiveData => useSyncExternalStore(subscribe, () => state);
 
 /** Alineaciones y estadísticas de un partido; se refrescan mientras se juega. */
-export function useMatchSummary(match: LiveMatch | undefined) {
+export function useMatchSummary(match: LiveMatch | undefined, other?: { code: string; idOf: TeamId }) {
   const [result, setResult] = useState<{ id: string; data?: Summary; error: boolean }>();
   const id = match?.id;
   const playing = match?.state === 'in';
@@ -112,7 +112,7 @@ export function useMatchSummary(match: LiveMatch | undefined) {
     let next: ReturnType<typeof setTimeout>;
     const load = async () => {
       try {
-        const data = await fetchSummary(id);
+        const data = await fetchSummary(id, other?.code, other?.idOf);
         if (alive) setResult({ id, data, error: false });
       } catch {
         if (alive) setResult((r) => ({ id, data: r?.id === id ? r.data : undefined, error: true }));

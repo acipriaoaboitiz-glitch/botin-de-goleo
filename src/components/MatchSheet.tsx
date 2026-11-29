@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import type { Fixture } from '../data/fixtures';
-import { layoutLineup, matchKey, type EventKind, type Lineup, type LineupPlayer } from '../data/live/espn';
+import { layoutLineup, matchKey, type EventKind, type Lineup, type LineupPlayer, type TeamStat } from '../data/live/espn';
 import { resolvePlayer, type Player } from '../data/live/league';
 import { useClubs } from '../data/live/store';
 import { useOfficial, usePlayers } from '../data/live/useLeague';
@@ -81,25 +81,7 @@ function Match({ fixture }: { fixture: Fixture }) {
         (summary.loading ? (
           <SkeletonRows rows={4} avatar="size-0" />
         ) : summary.data?.stats.length && match?.state !== 'pre' ? (
-          <ul className="space-y-3">
-            {summary.data.stats.map((s) => {
-              const total = s.home + s.away;
-              const share = total ? (s.home / total) * 100 : 50;
-              return (
-                <li key={s.label}>
-                  <p className="flex justify-between text-sm">
-                    <b className="display text-xl">{s.home}{s.suffix}</b>
-                    <span className="text-xs font-bold uppercase tracking-widest text-muted">{t(s.label)}</span>
-                    <b className="display text-xl">{s.away}{s.suffix}</b>
-                  </p>
-                  <span className="mt-1 flex h-1.5 gap-1 overflow-hidden rounded-full">
-                    <motion.span className="bg-volt" initial={{ width: '50%' }} animate={{ width: `${share}%` }} transition={spring} />
-                    <span className="flex-1 bg-gold" />
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <MatchStats stats={summary.data.stats} />
         ) : (
           <Nothing text={t('Las estadísticas aparecen cuando empieza el partido.')} />
         ))}
@@ -109,16 +91,40 @@ function Match({ fixture }: { fixture: Fixture }) {
   );
 }
 
-const Nothing = ({ text }: { text: string }) => <p className="rounded-2xl bg-white/[0.04] p-4 text-center text-sm text-muted">{text}</p>;
+export function MatchStats({ stats }: { stats: TeamStat[] }) {
+  return (
+    <ul className="space-y-3">
+      {stats.map((s) => {
+        const total = s.home + s.away;
+        const share = total ? (s.home / total) * 100 : 50;
+        return (
+          <li key={s.label}>
+            <p className="flex justify-between text-sm">
+              <b className="display text-xl">{s.home}{s.suffix}</b>
+              <span className="text-xs font-bold uppercase tracking-widest text-muted">{t(s.label)}</span>
+              <b className="display text-xl">{s.away}{s.suffix}</b>
+            </p>
+            <span className="mt-1 flex h-1.5 gap-1 overflow-hidden rounded-full">
+              <motion.span className="bg-volt" initial={{ width: '50%' }} animate={{ width: `${share}%` }} transition={spring} />
+              <span className="flex-1 bg-gold" />
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
-function EventIcon({ kind }: { kind: EventKind }) {
+export const Nothing = ({ text }: { text: string }) => <p className="rounded-2xl bg-white/[0.04] p-4 text-center text-sm text-muted">{text}</p>;
+
+export function EventIcon({ kind }: { kind: EventKind }) {
   if (kind === 'amarilla' || kind === 'roja') {
     return <span aria-label={kind === 'roja' ? t('Tarjeta roja') : t('Tarjeta amarilla')} className={`h-4 w-3 shrink-0 rounded-[2px] ${kind === 'roja' ? 'bg-crimson' : 'bg-gold'}`} />;
   }
   return <Ball />;
 }
 
-const NOTE: Partial<Record<EventKind, string>> = { penalti: m('penalti'), propia: m('en propia') };
+export const NOTE: Partial<Record<EventKind, string>> = { penalti: m('penalti'), propia: m('en propia') };
 
 /** Goles y tarjetas. Con minuto desde el directo; si no lo hay, los de Wikipedia. */
 function Timeline({ fixture }: { fixture: Fixture }) {

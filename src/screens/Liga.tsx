@@ -6,6 +6,12 @@ import { PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
 import { MatchCard } from '../components/MatchCard';
 import { MatchSheet } from '../components/MatchSheet';
 import { Button, CountUp, EmptyState, ICON, Item, PageHeader, PressCard, Segmented, Sheet, SkeletonCard, SkeletonRows, Stagger } from '../components/ui';
+import { bestMatch, Hero } from '../components/Hero';
+import { LeagueCarousel } from '../components/LeagueCarousel';
+import { competitionByCode, LALIGA } from '../data/competitions';
+import { useStadiumTint } from '../lib/fx';
+import { useStored } from '../lib/storage';
+import { OtherLeague } from './OtherLeague';
 import { currentRound, kickoffOf, type Fixture } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
 import type { Role } from '../data/formations';
@@ -24,6 +30,7 @@ type Tab = 'directo' | 'tabla' | 'goles' | 'equipos';
 /** Jornada a jornada: primero lo que se está jugando. */
 function Results() {
   const { calendar, live, fixtures, table } = useOfficial();
+  const clubs = useClubs();
   const [open, setOpen] = useState<string>();
   const [chosen, setRound] = useState<number>();
   const current = fixtures.length ? currentRound(fixtures, new Date()) : 0;
@@ -44,7 +51,7 @@ function Results() {
 
   return (
     <>
-      {featured && <Hero match={featured} onClick={() => setOpen(featured.id)} />}
+      {featured && <Hero match={featured} stadium={clubs.data?.[featured.home]?.stadium} onClick={() => setOpen(featured.id)} />}
       <div className="my-3 flex items-center justify-between">
         <Button variant="ghost" disabled={round <= 1} onClick={() => setRound(round - 1)} className="!px-3">
           <ChevronLeft {...ICON} size={18} /><span className="sr-only">{t('Jornada anterior')}</span>
@@ -72,47 +79,6 @@ function Results() {
       </Stagger>
       <MatchSheet fixtureId={open} onClose={() => setOpen(undefined)} />
     </>
-  );
-}
-
-/** El próximo partido (en los 8 días siguientes) entre los equipos mejor clasificados. */
-function bestMatch(fixtures: Fixture[], order: string[]): Fixture | undefined {
-  const now = Date.now();
-  const upcoming = fixtures
-    .filter((f) => !f.score && !f.live && kickoffOf(f).getTime() > now)
-    .sort((a, b) => kickoffOf(a).getTime() - kickoffOf(b).getTime());
-  const limit = upcoming[0] ? kickoffOf(upcoming[0]).getTime() + 8 * 86_400_000 : 0;
-  const rank = (f: Fixture) => order.indexOf(f.home) + order.indexOf(f.away);
-  return upcoming.filter((f) => kickoffOf(f).getTime() <= limit).sort((a, b) => rank(a) - rank(b))[0];
-}
-
-function Hero({ match, onClick }: { match: Fixture; onClick: () => void }) {
-  const clubs = useClubs();
-  const home = teamById(match.home);
-  const away = teamById(match.away);
-  return (
-    <PressCard onClick={onClick} className="p-4" label={`${t('{home} contra {away}', { home: home.name, away: away.name })}, ${formatWhen(match)}`}>
-      <span
-        aria-hidden
-        className="absolute inset-0"
-        style={{ background: `linear-gradient(110deg, ${home.colors[0]}59, transparent 45%, transparent 55%, ${away.colors[0]}59)` }}
-      />
-      <span className="relative block text-center text-[11px] font-extrabold uppercase tracking-[0.18em] text-volt">{t('Partidazo')}</span>
-      <span className="relative mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        {[home, away].map((team, i) => (
-          <span key={team.id} className={`flex min-w-0 flex-col items-center gap-2 ${i ? 'order-3' : ''}`}>
-            <TeamShirt team={team.id} size={86} />
-            <span className="flex min-w-0 max-w-full items-center gap-1.5">
-              <TeamCrest team={team.id} size={22} />
-              <span className="display truncate text-xl uppercase">{team.name}</span>
-            </span>
-          </span>
-        ))}
-        <span className="display order-2 text-3xl text-muted">VS</span>
-      </span>
-      <span className="relative mt-2 block text-center text-sm font-bold">{formatWhen(match)}</span>
-      <span className="relative block text-center text-xs text-muted">{clubs.data?.[match.home]?.stadium}</span>
-    </PressCard>
   );
 }
 
@@ -149,16 +115,34 @@ function Season({ go }: ScreenProps) {
 const FORM = { G: 'bg-volt text-night', E: 'bg-white/15 text-ink', P: 'bg-crimson text-white' };
 
 export function Liga({ go }: ScreenProps) {
+  const [code, setCode] = useStored('liga', LALIGA.code);
+  const [credits, setCredits] = useState(false);
+  const competition = competitionByCode(code);
+  useStadiumTint(competition.color);
+
+  return (
+    <>
+      <PageHeader title={t('Directo')} kicker={`${competition.name} 2026/27`} />
+      <LeagueCarousel value={competition.code} onChange={setCode} />
+      <Season go={go} />
+      {competition.code === LALIGA.code ? <Spain /> : <OtherLeague key={competition.code} competition={competition} />}
+      <Button variant="ghost" onClick={() => setCredits(true)} className="mx-auto mt-4">
+        <Info {...ICON} size={16} /> {t('De dónde salen los datos')}
+      </Button>
+      <Credits open={credits} onClose={() => setCredits(false)} />
+    </>
+  );
+}
+
+/** LaLiga: calendario y resultados oficiales, que son los de la porra y el fantasy. */
+function Spain() {
   const [tab, setTab] = useState<Tab>('directo');
   const [club, setClub] = useState<string>();
-  const [credits, setCredits] = useState(false);
   const { calendar, season, table } = useOfficial();
   const loading = calendar.status === 'loading' || (!season.data && season.loading);
 
   return (
     <>
-      <PageHeader title={t('Directo')} kicker="La Liga 2026/27" />
-      <Season go={go} />
       <Segmented<Tab>
         label={t('Vista')}
         value={tab}
@@ -192,12 +176,8 @@ export function Liga({ go }: ScreenProps) {
 
       {season.data?.updated && <p className="mt-4 text-center text-xs text-muted">{t('Wikipedia actualizó los resultados el {date}.', { date: season.data.updated })}</p>}
       {season.error && <p className="mt-2 text-center text-xs text-gold">{t('No se pudo actualizar: se muestra lo último guardado.')}</p>}
-      <Button variant="ghost" onClick={() => setCredits(true)} className="mx-auto mt-4">
-        <Info {...ICON} size={16} /> {t('De dónde salen los datos')}
-      </Button>
 
       <ClubSheet team={club} onClose={() => setClub(undefined)} />
-      <Credits open={credits} onClose={() => setCredits(false)} />
     </>
   );
 }
@@ -380,10 +360,11 @@ function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Sheet open={open} onClose={onClose} title={t('Créditos')}>
       <div className="space-y-3 text-sm text-muted">
         <p>{rich('Directo (marcador, minuto, goles, tarjetas, alineaciones y estadísticas): marcador público de {source}.', { source: link('https://www.espn.com/soccer/', 'ESPN') })}</p>
-        <p>{rich('Plantillas, resultados, goleadores y dibujos de camisetas: {source}, licencia {license}.', { source: link('https://en.wikipedia.org/wiki/2026%E2%80%9327_La_Liga', t('Wikipedia en inglés')), license: link('https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY-SA 4.0') })}</p>
+        <p>{rich('Otras ligas (marcador, clasificación, goleadores, plantillas y escudos): {source}. Sus camisetas están dibujadas con los colores de cada club.', { source: link('https://www.espn.com/soccer/', 'ESPN') })}</p>
+        <p>{rich('LaLiga (plantillas, resultados, goleadores y dibujos de camisetas): {source}, licencia {license}.', { source: link('https://en.wikipedia.org/wiki/2026%E2%80%9327_La_Liga', t('Wikipedia en inglés')), license: link('https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY-SA 4.0') })}</p>
         <p>{rich('Retratos y fotos de camisetas: {source}.', { source: link('https://www.thesportsdb.com/', 'TheSportsDB') })}</p>
         <p>{rich('Calendario: {source} (dominio público). Banderas: Wikimedia Commons.', { source: link('https://github.com/openfootball/football.json', 'openfootball') })}</p>
-        <p>{t('Los escudos, camisetas y retratos pertenecen a sus dueños. La app solo enlaza a ellos: no es oficial ni tiene relación con La Liga ni con sus clubes.')}</p>
+        <p>{t('Los escudos, camisetas y retratos pertenecen a sus dueños. La app solo enlaza a ellos: no es oficial ni tiene relación con ninguna liga ni club.')}</p>
       </div>
     </Sheet>
   );
