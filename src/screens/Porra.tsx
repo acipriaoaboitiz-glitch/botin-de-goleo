@@ -10,7 +10,7 @@ import {
 import { currentRound, kickoffOf } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
 import { spring } from '../lib/core';
-import { started, usePorra, usePorraData, type RankingRow } from '../lib/porra';
+import { closed, usePorra, usePorraData, type RankingRow } from '../lib/porra';
 import { useSession } from '../lib/session';
 import { useNow } from '../lib/useRemote';
 
@@ -43,7 +43,7 @@ function Play() {
   const [tab, setTab] = useState<Tab>('partidos');
   const [chosen, setRound] = useState<number>();
   const [detail, setDetail] = useState<string>();
-  const now = useNow();
+  const now = useNow(15_000);
 
   const round = chosen ?? (fixtures.length ? currentRound(fixtures, new Date(now)) : 0);
   const lastRound = fixtures.reduce((a, f) => Math.max(a, f.round), 1);
@@ -117,8 +117,9 @@ function Play() {
                     me={me}
                     members={members}
                     token={session!.token}
-                    locked={started(f, now)}
-                    jokerBusy={!!jokerMatch && started(jokerMatch, now)}
+                    locked={closed(f, now)}
+                    now={now}
+                    jokerBusy={!!jokerMatch && closed(jokerMatch, now)}
                     goalAt={live.goalAt[matchKey(f)]}
                     onDetail={() => setDetail(f.id)}
                   />
@@ -171,27 +172,33 @@ function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: n
 }
 
 function Rules({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const rows = [
-    ['Pleno: marcador exacto', 5],
-    ['Ganador o empate y la misma diferencia de goles', 3],
-    ['Solo el ganador (o el empate)', 2],
-    ['Fallo', 0],
-  ] as const;
+  const rows: [string, string, number][] = [
+    ['Pleno exacto', 'Pones 2-1 y queda 2-1', 10],
+    ['Ganador y misma diferencia de goles', 'Pones 3-1 y queda 2-0', 7],
+    ['Ganador y fallas por un solo gol', 'Pones 2-1 y queda 2-0 o 3-1', 5],
+    ['Solo el ganador (o el empate)', 'Pones 1-0 y queda 4-1', 3],
+    ['Fallas el ganador, pero clavas los goles de un equipo', 'Pones 2-1 y queda 2-2', 1],
+    ['Fallo total', 'Pones 2-0 y queda 1-3', 0],
+  ];
   return (
     <Sheet open={open} onClose={onClose} title="Cómo se puntúa">
       <ul className="space-y-2">
         <li className="flex justify-between px-3 text-[11px] font-extrabold uppercase tracking-widest text-muted"><span>Acierto</span><span>Normal · con comodín</span></li>
-        {rows.map(([label, points]) => (
+        {rows.map(([label, example, points]) => (
           <li key={label} className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.04] p-3">
-            <span className="text-sm font-bold">{label}</span>
+            <span>
+              <span className="block text-sm font-bold">{label}</span>
+              <span className="block text-xs text-muted">{example}</span>
+            </span>
             <span className="display whitespace-nowrap text-2xl">{points} <span className="text-gold">· {points * 2}</span></span>
           </li>
         ))}
       </ul>
       <div className="mt-4 space-y-2 text-sm text-muted">
-        <p><b className="text-ink">Comodín:</b> uno por jornada. Duplica los puntos del partido que elijas. Se puede mover mientras ni ese partido ni el nuevo hayan empezado.</p>
-        <p><b className="text-ink">Cierre:</b> cada partido se cierra en el minuto en que empieza.</p>
-        <p><b className="text-ink">Sin copias:</b> los pronósticos de los demás salen con candado hasta que el partido empieza.</p>
+        <p><b className="text-ink">Cierre:</b> cada partido se cierra una hora antes de empezar.</p>
+        <p><b className="text-ink">Comodín dorado:</b> uno por jornada. Duplica los puntos del partido que elijas. Se puede mover mientras ni ese partido ni el nuevo estén cerrados.</p>
+        <p><b className="text-ink">Sin copias:</b> los pronósticos de los demás salen con candado hasta que el partido se cierra.</p>
+        <p><b className="text-ink">Racha:</b> partidos seguidos acertando el ganador o el empate.</p>
         <p>Los puntos en vivo son provisionales hasta el pitido final. Sin dinero de por medio.</p>
       </div>
     </Sheet>

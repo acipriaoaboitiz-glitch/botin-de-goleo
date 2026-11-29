@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { CircleHelp } from 'lucide-react';
 import { useState } from 'react';
 import { LeagueBar, ProfileGate } from '../components/Account';
-import { Market, Rivals, Standings } from '../components/fantasy/Market';
+import { Market, Standings } from '../components/fantasy/Market';
 import { Team } from '../components/fantasy/Team';
 import { Button, CountUp, EmptyState, ICON, PageHeader, Segmented, Sheet, SkeletonPitch } from '../components/ui';
 import { currentRound } from '../data/fixtures';
@@ -11,7 +11,7 @@ import { usePorraData } from '../lib/porra';
 import { useSession } from '../lib/session';
 import { useNow } from '../lib/useRemote';
 
-type Tab = 'equipo' | 'mercado' | 'rivales' | 'liga';
+type Tab = 'equipo' | 'mercado' | 'clasificacion';
 
 export function Fantasy() {
   const [rules, setRules] = useState(false);
@@ -56,7 +56,7 @@ function Manager() {
       {!league ? (
         me.data && (
           <div className="mt-4">
-            <EmptyState art="campo" title="Necesitas una liga" text="El fantasy se juega entre amigos. Pulsa «+ Liga» para crear la tuya o unirte con un código. Recibirás 15 jugadores y 100 M€." />
+            <EmptyState art="campo" title="Necesitas una liga" text="El fantasy se juega entre amigos. Pulsa «+ Liga» para crear la tuya o unirte con un código. Recibirás un equipo al azar (11 titulares y 4 suplentes) y 50 M€." />
           </div>
         )
       ) : !data || calendar.status !== 'ready' ? (
@@ -92,15 +92,14 @@ function Manager() {
               label="Vista"
               value={tab}
               onChange={setTab}
-              options={[{ id: 'equipo', label: 'Equipo' }, { id: 'mercado', label: 'Mercado' }, { id: 'rivales', label: 'Rivales' }, { id: 'liga', label: 'Liga' }]}
+              options={[{ id: 'equipo', label: 'Mi Equipo' }, { id: 'mercado', label: 'Mercado' }, { id: 'clasificacion', label: 'Clasificación' }]}
             />
           </div>
 
           <div className="mx-auto max-w-xl" key={league.id}>
             {tab === 'equipo' && <Team data={data} fixtures={fixtures} round={round} playing={playing} leagueId={league.id} token={session!.token} />}
             {tab === 'mercado' && <Market data={data} leagueId={league.id} token={session!.token} me={session!.id} />}
-            {tab === 'rivales' && <Rivals data={data} leagueId={league.id} token={session!.token} me={session!.id} />}
-            {tab === 'liga' && <Standings data={data} league={league} round={round} me={session!.id} />}
+            {tab === 'clasificacion' && <Standings data={data} league={league} round={round} me={session!.id} />}
           </div>
         </>
       )}
@@ -125,9 +124,10 @@ function Rules({ open, onClose }: { open: boolean; onClose: () => void }) {
         ))}
       </ul>
       <div className="mt-4 space-y-2 text-sm text-muted">
+        <p><b className="text-ink">Para empezar:</b> 15 jugadores al azar, con el once ya puesto, y 50 M€ en las ligas nuevas.</p>
         <p><b className="text-ink">Capitán:</b> puntúa doble.</p>
         <p><b className="text-ink">Cierre:</b> al empezar el primer partido de la jornada el once se congela. Si ese momento te pilla con saldo negativo, puntúas 0.</p>
-        <p><b className="text-ink">Mercado:</b> cada día salen jugadores libres; las pujas se resuelven a medianoche (hora de Madrid). Los rivales se fichan pagando su cláusula.</p>
+        <p><b className="text-ink">Mercado:</b> cada día salen jugadores libres; las pujas se resuelven a medianoche (hora de Madrid). En Mercado → Clausulazos fichas a los de tus rivales pagando su cláusula.</p>
         <p><b className="text-ink">Lo que no es oficial:</b> el valor de los jugadores y el extra por rendimiento los calcula la app. De disponibilidad solo se sabe la sanción: no hay datos de lesiones ni dudas.</p>
       </div>
     </Sheet>

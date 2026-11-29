@@ -123,19 +123,21 @@ export interface PortraitPlayer {
   name: string;
   team: string;
   no?: number;
+  /** Número de ESPN, si se sabe: localiza el retrato sin depender del nombre */
+  espn?: string;
 }
 
-/** Busto de carta: recorte de frente que se funde por abajo, o silueta con dorsal y escudo. */
+/** Busto de carta: recorte de frente que se funde por abajo; sin foto, su camiseta oficial. */
 export function PlayerPortrait({ player, size = 52, bare }: {
   player: PortraitPlayer;
   size?: number;
-  /** Sin dorsal ni escudo en la silueta (en el campo ya van en la camiseta) */
+  /** Sin escudo en la esquina (en las cartas ya va aparte) */
   bare?: boolean;
 }) {
   const cutout = useCutout(player.id ? player : undefined);
   const [failed, setFailed] = useState<string>();
   const url = REAL_ART && cutout !== failed ? cutout : undefined;
-  // Hasta que llega la imagen se ve la silueta, no un hueco
+  // Hasta que llega la imagen se ve la camiseta, no un hueco
   const [loaded, setLoaded] = useState<string>();
   const color = teamById(player.team).colors[0];
 
@@ -146,9 +148,10 @@ export function PlayerPortrait({ player, size = 52, bare }: {
         style={{ background: `radial-gradient(circle at 50% 38%, ${color}73, ${color}1f 48%, transparent 70%)` }}
       />
       {url && (
-        <span className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_74%,transparent_100%)]">
+        <span className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)]">
           <img
-            src={`${url}/${size > 90 ? 'medium' : 'small'}`}
+            // TheSportsDB sirve tamaños; otras fuentes, solo el original
+            src={url.includes('thesportsdb') ? `${url}/${size > 90 ? 'medium' : 'small'}` : url}
             alt=""
             loading="lazy"
             decoding="async"
@@ -156,48 +159,25 @@ export function PlayerPortrait({ player, size = 52, bare }: {
             onError={() => setFailed(url)}
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
-            className="absolute left-[-30%] top-[-1%] w-[160%] max-w-none object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)]"
+            className={`absolute max-w-none object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${url.includes('thesportsdb') ? 'left-[-30%] top-[-1%] w-[160%]' : 'inset-0 size-full object-bottom'}`}
           />
         </span>
       )}
-      {(!url || loaded !== url) && <Silhouette player={player} size={size} bare={bare} />}
+      {(!url || loaded !== url) && <NoPhoto player={player} size={size} bare={bare} />}
     </span>
   );
 }
 
-function Silhouette({ player, size, bare }: { player: PortraitPlayer; size: number; bare?: boolean }) {
-  const id = useId();
+function NoPhoto({ player, size, bare }: { player: PortraitPlayer; size: number; bare?: boolean }) {
   return (
-    <>
-      <svg viewBox="0 0 64 64" className="absolute inset-0 size-full drop-shadow-[0_8px_12px_rgb(0_0_0/0.65)]">
-        <radialGradient id={`${id}h`} cx="0.38" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#46546f" />
-          <stop offset="0.6" stopColor="#1c2537" />
-          <stop offset="1" stopColor="#0c111b" />
-        </radialGradient>
-        <linearGradient id={`${id}f`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.72" stopColor="#fff" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <mask id={`${id}m`}>
-          <rect width="64" height="64" fill={`url(#${id}f)`} />
-        </mask>
-        <g fill={`url(#${id}h)`} mask={`url(#${id}m)`}>
-          <path d="M32 5c8 0 13 6 13 14.500S39.500 36 32 36s-13-8-13-16.500S24 5 32 5Z" />
-          <path d="M25 33h14l1.500 6C52 41 59 48 60 64H4c1-16 8-23 19.500-25Z" />
-        </g>
-      </svg>
-      {!bare && player.no !== undefined && (
-        <span className="display absolute inset-x-0 bottom-[10%] text-center text-white/90" style={{ fontSize: size * 0.3 }}>
-          {player.no}
-        </span>
-      )}
+    <span className="absolute inset-0 grid place-items-center">
+      <TeamShirt team={player.team} number={player.no} size={size * 0.84} />
       {!bare && (
         <span className="absolute -bottom-0.5 -right-0.5">
           <TeamCrest team={player.team} size={Math.max(13, size * 0.3)} />
         </span>
       )}
-    </>
+    </span>
   );
 }
 
@@ -215,6 +195,10 @@ const FLAGS: Record<string, string> = {
   Portugal: 'Portugal', 'República Checa': 'the Czech Republic', Rumanía: 'Romania', Senegal: 'Senegal',
   Serbia: 'Serbia', Suecia: 'Sweden', Suiza: 'Switzerland', Turquía: 'Turkey', Ucrania: 'Ukraine', Uruguay: 'Uruguay',
   Venezuela: 'Venezuela', URSS: 'the Soviet Union', 'Unión Soviética': 'the Soviet Union', Rusia: 'Russia',
+  Albania: 'Albania', Angola: 'Angola', Australia: 'Australia', Bolivia: 'Bolivia', 'Cabo Verde': 'Cape Verde', Chequia: 'the Czech Republic',
+  Finlandia: 'Finland', Gabón: 'Gabon', Grecia: 'Greece', Guadalupe: 'France', Guinea: 'Guinea', 'Guinea-Bisáu': 'Guinea-Bissau',
+  Indonesia: 'Indonesia', Islandia: 'Iceland', Israel: 'Israel', Kenia: 'Kenya', Malasia: 'Malaysia', Mali: 'Mali', 'Macedonia del Norte': 'North Macedonia',
+  'RD Congo': 'the Democratic Republic of the Congo', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo',
 };
 
 /** Bandera del país (dominio público, desde Wikimedia Commons). */

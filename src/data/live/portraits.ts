@@ -13,6 +13,9 @@ const index = bundled as {
 
 export const teamArt = (team: string) => index.teams[team];
 
+/** Retrato ya localizado de un jugador por su número de ESPN (el del fantasy y los juegos). */
+export const faceOf = (espn: string): string | undefined => index.players[`espn:${espn}`];
+
 const STORAGE = 'botin:v1:portraits';
 const RETRY_AFTER = 7 * 86_400_000;
 /** url = '' significa "buscado y no encontrado" */
@@ -69,9 +72,9 @@ const subscribe = (l: () => void) => {
 };
 
 /** Dirección del retrato recortado, o undefined si no hay. */
-export function useCutout(player: Wanted | undefined): string | undefined {
+export function useCutout(player: (Wanted & { espn?: string }) | undefined): string | undefined {
   const id = player?.id ?? '';
-  const known = index.players[id];
+  const known = (player?.espn ? faceOf(player.espn) : undefined) ?? index.players[id];
   const saved = useSyncExternalStore(subscribe, () => found[id]);
 
   useEffect(() => {

@@ -173,6 +173,17 @@ export function applyLive(fixtures: Fixture[], matches: Record<string, LiveMatch
   });
 }
 
+/** El de la plantilla con ese nombre, solo si no hay duda: entero, contenido o apellido único. */
+export function matchByName<T extends { name: string }>(squad: T[], name: string): T | undefined {
+  const wanted = normalize(name);
+  const only = (list: T[]) => (list.length === 1 ? list[0] : undefined);
+  return (
+    only(squad.filter((x) => normalize(x.name) === wanted)) ??
+    only(squad.filter((x) => ` ${normalize(x.name)} `.includes(` ${wanted} `) || ` ${wanted} `.includes(` ${normalize(x.name)} `))) ??
+    only(squad.filter((x) => normalize(x.name).split(' ').at(-1) === wanted.split(' ').at(-1)))
+  );
+}
+
 /** Qué jugador de la plantilla es el que aparece en el acta de un partido. */
 export function resolvePlayer(event: PlayerEvent, squad: Player[]): Player | undefined {
   const byTitle = event.title && squad.find((p) => p.title === event.title);

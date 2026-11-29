@@ -1,6 +1,7 @@
 import { kickoffOf, type Fixture, type Score } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
 import { useOfficial } from '../data/live/useLeague';
+import { PORRA_CLOSE_MS } from '../logic/game';
 import { rpc } from './server';
 import { useSession } from './session';
 import { useRemote } from './useRemote';
@@ -17,8 +18,19 @@ export const formatWhen = (f: Pick<Fixture, 'date' | 'kickoff'>) => {
     : text;
 };
 
-/** Con el partido empezado ya no se puede pronosticar. El servidor lo vuelve a comprobar. */
-export const started = (f: Fixture, now = Date.now()) => !!f.score || !!f.live || kickoffOf(f).getTime() <= now;
+/** Cerrado desde una hora antes del partido. El servidor lo vuelve a comprobar. */
+export const closed = (f: Fixture, now = Date.now()) => !!f.score || !!f.live || closesAt(f) <= now;
+
+export const closesAt = (f: Fixture) => kickoffOf(f).getTime() - PORRA_CLOSE_MS;
+
+/** "54 min", "3 h 20 min", "2 d 5 h": lo que queda para el cierre. */
+export function timeLeft(ms: number): string {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h ${minutes % 60} min`;
+  return `${Math.floor(hours / 24)} d ${hours % 24} h`;
+}
 
 export interface RankingRow {
   id: string;
@@ -40,9 +52,9 @@ export interface Prediction {
 
 export interface PorraRound {
   ranking: RankingRow[];
-  /** Las propias, y las ajenas de partidos ya empezados */
+  /** Las propias, y las ajenas de partidos ya cerrados */
   predictions: Prediction[];
-  /** Quién ha pronosticado un partido que aún no ha empezado */
+  /** Quién ha pronosticado un partido todavía abierto */
   hidden: { match: string; user: string }[];
   /** [local, empate, visitante, votos] */
   community: Record<string, [number, number, number, number]>;

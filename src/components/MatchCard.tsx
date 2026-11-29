@@ -70,7 +70,7 @@ export function MatchCard({
         />
       )}
       <div className="relative flex min-h-10 items-center justify-between gap-2 px-4 pt-2 text-[11px] font-bold text-muted">
-        <span className="flex items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2">
           {minute !== undefined ? <LiveBadge minute={minute} /> : meta}
           {scored && <span role="status" className="goal-tag display rounded-full bg-volt px-2.5 py-0.5 text-sm text-night">¡GOL!</span>}
         </span>

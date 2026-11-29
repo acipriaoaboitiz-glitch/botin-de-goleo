@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion';
-import { Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Info, Shirt, Trophy } from 'lucide-react';
 import { useState } from 'react';
+import type { ScreenProps } from '../App';
 import { PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
 import { MatchCard } from '../components/MatchCard';
 import { MatchSheet } from '../components/MatchSheet';
-import { Button, EmptyState, ICON, Item, PageHeader, Segmented, Sheet, SkeletonCard, SkeletonRows, Stagger } from '../components/ui';
+import { Button, CountUp, EmptyState, ICON, Item, PageHeader, PressCard, Segmented, Sheet, SkeletonCard, SkeletonRows, Stagger } from '../components/ui';
 import { currentRound, kickoffOf, type Fixture } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
 import type { Role } from '../data/formations';
@@ -13,30 +14,46 @@ import { useClubs } from '../data/live/store';
 import { useOfficial, usePlayers } from '../data/live/useLeague';
 import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
-import { formatWhen } from '../lib/porra';
+import { money, useFantasy } from '../lib/fantasy';
+import { formatWhen, shares, usePorra } from '../lib/porra';
+import { useSession } from '../lib/session';
 
 type Tab = 'directo' | 'tabla' | 'goles' | 'equipos';
 
-/** Resultados de la jornada: primero lo que se está jugando. */
+/** Jornada a jornada: primero lo que se está jugando. */
 function Results() {
-  const { calendar, live, fixtures } = useOfficial();
+  const { calendar, live, fixtures, table } = useOfficial();
   const [open, setOpen] = useState<string>();
+  const [chosen, setRound] = useState<number>();
+  const current = fixtures.length ? currentRound(fixtures, new Date()) : 0;
+  const round = chosen ?? current;
+  const porra = usePorra(null, round, fixtures.some((f) => f.live));
 
   if (calendar.status === 'loading') return <div className="space-y-3"><SkeletonCard /><SkeletonCard /></div>;
   if (calendar.status === 'error') {
     return <EmptyState art="red" title="Sin datos" text="No se pudo descargar la jornada. Revisa tu conexión." action={<Button onClick={calendar.retry}>Reintentar</Button>} />;
   }
 
-  const round = currentRound(fixtures, new Date());
+  const last = fixtures.reduce((a, f) => Math.max(a, f.round), 1);
   const order = (f: Fixture) => (f.live ? 0 : f.score ? 2 : 1);
   const matches = fixtures
     .filter((f) => f.round === round)
     .sort((a, b) => order(a) - order(b) || kickoffOf(a).getTime() - kickoffOf(b).getTime());
+  const featured = round === current ? bestMatch(fixtures, table.map((r) => r.id)) : undefined;
 
   return (
     <>
-      <p className="display mb-3 text-center text-3xl uppercase">Jornada {round}</p>
-      <Stagger className="grid gap-3 md:grid-cols-2">
+      {featured && <Hero match={featured} onClick={() => setOpen(featured.id)} />}
+      <div className="my-3 flex items-center justify-between">
+        <Button variant="ghost" disabled={round <= 1} onClick={() => setRound(round - 1)} className="!px-3">
+          <ChevronLeft {...ICON} size={18} /><span className="sr-only">Jornada anterior</span>
+        </Button>
+        <p className="display text-center text-3xl uppercase">Jornada {round}</p>
+        <Button variant="ghost" disabled={round >= last} onClick={() => setRound(round + 1)} className="!px-3">
+          <ChevronRight {...ICON} size={18} /><span className="sr-only">Jornada siguiente</span>
+        </Button>
+      </div>
+      <Stagger key={round} className="grid gap-3 md:grid-cols-2">
         {matches.map((f) => (
           <MatchCard
             key={f.id}
@@ -47,8 +64,8 @@ function Results() {
             goalAt={live.goalAt[matchKey(f)]}
             meta={<span>{formatWhen(f)}{f.score ? ' · Final' : ''}</span>}
             onDetail={() => setOpen(f.id)}
-            split={[0, 0, 0]}
-            splitLabel="Partido"
+            split={shares(porra.data?.community[matchKey(f)]) ?? [0, 0, 0]}
+            splitLabel="Pronósticos de la porra"
           />
         ))}
       </Stagger>
@@ -57,9 +74,80 @@ function Results() {
   );
 }
 
+/** El próximo partido (en los 8 días siguientes) entre los equipos mejor clasificados. */
+function bestMatch(fixtures: Fixture[], order: string[]): Fixture | undefined {
+  const now = Date.now();
+  const upcoming = fixtures
+    .filter((f) => !f.score && !f.live && kickoffOf(f).getTime() > now)
+    .sort((a, b) => kickoffOf(a).getTime() - kickoffOf(b).getTime());
+  const limit = upcoming[0] ? kickoffOf(upcoming[0]).getTime() + 8 * 86_400_000 : 0;
+  const rank = (f: Fixture) => order.indexOf(f.home) + order.indexOf(f.away);
+  return upcoming.filter((f) => kickoffOf(f).getTime() <= limit).sort((a, b) => rank(a) - rank(b))[0];
+}
+
+function Hero({ match, onClick }: { match: Fixture; onClick: () => void }) {
+  const clubs = useClubs();
+  const home = teamById(match.home);
+  const away = teamById(match.away);
+  return (
+    <PressCard onClick={onClick} className="p-4" label={`${home.name} contra ${away.name}, ${formatWhen(match)}`}>
+      <span
+        aria-hidden
+        className="absolute inset-0"
+        style={{ background: `linear-gradient(110deg, ${home.colors[0]}59, transparent 45%, transparent 55%, ${away.colors[0]}59)` }}
+      />
+      <span className="relative block text-center text-[11px] font-extrabold uppercase tracking-[0.18em] text-volt">Partidazo</span>
+      <span className="relative mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        {[home, away].map((team, i) => (
+          <span key={team.id} className={`flex min-w-0 flex-col items-center gap-2 ${i ? 'order-3' : ''}`}>
+            <TeamShirt team={team.id} size={86} />
+            <span className="flex min-w-0 max-w-full items-center gap-1.5">
+              <TeamCrest team={team.id} size={22} />
+              <span className="display truncate text-xl uppercase">{team.name}</span>
+            </span>
+          </span>
+        ))}
+        <span className="display order-2 text-3xl text-muted">VS</span>
+      </span>
+      <span className="relative mt-2 block text-center text-sm font-bold">{formatWhen(match)}</span>
+      <span className="relative block text-center text-xs text-muted">{clubs.data?.[match.home]?.stadium}</span>
+    </PressCard>
+  );
+}
+
+/** Tus puntos de la porra y del fantasy, a un toque. */
+function Season({ go }: ScreenProps) {
+  const { fixtures } = useOfficial();
+  const { session, league, leagues } = useSession();
+  const round = fixtures.length ? currentRound(fixtures, new Date()) : 0;
+  const playing = fixtures.some((f) => f.live);
+  const porra = usePorra(null, round, playing);
+  const club = league ?? leagues[0];
+  const fantasy = useFantasy(club?.id, round, playing);
+  if (!session) return null;
+  const mine = (rows?: { id: string; total: number }[]) => rows?.find((r) => r.id === session.id)?.total ?? 0;
+  const tiles = [
+    { to: 'porra' as const, icon: Trophy, title: 'Puntos porra', value: mine(porra.data?.ranking), color: 'text-gold' },
+    { to: 'fantasy' as const, icon: Shirt, title: club ? `Fantasy · ${money(club.balance)}` : 'Puntos fantasy', value: mine(fantasy.data?.standings), color: 'text-volt' },
+  ];
+  return (
+    <Stagger className="mb-3 grid grid-cols-2 gap-3">
+      {tiles.map((t) => (
+        <PressCard key={t.to} onClick={() => go(t.to)} className="flex items-center gap-3 p-3">
+          <t.icon {...ICON} className={`shrink-0 ${t.color}`} />
+          <span className="min-w-0">
+            <span className="display block text-3xl"><CountUp value={t.value} /></span>
+            <span className={`block truncate text-[11px] ${t.to === 'fantasy' && (club?.balance ?? 0) < 0 ? 'font-bold text-crimson' : 'text-muted'}`}>{t.title}</span>
+          </span>
+        </PressCard>
+      ))}
+    </Stagger>
+  );
+}
+
 const FORM = { G: 'bg-volt text-night', E: 'bg-white/15 text-ink', P: 'bg-crimson text-white' };
 
-export function Liga() {
+export function Liga({ go }: ScreenProps) {
   const [tab, setTab] = useState<Tab>('directo');
   const [club, setClub] = useState<string>();
   const [credits, setCredits] = useState(false);
@@ -68,7 +156,8 @@ export function Liga() {
 
   return (
     <>
-      <PageHeader title="La Liga" kicker="Temporada 2026/27" />
+      <PageHeader title="Partidos" kicker="La Liga 2026/27" right={<img src="./icon.svg" alt="Botín de Goleo" className="size-14 rounded-2xl border border-white/10" />} />
+      <Season go={go} />
       <Segmented<Tab>
         label="Vista"
         value={tab}
@@ -294,7 +383,7 @@ function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
         <p>Plantillas, resultados, goleadores y dibujos de camisetas: {link('https://en.wikipedia.org/wiki/2026%E2%80%9327_La_Liga', 'Wikipedia en inglés')}, licencia {link('https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY-SA 4.0')}.</p>
         <p>Retratos y fotos de camisetas: {link('https://www.thesportsdb.com/', 'TheSportsDB')}.</p>
         <p>Calendario: {link('https://github.com/openfootball/football.json', 'openfootball')} (dominio público). Banderas: Wikimedia Commons.</p>
-        <p>Los escudos, camisetas y retratos pertenecen a sus dueños. La app solo enlaza a ellos para uso privado: no es oficial ni está pensada para publicarse o venderse así.</p>
+        <p>Los escudos, camisetas y retratos pertenecen a sus dueños. La app solo enlaza a ellos: no es oficial ni tiene relación con La Liga ni con sus clubes.</p>
       </div>
     </Sheet>
   );

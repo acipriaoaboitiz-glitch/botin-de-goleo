@@ -8,16 +8,23 @@ import { normalize, seeded, shuffle, type Rng } from '../lib/core';
 
 export const outcome = ([h, a]: Score) => Math.sign(h - a);
 
+/** Los pronósticos de un partido se cierran este tiempo antes de que empiece. */
+export const PORRA_CLOSE_MS = 60 * 60_000;
+
 /**
- * Pleno 5; ganador (o empate) con la misma diferencia de goles 3; solo el
- * ganador 2. El comodín lo duplica. El servidor puntúa igual.
+ * Puntúa por cercanía: pleno 10; ganador y misma diferencia de goles 7; ganador
+ * fallando un solo gol 5; solo el ganador (o el empate) 3; sin acertar el signo
+ * pero sí los goles de un equipo 1. El comodín lo duplica. El servidor puntúa igual.
  */
 export function pointsFor(prediction: Score | undefined, result: Score | undefined, joker = false): number {
   if (!prediction || !result) return 0;
+  const [ph, pa] = prediction;
   const [h, a] = result;
-  const exact = prediction[0] === h && prediction[1] === a;
-  const sign = outcome(prediction) === outcome(result);
-  const points = exact ? 5 : !sign ? 0 : prediction[0] - prediction[1] === h - a ? 3 : 2;
+  let points: number;
+  if (ph === h && pa === a) points = 10;
+  else if (outcome(prediction) === outcome(result)) {
+    points = ph - pa === h - a ? 7 : Math.abs(ph - h) + Math.abs(pa - a) === 1 ? 5 : 3;
+  } else points = ph === h || pa === a ? 1 : 0;
   return joker ? points * 2 : points;
 }
 

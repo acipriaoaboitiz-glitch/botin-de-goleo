@@ -2,10 +2,10 @@
 import { useCallback } from 'react';
 import { kickoffOf, type Fixture } from '../data/fixtures';
 import { FORMATIONS, type FormationName, type Role } from '../data/formations';
+import { matchByName } from '../data/live/league';
 import { usePlayers } from '../data/live/useLeague';
 import type { PortraitPlayer } from '../components/club';
 import type { PointLine } from '../logic/stats';
-import { normalize } from './core';
 import { rpc } from './server';
 import { useSession } from './session';
 import { useRemote } from './useRemote';
@@ -26,6 +26,8 @@ export interface FPlayer {
   minutes: number;
   suspended: boolean;
   active: boolean;
+  /** Nacionalidad según ESPN, en inglés */
+  nation: string | null;
 }
 
 export interface SquadPlayer extends FPlayer {
@@ -64,7 +66,7 @@ export interface FantasyState {
   lineup: SavedLineup | null;
   lockedLineup: SavedLineup | null;
   squad: SquadPlayer[];
-  standings: { id: string; name: string; total: number; round_points: number; in_red: boolean }[];
+  standings: { id: string; name: string; total: number; round_points: number; in_red: boolean; squad_value: number }[];
   lines: Line[];
   market: MarketPlayer[];
   closesAt: string;
@@ -103,14 +105,8 @@ export function useArt() {
   const { players } = usePlayers();
   return useCallback(
     (p: { id: string; name: string; team: string; number?: number | null }): PortraitPlayer => {
-      const squad = players.filter((x) => x.team === p.team);
-      const name = normalize(p.name);
-      const only = (list: typeof squad) => (list.length === 1 ? list[0] : undefined);
-      const found =
-        only(squad.filter((x) => normalize(x.name) === name)) ??
-        only(squad.filter((x) => ` ${normalize(x.name)} `.includes(` ${name} `) || ` ${name} `.includes(` ${normalize(x.name)} `))) ??
-        only(squad.filter((x) => normalize(x.name).split(' ').at(-1) === name.split(' ').at(-1)));
-      return { id: found?.id ?? `espn:${p.id}`, name: p.name, team: p.team, no: p.number ?? undefined };
+      const found = matchByName(players.filter((x) => x.team === p.team), p.name);
+      return { id: found?.id ?? `espn:${p.id}`, espn: p.id, name: p.name, team: p.team, no: p.number ?? undefined };
     },
     [players],
   );

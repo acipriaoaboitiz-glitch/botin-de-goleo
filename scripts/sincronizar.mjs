@@ -112,6 +112,7 @@ async function fetchPlayers() {
       players.set(String(athlete.id), {
         id: String(athlete.id), team, name: athlete.displayName, position,
         number: Number.isInteger(number) ? number : undefined,
+        nation: athlete.citizenship || undefined,
       });
     }
   }

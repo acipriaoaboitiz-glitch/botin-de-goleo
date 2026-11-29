@@ -1,0 +1,168 @@
+/* ¿Quién es el jugador? La foto se aclara y salen pistas con cada fallo. */
+import { motion } from 'framer-motion';
+import { Check, Lock, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { ScreenProps } from '../../App';
+import { GameShell, PlayerSearch } from '../../components/arcade';
+import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
+import { Button, ICON } from '../../components/ui';
+import { countryEs } from '../../data/countries';
+import { faceOf } from '../../data/live/portraits';
+import { teamById } from '../../data/teams';
+import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { spring } from '../../lib/core';
+import { useArt, type FPlayer } from '../../lib/fantasy';
+import { useStored } from '../../lib/storage';
+import { mysteryCoins, MYSTERY_TRIES, PIXELS } from '../../logic/arcade';
+
+export function Misterio({ go }: ScreenProps) {
+  return (
+    <GameShell title="¿Quién es?" kicker="Jugador misterioso" go={go}>
+      {(data) => <Play data={data} />}
+    </GameShell>
+  );
+}
+
+const random = (pool: FPlayer[], not?: string) => {
+  const options = pool.filter((p) => p.id !== not);
+  return options[Math.floor(Math.random() * options.length)];
+};
+
+function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
+  // Solo conocidos, con cara y país
+  const pool = [...data.faces].filter((p) => p.nation && p.played > 0).sort((a, b) => b.value - a.value).slice(0, 150);
+  const [target, setTarget] = useState(() => random(pool));
+  const [guesses, setGuesses] = useState<FPlayer[]>([]);
+  const [run, setRun] = useStored<number>('run-misterio', 0);
+  const [, offerBest] = useBest('misterio');
+  const { award } = useRewards();
+  const art = useArt();
+
+  if (!target) return <p className="card p-5 text-center text-sm text-muted">Todavía no hay suficientes jugadores con foto.</p>;
+
+  const won = guesses.some((g) => g.id === target.id);
+  const over = won || guesses.length >= MYSTERY_TRIES;
+  const step = Math.min(guesses.length, MYSTERY_TRIES - 1);
+
+  const guess = (p: FPlayer) => {
+    if (over || guesses.some((g) => g.id === p.id)) return;
+    const next = [...guesses, p];
+    setGuesses(next);
+    if (p.id === target.id) {
+      award(mysteryCoins(next.length));
+      setRun(run + 1);
+      offerBest(run + 1);
+    } else if (next.length >= MYSTERY_TRIES) setRun(0);
+  };
+  const again = () => {
+    setTarget(random(pool, target.id));
+    setGuesses([]);
+  };
+
+  const clues = [
+    { label: 'Liga', value: <span className="display text-xl">La Liga</span> },
+    { label: 'Nacionalidad', value: <span className="flex items-center justify-center gap-1.5"><Flag nation={countryEs(target.nation!)} size={26} /><b className="text-xs">{countryEs(target.nation!)}</b></span> },
+    { label: 'Posición', value: <span className="display text-2xl">{target.position}</span> },
+    { label: 'Club', value: <span className="flex items-center justify-center gap-1.5"><TeamCrest team={target.team} size={28} /><b className="truncate text-xs">{teamById(target.team).name}</b></span> },
+  ];
+
+  return (
+    <div className="space-y-3">
+      <div className="card flex flex-col items-center p-4">
+        {over ? (
+          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="flex flex-col items-center">
+            <PlayerPortrait player={art(target)} size={200} />
+            <p className="display mt-1 text-3xl uppercase">{target.name}</p>
+            <p className={`text-sm font-bold ${won ? 'text-volt' : 'text-crimson'}`}>
+              {won ? `¡Es él! +${mysteryCoins(guesses.length)} monedas` : 'Se te escapó'}
+            </p>
+            <Button className="mt-3" onClick={again}>Otro jugador</Button>
+          </motion.div>
+        ) : (
+          <>
+            <Pixelated url={faceOf(target.id)!} cells={PIXELS[step]} dark={step === 0} onError={again} />
+            <p className="mt-2 text-xs font-bold text-muted">Intento {guesses.length + 1} de {MYSTERY_TRIES}</p>
+          </>
+        )}
+      </div>
+
+      <ul className="grid grid-cols-2 gap-2">
+        {clues.map((c, i) => {
+          const open = over || guesses.length >= i;
+          return (
+            <li key={c.label} className="card flex min-h-[68px] flex-col items-center justify-center gap-1 p-2 text-center">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{c.label}</span>
+              {open ? c.value : <Lock {...ICON} size={18} className="text-faint" />}
+            </li>
+          );
+        })}
+      </ul>
+
+      {!over && <PlayerSearch players={data.all} onPick={guess} placeholder="¿Quién crees que es?" />}
+
+      <ul className="space-y-1.5">
+        {guesses.map((g) => (
+          <li key={g.id} className="flex items-center gap-2 rounded-2xl bg-white/[0.04] p-2">
+            <PlayerPortrait player={art(g)} size={40} bare />
+            <span className="display min-w-0 flex-1 truncate text-lg">{g.name}</span>
+            {g.id === target.id ? (
+              <Check {...ICON} className="text-volt" />
+            ) : (
+              <span className="flex gap-1 text-[10px] font-extrabold">
+                {[['País', g.nation === target.nation], ['Puesto', g.position === target.position], ['Club', g.team === target.team]].map(([label, ok]) => (
+                  <span key={String(label)} className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 ${ok ? 'bg-volt text-night' : 'bg-white/[0.06] text-muted'}`}>
+                    {ok ? <Check size={10} /> : <X size={10} />}{label}
+                  </span>
+                ))}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * La cabeza del jugador con pocos cuadros. Se dibuja en un lienzo pequeño y se
+ * amplía sin suavizar; nunca se leen sus píxeles.
+ */
+function Pixelated({ url, cells, dark, onError }: { url: string; cells: number; dark: boolean; onError: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [image, setImage] = useState<HTMLImageElement>();
+  const sportsdb = url.includes('thesportsdb');
+
+  useEffect(() => {
+    setImage(undefined);
+    const next = new Image();
+    next.referrerPolicy = 'no-referrer';
+    next.onload = () => setImage(next);
+    next.onerror = onError;
+    next.src = sportsdb ? `${url}/medium` : url;
+    return () => {
+      next.onload = null;
+      next.onerror = null;
+    };
+  }, [url]);
+
+  useEffect(() => {
+    const context = canvas.current?.getContext('2d');
+    if (!context || !image) return;
+    // Los recortes llegan de cintura para arriba: se encuadra la cabeza
+    const side = sportsdb ? image.width * 0.625 : Math.min(image.width, image.height);
+    context.clearRect(0, 0, cells, cells);
+    context.drawImage(image, (image.width - side) / 2, 0, side, side, 0, 0, cells, cells);
+  }, [image, cells, sportsdb]);
+
+  return (
+    <canvas
+      ref={canvas}
+      width={cells}
+      height={cells}
+      role="img"
+      aria-label="Foto pixelada del jugador misterioso"
+      className="size-52 [image-rendering:pixelated] [mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)]"
+      style={{ filter: dark ? 'brightness(0) invert(0.35)' : undefined }}
+    />
+  );
+}

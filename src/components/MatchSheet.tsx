@@ -10,7 +10,7 @@ import { useMatchSummary } from '../data/live/useLiveFootballData';
 import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
 import { usePlayerList } from '../lib/fantasy';
-import { formatWhen, myPick, started, usePorra, usePorraData } from '../lib/porra';
+import { closed, formatWhen, myPick, usePorra, usePorraData } from '../lib/porra';
 import { useSession } from '../lib/session';
 import { useNow } from '../lib/useRemote';
 import { readSummary, type Position } from '../logic/stats';
@@ -205,7 +205,7 @@ function Lineups({ fixture, lineups, raw }: { fixture: Fixture; lineups: Lineup[
     const own = match(player);
     nodes[`${team}-${i}`] = {
       name: own?.name ?? player.name,
-      player: { id: own?.id ?? '', name: own?.name ?? player.name, team, no: player.number },
+      player: { id: own?.id ?? '', espn: player.id, name: own?.name ?? player.name, team, no: player.number },
       score: points.get(player.id),
       scoreKind: 'points',
       goals: player.goals || undefined,
@@ -247,7 +247,7 @@ function Predictions({ fixture }: { fixture: Fixture }) {
   const { session, league, leagueId } = useSession();
   const { data, error, loading } = usePorra(league ? leagueId : null, fixture.round, !!fixture.live);
   const now = useNow();
-  const locked = started(fixture, now);
+  const locked = closed(fixture, now);
   const toPorra = (
     <Button variant="ghost" className="w-full" onClick={() => { window.location.hash = '/porra'; }}>
       {session ? 'Ir a la porra' : 'Entrar en la porra'}

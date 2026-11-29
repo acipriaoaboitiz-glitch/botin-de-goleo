@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { FORMATIONS, type FormationName, type Slot } from '../data/formations';
+import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
 import { PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
 import { Ball, ICON, initials } from './ui';
@@ -14,7 +15,7 @@ export interface PitchNode {
   score?: number;
   scoreKind?: 'rating' | 'points' | 'average';
   captain?: boolean;
-  /** Jugador real: se dibujan su camiseta y su retrato */
+  /** Jugador real: se dibuja su carta con retrato, escudo y camiseta */
   player?: PortraitPlayer;
   /** Marcas del partido */
   goals?: number;
@@ -41,16 +42,21 @@ const surname = (name: string) => {
   return parts.length > 1 ? parts.slice(1).join(' ') : name;
 };
 
+/** Césped oscuro con franjas de corte y líneas iluminadas. */
 function Grass() {
   return (
     <svg viewBox="0 0 100 140" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
-      <rect width="100" height="140" fill="#0a1a14" />
-      {Array.from({ length: 10 }, (_, i) => (
-        <rect key={i} y={i * 14} width="100" height="14" fill="#fff" opacity={i % 2 ? 0.028 : 0} />
+      <rect width="100" height="140" fill="#08170f" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <rect key={i} y={(i * 140) / 12} width="100" height={140 / 12} fill={i % 2 ? '#0d2417' : '#0a1d13'} />
       ))}
       <radialGradient id="floodlight" cx="0.5" cy="0" r="0.9">
-        <stop offset="0" stopColor="#cfe0ff" stopOpacity="0.13" />
+        <stop offset="0" stopColor="#cfe0ff" stopOpacity="0.15" />
         <stop offset="1" stopColor="#cfe0ff" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75">
+        <stop offset="0.6" stopColor="#000" stopOpacity="0" />
+        <stop offset="1" stopColor="#000" stopOpacity="0.55" />
       </radialGradient>
       <rect width="100" height="140" fill="url(#floodlight)" />
       <g fill="none" stroke="#fff" strokeOpacity="0.15" strokeWidth="0.6">
@@ -60,6 +66,7 @@ function Grass() {
         <path d="M24 3v18h52V3M38 3v7h24V3M24 137v-18h52v18M38 137v-7h24v7" />
         <path d="M41 21a11 11 0 0 0 18 0M41 119a11 11 0 0 1 18 0" />
       </g>
+      <rect width="100" height="140" fill="url(#vignette)" />
     </svg>
   );
 }
@@ -86,7 +93,7 @@ export function TacticalPitch({
             initial={false}
             animate={{ left: `${slot.x}%`, top: `${slot.y}%` }}
             transition={spring}
-            className="absolute w-[21%] -translate-x-1/2 -translate-y-1/2"
+            className="absolute w-[19.5%] -translate-x-1/2 -translate-y-1/2"
           >
             <motion.button
               type="button"
@@ -96,46 +103,76 @@ export function TacticalPitch({
               aria-label={node ? `${node.name}, ${slot.role}` : `Hueco de ${slot.role}`}
               className="flex w-full flex-col items-center disabled:!cursor-default"
             >
-              {node?.player ? (
-                <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="relative block h-[66px] w-[58px]">
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2">
-                    <TeamShirt team={node.player.team} number={node.player.no} size={42} />
-                  </span>
-                  <span className="absolute left-1/2 top-0 -translate-x-1/2">
-                    <PlayerPortrait player={node.player} size={46} bare />
-                  </span>
-                  <Flash score={node.score} />
-                  <Marks node={node} />
-                </motion.span>
-              ) : (
-                <span
-                  className={`relative grid size-11 place-items-center rounded-full border-2 backdrop-blur ${
-                    node
-                      ? 'border-white/40 bg-raised'
-                      : highlight === slot.role
-                        ? 'border-volt bg-volt/20 text-volt'
-                        : 'border-dashed border-white/25 bg-black/30 text-white/50'
-                  }`}
-                >
-                  {node ? (
-                    <span className="display text-[17px]">{node.badge ?? initials(node.name)}</span>
-                  ) : onSlot ? (
-                    <Plus {...ICON} size={18} />
-                  ) : (
-                    <span className="text-[10px] font-extrabold">{slot.role}</span>
-                  )}
-                  {node && <Marks node={node} />}
-                </span>
-              )}
-              <span className="display mt-1 flex max-w-[118%] items-center gap-1 rounded-full border border-white/10 bg-night/85 px-1.5 py-0.5 text-[12px] font-bold">
-                {node?.rival && <TeamCrest team={node.rival} size={12} />}
-                <span className="truncate">{node ? surname(node.name) : slot.role}</span>
-              </span>
+              {node?.player ? <Card node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} />}
             </motion.button>
           </motion.div>
         );
       })}
     </div>
+  );
+}
+
+/** Mini-carta: retrato, escudo, camiseta, nombre y rival. */
+function Card({ node, player }: { node: PitchNode; player: PortraitPlayer }) {
+  const color = teamById(player.team).colors[0];
+  return (
+    <motion.span initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="relative block w-full max-w-[76px]">
+      <span
+        className="block overflow-hidden rounded-[11px] p-px"
+        style={{
+          background: node.captain
+            ? 'linear-gradient(160deg, #ffe7a8, #f5b73b 35%, #8a5f14 70%, #f5b73b)'
+            : 'linear-gradient(160deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.08) 45%, rgb(255 255 255 / 0.2))',
+        }}
+      >
+        <span className="block overflow-hidden rounded-[10px] bg-surface/95" style={{ backgroundImage: `linear-gradient(165deg, ${color}80, transparent 62%)` }}>
+          <span className="relative flex h-[46px] items-end justify-center">
+            <PlayerPortrait player={player} size={45} bare />
+            <span className="absolute left-0.5 top-0.5">
+              <TeamCrest team={player.team} size={13} />
+            </span>
+            <span className="absolute -bottom-0.5 right-0">
+              <TeamShirt team={player.team} number={player.no} size={18} />
+            </span>
+          </span>
+          <span className="display block truncate bg-black/70 px-0.5 py-[3px] text-center text-[11.5px] uppercase">{surname(node.name)}</span>
+          <span className="flex h-[15px] items-center justify-center gap-1 bg-black/40 text-[9px] font-bold text-muted">
+            {node.rival ? <>vs <TeamCrest team={node.rival} size={11} /></> : teamById(player.team).code}
+          </span>
+        </span>
+      </span>
+      <Flash score={node.score} />
+      <Marks node={node} />
+    </motion.span>
+  );
+}
+
+/** Hueco vacío, o jugador sin foto posible (selecciones históricas). */
+function Chip({ node, slot, empty, highlight }: { node?: PitchNode; slot: Slot; empty: boolean; highlight?: string }) {
+  return (
+    <>
+      <span
+        className={`relative grid size-11 place-items-center rounded-full border-2 backdrop-blur ${
+          node
+            ? 'border-white/40 bg-raised'
+            : highlight === slot.role
+              ? 'border-volt bg-volt/20 text-volt'
+              : 'border-dashed border-white/25 bg-black/30 text-white/50'
+        }`}
+      >
+        {node ? (
+          <span className="display text-[17px]">{node.badge ?? initials(node.name)}</span>
+        ) : empty ? (
+          <Plus {...ICON} size={18} />
+        ) : (
+          <span className="text-[10px] font-extrabold">{slot.role}</span>
+        )}
+        {node && <Marks node={node} />}
+      </span>
+      <span className="display mt-1 max-w-[118%] truncate rounded-full border border-white/10 bg-night/85 px-1.5 py-0.5 text-[12px] font-bold">
+        {node ? surname(node.name) : slot.role}
+      </span>
+    </>
   );
 }
 
@@ -154,7 +191,7 @@ function Flash({ score }: { score: number | undefined }) {
     <motion.span
       key={flash.at}
       aria-hidden
-      className="pointer-events-none absolute -inset-2 rounded-full"
+      className="pointer-events-none absolute -inset-2 rounded-2xl"
       style={{ background: `radial-gradient(circle, ${flash.up ? '#00F58C' : '#FF2E4C'}, transparent 68%)` }}
       initial={{ opacity: 0 }}
       animate={{ opacity: [0, 0.85, 0.2, 0.7, 0] }}
@@ -167,27 +204,27 @@ function Marks({ node }: { node: PitchNode }) {
   return (
     <>
       {node.out && (
-        <span className="display absolute inset-x-0 top-6 rounded bg-crimson px-0.5 text-center text-[10px] text-white">Sancionado</span>
+        <span className="display absolute inset-x-0 top-5 z-10 rounded bg-crimson px-0.5 text-center text-[10px] text-white">Sancionado</span>
       )}
       {node.score !== undefined && (
         <span
-          className="display absolute -right-1.5 top-0 rounded-md px-1 text-[13px] text-night shadow-lg"
+          className="display absolute -right-1.5 -top-1.5 z-10 rounded-md px-1 text-[13px] text-night shadow-lg"
           style={{ background: scoreColor(node.score, node.scoreKind ?? 'rating') }}
         >
           {node.score.toLocaleString('es-ES')}
         </span>
       )}
       {node.captain && (
-        <span className="display absolute -left-1.5 top-0 grid size-4.5 place-items-center rounded-full bg-gold text-[12px] text-night">C</span>
+        <span aria-label="Capitán" className="display absolute -top-2.5 left-[calc(50%-10px)] z-10 grid size-5 place-items-center rounded-full border border-night bg-gold text-[12px] text-night shadow-[0_0_14px_rgb(245_183_59/0.8)]">C</span>
       )}
       {!!node.goals && (
-        <span className="display absolute -left-1.5 bottom-1 flex items-center gap-0.5 text-[13px] text-white [text-shadow:0_1px_3px_#000]">
+        <span className="display absolute -left-1.5 bottom-3 z-10 flex items-center gap-0.5 text-[13px] text-white [text-shadow:0_1px_3px_#000]">
           <Ball className="size-3.5 drop-shadow" />
           {node.goals > 1 ? node.goals : ''}
         </span>
       )}
       {node.card && (
-        <span className={`absolute -right-1 bottom-1 h-3.5 w-2.5 rounded-[2px] shadow ${node.card === 'roja' ? 'bg-crimson' : 'bg-gold'}`} />
+        <span className={`absolute -right-1 bottom-3 z-10 h-3.5 w-2.5 rounded-[2px] shadow ${node.card === 'roja' ? 'bg-crimson' : 'bg-gold'}`} />
       )}
     </>
   );

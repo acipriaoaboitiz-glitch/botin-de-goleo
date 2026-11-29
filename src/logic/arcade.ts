@@ -1,0 +1,142 @@
+/* Reglas de los minijuegos, sin nada de pantalla para poder probarlas. */
+import { shuffle, type Rng } from '../lib/core';
+
+/* ---------------------------------------------------------------- Monedas y rachas */
+
+export interface Rewards {
+  coins: number;
+  /** Días seguidos jugando */
+  streak: number;
+  /** Último día jugado, "2026-11-29" */
+  day: string;
+}
+
+export const NO_REWARDS: Rewards = { coins: 0, streak: 0, day: '' };
+
+const previousDay = (day: string) => {
+  const date = new Date(`${day}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+};
+
+export function reward(current: Rewards, coins: number, day: string): Rewards {
+  const streak = current.day === day ? current.streak : current.day === previousDay(day) ? current.streak + 1 : 1;
+  return { coins: current.coins + coins, streak, day };
+}
+
+/** La racha se pierde si ayer no se jugó. */
+export const currentStreak = (current: Rewards, day: string) =>
+  current.day === day || current.day === previousDay(day) ? current.streak : 0;
+
+/* ---------------------------------------------------------------- Jugador misterioso */
+
+export const MYSTERY_TRIES = 5;
+/** Cuadros por lado de la foto en cada intento; 0 es la foto limpia. */
+export const PIXELS = [10, 14, 20, 30, 52];
+
+export const mysteryCoins = (tries: number) => Math.max(0, 120 - (tries - 1) * 20);
+
+/* ---------------------------------------------------------------- Cuadrícula */
+
+export interface GridPlayer {
+  id: string;
+  team: string;
+  nation: string | null;
+}
+
+export interface Grid {
+  teams: string[];
+  nations: string[];
+}
+
+export const fits = (player: GridPlayer, nation: string, team: string) => player.nation === nation && player.team === team;
+
+/**
+ * Tres países y tres clubes en los que las nueve casillas tienen respuesta.
+ * Se intenta que haya al menos dos por casilla.
+ */
+export function makeGrid(players: GridPlayer[], rng: Rng = Math.random): Grid | undefined {
+  const count = new Map<string, Map<string, number>>();
+  for (const p of players) {
+    if (!p.nation) continue;
+    const teams = count.get(p.nation) ?? new Map<string, number>();
+    teams.set(p.team, (teams.get(p.team) ?? 0) + 1);
+    count.set(p.nation, teams);
+  }
+  for (const minimum of [2, 1]) {
+    const nations = [...count.keys()].filter((n) => [...count.get(n)!.values()].filter((v) => v >= minimum).length >= 3);
+    if (nations.length < 3) continue;
+    for (let attempt = 0; attempt < 400; attempt++) {
+      const picked = shuffle(nations, rng).slice(0, 3);
+      const teams = [...count.get(picked[0])!.keys()].filter((t) => picked.every((n) => (count.get(n)!.get(t) ?? 0) >= minimum));
+      if (teams.length >= 3) return { nations: picked, teams: shuffle(teams, rng).slice(0, 3) };
+    }
+  }
+  return undefined;
+}
+
+/* ---------------------------------------------------------------- Penaltis */
+
+export interface Zone {
+  /** 0 izquierda, 1 centro, 2 derecha */
+  col: 0 | 1 | 2;
+  /** 0 abajo, 1 arriba */
+  row: 0 | 1;
+}
+
+export type PenaltyResult = 'gol' | 'parada' | 'fuera';
+
+export function penalty(aim: Zone, power: number, rng: Rng = Math.random): { result: PenaltyResult; keeper: Zone } {
+  const side = rng();
+  const keeper: Zone = { col: side < 0.4 ? 0 : side < 0.6 ? 1 : 2, row: rng() < 0.55 ? 0 : 1 };
+  // Demasiada fuerza se va alta, sobre todo apuntando arriba
+  if (power > 95 || (aim.row === 1 && power > 87)) return { result: 'fuera', keeper };
+  const read = keeper.col === aim.col;
+  if (power < 25 || (read && (keeper.row === aim.row || power < 55))) return { result: 'parada', keeper };
+  return { result: 'gol', keeper };
+}
+
+/* ---------------------------------------------------------------- Falta directa */
+
+export interface Shot {
+  /** -1 a 1: dónde se apunta a lo ancho */
+  aim: number;
+  /** -1 a 1: comba a izquierda o derecha */
+  curve: number;
+  /** 0 a 100 */
+  power: number;
+}
+
+/** La portería va de -50 a 50 y mide 40 de alto. */
+export const GOAL = { half: 50, height: 40 };
+export const WALL = { half: 12, height: 22, at: 0.45 };
+
+/** Altura con la que llega a la línea de gol. */
+const reachHeight = (power: number) => (power - 40) * 0.82;
+
+/** Posición del balón en el camino (t de 0 a 1). La comba abre el balón y lo trae de vuelta. */
+export function flight(shot: Shot, t: number): { x: number; y: number } {
+  return {
+    x: shot.aim * 62 * t + shot.curve * 30 * Math.sin(Math.PI * t),
+    y: Math.max(0, reachHeight(shot.power) * t + 10 * 4 * t * (1 - t)),
+  };
+}
+
+export type KickResult = 'diana' | 'gol' | 'parada' | 'barrera' | 'fuera';
+
+export const KICK_POINTS: Record<KickResult, number> = { diana: 200, gol: 100, parada: 0, barrera: 0, fuera: 0 };
+
+export function freeKick(shot: Shot, wallX: number): { result: KickResult; keeperX: number } {
+  // El portero se coloca en el palo que no tapa la barrera
+  const home = wallX < 0 ? 16 : -16;
+  const wall = flight(shot, WALL.at);
+  if (Math.abs(wall.x - wallX) < WALL.half && wall.y < WALL.height) return { result: 'barrera', keeperX: home };
+  const end = flight(shot, 1);
+  const raw = reachHeight(shot.power);
+  if (Math.abs(end.x) > GOAL.half || raw > GOAL.height) return { result: 'fuera', keeperX: home };
+  // La escuadra es imparable
+  if (Math.abs(end.x) >= 34 && end.y >= 27) return { result: 'diana', keeperX: end.x * 0.6 };
+  const reach = 20 + Math.max(0, 90 - shot.power) * 0.25;
+  if (end.y < 31 && Math.abs(end.x - home) < reach) return { result: 'parada', keeperX: end.x };
+  return { result: 'gol', keeperX: home + Math.sign(end.x - home) * reach * 0.5 };
+}

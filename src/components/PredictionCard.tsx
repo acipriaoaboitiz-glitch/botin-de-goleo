@@ -1,12 +1,12 @@
 /* Un partido de la porra: marcador exacto, comodín, comunidad y lo que ha puesto la liga. */
 import { motion } from 'framer-motion';
-import { Lock, Star } from 'lucide-react';
+import { Clock, Lock, Star } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { Fixture, Score } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
 import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
-import { formatWhen, scoreOf, shares, type PorraRound, type Prediction } from '../lib/porra';
+import { closesAt, formatWhen, scoreOf, shares, timeLeft, type PorraRound, type Prediction } from '../lib/porra';
 import { rpc } from '../lib/server';
 import { invalidate } from '../lib/useRemote';
 import { pointsFor } from '../logic/game';
@@ -40,7 +40,7 @@ export function PointsBadge({ pick, fixture }: { pick: Prediction | undefined; f
 }
 
 export function PredictionCard({
-  fixture, data, me, members, token, locked, jokerBusy, goalAt, onDetail,
+  fixture, data, me, members, token, locked, now, jokerBusy, goalAt, onDetail,
 }: {
   fixture: Fixture;
   data: PorraRound | undefined;
@@ -49,7 +49,8 @@ export function PredictionCard({
   members: Member[];
   token: string;
   locked: boolean;
-  /** El comodín de la jornada está en un partido ya empezado */
+  now: number;
+  /** El comodín de la jornada está en un partido ya cerrado */
   jokerBusy: boolean;
   goalAt?: number;
   onDetail: () => void;
@@ -105,7 +106,18 @@ export function PredictionCard({
       score={fixture.score ?? fixture.live?.score}
       minute={fixture.live?.minute}
       goalAt={goalAt}
-      meta={<span>{formatWhen(fixture)}{fixture.score ? ' · Final' : locked ? ' · Cerrado' : ''}</span>}
+      meta={
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>{formatWhen(fixture)}</span>
+          {fixture.score ? (
+            <span>Final</span>
+          ) : locked ? (
+            <span className="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-extrabold text-ink"><Lock {...ICON} size={11} /> Cerrado</span>
+          ) : (
+            <span className="flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 font-extrabold text-gold"><Clock {...ICON} size={11} /> Cierra en {timeLeft(closesAt(fixture) - now)}</span>
+          )}
+        </span>
+      }
       onDetail={onDetail}
       split={community ?? [0, 0, 0]}
       splitLabel="Pronósticos de todos"
@@ -150,7 +162,7 @@ export function PredictionCard({
               ? <><b className="text-volt">{community[0]}% Local</b> · {community[1]}% Empate · <b className="text-gold">{community[2]}% Visitante</b></>
               : locked
                 ? 'Nadie pronosticó este partido'
-                : 'Los porcentajes salen con 3 votos o al empezar el partido'}
+                : 'Los porcentajes salen con 3 votos o al cerrarse el partido'}
           </p>
           {members.length > 0 && <Rivals fixture={fixture} data={data} members={members} locked={locked} />}
         </div>
@@ -159,7 +171,7 @@ export function PredictionCard({
   );
 }
 
-/** Lo que ha puesto cada rival: candado hasta que empiece el partido. */
+/** Lo que ha puesto cada rival: candado hasta que se cierre el partido. */
 export function Rivals({ fixture, data, members, locked }: { fixture: Fixture; data: PorraRound | undefined; members: Member[]; locked: boolean }) {
   const key = matchKey(fixture);
   return (
@@ -177,7 +189,7 @@ export function Rivals({ fixture, data, members, locked }: { fixture: Fixture; d
                 {pick.joker && <Star size={11} className="fill-gold text-gold" aria-label="Con comodín" />}
               </span>
             ) : hidden && !locked ? (
-              <Lock {...ICON} size={12} className="text-muted" aria-label="Oculto hasta que empiece" />
+              <Lock {...ICON} size={12} className="text-muted" aria-label="Oculto hasta el cierre" />
             ) : (
               <span className="text-[11px] text-faint">{hidden ? '…' : '—'}</span>
             )}

@@ -10,22 +10,30 @@ import {
 } from './game';
 
 describe('porra', () => {
-  it('pleno 5, diferencia 3, signo 2 y fallo 0', () => {
-    expect(pointsFor([2, 1], [2, 1])).toBe(5);
-    expect(pointsFor([3, 2], [2, 1])).toBe(3);
-    expect(pointsFor([1, 1], [0, 0])).toBe(3);
-    expect(pointsFor([3, 0], [2, 1])).toBe(2);
-    expect(pointsFor([0, 1], [2, 1])).toBe(0);
-    expect(pointsFor([0, 1], [1, 3])).toBe(2);
+  it('puntúa por cercanía: 10, 7, 5, 3, 1 y 0', () => {
+    expect(pointsFor([2, 1], [2, 1])).toBe(10);
+    // ganador y misma diferencia
+    expect(pointsFor([3, 1], [2, 0])).toBe(7);
+    expect(pointsFor([1, 1], [0, 0])).toBe(7);
+    // ganador y un solo gol de error
+    expect(pointsFor([2, 1], [2, 0])).toBe(5);
+    expect(pointsFor([2, 1], [3, 1])).toBe(5);
+    // solo el ganador o el empate
+    expect(pointsFor([1, 0], [4, 1])).toBe(3);
+    expect(pointsFor([0, 1], [1, 3])).toBe(3);
+    // falla el signo pero clava los goles de un equipo
+    expect(pointsFor([2, 1], [2, 2])).toBe(1);
+    expect(pointsFor([2, 1], [0, 1])).toBe(1);
+    expect(pointsFor([2, 0], [1, 3])).toBe(0);
     expect(pointsFor(undefined, [2, 1])).toBe(0);
     expect(pointsFor([2, 1], undefined)).toBe(0);
   });
 
   it('el comodín duplica', () => {
-    expect(pointsFor([2, 1], [2, 1], true)).toBe(10);
-    expect(pointsFor([3, 2], [2, 1], true)).toBe(6);
-    expect(pointsFor([3, 0], [2, 1], true)).toBe(4);
-    expect(pointsFor([0, 1], [2, 1], true)).toBe(0);
+    expect(pointsFor([2, 1], [2, 1], true)).toBe(20);
+    expect(pointsFor([3, 1], [2, 0], true)).toBe(14);
+    expect(pointsFor([2, 1], [2, 2], true)).toBe(2);
+    expect(pointsFor([2, 0], [1, 3], true)).toBe(0);
   });
 
   it('lee el formato de openfootball y encuentra la jornada actual', () => {
