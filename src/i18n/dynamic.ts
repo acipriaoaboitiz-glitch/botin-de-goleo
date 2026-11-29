@@ -14,6 +14,7 @@ export const DYNAMIC = [
   m('No tienes saldo para la cláusula'), m('Partido desconocido'), m('Pon un nombre a la liga'), m('Precio no válido'),
   m('Sesión no válida'), m('Sobran jugadores en una línea para esa formación'), m('Solo puedes alinear jugadores tuyos'),
   m('Tu comodín de esta jornada ya está jugado'), m('Tu plantilla está llena'), m('Ya estás en 10 ligas'),
+  m('Competición desconocida'), m('Esa competición todavía no tiene jugadores'),
   // Puestos
   m('POR'), m('DEF'), m('MED'), m('DEL'),
   // Motivos de los puntos del fantasy

@@ -133,7 +133,7 @@ export function newGoals(
   });
 }
 
-export const matchKey = (m: { home: string; away: string }) => `${m.home}-${m.away}`;
+export const matchKey = (m: { home: string; away: string; key?: string }) => m.key ?? `${m.home}-${m.away}`;
 
 /* ---------------------------------------------------------------- Detalle de un partido */
 

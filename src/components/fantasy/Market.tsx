@@ -173,7 +173,7 @@ const NEWS = {
   'venta-mercado': m('{who} ha vendido al mercado a {player} por {amount}'),
 } as const;
 
-export function Standings({ data, league, round, me }: { data: FantasyState; league: League; round: number; me: string }) {
+export function Standings({ data, league, round, me }: { data: FantasyState; league: League; round: string; me: string }) {
   return (
     <div className="mt-4 space-y-3">
       <InviteCard league={league} />
@@ -184,7 +184,7 @@ export function Standings({ data, league, round, me }: { data: FantasyState; lea
             <Avatar name={s.name} color={i === 0 && s.total > 0 ? '#F5B73B' : '#00F58C'} />
             <div className="min-w-0 flex-1">
               <p className="display truncate text-xl">{s.name}{s.id === me && <span className="text-sm text-muted"> · {t('tú')}</span>}</p>
-              <p className="text-[11px] text-muted">J{round}: <b className="text-ink">{s.round_points}</b> · {t('plantilla')} <b className="text-gold">{money(s.squad_value ?? 0)}</b>{s.in_red && <b className="text-crimson"> · {t('en números rojos')}</b>}</p>
+              <p className="text-[11px] text-muted">{round}: <b className="text-ink">{s.round_points}</b> · {t('plantilla')} <b className="text-gold">{money(s.squad_value ?? 0)}</b>{s.in_red && <b className="text-crimson"> · {t('en números rojos')}</b>}</p>
             </div>
             <p className="display text-3xl"><CountUp value={s.total} /></p>
           </Item>

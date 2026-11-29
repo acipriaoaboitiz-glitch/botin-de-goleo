@@ -1,9 +1,12 @@
 /* Alta de perfil y gestión de ligas privadas. Lo usan la porra y el fantasy. */
 import { motion } from 'framer-motion';
-import { Check, Copy, Plus, UserRound } from 'lucide-react';
+import { Check, Copy, Globe2, Plus, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { COMPETITIONS, competitionByCode, LALIGA } from '../data/competitions';
+import { competitionName, WORLD } from '../lib/competition';
 import { hasServer } from '../lib/server';
 import { invitedCode, inviteLink, useSession, type League } from '../lib/session';
+import { Flag } from './club';
 import { Button, EmptyState, ICON, Sheet, SkeletonRows } from './ui';
 import { t } from '../i18n';
 
@@ -86,10 +89,18 @@ export function ProfileGate({ children }: { children: ReactNode }) {
   );
 }
 
+/** Bandera del país de la liga, o el globo de la Superliga. */
+const CompetitionIcon = ({ code }: { code: string }) => (
+  <span aria-hidden className="shrink-0">
+    {code === WORLD ? <Globe2 size={18} className="text-gold" /> : <Flag nation={competitionByCode(code).nation} size={18} />}
+  </span>
+);
+
 /** Fichas para cambiar de liga, y el botón de crear o unirse. */
 export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
   const { me, leagues, leagueId, setLeagueId, createLeague, joinLeague } = useSession();
   const [open, setOpen] = useState(false);
+  const [competition, setCompetition] = useState(LALIGA.code);
   const code = invitedCode();
 
   // Con el enlace de invitación se abre sola la ventana para unirse
@@ -103,7 +114,7 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
 
   if (me.loading) return <SkeletonRows rows={1} avatar="size-0" />;
 
-  const chips: { id: string | null; name: string }[] = [...(withGlobal ? [{ id: null, name: t('Global') }] : []), ...leagues];
+  const chips: { id: string | null; name: string; competition?: string }[] = [...(withGlobal ? [{ id: null, name: t('Global') }] : []), ...leagues];
   const forms = (
     <>
       <h3 className="mb-2 text-xs font-extrabold uppercase tracking-widest text-muted">{t('Unirme con un código')}</h3>
@@ -112,8 +123,24 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
         setOpen(false);
       }} />
       <h3 className="mb-2 mt-5 text-xs font-extrabold uppercase tracking-widest text-muted">{t('Crear una liga nueva')}</h3>
+      <p className="mb-2 text-xs text-muted">{t('Jugadores del fantasy')}</p>
+      <div className="mb-3 grid grid-cols-2 gap-2" role="group" aria-label={t('Competición')}>
+        {[...COMPETITIONS.map((c) => c.code), WORLD].map((c) => (
+          <motion.button
+            key={c}
+            type="button"
+            aria-pressed={c === competition}
+            onClick={() => setCompetition(c)}
+            whileTap={{ scale: 0.94 }}
+            className={`flex min-h-11 items-center gap-2 rounded-2xl border px-3 text-left text-[13px] font-bold ${c === competition ? 'border-volt bg-volt/15 text-ink' : 'border-white/[0.1] text-muted'} ${c === WORLD ? 'col-span-2 justify-center' : ''}`}
+          >
+            <CompetitionIcon code={c} />
+            <span className="truncate">{competitionName(c)}</span>
+          </motion.button>
+        ))}
+      </div>
       <OneField placeholder={t('Nombre de la liga')} button={t('Crear')} maxLength={30} onSend={async (v) => {
-        await createLeague(v);
+        await createLeague(v, competition);
         setOpen(false);
       }} />
     </>
@@ -131,13 +158,14 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
               type="button"
               aria-pressed={on}
               onClick={() => setLeagueId(c.id)}
-              className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-bold ${on ? 'border-volt bg-volt/15 text-volt' : 'border-white/[0.1] bg-surface/80 text-muted'}`}
+              className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-bold ${on ? 'border-volt bg-volt/15 text-volt' : 'border-white/[0.1] bg-surface/80 text-muted'}`}
             >
+              {c.competition && c.competition !== LALIGA.code && <CompetitionIcon code={c.competition} />}
               {c.name}
             </motion.button>
           );
         })}
-        <motion.button type="button" onClick={() => setOpen(true)} className="flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-dashed border-white/25 px-4 text-sm font-bold">
+        <motion.button type="button" onClick={() => setOpen(true)} className="flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-dashed border-white/25 px-4 text-sm font-bold">
           <Plus {...ICON} size={16} /> {t('Liga')}
         </motion.button>
       </div>

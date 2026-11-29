@@ -5,10 +5,12 @@ import { LeagueBar, ProfileGate } from '../components/Account';
 import { Market, Standings } from '../components/fantasy/Market';
 import { Team } from '../components/fantasy/Team';
 import { Button, CountUp, EmptyState, ICON, PageHeader, Segmented, Sheet, SkeletonPitch } from '../components/ui';
+import { LALIGA } from '../data/competitions';
 import { currentRound } from '../data/fixtures';
+import { competitionName, roundShort, roundsOf, useServerFixtures, WORLD, type Calendar } from '../lib/competition';
 import { countdown, money, roundStart, useFantasy } from '../lib/fantasy';
 import { usePorraData } from '../lib/porra';
-import { useSession } from '../lib/session';
+import { useSession, type League } from '../lib/session';
 import { useNow } from '../lib/useRemote';
 import { t } from '../i18n';
 
@@ -16,11 +18,13 @@ type Tab = 'equipo' | 'mercado' | 'clasificacion';
 
 export function Fantasy() {
   const [rules, setRules] = useState(false);
+  const { league: chosen, leagues } = useSession();
+  const league = chosen ?? leagues[0];
   return (
     <>
       <PageHeader
         title="Fantasy"
-        kicker={t('Jugadores y puntos reales')}
+        kicker={league ? competitionName(league.competition ?? LALIGA.code) : t('Jugadores y puntos reales')}
         right={
           <motion.button type="button" onClick={() => setRules(true)} aria-label={t('Reglas del fantasy')} className="grid size-11 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
             <CircleHelp {...ICON} size={22} />
@@ -36,20 +40,9 @@ export function Fantasy() {
 }
 
 function Manager() {
-  const { calendar, fixtures } = usePorraData();
-  const { session, me, league: chosen, leagues } = useSession();
+  const { me, league: chosen, leagues } = useSession();
   const league = chosen ?? leagues[0];
-  const [tab, setTab] = useState<Tab>('equipo');
-  const now = useNow(1000);
-
-  const round = fixtures.length ? currentRound(fixtures, new Date(now)) : 0;
-  const live = fixtures.some((f) => f.live);
-  const { data, error, reload } = useFantasy(league?.id, round, live);
-
-  const start = data?.startsAt ? new Date(data.startsAt).getTime() : roundStart(fixtures, round);
-  const playing = !!start && start <= now;
-  const nextStart = playing ? roundStart(fixtures, round + 1) : start;
-  const mine = data?.standings.find((s) => s.id === session!.id);
+  const competition = league?.competition ?? LALIGA.code;
 
   return (
     <>
@@ -60,7 +53,50 @@ function Manager() {
             <EmptyState art="campo" title={t('Necesitas una liga')} text={t('El fantasy se juega entre amigos. Pulsa «+ Liga» para crear la tuya o unirte con un código. Recibirás un equipo al azar (11 titulares y 4 suplentes) y 50 M€.')} />
           </div>
         )
-      ) : !data || calendar.status !== 'ready' ? (
+      ) : competition === LALIGA.code ? (
+        <Spain key={league.id} league={league} />
+      ) : (
+        <Abroad key={league.id} league={league} competition={competition} />
+      )}
+    </>
+  );
+}
+
+function Spain({ league }: { league: League }) {
+  const { calendar, fixtures } = usePorraData();
+  return (
+    <Squad
+      league={league}
+      competition={LALIGA.code}
+      calendar={{ status: calendar.status, fixtures, retry: calendar.status === 'error' ? calendar.retry : () => {} }}
+    />
+  );
+}
+
+function Abroad({ league, competition }: { league: League; competition: string }) {
+  return <Squad league={league} competition={competition} calendar={useServerFixtures(competition)} />;
+}
+
+function Squad({ league, competition, calendar }: { league: League; competition: string; calendar: Calendar }) {
+  const { fixtures } = calendar;
+  const { session } = useSession();
+  const [tab, setTab] = useState<Tab>('equipo');
+  const now = useNow(1000);
+
+  const round = fixtures.length ? currentRound(fixtures, new Date(now)) : 0;
+  const nextRound = roundsOf(fixtures).find((r) => r > round) ?? round + 1;
+  const live = fixtures.some((f) => f.live);
+  const { data, error, reload } = useFantasy(league.id, round, live);
+
+  const whole = competition === WORLD;
+  const start = data?.startsAt ? new Date(data.startsAt).getTime() : roundStart(fixtures, round, whole);
+  const playing = !!start && start <= now;
+  const nextStart = playing ? roundStart(fixtures, nextRound, whole) : start;
+  const mine = data?.standings.find((s) => s.id === session!.id);
+
+  return (
+    <>
+      {!data || calendar.status !== 'ready' ? (
         <div className="mt-4">
           {error || calendar.status === 'error'
             ? <EmptyState art="red" title={t('Sin datos')} text={t(error ?? 'No se pudo descargar el calendario.')} action={<Button onClick={() => { reload(); if (calendar.status === 'error') calendar.retry(); }}>{t('Reintentar')}</Button>} />
@@ -78,7 +114,7 @@ function Manager() {
               <p className="display text-2xl text-gold"><CountUp value={mine?.total ?? 0} /></p>
             </div>
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{nextStart ? t('Cierre J{n}', { n: playing ? round + 1 : round }) : t('Temporada')}</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{nextStart ? t('Cierre {round}', { round: roundShort(competition, playing ? nextRound : round) }) : t('Temporada')}</p>
               <p className="display whitespace-nowrap text-xl">{nextStart ? countdown(nextStart - now) : t('Fin')}</p>
             </div>
           </div>
@@ -97,10 +133,10 @@ function Manager() {
             />
           </div>
 
-          <div className="mx-auto max-w-xl" key={league.id}>
-            {tab === 'equipo' && <Team data={data} fixtures={fixtures} round={round} playing={playing} leagueId={league.id} token={session!.token} />}
+          <div className="mx-auto max-w-xl">
+            {tab === 'equipo' && <Team data={data} competition={competition} fixtures={fixtures} round={round} nextRound={nextRound} playing={playing} leagueId={league.id} token={session!.token} />}
             {tab === 'mercado' && <Market data={data} leagueId={league.id} token={session!.token} me={session!.id} />}
-            {tab === 'clasificacion' && <Standings data={data} league={league} round={round} me={session!.id} />}
+            {tab === 'clasificacion' && <Standings data={data} league={league} round={roundShort(competition, round)} me={session!.id} />}
           </div>
         </>
       )}
@@ -126,6 +162,7 @@ export function FantasyRules({ open, onClose }: { open: boolean; onClose: () => 
       </ul>
       <div className="mt-4 space-y-2 text-sm text-muted">
         <p><b className="text-ink">{t('Para empezar:')}</b> {t('15 jugadores al azar, con el once ya puesto, y 50 M€ en las ligas nuevas.')}</p>
+        <p><b className="text-ink">{t('Competición:')}</b> {t('se elige al crear la liga: una de las siete o la Superliga Mundial, que las mezcla. Fuera de LaLiga la jornada es la semana, de lunes a domingo.')}</p>
         <p><b className="text-ink">{t('Capitán:')}</b> {t('puntúa doble.')}</p>
         <p><b className="text-ink">{t('Cierre:')}</b> {t('al empezar el primer partido de la jornada el once se congela. Si ese momento te pilla con saldo negativo, puntúas 0.')}</p>
         <p><b className="text-ink">{t('Mercado')}:</b> {t('cada día salen jugadores libres; las pujas se resuelven a medianoche (hora de Madrid). En Mercado → Clausulazos fichas a los de tus rivales pagando su cláusula.')}</p>

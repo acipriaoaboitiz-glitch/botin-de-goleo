@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { play } from '../../lib/audio';
 import { teamById } from '../../data/teams';
+import { roundShort } from '../../lib/competition';
 import { spring } from '../../lib/core';
 import { average, money, useArt, type FPlayer, type PlayerGame } from '../../lib/fantasy';
 import { rpc } from '../../lib/server';
@@ -132,7 +133,7 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
           {list.map((g) => (
             <li key={g.match} className="rounded-2xl bg-white/[0.04]">
               <button type="button" aria-expanded={shown === g.match} onClick={() => setOpen(shown === g.match ? '' : g.match)} className="flex min-h-12 w-full items-center gap-2 px-3 text-left">
-                <span className="display w-9 text-sm text-muted">J{g.round}</span>
+                <span className="display w-12 text-sm leading-tight text-muted">{roundShort(g.home.includes(':') ? 'abroad' : 'esp.1', g.round)}</span>
                 <TeamCrest team={g.home} size={20} />
                 <span className="display text-lg">{g.homeScore}-{g.awayScore}</span>
                 <TeamCrest team={g.away} size={20} />

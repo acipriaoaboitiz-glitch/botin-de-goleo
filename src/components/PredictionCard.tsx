@@ -54,7 +54,7 @@ export function PredictionCard({
   /** El comodín de la jornada está en un partido ya cerrado */
   jokerBusy: boolean;
   goalAt?: number;
-  onDetail: () => void;
+  onDetail?: () => void;
 }) {
   const key = matchKey(fixture);
   const home = teamById(fixture.home);

@@ -21,6 +21,8 @@ export interface League {
   members: number;
   /** Saldo del fantasy en esa liga, en euros */
   balance: number;
+  /** Con qué jugadores se juega su fantasy: una liga o 'world' */
+  competition?: string;
 }
 
 export interface Me {
@@ -47,8 +49,8 @@ export function useSession() {
     setLeagueId(null);
     invalidate();
   };
-  const createLeague = async (name: string) => {
-    const created = await rpc<{ id: string }>('botin_create_league', { p_token: session!.token, p_name: name });
+  const createLeague = async (name: string, competition = 'esp.1') => {
+    const created = await rpc<{ id: string }>('botin_create_league', { p_token: session!.token, p_name: name, p_competition: competition });
     setLeagueId(created.id);
     invalidate();
   };

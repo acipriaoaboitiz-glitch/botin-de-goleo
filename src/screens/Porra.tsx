@@ -1,29 +1,39 @@
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, CircleHelp, Flame, Target, WifiOff } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
+import { LeagueCarousel } from '../components/LeagueCarousel';
 import { MatchSheet } from '../components/MatchSheet';
 import { PredictionCard } from '../components/PredictionCard';
 import {
   Avatar, Button, CountUp, EmptyState, ICON, Item, PageHeader, Segmented, Sheet, SkeletonCard, SkeletonRows, Stagger,
 } from '../components/ui';
-import { currentRound, kickoffOf } from '../data/fixtures';
+import { competitionByCode, LALIGA } from '../data/competitions';
+import { currentRound, kickoffOf, type Fixture } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
+import { useLeagueData } from '../data/live/espnLeague';
+import { roundShort, roundsOf, roundTitle, useServerFixtures, type Calendar } from '../lib/competition';
 import { spring } from '../lib/core';
+import { useStadiumTint } from '../lib/fx';
 import { closed, usePorra, usePorraData, type RankingRow } from '../lib/porra';
 import { useSession } from '../lib/session';
+import { useStored } from '../lib/storage';
 import { useNow } from '../lib/useRemote';
+import { MatchDetail } from './OtherLeague';
 import { t } from '../i18n';
 
 type Tab = 'partidos' | 'tabla';
 
 export function Porra() {
   const [rules, setRules] = useState(false);
+  const [code, setCode] = useStored('porra-liga', LALIGA.code);
+  const competition = competitionByCode(code);
+  useStadiumTint(competition.color);
   return (
     <>
       <PageHeader
         title={t('La porra')}
-        kicker="La Liga 2026/27"
+        kicker={`${competition.name} 2026/27`}
         right={
           <motion.button type="button" onClick={() => setRules(true)} aria-label={t('Cómo se puntúa')} className="grid size-11 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
             <CircleHelp {...ICON} size={22} />
@@ -31,27 +41,73 @@ export function Porra() {
         }
       />
       <ProfileGate>
-        <Play />
+        <LeagueCarousel value={competition.code} onChange={setCode} />
+        {competition.code === LALIGA.code ? <Spain /> : <Abroad key={competition.code} code={competition.code} />}
       </ProfileGate>
       <PorraRules open={rules} onClose={() => setRules(false)} />
     </>
   );
 }
 
-function Play() {
+function Spain() {
   const { calendar, live, fixtures } = usePorraData();
+  return (
+    <Play
+      competition={LALIGA.code}
+      calendar={{ status: calendar.status, fixtures, retry: calendar.status === 'error' ? calendar.retry : () => {} }}
+      goalAt={(f) => live.goalAt[matchKey(f)]}
+      sheet={(id, close) => <MatchSheet fixtureId={id} onClose={close} />}
+    />
+  );
+}
+
+/** El calendario es el del servidor; el marcador al momento y la ficha, de ESPN. */
+function Abroad({ code }: { code: string }) {
+  const calendar = useServerFixtures(code);
+  const league = useLeagueData(code);
+  const direct = new Map(league.matches.map((m) => [m.id, m]));
+  const fixtures = calendar.fixtures.map((f): Fixture => {
+    const m = direct.get(f.espn ?? '');
+    if (m?.state === 'in' && m.score) return { ...f, score: undefined, live: { score: m.score, minute: m.minute } };
+    if (m?.completed && m.score) return { ...f, score: m.score, live: undefined };
+    return f;
+  });
+
+  return (
+    <Play
+      competition={code}
+      calendar={{ ...calendar, fixtures }}
+      goalAt={(f) => league.goalAt[f.espn ?? '']}
+      hasDetail={(f) => direct.has(f.espn ?? '')}
+      sheet={(id, close) => {
+        const espn = fixtures.find((f) => f.id === id)?.espn ?? '';
+        return <MatchDetail code={code} match={direct.get(espn)} goalAt={league.goalAt[espn]} onClose={close} />;
+      }}
+    />
+  );
+}
+
+function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
+  competition: string;
+  calendar: Calendar;
+  goalAt: (f: Fixture) => number | undefined;
+  hasDetail?: (f: Fixture) => boolean;
+  sheet: (id: string | undefined, close: () => void) => ReactNode;
+}) {
+  const { fixtures } = calendar;
   const { session, league, leagueId } = useSession();
   const [tab, setTab] = useState<Tab>('partidos');
   const [chosen, setRound] = useState<number>();
   const [detail, setDetail] = useState<string>();
   const now = useNow(15_000);
 
-  const round = chosen ?? (fixtures.length ? currentRound(fixtures, new Date(now)) : 0);
-  const lastRound = fixtures.reduce((a, f) => Math.max(a, f.round), 1);
+  const rounds = roundsOf(fixtures);
+  const round = chosen && rounds.includes(chosen) ? chosen : (fixtures.length ? currentRound(fixtures, new Date(now)) : 0);
+  const index = rounds.indexOf(round);
   const matches = fixtures
     .filter((f) => f.round === round)
     .sort((a, b) => kickoffOf(a).getTime() - kickoffOf(b).getTime());
-  const { data, error } = usePorra(league ? leagueId : null, round, matches.some((f) => f.live));
+  const { data, error } = usePorra(league ? leagueId : null, round, matches.some((f) => f.live), competition);
 
   const me = session!.id;
   const members = league ? (data?.ranking ?? []).filter((r) => r.id !== me) : [];
@@ -82,19 +138,25 @@ function Play() {
         </div>
       )}
 
-      {calendar.status === 'ready' && (
+      {calendar.status === 'ready' && !fixtures.length && (
+        <div className="mt-4">
+          <EmptyState art="campo" title={t('Sin partidos todavía')} text={t('Los partidos de esta liga aparecen cuando el ordenador que lleva los resultados los envía.')} />
+        </div>
+      )}
+
+      {calendar.status === 'ready' && fixtures.length > 0 && (
         <>
           <div className="mt-4 flex items-center justify-between">
-            <Button variant="ghost" disabled={round <= 1} onClick={() => setRound(round - 1)} className="!px-3">
+            <Button variant="ghost" disabled={index <= 0} onClick={() => setRound(rounds[index - 1])} className="!px-3">
               <ChevronLeft {...ICON} size={18} /><span className="sr-only">{t('Jornada anterior')}</span>
             </Button>
             <div className="text-center">
-              <p className="display text-3xl uppercase">{t('Jornada {n}', { n: round })}</p>
+              <p className={`display uppercase ${competition === LALIGA.code ? 'text-3xl' : 'text-xl'}`}>{roundTitle(competition, round)}</p>
               <p className="text-xs text-muted">
                 {t('{done} de {total} pronosticados', { done, total: matches.length })} · {jokerMatch ? t('comodín puesto') : t('te queda el comodín')}
               </p>
             </div>
-            <Button variant="ghost" disabled={round >= lastRound} onClick={() => setRound(round + 1)} className="!px-3">
+            <Button variant="ghost" disabled={index >= rounds.length - 1} onClick={() => setRound(rounds[index + 1])} className="!px-3">
               <ChevronRight {...ICON} size={18} /><span className="sr-only">{t('Jornada siguiente')}</span>
             </Button>
           </div>
@@ -121,26 +183,26 @@ function Play() {
                     locked={closed(f, now)}
                     now={now}
                     jokerBusy={!!jokerMatch && closed(jokerMatch, now)}
-                    goalAt={live.goalAt[matchKey(f)]}
-                    onDetail={() => setDetail(f.id)}
+                    goalAt={goalAt(f)}
+                    onDetail={!hasDetail || hasDetail(f) ? () => setDetail(f.id) : undefined}
                   />
                 ))}
               </Stagger>
             )
           ) : data ? (
-            <Ranking rows={data.ranking} me={me} round={round} />
+            <Ranking rows={data.ranking} me={me} round={roundShort(competition, round)} />
           ) : (
             <div className="mt-4"><SkeletonRows rows={5} /></div>
           )}
         </>
       )}
 
-      <MatchSheet fixtureId={detail} onClose={() => setDetail(undefined)} />
+      {sheet(detail, () => setDetail(undefined))}
     </>
   );
 }
 
-function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: number }) {
+function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: string }) {
   return (
     <Stagger className="mt-4 space-y-2">
       {rows.map((r, i) => {
@@ -153,7 +215,7 @@ function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: n
               <div className="min-w-0 flex-1">
                 <p className="display truncate text-xl">{r.name}{r.id === me && <span className="text-sm text-muted"> · {t('tú')}</span>}</p>
                 <p className="flex flex-wrap items-center gap-x-2.5 text-[11px] text-muted">
-                  <span>J{round}: <b className="text-ink">{r.round_points}</b></span>
+                  <span>{round}: <b className="text-ink">{r.round_points}</b></span>
                   <span className="flex items-center gap-0.5" title={t('Plenos acertados')}><Target {...ICON} size={12} /> {r.exact} {r.exact === 1 ? t('pleno') : t('plenos')}</span>
                   <span className="flex items-center gap-0.5" title={t('Aciertos seguidos')}><Flame {...ICON} size={12} className={r.streak > 1 ? 'text-gold' : ''} /> {t('racha {n}', { n: r.streak })}</span>
                 </p>
@@ -197,9 +259,10 @@ export function PorraRules({ open, onClose }: { open: boolean; onClose: () => vo
       </ul>
       <div className="mt-4 space-y-2 text-sm text-muted">
         <p><b className="text-ink">{t('Cierre:')}</b> {t('cada partido se cierra una hora antes de empezar.')}</p>
-        <p><b className="text-ink">{t('Comodín dorado:')}</b> {t('uno por jornada. Duplica los puntos del partido que elijas. Se puede mover mientras ni ese partido ni el nuevo estén cerrados.')}</p>
+        <p><b className="text-ink">{t('Comodín dorado:')}</b> {t('uno por liga y jornada. Duplica los puntos del partido que elijas. Se puede mover mientras ni ese partido ni el nuevo estén cerrados.')}</p>
         <p><b className="text-ink">{t('Sin copias:')}</b> {t('los pronósticos de los demás salen con candado hasta que el partido se cierra.')}</p>
         <p><b className="text-ink">{t('Racha:')}</b> {t('partidos seguidos acertando el ganador o el empate.')}</p>
+        <p>{t('Cada liga tiene su propia porra y su clasificación. Fuera de LaLiga la jornada es la semana, de lunes a domingo.')}</p>
         <p>{t('Los puntos en vivo son provisionales hasta el pitido final. Sin dinero de por medio.')}</p>
       </div>
     </Sheet>

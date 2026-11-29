@@ -227,7 +227,7 @@ function Scorers({ code }: { code: string }) {
 
 type DetailTab = 'resumen' | 'onces' | 'datos';
 
-function MatchDetail({ code, match, goalAt, onClose }: { code: string; match?: LeagueMatch; goalAt?: number; onClose: () => void }) {
+export function MatchDetail({ code, match, goalAt, onClose }: { code: string; match?: LeagueMatch; goalAt?: number; onClose: () => void }) {
   return (
     <Sheet open={!!match} onClose={onClose} title={match ? `${teamById(match.home).name} · ${teamById(match.away).name}` : ''}>
       {match && <Detail key={match.id} code={code} match={match} goalAt={goalAt} />}

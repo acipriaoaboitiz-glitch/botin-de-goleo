@@ -61,11 +61,11 @@ export interface PorraRound {
 }
 
 /** Porra de una jornada, en una liga o (sin liga) la general. */
-export function usePorra(leagueId: string | null, round: number, live: boolean) {
+export function usePorra(leagueId: string | null, round: number, live: boolean, competition = 'esp.1') {
   const { session } = useSession();
   return useRemote(
-    session && round ? `porra:${session.id}:${leagueId ?? 'global'}:${round}` : undefined,
-    () => rpc<PorraRound>('botin_porra', { p_token: session!.token, p_league: leagueId, p_round: round }),
+    session && round ? `porra:${session.id}:${leagueId ?? 'global'}:${competition}:${round}` : undefined,
+    () => rpc<PorraRound>('botin_porra', { p_token: session!.token, p_league: leagueId, p_round: round, p_competition: competition }),
     live ? 20_000 : 60_000,
   );
 }

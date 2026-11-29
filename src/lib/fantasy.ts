@@ -98,8 +98,9 @@ export function useFantasy(leagueId: string | undefined, round: number, live: bo
   );
 }
 
-/** Todos los jugadores del juego, con su puesto. */
-export const usePlayerList = () => useRemote('players', () => rpc<FPlayer[]>('botin_players'), 10 * 60_000);
+/** Todos los jugadores de una competición, con su puesto. */
+export const usePlayerList = (competition = 'esp.1') =>
+  useRemote(`players:${competition}`, () => rpc<FPlayer[]>('botin_players', { p_competition: competition }), 10 * 60_000);
 
 /** Empareja un jugador del servidor con su ficha de Wikipedia para encontrar el retrato. */
 export function useArt() {
@@ -136,8 +137,10 @@ export function fitFormation(
 }
 
 /** Primer partido de la jornada, sin contar aplazados. Igual que en el servidor. */
-export function roundStart(fixtures: Fixture[], round: number): number | undefined {
+export function roundStart(fixtures: Fixture[], round: number, whole = false): number | undefined {
   const times = fixtures.filter((f) => f.round === round).map((f) => kickoffOf(f).getTime()).sort((a, b) => a - b);
+  // En la Superliga la semana entera empieza con su primer partido
+  if (whole) return times[0];
   const mid = times[Math.floor((times.length - 1) / 2)];
   return times.find((t) => t >= mid - 4 * 86_400_000);
 }

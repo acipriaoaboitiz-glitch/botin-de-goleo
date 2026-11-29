@@ -7,6 +7,7 @@ import {
   autoLineup, average, fitFormation, money, nextRival, placeLineup, useArt, usePlayerList,
   type FantasyState, type SavedLineup, type SquadPlayer,
 } from '../../lib/fantasy';
+import { roundShort } from '../../lib/competition';
 import { rpc } from '../../lib/server';
 import { invalidate } from '../../lib/useRemote';
 import { ErrorNote, inputClass, useAction } from '../Account';
@@ -17,19 +18,21 @@ import { t } from '../../i18n';
 
 interface Props {
   data: FantasyState;
+  competition: string;
   fixtures: Fixture[];
-  /** Jornada actual y si ya ha empezado */
+  /** Jornada actual, la que viene y si la actual ya ha empezado */
   round: number;
+  nextRound: number;
   playing: boolean;
   leagueId: string;
   token: string;
 }
 
 export function Team(props: Props) {
-  const { data, round, playing } = props;
+  const { data, competition, round, nextRound, playing } = props;
   // Con la jornada en marcha se ve cómo va; la alineación que se toca es la siguiente
   const [view, setView] = useState<'jornada' | 'once'>(playing && data.lockedLineup ? 'jornada' : 'once');
-  const editRound = playing ? round + 1 : round;
+  const editRound = playing ? nextRound : round;
 
   return (
     <div className="mt-4 space-y-3">
@@ -38,11 +41,11 @@ export function Team(props: Props) {
           label={t('Alineación')}
           value={view}
           onChange={setView}
-          options={[{ id: 'jornada', label: t('Jornada {n} en juego', { n: round }) }, { id: 'once', label: t('Once para la J{n}', { n: editRound }) }]}
+          options={[{ id: 'jornada', label: t('{round} en juego', { round: roundShort(competition, round) }) }, { id: 'once', label: t('Once para {round}', { round: roundShort(competition, editRound) }) }]}
         />
       )}
       {playing && !data.lockedLineup && (
-        <p className="text-center text-xs text-gold">{t('La jornada {round} empezó sin once tuyo: puntúas desde la {next}.', { round, next: editRound })}</p>
+        <p className="text-center text-xs text-gold">{t('La jornada en juego empezó sin once tuyo: puntúas desde la siguiente.')}</p>
       )}
       {playing && data.lockedLineup && view === 'jornada'
         ? <Matchday {...props} lineup={data.lockedLineup} />
@@ -52,10 +55,10 @@ export function Team(props: Props) {
 }
 
 /** Jornada en juego: alineación congelada y puntos al momento. */
-function Matchday({ data, fixtures, round, lineup }: Props & { lineup: SavedLineup }) {
+function Matchday({ data, competition, fixtures, round, lineup }: Props & { lineup: SavedLineup }) {
   const art = useArt();
   const [open, setOpen] = useState<string>();
-  const everyone = usePlayerList();
+  const everyone = usePlayerList(competition);
   // Quien se haya vendido con la jornada ya empezada sigue en el once congelado
   const byId = new Map([...(everyone.data ?? []), ...data.squad].map((p) => [p.id, p]));
   const placed = placeLineup(lineup.formation, lineup.players, (id) => byId.get(id)?.position);
@@ -83,7 +86,7 @@ function Matchday({ data, fixtures, round, lineup }: Props & { lineup: SavedLine
   return (
     <>
       <div className="card flex items-center justify-between p-4">
-        <p className="text-sm text-muted">{t('Puntos de la jornada {n}', { n: round })}{live ? ` · ${t('en directo')}` : ''}</p>
+        <p className="text-sm text-muted">{t('Puntos: {round}', { round: roundShort(competition, round) })}{live ? ` · ${t('en directo')}` : ''}</p>
         <p className={`display text-5xl ${live ? 'text-volt' : ''}`}><CountUp value={total} /></p>
       </div>
       {data.inRed && <p className="rounded-2xl border border-crimson bg-crimson/15 p-3 text-center text-sm font-bold text-crimson">{t('Empezaste la jornada en números rojos: puntúas 0.')}</p>}
@@ -168,7 +171,7 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
       </div>
       <ErrorNote>{error}</ErrorNote>
       <TacticalPitch formation={lineup.formation} nodes={nodes} onSlot={(s) => (placed[s.id] ? setSelected(placed[s.id]) : setSlot(s))} />
-      <p className="text-center text-xs text-muted">{t('El número es su media de puntos; el escudo, el rival de la jornada {n}.', { n: editRound })}</p>
+      <p className="text-center text-xs text-muted">{t('El número es su media de puntos; el escudo, su próximo rival.')}</p>
 
       <h3 className="pt-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')} ({bench.length})</h3>
       <ul className="space-y-2">

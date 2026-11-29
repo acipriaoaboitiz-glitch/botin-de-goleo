@@ -15,6 +15,8 @@ export interface Fixture {
   live?: { score: Score; minute: string };
   /** Identificador en la fuente del directo */
   espn?: string;
+  /** Clave en el servidor, fuera de LaLiga (en LaLiga son los dos equipos) */
+  key?: string;
 }
 
 /** Momento en que empieza (y se cierran los pronósticos). Sin hora: mediodía. */
