@@ -52,12 +52,16 @@ export interface ServerMatch {
 export function serverFixture(m: ServerMatch): Fixture {
   const score: [number, number] | undefined =
     m.homeScore !== null && m.awayScore !== null ? [m.homeScore, m.awayScore] : undefined;
+  // Sin hora confirmada, la sincronización guarda las 06:00 UTC (ningún partido se juega a esa hora)
+  const at = new Date(m.kickoff);
+  const tbc = m.state === 'pre' && at.getUTCHours() === 6 && at.getUTCMinutes() === 0;
   return {
     id: m.key,
     key: m.key,
     round: m.round,
     date: new Date(m.kickoff).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }),
     kickoff: m.kickoff,
+    tbc,
     home: m.home,
     away: m.away,
     score: m.completed ? score : undefined,

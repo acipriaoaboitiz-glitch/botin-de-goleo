@@ -27,6 +27,7 @@ const asFixture = (match: LeagueMatch): Fixture => ({
   round: 0,
   date: new Date(match.kickoff).toLocaleDateString('sv-SE'),
   kickoff: match.kickoff,
+  tbc: match.tbc,
   home: match.home,
   away: match.away,
   score: match.completed ? match.score : undefined,

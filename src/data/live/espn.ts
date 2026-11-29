@@ -28,6 +28,8 @@ export interface LiveMatch {
   home: string;
   away: string;
   kickoff: string;
+  /** ESPN aún no ha fijado la hora */
+  tbc?: boolean;
   state: MatchState;
   /** Verdadero solo si el partido ha terminado (no aplazado ni suspendido) */
   completed: boolean;
@@ -60,7 +62,7 @@ interface RawEvent {
   id: string;
   date: string;
   status?: { displayClock?: string; type?: { name?: string; state?: string; completed?: boolean } };
-  competitions?: { competitors?: RawTeam[]; details?: RawDetail[] }[];
+  competitions?: { timeValid?: boolean; competitors?: RawTeam[]; details?: RawDetail[] }[];
 }
 
 const kindOf = (d: RawDetail): EventKind | undefined => {
@@ -92,6 +94,7 @@ export function parseScoreboard(data: unknown, idOf: TeamId = byName): LiveMatch
       home,
       away,
       kickoff: iso(e.date),
+      tbc: competition?.timeValid === false || undefined,
       state,
       completed: state === 'post' && !!e.status?.type?.completed,
       score: state === 'pre' ? undefined : ([Number(h!.score ?? 0), Number(a!.score ?? 0)] as Score),

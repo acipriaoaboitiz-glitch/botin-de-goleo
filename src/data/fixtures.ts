@@ -17,6 +17,8 @@ export interface Fixture {
   espn?: string;
   /** Clave en el servidor, fuera de LaLiga (en LaLiga son los dos equipos) */
   key?: string;
+  /** La hora de `kickoff` es provisional: se cierra con ella, pero no se enseña */
+  tbc?: boolean;
 }
 
 /** Momento en que empieza (y se cierran los pronósticos). Sin hora: mediodía. */
