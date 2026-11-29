@@ -1,0 +1,328 @@
+{
+ "cristiano": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Cristiano_Ronaldo%2C_2012_2.JPG",
+  "ratio": 0.77,
+  "at": [
+   0.519,
+   0.275,
+   0.45
+  ],
+  "year": 2013,
+  "author": "goatling",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo,_2012_2.JPG"
+ },
+ "messi": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Lionel_Messi_Player_of_the_Year_3%2C_2011.jpg/500px-Lionel_Messi_Player_of_the_Year_3%2C_2011.jpg",
+  "ratio": 0.736,
+  "at": [
+   0.504,
+   0.317,
+   0.604
+  ],
+  "year": 2011,
+  "author": "Christopher Johnson",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lionel_Messi_Player_of_the_Year_3,_2011.jpg"
+ },
+ "zidane": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Zinedine_Zidane_%28cropped%29.JPG",
+  "ratio": 0.742,
+  "at": [
+   0.494,
+   0.175,
+   0.242
+  ],
+  "year": 2003,
+  "author": "hywell",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_(cropped).JPG",
+  "head": 0.45
+ },
+ "ronaldinho": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/7/79/Ronaldinho_11feb2007.jpg",
+  "ratio": 0.834,
+  "at": [
+   0.41,
+   0.284,
+   0.4
+  ],
+  "year": 2007,
+  "author": "Darz Mol",
+  "license": "CC BY-SA 2.5 es",
+  "page": "https://commons.wikimedia.org/wiki/File:Ronaldinho_11feb2007.jpg"
+ },
+ "henry": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Thierry_Henry_2008.jpg",
+  "ratio": 0.696,
+  "at": [
+   0.371,
+   0.15,
+   0.258
+  ],
+  "year": 2008,
+  "author": "Shay",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Thierry_Henry_2008.jpg"
+ },
+ "iniesta": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Andr%C3%A9s_Iniesta_Euro_2012_vs_France_01.jpg",
+  "ratio": 0.666,
+  "at": [
+   0.475,
+   0.267,
+   0.45
+  ],
+  "year": 2012,
+  "author": "Дмитрий Неймырок",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Andr%C3%A9s_Iniesta_Euro_2012_vs_France_01.jpg"
+ },
+ "ramos": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/9/90/REAL_MADRID_VS_CELTA_DE_VIGO_%2832173645020-Ramos%29.jpg",
+  "ratio": 0.828,
+  "at": [
+   0.377,
+   0.208,
+   0.333
+  ],
+  "year": 2017,
+  "author": "Andres Bustos",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:REAL_MADRID_VS_CELTA_DE_VIGO_(32173645020-Ramos).jpg"
+ },
+ "casillas": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Iker_Casillas_Euro_2012_vs_France.jpg",
+  "ratio": 1.264,
+  "at": [
+   0.48,
+   0.392,
+   0.664
+  ],
+  "year": 2012,
+  "author": "Дмитрий Неймырок",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Iker_Casillas_Euro_2012_vs_France.jpg"
+ },
+ "buffon": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Gianluigi_Buffon_Euro_2012_final_02.jpg",
+  "ratio": 0.663,
+  "at": [
+   0.346,
+   0.25,
+   0.175
+  ],
+  "year": 2012,
+  "author": "Илья Хохлов",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Gianluigi_Buffon_Euro_2012_final_02.jpg"
+ },
+ "zlatan": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Zlatan_Ibrahimovi%C4%87_Euro_2012_vs_England.JPG",
+  "ratio": 0.663,
+  "at": [
+   0.471,
+   0.2,
+   0.192
+  ],
+  "year": 2012,
+  "author": "Илья Хохлов",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Zlatan_Ibrahimovi%C4%87_Euro_2012_vs_England.JPG"
+ },
+ "figo": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Luis_Figo.jpg",
+  "ratio": 0.894,
+  "at": [
+   0.54,
+   0.192,
+   0.121
+  ],
+  "year": 2006,
+  "author": "Arie R.",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Luis_Figo.jpg"
+ },
+ "puyol": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/5/52/Carles_Puyol_2011.jpg",
+  "ratio": 0.799,
+  "at": [
+   0.522,
+   0.292,
+   0.438
+  ],
+  "year": 2011,
+  "author": "Christopher Johnson",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Carles_Puyol_2011.jpg"
+ },
+ "pirlo": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Andrea_Pirlo_Euro_2012_vs_England_04.jpg",
+  "ratio": 0.663,
+  "at": [
+   0.622,
+   0.167,
+   0.154
+  ],
+  "year": 2012,
+  "author": "Илья Хохлов",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Andrea_Pirlo_Euro_2012_vs_England_04.jpg"
+ },
+ "seedorf": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/8/84/C-Seedorf.jpg",
+  "ratio": 0.766,
+  "at": [
+   0.588,
+   0.183,
+   0.292
+  ],
+  "year": 2008,
+  "author": "Elena Rybakova for Soccer.ru",
+  "license": "CC BY-SA 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:C-Seedorf.jpg"
+ },
+ "rooney": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/1/11/Rooney_CL.jpg",
+  "ratio": 0.736,
+  "at": [
+   0.543,
+   0.225,
+   0.317
+  ],
+  "year": 2009,
+  "author": "Gordon Flood",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rooney_CL.jpg"
+ },
+ "lampard": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/f/f8/F-Lampard.jpg",
+  "ratio": 0.819,
+  "at": [
+   0.559,
+   0.175,
+   0.25
+  ],
+  "year": 2008,
+  "author": "Aleksandr Mysyakin for Soccer.ru",
+  "license": "CC BY-SA 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:F-Lampard.jpg"
+ },
+ "kahn": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/7/78/Oliver_Kahn_06-2004.jpg",
+  "ratio": 0.858,
+  "at": [
+   0.59,
+   0.279,
+   0.378
+  ],
+  "year": 2004,
+  "author": "Schwarzwälder",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Oliver_Kahn_06-2004.jpg"
+ },
+ "ronaldo": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Ronaldo_2002_cropped.jpg",
+  "ratio": 0.667,
+  "at": [
+   0.45,
+   0.367,
+   0.5
+  ],
+  "year": 2002,
+  "author": "Milly barzellai",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ronaldo_2002_cropped.jpg"
+ },
+ "pele": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Pele_con_brasil.jpg",
+  "ratio": 0.742,
+  "at": [
+   0.326,
+   0.313,
+   0.25
+  ],
+  "year": 1970,
+  "author": "Autor desconocido",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Pele_con_brasil.jpg"
+ },
+ "xavi": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Xavi_Hern%C3%A1ndez_Spain_2009_%28cropped%29.jpg",
+  "ratio": 0.61,
+  "at": [
+   0.478,
+   0.354,
+   0.533
+  ],
+  "year": 2009,
+  "author": "Steindy",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Xavi_Hern%C3%A1ndez_Spain_2009_(cropped).jpg"
+ },
+ "raul": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/9/91/Raul_Gonzalez_10mar2007_%28cropped%29.jpg",
+  "ratio": 0.838,
+  "at": [
+   0.5,
+   0.226,
+   0.293
+  ],
+  "year": 2007,
+  "author": "Darz Mol",
+  "license": "CC BY-SA 2.5 es",
+  "page": "https://commons.wikimedia.org/wiki/File:Raul_Gonzalez_10mar2007_(cropped).jpg"
+ },
+ "distefano": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Di_Stefano_1959.jpg",
+  "ratio": 0.638,
+  "at": [
+   0.562,
+   0.267,
+   0.437
+  ],
+  "year": 1959,
+  "author": "Wim van Rossem for Anefo",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Di_Stefano_1959.jpg"
+ },
+ "robertocarlos": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Roberto_Carlos_in_Moscow.jpg",
+  "ratio": 1.373,
+  "at": [
+   0.505,
+   0.302,
+   0.481
+  ],
+  "year": 2007,
+  "author": "Мельников Александр",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Roberto_Carlos_in_Moscow.jpg"
+ },
+ "beckham": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/David_Beckham.jpg/500px-David_Beckham.jpg",
+  "ratio": 1.333,
+  "at": [
+   0.48,
+   0.12,
+   0.2
+  ],
+  "year": 2006,
+  "author": "ger1axg",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:David_Beckham.jpg"
+ },
+ "robben": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Arjen-robben.jpg",
+  "ratio": 0.935,
+  "at": [
+   0.5,
+   0.421,
+   0.654
+  ],
+  "year": 2009,
+  "author": "Paulblank",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Arjen-robben.jpg"
+ }
+}

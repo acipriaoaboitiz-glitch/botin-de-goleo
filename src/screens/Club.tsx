@@ -1,11 +1,12 @@
 /* La quinta pestaña: tu perfil, tus ligas, la clasificación general y tu colección. */
 import { motion } from 'framer-motion';
-import { BookOpen, ChevronRight, Coins, Flame, Gift, Settings as Gear, Shirt } from 'lucide-react';
+import { BookOpen, Camera, ChevronRight, Coins, Flame, Gift, Settings as Gear, Shirt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../App';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
 import { FutCard } from '../components/FutCard';
 import { LegendSheet } from '../components/LegendSheet';
+import prime from '../data/legends-prime.json';
 import { Button, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
 import { currentRound } from '../data/fixtures';
 import { useOfficial } from '../data/live/useLeague';
@@ -30,6 +31,7 @@ const Title = ({ children }: { children: string }) => (
 
 export function Club({ go, openSettings }: ScreenProps) {
   const [rules, setRules] = useState<'porra' | 'fantasy'>();
+  const [credits, setCredits] = useState(false);
   return (
     <>
       <PageHeader title={t('Menú')} kicker={t('Tu club')} />
@@ -51,10 +53,31 @@ export function Club({ go, openSettings }: ScreenProps) {
         <Row icon={BookOpen} label={t('Reglas de la porra')} onClick={() => setRules('porra')} />
         <Row icon={Shirt} label={t('Reglas del fantasy')} onClick={() => setRules('fantasy')} />
         <Row icon={Gear} label={t('Ajustes, sonido e idioma')} onClick={() => openSettings?.()} />
+        <Row icon={Camera} label={t('Autores de las fotos')} onClick={() => setCredits(true)} />
       </div>
       <PorraRules open={rules === 'porra'} onClose={() => setRules(undefined)} />
       <FantasyRules open={rules === 'fantasy'} onClose={() => setRules(undefined)} />
+      <Credits open={credits} onClose={() => setCredits(false)} />
     </>
+  );
+}
+
+/** Las fotos de época son libres a cambio de citar a quien las hizo. */
+function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Sheet open={open} onClose={onClose} title={t('Autores de las fotos')}>
+      <p className="text-xs text-muted">{t('Fotos de leyendas de Wikimedia Commons, recortadas para las cartas. Pulsa una para ver la original.')}</p>
+      <ul className="mt-3 divide-y divide-white/[0.06]">
+        {Object.values(prime).map((photo) => (
+          <li key={photo.page}>
+            <a href={photo.page} target="_blank" rel="noreferrer" className="block py-2">
+              <span className="block truncate text-[13px] font-bold">{decodeURIComponent(photo.page.split('File:')[1] ?? '').replace(/_/g, ' ')}</span>
+              <span className="block truncate text-[11px] text-muted">{photo.author} · {photo.license}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
   );
 }
 

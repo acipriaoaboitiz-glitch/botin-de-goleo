@@ -4,7 +4,8 @@ import { REAL_ART } from '../config';
 import { competitionByCode } from '../data/competitions';
 import { KITS, type KitDesign } from '../data/kits';
 import type { Kit } from '../data/live/league';
-import { teamArt, useCutout } from '../data/live/portraits';
+import { primeOf, teamArt, useCutout } from '../data/live/portraits';
+import { headCrop } from '../logic/crop';
 import { useClubs } from '../data/live/store';
 import { teamById } from '../data/teams';
 import { Crest } from './ui';
@@ -188,8 +189,12 @@ export interface PortraitPlayer {
   espn?: string;
 }
 
+/** Fotos que ya son solo la cara: ampliarlas les cortaría la cabeza. */
+const CLOSE_UPS = new Set(['leg:etoo', 'leg:totti', 'leg:delpiero']);
+
 /** Cada fuente encuadra distinto: aquí se deja en cabeza y hombros. */
-const frame = (url: string) => {
+const frame = (url: string, id: string) => {
+  if (CLOSE_UPS.has(id)) return 'left-[4%] top-[2%] w-[92%]';
   if (url.includes('thesportsdb')) return 'left-[-30%] top-[-1%] w-[160%]';
   if (url.includes('premierleague')) return 'left-[-22%] top-0 w-[144%]';
   return 'inset-0 size-full object-bottom';
@@ -205,6 +210,9 @@ export function PlayerPortrait({ player, size = 52, bare }: {
   const cutout = useCutout(player.id || player.espn ? player : undefined);
   const [failed, setFailed] = useState<string>();
   const url = REAL_ART && cutout !== failed ? cutout : undefined;
+  // Las de época son fotos enteras, no recortes: se encuadran por la cabeza
+  const shot = url ? primeOf(player.id) : undefined;
+  const box = shot && headCrop(shot);
   // Hasta que llega la imagen se ve la camiseta, no un hueco
   const [loaded, setLoaded] = useState<string>();
   const color = teamById(player.team).colors[0];
@@ -216,7 +224,11 @@ export function PlayerPortrait({ player, size = 52, bare }: {
         style={{ background: `radial-gradient(circle at 50% 38%, ${color}73, ${color}1f 48%, transparent 70%)` }}
       />
       {url && (
-        <span className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)]">
+        <span
+          className={`absolute inset-0 overflow-hidden ${shot
+            ? '[mask-image:radial-gradient(ellipse_56%_62%_at_50%_42%,black_72%,transparent_100%)]'
+            : '[mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)]'}`}
+        >
           <img
             // TheSportsDB sirve tamaños; otras fuentes, solo el original
             src={url.includes('thesportsdb') ? `${url}/${size > 90 ? 'medium' : 'small'}` : url}
@@ -227,7 +239,13 @@ export function PlayerPortrait({ player, size = 52, bare }: {
             onError={() => setFailed(url)}
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
-            className={`absolute max-w-none object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${frame(url)}`}
+            className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${frame(url, player.id)}`}`}
+            style={box && shot ? {
+              height: `${100 / box.side}%`,
+              width: `${(100 * shot.ratio) / box.side}%`,
+              left: `${(-100 * box.x) / box.side}%`,
+              top: `${(-100 * box.y) / box.side}%`,
+            } : undefined}
           />
         </span>
       )}

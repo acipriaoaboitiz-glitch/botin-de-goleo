@@ -8,7 +8,8 @@ import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
 import { Button, ICON } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import { countryName } from '../../i18n/countries';
-import { photoOf } from '../../data/live/portraits';
+import { photoOf, primeOf } from '../../data/live/portraits';
+import { headCrop } from '../../logic/crop';
 import { competitionByCode } from '../../data/competitions';
 import { famous, groupOf, type GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
@@ -97,7 +98,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           </motion.div>
         ) : (
           <>
-            <Pixelated url={photoOf(target.id)!} cells={PIXELS[step]} dark={step === 0} onError={again} />
+            <Pixelated url={photoOf(target.id)!} id={target.id} cells={PIXELS[step]} dark={step === 0} onError={again} />
             <p className="mt-2 text-xs font-bold text-muted">{t('Intento {n} de {total}', { n: guesses.length + 1, total: MYSTERY_TRIES })}</p>
           </>
         )}
@@ -144,7 +145,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
  * La cabeza del jugador con pocos cuadros. Se dibuja en un lienzo pequeño y se
  * amplía sin suavizar; nunca se leen sus píxeles.
  */
-function Pixelated({ url, cells, dark, onError }: { url: string; cells: number; dark: boolean; onError: () => void }) {
+function Pixelated({ url, id, cells, dark, onError }: { url: string; id: string; cells: number; dark: boolean; onError: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<HTMLImageElement>();
   const sportsdb = url.includes('thesportsdb');
@@ -165,11 +166,18 @@ function Pixelated({ url, cells, dark, onError }: { url: string; cells: number; 
   useEffect(() => {
     const context = canvas.current?.getContext('2d');
     if (!context || !image) return;
+    context.clearRect(0, 0, cells, cells);
+    const shot = primeOf(id);
+    if (shot) {
+      const box = headCrop(shot);
+      const h = image.height;
+      context.drawImage(image, box.x * h, box.y * h, box.side * h, box.side * h, 0, 0, cells, cells);
+      return;
+    }
     // Los recortes llegan de cintura para arriba: se encuadra la cabeza
     const side = sportsdb ? image.width * 0.625 : Math.min(image.width, image.height);
-    context.clearRect(0, 0, cells, cells);
     context.drawImage(image, (image.width - side) / 2, 0, side, side, 0, 0, cells, cells);
-  }, [image, cells, sportsdb]);
+  }, [image, cells, sportsdb, id]);
 
   return (
     <canvas

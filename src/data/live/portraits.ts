@@ -4,6 +4,7 @@
  */
 import { useEffect, useSyncExternalStore } from 'react';
 import premier from '../faces-eng.json';
+import prime from '../legends-prime.json';
 import bundled from '../portraits.json';
 import { pickCutout, SPORTSDB, type SportsDbPlayer } from './sportsdb';
 
@@ -21,8 +22,15 @@ export const faceOf = (espn: string): string | undefined => {
   return code ? `${PREMIER}/${code}.png` : index.players[`espn:${espn}`];
 };
 const PREMIER = 'https://resources.premierleague.com/premierleague25/photos/players/110x140';
+export type PrimePhoto = (typeof prime)['messi'] & { head?: number };
+
+/** Foto de su mejor época (Wikimedia Commons), para las leyendas que la tienen. */
+export const primeOf = (id: string): PrimePhoto | undefined =>
+  id.startsWith('leg:') ? (prime as Record<string, PrimePhoto>)[id.slice(4)] : undefined;
+
 /** Igual, también para las leyendas (su identificador empieza por "leg:"). */
-export const photoOf = (id: string): string | undefined => (id.startsWith('leg:') ? index.players[id] : faceOf(id));
+export const photoOf = (id: string): string | undefined =>
+  id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : faceOf(id);
 
 const STORAGE = 'botin:v1:portraits';
 const RETRY_AFTER = 7 * 86_400_000;
@@ -82,7 +90,8 @@ const subscribe = (l: () => void) => {
 /** Dirección del retrato recortado, o undefined si no hay. */
 export function useCutout(player: (Wanted & { espn?: string }) | undefined): string | undefined {
   const id = player?.id ?? '';
-  const known = (player?.espn ? faceOf(player.espn) : undefined) ?? index.players[id];
+  // La foto de época de una leyenda manda sobre la que tenga la otra fuente (a veces ya de mayor)
+  const known = primeOf(id)?.src ?? (player?.espn ? faceOf(player.espn) : undefined) ?? index.players[id];
   const saved = useSyncExternalStore(subscribe, () => found[id]);
 
   useEffect(() => {
