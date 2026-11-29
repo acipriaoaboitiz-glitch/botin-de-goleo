@@ -20,8 +20,12 @@ import { Flag, TeamCrest, TeamShirt } from '../club';
 import { FutCard, tierOf } from '../FutCard';
 
 const SEASON = '2026/27';
-/** Lo que dura cada paso de una estrella: bandera y puesto, club, carta */
-const STEPS = [700, 800, 1700];
+/** Lo que dura cada paso de una estrella: bandera y puesto, club, carta (1,5 s cada una) */
+const STEPS = [400, 400, 700];
+/** La mejor se queda un poco más antes de abrir las quince */
+const FINALE = 300;
+/** Lo que tarda en irse el sobre: la primera bandera no se ve antes */
+const PACK_OUT = 350;
 const ORDER = { POR: 0, DEF: 1, MED: 2, DEL: 3 };
 
 type Phase = 'pack' | 'stars' | 'grid';
@@ -123,30 +127,29 @@ function Star({ player, step, badge, captain, onNext }: {
   return (
     <button type="button" onClick={onNext} aria-label={t('Siguiente')} className="relative flex flex-1 flex-col items-center justify-center gap-4 px-6">
       <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-[120%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(245_183_59/0.28),transparent)]" />
-      <AnimatePresence mode="wait">
-        {step === 0 && (
-          <motion.span key="who" className="relative flex flex-col items-center gap-4" initial={{ scale: 2.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ duration: 0.28 }}>
-            {nation && <Flag nation={nation} size={96} />}
-            {nation && <b className="text-sm font-extrabold uppercase tracking-[0.3em] text-muted">{countryName(nation)}</b>}
-            <b className="display text-7xl uppercase text-gold [text-shadow:0_0_30px_rgb(245_183_59/0.8)]">{t(player.position)}</b>
-          </motion.span>
-        )}
-        {step === 1 && (
-          <motion.span key="club" className="relative flex flex-col items-center gap-3" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -60, opacity: 0 }} transition={{ duration: 0.3 }}>
-            <TeamCrest team={player.team} size={90} />
-            <b className="display text-3xl uppercase">{teamById(player.team).name}</b>
-            <TeamShirt team={player.team} number={player.number ?? undefined} size={150} />
-          </motion.span>
-        )}
-        {step === 2 && (
-          <motion.span key="card" className="relative flex flex-col items-center gap-4" initial={{ scale: 0.3, y: 90, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ x: -260, opacity: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }}>
-            <b className="rounded-full bg-gradient-to-r from-[#ffe7a8] to-[#f5b73b] px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-night">{badge}</b>
-            <FutCard player={art(player)} width={width} value={average(player).toLocaleString(locale())} label={t('media')} nation={player.nation} position={t(player.position)} tier={tierOf(player.value)} highlight />
-            <span className="display text-3xl text-volt">{money(player.value)}</span>
-            {captain && <b className="text-xs font-extrabold uppercase tracking-widest text-gold">{captain}</b>}
-          </motion.span>
-        )}
-      </AnimatePresence>
+      {/* Sin salidas animadas: cada paso entra en cuanto le toca */}
+      {step === 0 && (
+        <motion.span key={`${player.id}-who`} className="relative flex flex-col items-center gap-4" initial={{ scale: 2.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.2 }}>
+          {nation && <Flag nation={nation} size={96} />}
+          {nation && <b className="text-sm font-extrabold uppercase tracking-[0.3em] text-muted">{countryName(nation)}</b>}
+          <b className="display text-7xl uppercase text-gold [text-shadow:0_0_30px_rgb(245_183_59/0.8)]">{t(player.position)}</b>
+        </motion.span>
+      )}
+      {step === 1 && (
+        <motion.span key={`${player.id}-club`} className="relative flex flex-col items-center gap-3" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }}>
+          <TeamCrest team={player.team} size={90} />
+          <b className="display text-3xl uppercase">{teamById(player.team).name}</b>
+          <TeamShirt team={player.team} number={player.number ?? undefined} size={150} />
+        </motion.span>
+      )}
+      {step === 2 && (
+        <motion.span key={`${player.id}-card`} className="relative flex flex-col items-center gap-4" initial={{ scale: 0.3, y: 90, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 20 }}>
+          <b className="rounded-full bg-gradient-to-r from-[#ffe7a8] to-[#f5b73b] px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-night">{badge}</b>
+          <FutCard player={art(player)} width={width} value={average(player).toLocaleString(locale())} label={t('media')} nation={player.nation} position={t(player.position)} tier={tierOf(player.value)} highlight />
+          <span className="display text-3xl text-volt">{money(player.value)}</span>
+          {captain && <b className="text-xs font-extrabold uppercase tracking-widest text-gold">{captain}</b>}
+        </motion.span>
+      )}
     </button>
   );
 }
@@ -209,7 +212,9 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
       vibrate([30, 40, 60]);
       if (star === stars.length - 1) confetti(['#f5b73b', '#ffe7a8', '#00f58c']);
     }
-    const timer = setTimeout(() => advance.current(), STEPS[step]);
+    const last = star === stars.length - 1 && step === STEPS.length - 1;
+    const first = star === 0 && step === 0;
+    const timer = setTimeout(() => advance.current(), STEPS[step] + (first ? PACK_OUT : 0) + (last ? FINALE : 0));
     return () => clearTimeout(timer);
   }, [phase, star, step]);
 

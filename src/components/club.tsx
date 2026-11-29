@@ -198,11 +198,12 @@ export function DrawnShirt({ team, side = 'home', size, number }: { team: string
   );
 }
 
-/** La dibujada al instante y, cuando llega, la foto de la equipación de casa (si la hay y es de esta temporada). */
+/** La dibujada al instante y, cuando llega, encima la foto de la equipación de casa si la hay. */
 export function TeamShirt({ team, size = 48, number }: { team: string; size?: number; number?: number }) {
   const drawn = useKit(team, 'home');
   const photo = REAL_ART ? teamArt(team)?.jersey : undefined;
-  const jersey = photo && !(drawn && isOld(photo)) ? photo : undefined;
+  // Una foto de otra temporada solo cede ante un dibujo que sí sea de esta (lo dice el nombre del patrón)
+  const jersey = photo && !(/2627/.test(drawn?.b ?? '') && isOld(photo)) ? photo : undefined;
   const [failed, setFailed] = useState<string>();
   const [loaded, setLoaded] = useState<string>();
 

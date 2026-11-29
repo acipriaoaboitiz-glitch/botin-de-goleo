@@ -610,7 +610,7 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Estrella": ["Star", "Izarra", "Star", "Star", "Stella"],
   "Capitán sugerido": ["Suggested captain", "Iradokitako kapitaina", "Capitaine suggéré", "Kapitänsvorschlag", "Capitano consigliato"],
   "Siguiente": ["Next", "Hurrengoa", "Suivant", "Weiter", "Avanti"],
-  "Titular": ["Starter", "Titularra", "Titulaire", "Startelf", "Titolare"],
+  "Titular": ["Starter", "Titularra", "Titulaire", "Startspieler", "Titolare"],
   "Suplente": ["Substitute", "Ordezkoa", "Remplaçant", "Ersatz", "Riserva"],
   "Valor de la plantilla": ["Squad value", "Taldearen balioa", "Valeur de l'effectif", "Kaderwert", "Valore della rosa"],
   "Ir a mi equipo": ["Go to my team", "Joan nire taldera", "Voir mon équipe", "Zu meinem Team", "Vai alla mia squadra"],
