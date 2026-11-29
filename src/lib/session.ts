@@ -3,6 +3,7 @@
  * entrega una llave que se guarda solo en este dispositivo.
  */
 import { useEffect } from 'react';
+import { queueIntro } from './intro';
 import { rpc } from './server';
 import { useStored } from './storage';
 import { invalidate, useRemote } from './useRemote';
@@ -51,11 +52,14 @@ export function useSession() {
   };
   const createLeague = async (name: string, competition = 'esp.1') => {
     const created = await rpc<{ id: string }>('botin_create_league', { p_token: session!.token, p_name: name, p_competition: competition });
+    queueIntro(created.id);
     setLeagueId(created.id);
     invalidate();
   };
   const joinLeague = async (code: string) => {
     const joined = await rpc<{ id: string }>('botin_join_league', { p_token: session!.token, p_code: code });
+    // Si ya estabas dentro, tu plantilla no es nueva
+    if (!leagues.some((l) => l.id === joined.id)) queueIntro(joined.id);
     setLeagueId(joined.id);
     invalidate();
   };

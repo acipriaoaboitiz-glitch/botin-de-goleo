@@ -1,7 +1,7 @@
 /* Identidad de los clubes: escudo, camiseta, retrato de jugador y bandera. */
 import { useId, useState } from 'react';
 import { REAL_ART } from '../config';
-import { competitionByCode } from '../data/competitions';
+import { competitionByCode, leagueLogo } from '../data/competitions';
 import { KITS, type KitDesign } from '../data/kits';
 import wikiKits from '../data/kits-2627.json';
 import { retroOf } from '../data/retro';
@@ -13,13 +13,23 @@ import { teamById } from '../data/teams';
 import { t } from '../i18n';
 import { Crest } from './ui';
 
-/** Escudo oficial en un hueco cuadrado; si no carga, el escudo propio. */
-export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) {
+/** La primera imagen de la lista que no haya fallado. */
+function useFirstImage(sources: (string | undefined)[]) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const url = REAL_ART ? sources.find((s): s is string => !!s && !failed.includes(s)) : undefined;
+  return [url, () => url && setFailed((list) => [...list, url])] as const;
+}
+
+/** De dónde puede salir el escudo de un club, por orden. */
+function useCrestSources(team: string): (string | undefined)[] {
   // El de otras ligas tiene una versión para fondos oscuros; no todos, así que se prueba y se sigue
   const logo = teamById(team).logo;
-  const sources = [useClubs().data?.[team]?.crest, teamArt(team)?.badge, logo?.replace('/500/', '/500-dark/'), logo];
-  const [failed, setFailed] = useState<string[]>([]);
-  const url = REAL_ART ? sources.find((s) => !!s && !failed.includes(s)) : undefined;
+  return [useClubs().data?.[team]?.crest, teamArt(team)?.badge, logo?.replace('/500/', '/500-dark/'), logo];
+}
+
+/** Escudo oficial en un hueco cuadrado; si no carga, el escudo propio. */
+export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) {
+  const [url, fail] = useFirstImage(useCrestSources(team));
   return (
     <span className="grid aspect-square shrink-0 place-items-center p-0.5" style={{ width: size, height: size }} aria-hidden>
       {url ? (
@@ -29,7 +39,7 @@ export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) 
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailed((list) => [...list, url])}
+          onError={fail}
           className="aspect-square size-full min-h-0 object-contain drop-shadow-[0_2px_8px_rgb(0_0_0/0.5)]"
         />
       ) : (
@@ -65,20 +75,22 @@ function Pattern({ design: { style, a, b } }: { design: KitDesign }) {
   );
 }
 
-/** Camiseta dibujada: patrón del club, cuello, escudo, bandera en la manga, tejido y dorsal. */
-export function AuthenticKit({ kit, design, crest, patch, size = 48, number }: {
+/** Camiseta dibujada: patrón del club, cuello, escudo, parche en la manga, tejido y dorsal. */
+export function AuthenticKit({ kit, design, crests = [], patches = [], size = 48, number }: {
   /** Equipación tal como la describe Wikipedia (LaLiga) */
   kit?: Kit;
   /** Patrón y colores del club, si no hay lo anterior */
   design?: KitDesign;
-  /** Escudo en el pecho */
-  crest?: string;
-  /** Bandera de la liga en la manga */
-  patch?: string;
+  /** Escudo en el pecho: se usa el primero que cargue */
+  crests?: (string | undefined)[];
+  /** Parche de la liga en la manga, igual */
+  patches?: (string | undefined)[];
   size?: number;
   number?: number;
 }) {
   const id = useId();
+  const [crest, crestFailed] = useFirstImage(crests);
+  const [patch, patchFailed] = useFirstImage(patches);
   const plan: KitDesign = design ?? { style: 'plain', a: '#334155', b: '#64748b' };
   const collar = COLLARS[plan.collar ?? 'crew'];
   const trim = kit ? kit.right : (plan.trim ?? plan.b);
@@ -126,8 +138,18 @@ export function AuthenticKit({ kit, design, crest, patch, size = 48, number }: {
       <path d={collar} fill="none" stroke={trim} strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" />
       <path d={collar} fill="none" stroke="#000" strokeOpacity="0.3" strokeWidth="0.800" />
       <path d={SHAPE} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="0.700" />
-      {crest && <image href={crest} x="54.500" y="13" width="12" height="12" preserveAspectRatio="xMidYMid meet" />}
-      {patch && <image href={patch} x="74" y="19" width="8" height="5.400" preserveAspectRatio="xMidYMid slice" />}
+      {/* Halo claro y sombra: que el escudo se vea aunque sea del color de la camiseta */}
+      <filter id={`${id}h`} x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="0" stdDeviation="0.55" floodColor="#fff" floodOpacity="0.95" />
+        <feDropShadow dx="0" dy="0.3" stdDeviation="0.6" floodColor="#000" floodOpacity="0.6" />
+      </filter>
+      {crest && <image key={crest} href={crest} onError={crestFailed} filter={`url(#${id}h)`} x="53.500" y="11.500" width="14" height="14" preserveAspectRatio="xMidYMid meet" />}
+      {patch && (
+        <>
+          <rect x="72.500" y="16" width="10" height="10" rx="2" fill="#fff" />
+          <image key={patch} href={patch} onError={patchFailed} x="73.100" y="16.600" width="8.800" height="8.800" preserveAspectRatio="xMidYMid meet" />
+        </>
+      )}
       {number !== undefined && (
         <text x="50" y="45" textAnchor="middle" fontSize="21" fontWeight="800" fontFamily="'Barlow Condensed', sans-serif" fill="#fff" stroke="#05070b" strokeWidth="3" paintOrder="stroke">
           {number}
@@ -152,47 +174,54 @@ const isOld = (url: string) => {
   return !!stamp && stamp * 1000 < Date.UTC(2026, 4, 1);
 };
 
-/** Camiseta dibujada de un club, con su escudo y la bandera de su liga. */
+/** Camiseta dibujada de un club, con su escudo y el parche de su liga. */
 export function DrawnShirt({ team, side = 'home', size, number }: { team: string; side?: Side; size: number; number?: number }) {
-  const club = useClubs().data?.[team];
   const kit = useKit(team, side);
   const [a, b] = teamById(team).colors;
-  const abroad = team.includes(':') && !team.startsWith('club:') ? team.split(':')[0] : undefined;
-  const nation = abroad ? competitionByCode(abroad).nation : team.includes(':') ? undefined : 'España';
+  // Sobre la tela van los escudos con sus colores; la versión para fondos oscuros, la última
+  const [own, badge, dark, plain] = useCrestSources(team);
+  const crests = [own, badge, plain, dark];
+  const code = team.startsWith('club:') || team.startsWith('leg:') ? undefined : team.includes(':') ? team.split(':')[0] : 'esp.1';
+  const league = code ? competitionByCode(code) : undefined;
   // La visitante no se inventa: sin datos, se dice
   if (side === 'away' && !kit) return <span className="text-xs text-faint">{t('Sin datos')}</span>;
   return (
     <AuthenticKit
       kit={kit}
       design={KITS[team] ?? { style: 'plain', a, b: b === a ? '#f8fafc' : b }}
-      crest={REAL_ART ? (club?.crest ?? teamArt(team)?.badge ?? teamById(team).logo) : undefined}
-      patch={nation ? flagUrl(nation) : undefined}
+      crests={crests}
+      // Si el logo de la liga no carga, la bandera del país
+      patches={league ? [leagueLogo(league).replace('500-dark', '500'), flagUrl(league.nation)] : []}
       size={size}
       number={number}
     />
   );
 }
 
-/** Foto de la equipación de casa; si no hay o es de otra temporada, la dibujada. */
+/** La dibujada al instante y, cuando llega, la foto de la equipación de casa (si la hay y es de esta temporada). */
 export function TeamShirt({ team, size = 48, number }: { team: string; size?: number; number?: number }) {
   const drawn = useKit(team, 'home');
   const photo = REAL_ART ? teamArt(team)?.jersey : undefined;
   const jersey = photo && !(drawn && isOld(photo)) ? photo : undefined;
   const [failed, setFailed] = useState<string>();
+  const [loaded, setLoaded] = useState<string>();
 
   if (!jersey || failed === jersey) return <DrawnShirt team={team} size={size} number={number} />;
+  const shown = loaded === jersey;
   return (
     <span className="relative grid aspect-square shrink-0 place-items-center" style={{ width: size, height: size }} aria-hidden>
+      {!shown && <DrawnShirt team={team} size={size} number={number} />}
       <img
         src={`${jersey}/small`}
         alt=""
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(jersey)}
         onError={() => setFailed(jersey)}
-        className="size-full min-h-0 object-contain drop-shadow-[0_6px_10px_rgb(0_0_0/0.6)]"
+        className={`absolute inset-0 size-full min-h-0 object-contain drop-shadow-[0_6px_10px_rgb(0_0_0/0.6)] ${shown ? '' : 'opacity-0'}`}
       />
-      {number !== undefined && (
+      {shown && number !== undefined && (
         <span
           className="display absolute inset-x-0 bottom-[16%] text-center text-white [text-shadow:0_1px_4px_#000,0_0_2px_#000]"
           style={{ fontSize: size * 0.3 }}

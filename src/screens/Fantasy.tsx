@@ -3,12 +3,14 @@ import { CircleHelp } from 'lucide-react';
 import { useState } from 'react';
 import { LeagueBar, ProfileGate } from '../components/Account';
 import { Market, Standings } from '../components/fantasy/Market';
+import { SquadIntro } from '../components/fantasy/SquadIntro';
 import { Team } from '../components/fantasy/Team';
 import { Button, CountUp, EmptyState, ICON, PageHeader, Segmented, Sheet, SkeletonPitch } from '../components/ui';
 import { LALIGA } from '../data/competitions';
 import { currentRound } from '../data/fixtures';
 import { competitionName, roundShort, roundsOf, useServerFixtures, WORLD, type Calendar } from '../lib/competition';
 import { countdown, money, roundStart, useFantasy } from '../lib/fantasy';
+import { useIntroQueue } from '../lib/intro';
 import { usePorraData } from '../lib/porra';
 import { useSession, type League } from '../lib/session';
 import { useNow } from '../lib/useRemote';
@@ -81,6 +83,8 @@ function Squad({ league, competition, calendar }: { league: League; competition:
   const { fixtures } = calendar;
   const { session } = useSession();
   const [tab, setTab] = useState<Tab>('equipo');
+  const intro = useIntroQueue();
+  const [replay, setReplay] = useState(false);
   const now = useNow(1000);
 
   const round = fixtures.length ? currentRound(fixtures, new Date(now)) : 0;
@@ -133,8 +137,27 @@ function Squad({ league, competition, calendar }: { league: League; competition:
             />
           </div>
 
+          {data.squad.length > 0 && (intro.pending(league.id) || replay) && (
+            <SquadIntro
+              data={data}
+              competition={competition}
+              league={league.name}
+              initial={intro.pending(league.id)}
+              onClose={() => {
+                intro.done(league.id);
+                setReplay(false);
+                setTab('equipo');
+              }}
+            />
+          )}
+
           <div className="mx-auto max-w-xl">
             {tab === 'equipo' && <Team data={data} competition={competition} fixtures={fixtures} round={round} nextRound={nextRound} playing={playing} leagueId={league.id} token={session!.token} />}
+            {tab === 'equipo' && data.squad.length > 0 && (
+              <button type="button" onClick={() => setReplay(true)} className="mx-auto mt-2 block min-h-11 px-4 text-xs font-bold text-muted underline underline-offset-4">
+                {t('Ver la presentación de mi plantilla')}
+              </button>
+            )}
             {tab === 'mercado' && <Market data={data} leagueId={league.id} token={session!.token} me={session!.id} />}
             {tab === 'clasificacion' && <Standings data={data} league={league} round={roundShort(competition, round)} me={session!.id} />}
           </div>

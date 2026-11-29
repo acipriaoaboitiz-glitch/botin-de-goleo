@@ -5,7 +5,7 @@
 import { getSettings } from './settings';
 import { onStored } from './storage';
 
-export type Sound = 'tap' | 'whistle' | 'goal' | 'correct' | 'wrong' | 'card';
+export type Sound = 'tap' | 'whistle' | 'goal' | 'correct' | 'wrong' | 'card' | 'rumble' | 'flare' | 'reveal';
 
 let ctx: AudioContext | undefined;
 let sfxBus: GainNode | undefined;
@@ -109,6 +109,19 @@ const SOUNDS: Record<Sound, () => void> = {
   card: () => {
     noise(0, 0.35, 0.35, 600, 5000);
     [880, 1320, 1760].forEach((f, i) => tone(f, 0.18 + i * 0.07, 0.22, 0.12));
+  },
+  // La presentación de la plantilla: retumbo del túnel, fogonazo y entrada de cada estrella
+  rumble: () => {
+    noise(0, 2.2, 0.7, 90, 220);
+    tone(55, 0, 2, 0.35, 'sine', 70);
+  },
+  flare: () => {
+    noise(0, 0.9, 0.8, 300, 7000);
+    [262, 392, 523, 784].forEach((f) => tone(f, 0.08, 0.7, 0.12, 'sawtooth'));
+  },
+  reveal: () => {
+    noise(0, 0.45, 0.5, 3000, 250);
+    tone(98, 0.1, 0.45, 0.35, 'sine', 55);
   },
 };
 
