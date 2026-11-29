@@ -61,7 +61,7 @@ function Daily({ data, leagueId, token, me }: Props) {
           <Item key={p.id} className="card p-3">
             <div className="flex gap-3">
               <button type="button" onClick={() => setOpen(p)} aria-label={t('Ficha de {name}', { name: p.name })} className="shrink-0">
-                <FutCard player={art(p)} width={108} value={average(p).toLocaleString(locale())} label={t('media')} nation={p.nation} position={t(p.position)} tier={tierOf(p.value)} />
+                <FutCard player={art(p)} width={132} value={average(p).toLocaleString(locale())} label={t('media')} nation={p.nation} position={t(p.position)} tier={tierOf(p.value)} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>

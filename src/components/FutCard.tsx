@@ -56,7 +56,7 @@ export function FutCard({
             : `linear-gradient(165deg, ${color}66, transparent 55%)`,
         }}
       >
-        <div className="relative flex justify-end pr-1 pt-2" style={{ height: width * 0.82 }}>
+        <div className="relative flex justify-end pr-1 pt-2" style={{ height: width * 0.9 }}>
           <span className="absolute left-2 top-2 z-10 flex flex-col items-center gap-1">
             {value !== undefined && (
               <span className="flex flex-col items-center">
