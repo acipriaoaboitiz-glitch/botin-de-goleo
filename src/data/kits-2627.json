@@ -1,0 +1,1484 @@
+{
+ "eng.1:349": {
+  "page": "AFC Bournemouth",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kit_left_arm_bournemouth2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/48/Kit_body_bournemouth2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/69/Kit_right_arm_bournemouth2627h.png"
+  },
+  "away": {
+   "left": "#800080",
+   "body": "#800080",
+   "right": "#800080",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/4/42/Kit_left_arm_bournemouth2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/46/Kit_body_bournemouth2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Kit_right_arm_bournemouth2627a.png"
+  }
+ },
+ "eng.1:359": {
+  "page": "Arsenal F.C.",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#F00000",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Kit_left_arm_arsenal2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/43/Kit_body_arsenal2627hA.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/45/Kit_right_arm_arsenal2627h.png"
+  },
+  "away": {
+   "left": "#0D1B5C",
+   "body": "#0D1B5C",
+   "right": "#0D1B5C",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/64/Kit_left_arm_arsenal2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/47/Kit_body_arsenal2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Kit_right_arm_arsenal2627a.png"
+  }
+ },
+ "eng.1:362": {
+  "page": "Aston Villa F.C.",
+  "home": {
+   "left": "#69091C",
+   "body": "#69091C",
+   "right": "#69091C",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/70/Kit_left_arm_astonvilla2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Kit_body_astonvilla2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/42/Kit_right_arm_astonvilla2627h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/0/04/Kit_left_arm_astonvilla2627A.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/64/Kit_body_astonvilla2627A.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Kit_right_arm_astonvilla2627A.png"
+  }
+ },
+ "eng.1:337": {
+  "page": "Brentford F.C.",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Kit_left_arm_brentford2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Kit_body_brentford2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/5/56/Kit_right_arm_brentford2627h.png"
+  },
+  "away": {
+   "left": "#000080",
+   "body": "#000080",
+   "right": "#000080",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Kit_left_arm_brentford2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Kit_body_brentford2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Kit_right_arm_brentford2627a.png"
+  }
+ },
+ "eng.1:331": {
+  "page": "Brighton & Hove Albion F.C.",
+  "home": {
+   "left": "#1144DD",
+   "body": "#1144DD",
+   "right": "#1144DD",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Kit_left_arm_brighton2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/04/Kit_body_brighton2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Kit_right_arm_brighton2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Kit_left_arm_brighton2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/87/Kit_body_brighton2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Kit_right_arm_brighton2627a.png"
+  }
+ },
+ "eng.1:363": {
+  "page": "Chelsea F.C.",
+  "home": {
+   "left": "#14349B",
+   "body": "#14349B",
+   "right": "#14349B",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Kit_left_arm_chelsea2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/29/Kit_body_chelsea2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Kit_right_arm_chelsea2627h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/9/93/Kit_left_arm_chelsea2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/37/Kit_body_chelsea2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/8/80/Kit_right_arm_chelsea2627a.png"
+  }
+ },
+ "eng.1:388": {
+  "page": "Coventry City F.C.",
+  "home": {
+   "left": "#62b5e5",
+   "body": "#62b5e5",
+   "right": "#62b5e5",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/18/Kit_left_arm_coventry2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Kit_body_coventry2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Kit_right_arm_coventry2627h.png"
+  },
+  "away": {
+   "left": "#f5f3f1",
+   "body": "#f5f3f1",
+   "right": "#f5f3f1",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/89/Kit_body_coventry2627a.png"
+  }
+ },
+ "eng.1:384": {
+  "page": "Crystal Palace F.C.",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/0/07/Kit_left_arm_crystalpalace2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/26/Kit_body_crystalpalace2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Kit_right_arm_crystalpalace2627h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kit_left_arm_crystalpalace2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/44/Kit_body_crystalpalace2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Kit_right_arm_crystalpalace2627a.png"
+  }
+ },
+ "eng.1:368": {
+  "page": "Everton F.C.",
+  "home": {
+   "left": "#0000ff",
+   "body": "#0000ff",
+   "right": "#0000ff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Kit_left_arm_everton2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Kit_body_everton2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/9/94/Kit_right_arm_everton2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Kit_left_arm_everton2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Kit_body_everton2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/78/Kit_right_arm_everton2627a.png"
+  }
+ },
+ "eng.1:370": {
+  "page": "Fulham F.C.",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/79/Kit_left_arm_fulham2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Kit_body_fulham2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Kit_right_arm_fulham2627h.png"
+  }
+ },
+ "eng.1:306": {
+  "page": "Hull City A.F.C.",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Kit_left_arm_hull2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Kit_body_hull2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Kit_right_arm_hull2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Kit_left_arm_hull2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Kit_body_hull2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Kit_right_arm_hull2627a.png"
+  }
+ },
+ "eng.1:373": {
+  "page": "Ipswich Town F.C.",
+  "home": {
+   "left": "#0333a0",
+   "body": "#0333a0",
+   "right": "#0333a0",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Kit_left_arm_ipswich2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Kit_body_ipswich2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Kit_right_arm_ipswich2627h.png"
+  },
+  "away": {
+   "left": "#f7ebc8",
+   "body": "#f7ebc8",
+   "right": "#f7ebc8",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Kit_left_arm_ipswich2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Kit_body_ipswich2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Kit_right_arm_ipswich2627a.png"
+  }
+ },
+ "eng.1:364": {
+  "page": "Liverpool F.C.",
+  "home": {
+   "left": "#8F1E32",
+   "body": "#8F1E32",
+   "right": "#8F1E32",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/0/00/Kit_left_arm_liverpool2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Kit_body_liverpool2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/62/Kit_right_arm_liverpool2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Kit_left_arm_liverpool2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Kit_body_liverpool2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/1/14/Kit_right_arm_liverpool2627a.png"
+  }
+ },
+ "eng.1:382": {
+  "page": "Manchester City F.C.",
+  "home": {
+   "left": "#98C6EB",
+   "body": "#98C6EB",
+   "right": "#98C6EB",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Kit_left_arm_mancity2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/9/91/Kit_body_mancity2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Kit_right_arm_mancity2627h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Kit_left_arm_mancity2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Kit_body_mancity2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Kit_right_arm_mancity2627a.png"
+  }
+ },
+ "eng.1:360": {
+  "page": "Manchester United F.C.",
+  "home": {
+   "left": "#ff0000",
+   "body": "#ff0000",
+   "right": "#ff0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Kit_left_arm_manutd2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Kit_body_manutd2627hA.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/35/Kit_right_arm_manutd2627h.png"
+  },
+  "away": {
+   "left": "#0000f0",
+   "body": "#0000f0",
+   "right": "#0000f0",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Kit_left_arm_manutd2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Kit_body_manutd2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Kit_right_arm_manutd2627a.png"
+  }
+ },
+ "eng.1:361": {
+  "page": "Newcastle United F.C.",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/4/44/Kit_left_arm_newcastle2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Kit_body_newcastle2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Kit_right_arm_newcastle2627h.png"
+  },
+  "away": {
+   "left": "#152640",
+   "body": "#152640",
+   "right": "#152640",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Kit_left_arm_newcastle2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/02/Kit_body_newcastle2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Kit_right_arm_newcastle2627a.png"
+  }
+ },
+ "eng.1:393": {
+  "page": "Nottingham Forest F.C.",
+  "home": {
+   "left": "#d70926",
+   "body": "#d70926",
+   "right": "#d70926",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Kit_left_arm_nottingham2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/05/Kit_body_nottingham2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Kit_right_arm_nottingham2627h.png"
+  },
+  "away": {
+   "left": "#0a3023",
+   "body": "#0a3023",
+   "right": "#0a3023",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Kit_left_arm_nottingham2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/80/Kit_body_nottingham2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Kit_right_arm_nottingham2627a.png"
+  }
+ },
+ "eng.1:366": {
+  "page": "Sunderland A.F.C.",
+  "home": {
+   "left": "#ff0000",
+   "body": "#ff0000",
+   "right": "#ff0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Kit_left_arm_sunderland2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Kit_body_sunderland2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Kit_right_arm_sunderland2627h.png"
+  },
+  "away": {
+   "left": "#ff9fbf",
+   "body": "#ff9fbf",
+   "right": "#ff9fbf",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Kit_left_arm_sunderland2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Kit_body_sunderland2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Kit_right_arm_sunderland2627a.png"
+  }
+ },
+ "eng.1:367": {
+  "page": "Tottenham Hotspur F.C.",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/65/Kit_left_arm_tottenham2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/32/Kit_body_tottenham2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/8/83/Kit_right_arm_tottenham2627h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/78/Kit_left_arm_tottenham2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/83/Kit_body_tottenham2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/1/15/Kit_right_arm_tottenham2627a.png"
+  }
+ },
+ "ita.1:103": {
+  "page": "AC Milan",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Kit_left_arm_milan2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Kit_body_milan2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/74/Kit_right_arm_milan2627h.png"
+  }
+ },
+ "ita.1:104": {
+  "page": "AS Roma",
+  "home": {
+   "left": "#681f30",
+   "body": "#980729",
+   "right": "#681f30",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Kit_left_arm_roma2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Kit_body_roma2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Kit_right_arm_roma2627h.png"
+  },
+  "away": {
+   "left": "#ECE3DA",
+   "body": "#ECE3DA",
+   "right": "#ECE3DA",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Kit_left_arm_roma2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/26/Kit_body_roma2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Kit_right_arm_roma2627a.png"
+  }
+ },
+ "ita.1:107": {
+  "page": "Bologna FC 1909",
+  "home": {
+   "left": "#00003C",
+   "body": "#00003C",
+   "right": "#00003C",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Kit_left_arm_bologna2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Kit_body_bologna2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Kit_right_arm_bologna2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Kit_left_arm_bologna2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/66/Kit_body_bologna2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/0/05/Kit_right_arm_bologna2627a.png"
+  }
+ },
+ "ita.1:2925": {
+  "page": "Cagliari Calcio",
+  "home": {
+   "left": "#022249",
+   "body": "#022249",
+   "right": "#ff0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Kit_left_arm_cagliari2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/1/10/Kit_body_cagliari2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Kit_right_arm_cagliari2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Kit_left_arm_cagliari2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/88/Kit_body_cagliari2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Kit_right_arm_cagliari2627a.png"
+  }
+ },
+ "ita.1:2572": {
+  "page": "Como 1907",
+  "home": {
+   "left": "#215AAE",
+   "body": "#215AAE",
+   "right": "#215AAE",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Kit_left_arm_como2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/47/Kit_body_como2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Kit_right_arm_como2627h.png"
+  }
+ },
+ "ita.1:109": {
+  "page": "ACF Fiorentina",
+  "home": {
+   "left": "#552A79",
+   "body": "#552A79",
+   "right": "#552A79",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Kit_left_arm_fiorentina2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/25/Kit_body_fiorentina2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/68/Kit_right_arm_fiorentina2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/78/Kit_left_arm_fiorentina2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Kit_body_fiorentina2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Kit_right_arm_fiorentina2627a.png"
+  }
+ },
+ "ita.1:4057": {
+  "page": "Frosinone Calcio",
+  "home": {
+   "left": "#f5d661",
+   "body": "#f5d661",
+   "right": "#f5d661",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Kit_left_arm_frosinone2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Kit_body_frosinone2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/44/Kit_right_arm_frosinone2627h.png"
+  },
+  "away": {
+   "left": "#fefef3",
+   "body": "#fefef3",
+   "right": "#fefef3",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Kit_left_arm_frosinone2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/d/df/Kit_body_frosinone2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kit_right_arm_frosinone2627a.png"
+  }
+ },
+ "ita.1:3263": {
+  "page": "Genoa CFC",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Kit_left_arm_genoa2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Kit_body_genoa2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Kit_right_arm_genoa2627h.png"
+  }
+ },
+ "ita.1:110": {
+  "page": "Inter Milan",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Kit_left_arm_intermilan2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Kit_body_intermilan2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Kit_right_arm_intermilan2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/3/32/Kit_left_arm_intermilan2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/66/Kit_body_intermilan2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/0/09/Kit_right_arm_intermilan2627a.png"
+  }
+ },
+ "ita.1:112": {
+  "page": "SS Lazio",
+  "home": {
+   "left": "#88BFF7",
+   "body": "#88BFF7",
+   "right": "#88BFF7",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Kit_left_arm_lazio2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Kit_body_lazio2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Kit_right_arm_lazio2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/78/Kit_left_arm_lazio2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Kit_body_lazio2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Kit_right_arm_lazio2627a.png"
+  }
+ },
+ "ita.1:113": {
+  "page": "US Lecce",
+  "home": {
+   "left": "#FFFF00",
+   "body": "#FFFF00",
+   "right": "#FFFF00",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Kit_left_arm_lecce2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/62/Kit_body_lecce2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Kit_right_arm_lecce2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/3/34/Kit_left_arm_lecce2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Kit_body_lecce2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Kit_right_arm_lecce2627a.png"
+  }
+ },
+ "ita.1:4007": {
+  "page": "AC Monza",
+  "home": {
+   "left": "#FF0000",
+   "body": "#FF0000",
+   "right": "#FF0000",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/20/Kit_body_monza2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/2/25/Kit_left_arm_monza2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Kit_body_monza2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Kit_right_arm_monza2627a.png"
+  }
+ },
+ "ita.1:115": {
+  "page": "Parma Calcio 1913",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/3/36/Kit_left_arm_parma2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/24/Kit_body_parma2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Kit_right_arm_parma2627h.png"
+  },
+  "away": {
+   "left": "#ffcf00",
+   "body": "#ffcf00",
+   "right": "#ffcf00",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Kit_left_arm_parma2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/9/95/Kit_body_parma2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/9/97/Kit_right_arm_parma2627a.png"
+  }
+ },
+ "ita.1:3997": {
+  "page": "US Sassuolo Calcio",
+  "home": {
+   "left": "#00a746",
+   "body": "#00a746",
+   "right": "#00a746",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/2/28/Kit_left_arm_sassuolo2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Kit_body_sassuolo2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/9/95/Kit_right_arm_sassuolo2627h.png"
+  }
+ },
+ "ita.1:239": {
+  "page": "Torino FC",
+  "home": {
+   "left": "#65001b",
+   "body": "#65001b",
+   "right": "#65001b",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Kit_left_arm_torino2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/39/Kit_body_torino2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Kit_right_arm_torino2627h.png"
+  }
+ },
+ "ita.1:17530": {
+  "page": "Venezia FC",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Kit_left_arm_venezia2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/7/74/Kit_body_venezia2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Kit_right_arm_venezia2627h.png"
+  },
+  "away": {
+   "left": "#ece3da",
+   "body": "#ece3da",
+   "right": "#ece3da",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Kit_left_arm_venezia2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/48/Kit_body_venezia2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Kit_right_arm_venezia2627a.png"
+  }
+ },
+ "ger.1:598": {
+  "page": "1. FC Union Berlin",
+  "home": {
+   "left": "#FF0000",
+   "body": "#FF0000",
+   "right": "#FF0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Kit_left_arm_unionberlin2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Kit_body_unionberlin2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/37/Kit_right_arm_unionberlin2627h.png"
+  },
+  "away": {
+   "left": "#444444",
+   "body": "#444444",
+   "right": "#444444",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Kit_left_arm_unionberlin2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Kit_body_unionberlin2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/62/Kit_right_arm_unionberlin2627a.png"
+  }
+ },
+ "ger.1:131": {
+  "page": "Bayer 04 Leverkusen",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/4/46/Kit_left_arm_bayer2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/61/Kit_body_bayer2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Kit_right_arm_bayer2627h.png"
+  },
+  "away": {
+   "left": "#d8E6E5",
+   "body": "#D8E6E5",
+   "right": "#d8E6E5",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Kit_left_arm_bayer2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/20/Kit_body_bayer2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Kit_right_arm_bayer2627a.png"
+  }
+ },
+ "ger.1:132": {
+  "page": "FC Bayern Munich",
+  "home": {
+   "left": "#FF0000",
+   "body": "#FF0000",
+   "right": "#FF0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Kit_left_arm_bayern2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/09/Kit_body_bayern2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Kit_right_arm_bayern2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/5/55/Kit_left_arm_bayern2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Kit_body_bayern2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Kit_right_arm_bayern2627a.png"
+  }
+ },
+ "ger.1:124": {
+  "page": "Borussia Dortmund",
+  "home": {
+   "left": "#ffe300",
+   "body": "#ffe300",
+   "right": "#ffe300",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Kit_left_arm_bvb2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Kit_body_bvb2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/2/23/Kit_right_arm_bvb2627h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/2/27/Kit_left_arm_bvb2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/37/Kit_body_bvb2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/70/Kit_right_arm_bvb2627a.png"
+  }
+ },
+ "ger.1:268": {
+  "page": "Borussia Mönchengladbach",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Kit_left_arm_gladbach2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/06/Kit_body_gladbach2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Kit_right_arm_gladbach2627h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Kit_left_arm_gladbach2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Kit_body_gladbach2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/be/Kit_right_arm_gladbach2627a.png"
+  }
+ },
+ "ger.1:125": {
+  "page": "Eintracht Frankfurt",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Kit_left_arm_frankfurt2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Kit_body_frankfurt2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/d/de/Kit_right_arm_frankfurt2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/8/88/Kit_left_arm_frankfurt2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Kit_body_frankfurt2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/1/18/Kit_right_arm_frankfurt2627a.png"
+  }
+ },
+ "ger.1:3841": {
+  "page": "FC Augsburg",
+  "home": {
+   "left": "#EDE6DC",
+   "body": "#EDE6DC",
+   "right": "#EDE6DC",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Kit_left_arm_augsburg2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Kit_body_augsburg2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/9/95/Kit_right_arm_augsburg2627h.png"
+  },
+  "away": {
+   "left": "#016c76",
+   "body": "#016c76",
+   "right": "#016c76",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Kit_left_arm_augsburg2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Kit_body_augsburg2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Kit_right_arm_augsburg2627a.png"
+  }
+ },
+ "ger.1:127": {
+  "page": "Hamburger SV",
+  "home": {
+   "left": "#ffffff",
+   "body": "#ffffff",
+   "right": "#ffffff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Kit_left_arm_hsv2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/27/Kit_body_hsv2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Kit_right_arm_hsv2627h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#0000ff",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/73/Kit_left_arm_hsv2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Kit_body_hsv2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Kit_right_arm_hsv2627a.png"
+  }
+ },
+ "ger.1:2950": {
+  "page": "1. FSV Mainz 05",
+  "home": {
+   "left": "#ff0000",
+   "body": "#ff0000",
+   "right": "#ff0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Kit_left_arm_mainz2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/9/90/Kit_body_mainz2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/a/af/Kit_right_arm_mainz2627h.png"
+  },
+  "away": {
+   "left": "#ffffff",
+   "body": "#ffffff",
+   "right": "#ffffff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/8/86/Kit_left_arm_mainz2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Kit_body_mainz2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Kit_right_arm_mainz2627a.png"
+  }
+ },
+ "ger.1:11420": {
+  "page": "RB Leipzig",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Kit_left_arm_rbl2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/30/Kit_body_rbl2627hh.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/1/17/Kit_right_arm_rbl2627h.png"
+  },
+  "away": {
+   "left": "#FF0000",
+   "body": "#FF0000",
+   "right": "#FF0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Kit_left_arm_rbl2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Kit_body_rbl2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Kit_right_arm_rbl2627a.png"
+  }
+ },
+ "ger.1:126": {
+  "page": "SC Freiburg",
+  "home": {
+   "left": "#FE0000",
+   "body": "#FE0000",
+   "right": "#FE0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/14/Kit_left_arm_freiburg2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Kit_body_freiburg2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Kit_right_arm_freiburg2627h.png"
+  }
+ },
+ "ger.1:3307": {
+  "page": "SC Paderborn 07",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Kit_left_arm_paderborn2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Kit_body_paderborn2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/2/21/Kit_right_arm_paderborn2627h.png"
+  },
+  "away": {
+   "left": "#FF0000",
+   "body": "#FF0000",
+   "right": "#FF0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Kit_left_arm_paderborn2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/1/13/Kit_body_paderborn2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/8/84/Kit_right_arm_paderborn2627a.png"
+  }
+ },
+ "ger.1:133": {
+  "page": "FC Schalke 04",
+  "home": {
+   "left": "#0000dd",
+   "body": "#0000dd",
+   "right": "#0000dd",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Kit_left_arm_schalke2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Kit_body_schalke2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/63/Kit_right_arm_schalke2627h.png"
+  }
+ },
+ "ger.1:7911": {
+  "page": "TSG 1899 Hoffenheim",
+  "home": {
+   "left": "#ffffff",
+   "body": "#0000ff",
+   "right": "#ffffff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/61/Kit_left_arm_hoffenheim2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Kit_body_hoffenheim2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kit_right_arm_hoffenheim2627h.png"
+  },
+  "away": {
+   "left": "#e0d9cc",
+   "body": "#e0d9cc",
+   "right": "#e0d9cc",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/2/23/Kit_left_arm_hoffenheim2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Kit_body_hoffenheim2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/62/Kit_right_arm_hoffenheim2627a.png"
+  }
+ },
+ "ger.1:134": {
+  "page": "VfB Stuttgart",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/67/Kit_left_arm_stuttgart2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/65/Kit_body_stuttgart2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Kit_right_arm_stuttgart2627h.png"
+  },
+  "away": {
+   "left": "#ff0000",
+   "body": "#ff0000",
+   "right": "#ff0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Kit_left_arm_stuttgart2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/81/Kit_body_stuttgart2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/48/Kit_right_arm_stuttgart2627a.png"
+  }
+ },
+ "ger.1:137": {
+  "page": "SV Werder Bremen",
+  "home": {
+   "left": "#009A59",
+   "body": "#FFFFFF",
+   "right": "#009A59",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Kit_left_arm_werder2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/83/Kit_body_werder2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Kit_right_arm_werder2627h.png"
+  },
+  "away": {
+   "left": "#004432",
+   "body": "#004432",
+   "right": "#004432",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/8/81/Kit_left_arm_werder2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/08/Kit_body_werder2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Kit_right_arm_werder2627a.png"
+  }
+ },
+ "fra.1:172": {
+  "page": "AJ Auxerre",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Kit_left_arm_AJAuxerre2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Kit_body_AJAuxerre2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Kit_right_arm_AJAuxerre2627h.png"
+  }
+ },
+ "fra.1:174": {
+  "page": "AS Monaco FC",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FE0000",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Kit_left_arm_monaco2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Kit_body_monaco2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/60/Kit_right_arm_monaco2627h.png"
+  },
+  "away": {
+   "left": "#542d34",
+   "body": "#542d34",
+   "right": "#542d34",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Kit_left_arm_monaco2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/65/Kit_body_monaco2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Kit_right_arm_monaco2627a.png"
+  }
+ },
+ "fra.1:7868": {
+  "page": "Angers SCO",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Kit_left_arm_angers2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Kit_body_angers2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Kit_right_arm_angers2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Kit_left_arm_angers2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Kit_body_angers2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Kit_right_arm_angers2627a.png"
+  }
+ },
+ "fra.1:6997": {
+  "page": "Stade Brestois 29",
+  "home": {
+   "left": "#EF0000",
+   "body": "#EF0000",
+   "right": "#EF0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Kit_left_arm_brest2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/62/Kit_body_brest2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Kit_right_arm_brest2627h.png"
+  }
+ },
+ "fra.1:3236": {
+  "page": "Le Havre AC",
+  "home": {
+   "left": "#0d2142",
+   "body": "#8ed6f9",
+   "right": "#0d2142",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/4/42/Kit_left_arm_lehavre2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/28/Kit_body_lehavre2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Kit_right_arm_lehavre2627h.png"
+  },
+  "away": {
+   "left": "#F0F7EF",
+   "body": "#F0F7EF",
+   "right": "#F0F7EF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Kit_left_arm_lehavre2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Kit_body_lehavre2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/40/Kit_right_arm_lehavre2627a.png"
+  }
+ },
+ "fra.1:2697": {
+  "page": "Le Mans FC",
+  "home": {
+   "left": "#FFFF00",
+   "body": "#FF0000",
+   "right": "#FFFF00",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Kit_left_arm_lemans2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/36/Kit_body_lemans2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Kit_right_arm_lemans2627h.png"
+  },
+  "away": {
+   "left": "#FFff00",
+   "body": "#FFff00",
+   "right": "#FFff00",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/73/Kit_left_arm_lemans2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Kit_body_lemans2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Kit_right_arm_lemans2627a.png"
+  }
+ },
+ "fra.1:166": {
+  "page": "Lille OSC",
+  "home": {
+   "left": "#FE0000",
+   "body": "#FE0000",
+   "right": "#FE0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Kit_left_arm_lille2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/45/Kit_body_lille2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Kit_right_arm_lille2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Kit_left_arm_lille2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Kit_body_lille2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/1/15/Kit_right_arm_lille2627a.png"
+  }
+ },
+ "fra.1:167": {
+  "page": "Olympique Lyonnais",
+  "home": {
+   "left": "#0000ff",
+   "body": "#FFFFFF",
+   "right": "#0000ff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Kit_left_arm_lyon2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kit_body_lyon2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Kit_right_arm_lyon2627h.png"
+  },
+  "away": {
+   "left": "#F35764",
+   "body": "#F35764",
+   "right": "#F35764",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Kit_left_arm_lyon2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/00/Kit_body_lyon2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/5/53/Kit_right_arm_lyon2627a.png"
+  }
+ },
+ "fra.1:176": {
+  "page": "Olympique de Marseille",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Kit_left_arm_marseille2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Kit_body_marseille2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/1/13/Kit_right_arm_marseille2627h.png"
+  },
+  "away": {
+   "left": "#2C2C3E",
+   "body": "#2C2C3E",
+   "right": "#2C2C3E",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/18/Kit_left_arm_marseille2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/5/59/Kit_body_marseille2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/68/Kit_right_arm_marseille2627a.png"
+  }
+ },
+ "fra.1:2502": {
+  "page": "OGC Nice",
+  "home": {
+   "left": "#FF0000",
+   "body": "#FF0000",
+   "right": "#FF0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/75/Kit_left_arm_nice2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/66/Kit_body_nice2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/5/59/Kit_right_arm_nice2627h.png"
+  },
+  "away": {
+   "left": "#ffffff",
+   "body": "#ffffff",
+   "right": "#ffffff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Kit_left_arm_nice2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/5/55/Kit_body_nice2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/73/Kit_right_arm_nice2627a.png"
+  }
+ },
+ "fra.1:160": {
+  "page": "Paris Saint-Germain FC",
+  "home": {
+   "left": "#0000CC",
+   "body": "#0000CC",
+   "right": "#0000CC",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Kit_left_arm_psg2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Kit_body_psg2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Kit_right_arm_psg2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/18/Kit_left_arm_psg2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Kit_body_psg2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Kit_right_arm_psg2627a.png"
+  }
+ },
+ "fra.1:169": {
+  "page": "Stade Rennais FC",
+  "home": {
+   "left": "#FF0000",
+   "body": "#FF0000",
+   "right": "#FF0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Kit_left_arm_rennes2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/25/Kit_body_rennes2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Kit_right_arm_rennes2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Kit_left_arm_rennes2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Kit_body_rennes2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/5/52/Kit_right_arm_rennes2627a.png"
+  }
+ },
+ "fra.1:180": {
+  "page": "RC Strasbourg Alsace",
+  "home": {
+   "left": "#0000DD",
+   "body": "#0000DD",
+   "right": "#0000DD",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/2/25/Kit_left_arm_strasbourg2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Kit_body_strasbourg2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/1/18/Kit_right_arm_strasbourg2627h.png"
+  },
+  "away": {
+   "left": "#FAF7F0",
+   "body": "#FAF7F0",
+   "right": "#FAF7F0",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/70/Kit_left_arm_strasbourg2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/7/73/Kit_body_strasbourg2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Kit_right_arm_strasbourg2627a.png"
+  }
+ },
+ "fra.1:179": {
+  "page": "Toulouse FC",
+  "home": {
+   "left": "#3c0082",
+   "body": "#3c0082",
+   "right": "#3c0082",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Kit_left_arm_toulouse2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/00/Kit_body_toulouse2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Kit_right_arm_toulouse2627h.png"
+  },
+  "away": {
+   "left": "#ffffff",
+   "body": "#ffffff",
+   "right": "#ffffff",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Kit_body_toulouse2627a.png"
+  }
+ },
+ "tur.1:1895": {
+  "page": "Beşiktaş J.K.",
+  "home": {
+   "left": "#ffffff",
+   "body": "#ffffff",
+   "right": "#ffffff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/60/Kit_left_arm_besiktas2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Kit_body_besiktas2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Kit_right_arm_besiktas2627h.png"
+  }
+ },
+ "tur.1:7656": {
+  "page": "Çaykur Rizespor",
+  "home": {
+   "left": "#0000ff",
+   "body": "#0000ff",
+   "right": "#0000ff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/17/Kit_left_arm_rizespor2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Kit_body_rizespor2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Kit_right_arm_rizespor2627h.png"
+  },
+  "away": {
+   "left": "#0000ff",
+   "body": "#0000ff",
+   "right": "#0000ff",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Kit_left_arm_rizespor2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/af/Kit_body_rizespor2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Kit_right_arm_rizespor2627a.png"
+  }
+ },
+ "tur.1:20729": {
+  "page": "Eyüpspor",
+  "home": {
+   "left": "#fcf366",
+   "body": "#fcf366",
+   "right": "#fcf366"
+  },
+  "away": {
+   "left": "#6600d7",
+   "body": "#FFFFFF",
+   "right": "#6600d7",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Kit_body_eyupspor13h.png"
+  }
+ },
+ "tur.1:996": {
+  "page": "Gençlerbirliği S.K.",
+  "home": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Kit_left_arm_genclerbirligi2021h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Kit_body_genclerbirligi2021h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Kit_right_arm_genclerbirligi2021h.png"
+  },
+  "away": {
+   "left": "#000000",
+   "body": "#000000",
+   "right": "#000000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Kit_left_arm_thinredborder.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/20/Kit_body_nike_white.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Kit_right_arm_thinredborder.png"
+  }
+ },
+ "tur.1:6870": {
+  "page": "Kasımpaşa S.K.",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Kit_left_arm_adidasstriped24nw.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/9/95/Kit_body_adidasstriped24nw.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Kit_right_arm_adidasstriped24nw.png"
+  },
+  "away": {
+   "left": "#0000FF",
+   "body": "#0000FF",
+   "right": "#0000FF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Kit_left_arm_adidasicon25b.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/24/Kit_body_adidasicon25b.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/9/90/Kit_right_arm_adidasicon25b.png"
+  }
+ },
+ "tur.1:7648": {
+  "page": "Konyaspor",
+  "home": {
+   "left": "#008250",
+   "body": "#008250",
+   "right": "#008250",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/5/58/Kit_left_arm_konyaspor2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Kit_body_konyaspor2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/61/Kit_right_arm_konyaspor2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/8/88/Kit_left_arm_konyaspor2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Kit_body_konyaspor2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Kit_right_arm_konyaspor2627a.png"
+  }
+ },
+ "tur.1:997": {
+  "page": "Trabzonspor",
+  "home": {
+   "left": "#5a1129",
+   "body": "#5a1129",
+   "right": "#5a1129",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/4/42/Kit_left_arm_trabzonspor2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/44/Kit_body_trabzonspor2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Kit_right_arm_trabzonspor2627h.png"
+  },
+  "away": {
+   "left": "#74b7e6",
+   "body": "#74b7e6",
+   "right": "#74b7e6",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Kit_left_arm_trabzonspor2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/32/Kit_body_trabzonspor2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Kit_right_arm_trabzonspor2627a.png"
+  }
+ },
+ "ksa.1:8346": {
+  "page": "Al-Ahli Saudi FC",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Kit_left_arm_alahli2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/1/14/Kit_body_alahli2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Kit_right_arm_alahli2627h.png"
+  },
+  "away": {
+   "left": "#008456",
+   "body": "#008456",
+   "right": "#008456",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/d/df/Kit_left_arm_alahli2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Kit_body_alahli2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Kit_right_arm_alahli2627a.png"
+  }
+ },
+ "ksa.1:131746": {
+  "page": "Diriyah Club",
+  "home": {
+   "left": "#D2BA9C",
+   "body": "#D2BA9C",
+   "right": "#D2BA9C"
+  }
+ },
+ "ksa.1:8363": {
+  "page": "Al-Ettifaq Club",
+  "home": {
+   "left": "#006B3C",
+   "body": "#006B3C",
+   "right": "#006B3C",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Kit_left_arm_thinredborder.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/5/55/Kit_body_greencollar.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Kit_right_arm_thinredborder.png"
+  },
+  "away": {
+   "left": "#FF0000",
+   "body": "#FF0000",
+   "right": "#FF0000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Kit_left_arm_thingreenborder.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/5/55/Kit_body_greencollar.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/8/87/Kit_right_arm_thingreenborder.png"
+  }
+ },
+ "ksa.1:21446": {
+  "page": "Al Faisaly FC",
+  "home": {
+   "left": "#600020",
+   "body": "#600020",
+   "right": "#600020",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/0/09/Kit_left_arm_adidassquadra25mw.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Kit_body_adidassquadra25mw.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Kit_right_arm_adidassquadra25mw.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Kit_left_arm_adidastirocm25w.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/0/02/Kit_body_adidastirocm25w.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Kit_right_arm_adidastirocm25w.png"
+  }
+ },
+ "ksa.1:929": {
+  "page": "Al Hilal SFC",
+  "home": {
+   "left": "#0000DF",
+   "body": "#0000DF",
+   "right": "#0000DF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Kit_left_arm_alhilal2526h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/2/20/Kit_body_alhilal2526h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Kit_right_arm_alhilal2526h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Kit_left_arm_stpauli2526a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Kit_body_alhilal2526a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Kit_right_arm_stpauli2526a.png"
+  }
+ },
+ "ksa.1:2276": {
+  "page": "Al-Ittihad Club (Jeddah)",
+  "home": {
+   "left": "#FFDD00",
+   "body": "#FFDD00",
+   "right": "#FFDD00",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Kit_left_arm_puma26black.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/6/63/Kit_body_alittihad2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Kit_right_arm_puma26black.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Kit_left_arm_libertad2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/3/31/Kit_body_alittihad2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/74/Kit_right_arm_libertad2627a.png"
+  }
+ },
+ "ksa.1:21829": {
+  "page": "Al-Khaleej FC",
+  "home": {
+   "left": "#FFFF00",
+   "body": "#FFFF00",
+   "right": "#FFFF00"
+  },
+  "away": {
+   "left": "#177245",
+   "body": "#177245",
+   "right": "#177245"
+  }
+ },
+ "ksa.1:22028": {
+  "page": "Al-Kholood Club",
+  "home": {
+   "left": "#F5F5DC",
+   "body": "#F5F5DC",
+   "right": "#F5F5DC"
+  },
+  "away": {
+   "left": "#800000",
+   "body": "#800000",
+   "right": "#800000"
+  }
+ },
+ "ksa.1:817": {
+  "page": "Al-Nassr FC",
+  "home": {
+   "left": "#FFFF00",
+   "body": "#FFFF00",
+   "right": "#FFFF00",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Kit_left_arm_alnassr2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Kit_body_alnassr2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Kit_right_arm_alnassr2627h.png"
+  },
+  "away": {
+   "left": "#00122c",
+   "body": "#00122c",
+   "right": "#00122c",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/5/50/Kit_left_arm_alnassr2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Kit_body_alnassr2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Kit_right_arm_alnassr2627a.png"
+  }
+ },
+ "ksa.1:22022": {
+  "page": "Al Qadsiah FC",
+  "home": {
+   "left": "#FC1C14",
+   "body": "#FC1C14",
+   "right": "#FC1C14",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Kit_left_arm_alqadsiah2627h.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Kit_body_alqadsiah2627h.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/b/be/Kit_right_arm_alqadsiah2627h.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Kit_left_arm_alqadsiah2627a.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Kit_body_alqadsiah2627a.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Kit_right_arm_alqadsiah2627a.png"
+  }
+ },
+ "ksa.1:21965": {
+  "page": "Al-Riyadh SC",
+  "home": {
+   "left": "#000000",
+   "body": "#FF0000",
+   "right": "#000000",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/9/97/Kit_body_blackstripes.png"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF"
+  }
+ },
+ "ksa.1:793": {
+  "page": "Al Shabab Club",
+  "home": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/1/13/Kit_left_arm_orange_border.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Kit_body_vneckblack.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Kit_right_arm_orange_border.png"
+  },
+  "away": {
+   "left": "#FF8000",
+   "body": "#FF8000",
+   "right": "#FF8000",
+   "la": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Kit_left_arm_blackborder.png",
+   "b": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Kit_body_vneckblack.png",
+   "ra": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Kit_right_arm_blackborder.png"
+  }
+ },
+ "ksa.1:130899": {
+  "page": "Neom SC",
+  "home": {
+   "left": "#0000FF",
+   "body": "#0000FF",
+   "right": "#0000FF"
+  },
+  "away": {
+   "left": "#FFFFFF",
+   "body": "#FFFFFF",
+   "right": "#FFFFFF"
+  }
+ }
+}

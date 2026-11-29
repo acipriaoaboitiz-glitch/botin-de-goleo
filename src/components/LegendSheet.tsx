@@ -1,15 +1,21 @@
 /* Ficha de una leyenda: su carta, sus cifras y los clubes donde jugó. */
 import { primeOf } from '../data/live/portraits';
+import { retroOf } from '../data/retro';
+import { countryName } from '../i18n/countries';
 import { legendGoals, type GamePlayer } from '../data/pools';
 import { teamById } from '../data/teams';
 import { locale, t } from '../i18n';
-import { TeamCrest } from './club';
+import { AuthenticKit, TeamCrest } from './club';
 import { FutCard } from './FutCard';
 import { Sheet } from './ui';
+
+/** Los que son selecciones se traducen */
+const COUNTRY_KITS = new Set(['Argentina', 'Países Bajos', 'España', 'Italia', 'Brasil', 'Alemania Federal']);
 
 export function LegendSheet({ player, onClose }: { player: GamePlayer | undefined; onClose: () => void }) {
   const legend = player?.legend;
   const photo = player ? primeOf(player.id) : undefined;
+  const retro = player ? retroOf(player.id) : undefined;
   return (
     <Sheet open={!!player} onClose={onClose} title={player?.name ?? ''}>
       {player && legend && (
@@ -17,6 +23,15 @@ export function LegendSheet({ player, onClose }: { player: GamePlayer | undefine
           <div className="flex justify-center">
             <FutCard player={player} width={210} nation={player.nation} />
           </div>
+          {retro && (
+            <div className="mt-4 flex items-center gap-4 rounded-2xl bg-white/[0.04] p-3">
+              <AuthenticKit design={retro.design} size={72} />
+              <p className="min-w-0 flex-1">
+                <span className="block text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Camiseta de su época (dibujo)')}</span>
+                <span className="display block truncate text-xl">{COUNTRY_KITS.has(retro.team) ? countryName(retro.team) : retro.team} · {retro.year}</span>
+              </p>
+            </div>
+          )}
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[
               [t('Goles'), legendGoals(legend)],
@@ -28,7 +43,7 @@ export function LegendSheet({ player, onClose }: { player: GamePlayer | undefine
             ].map(([label, value]) => (
               <div key={label} className="rounded-2xl bg-white/[0.04] p-2">
                 <dd className="display text-2xl text-gold">{value}</dd>
-                <dt className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{label}</dt>
+                <dt className="break-words text-[10px] font-extrabold uppercase tracking-wide text-muted">{label}</dt>
               </div>
             ))}
           </dl>

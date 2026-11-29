@@ -14,6 +14,7 @@ import { useOfficial } from '../data/live/useLeague';
 import { fame, legendTitles, loadLegends, type GamePlayer } from '../data/pools';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
+import { useCardWidth } from '../lib/cardWidth';
 import { formatWhen } from '../lib/porra';
 
 interface Line {
@@ -123,6 +124,7 @@ function Block({ competition, loading, lines, onOpen }: { competition: Competiti
 export function Legends() {
   const [players, setPlayers] = useState<GamePlayer[]>();
   const [open, setOpen] = useState<GamePlayer>();
+  const width = useCardWidth(2, 184);
   useEffect(() => {
     let alive = true;
     void loadLegends().then((r) => alive && setPlayers([...r.players].sort((a, b) => fame(b) - fame(a))));
@@ -137,7 +139,7 @@ export function Legends() {
       <div className="grid grid-cols-2 justify-items-center gap-3">
         {players.map((p) => (
           <motion.button key={p.id} type="button" whileTap={{ scale: 0.96 }} onClick={() => setOpen(p)} className="min-w-0">
-            <FutCard player={p} width={172} nation={p.nation} value={p.legend ? legendTitles(p.legend) : undefined} label={t('Títulos')} />
+            <FutCard player={p} width={width} nation={p.nation} value={p.legend ? legendTitles(p.legend) : undefined} label={t('Títulos')} />
           </motion.button>
         ))}
       </div>

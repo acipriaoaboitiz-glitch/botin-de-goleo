@@ -3,11 +3,13 @@ import { useId, useState } from 'react';
 import { REAL_ART } from '../config';
 import { competitionByCode } from '../data/competitions';
 import { KITS, type KitDesign } from '../data/kits';
+import wikiKits from '../data/kits-2627.json';
 import type { Kit } from '../data/live/league';
 import { primeOf, teamArt, useCutout } from '../data/live/portraits';
 import { headCrop } from '../logic/crop';
 import { useClubs } from '../data/live/store';
 import { teamById } from '../data/teams';
+import { t } from '../i18n';
 import { Crest } from './ui';
 
 /** Escudo oficial en un hueco cuadrado; si no carga, el escudo propio. */
@@ -18,7 +20,7 @@ export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) 
   const [failed, setFailed] = useState<string[]>([]);
   const url = REAL_ART ? sources.find((s) => !!s && !failed.includes(s)) : undefined;
   return (
-    <span className="grid aspect-square shrink-0 place-items-center" style={{ width: size, height: size }} aria-hidden>
+    <span className="grid aspect-square shrink-0 place-items-center p-0.5" style={{ width: size, height: size }} aria-hidden>
       {url ? (
         <img
           src={url}
@@ -27,7 +29,7 @@ export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) 
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed((list) => [...list, url])}
-          className="aspect-square size-full min-h-0 object-contain drop-shadow-[0_4px_12px_rgb(0_0_0/0.5)]"
+          className="aspect-square size-full min-h-0 object-contain drop-shadow-[0_2px_8px_rgb(0_0_0/0.5)]"
         />
       ) : (
         <Crest team={teamById(team)} size={size * 0.88} />
@@ -134,27 +136,50 @@ export function AuthenticKit({ kit, design, crest, patch, size = 48, number }: {
   );
 }
 
-/** Equipación real de la temporada; si no está, la dibujada con el escudo del club. */
-export function TeamShirt({ team, size = 48, number }: { team: string; size?: number; number?: number }) {
+type Side = 'home' | 'away';
+const WIKI_KITS = wikiKits as Record<string, Partial<Record<Side, Kit>>>;
+
+/** Equipación de la temporada según Wikipedia: LaLiga se lee en directo; las demás vienen guardadas. */
+export function useKit(team: string, side: Side): Kit | undefined {
   const club = useClubs().data?.[team];
-  const jersey = REAL_ART ? teamArt(team)?.jersey : undefined;
+  return (side === 'home' ? club?.kit : club?.awayKit) ?? WIKI_KITS[team]?.[side];
+}
+
+/** Las fotos de camiseta llevan en el nombre cuándo se subieron: de antes de mayo de 2026 son de otra temporada. */
+const isOld = (url: string) => {
+  const stamp = Number(/(\d{10})(?:\.\w+)?$/.exec(url)?.[1]);
+  return !!stamp && stamp * 1000 < Date.UTC(2026, 4, 1);
+};
+
+/** Camiseta dibujada de un club, con su escudo y la bandera de su liga. */
+export function DrawnShirt({ team, side = 'home', size, number }: { team: string; side?: Side; size: number; number?: number }) {
+  const club = useClubs().data?.[team];
+  const kit = useKit(team, side);
+  const [a, b] = teamById(team).colors;
+  const abroad = team.includes(':') && !team.startsWith('club:') ? team.split(':')[0] : undefined;
+  const nation = abroad ? competitionByCode(abroad).nation : team.includes(':') ? undefined : 'España';
+  // La visitante no se inventa: sin datos, se dice
+  if (side === 'away' && !kit) return <span className="text-xs text-faint">{t('Sin datos')}</span>;
+  return (
+    <AuthenticKit
+      kit={kit}
+      design={KITS[team] ?? { style: 'plain', a, b: b === a ? '#f8fafc' : b }}
+      crest={REAL_ART ? (club?.crest ?? teamArt(team)?.badge ?? teamById(team).logo) : undefined}
+      patch={nation ? flagUrl(nation) : undefined}
+      size={size}
+      number={number}
+    />
+  );
+}
+
+/** Foto de la equipación de casa; si no hay o es de otra temporada, la dibujada. */
+export function TeamShirt({ team, size = 48, number }: { team: string; size?: number; number?: number }) {
+  const drawn = useKit(team, 'home');
+  const photo = REAL_ART ? teamArt(team)?.jersey : undefined;
+  const jersey = photo && !(drawn && isOld(photo)) ? photo : undefined;
   const [failed, setFailed] = useState<string>();
 
-  if (!jersey || failed === jersey) {
-    const [a, b] = teamById(team).colors;
-    const abroad = team.includes(':') && !team.startsWith('club:') ? team.split(':')[0] : undefined;
-    const nation = abroad ? competitionByCode(abroad).nation : team.includes(':') ? undefined : 'España';
-    return (
-      <AuthenticKit
-        kit={club?.kit}
-        design={KITS[team] ?? { style: 'plain', a, b: b === a ? '#f8fafc' : b }}
-        crest={REAL_ART ? (club?.crest ?? teamArt(team)?.badge ?? teamById(team).logo) : undefined}
-        patch={nation ? flagUrl(nation) : undefined}
-        size={size}
-        number={number}
-      />
-    );
-  }
+  if (!jersey || failed === jersey) return <DrawnShirt team={team} size={size} number={number} />;
   return (
     <span className="relative grid aspect-square shrink-0 place-items-center" style={{ width: size, height: size }} aria-hidden>
       <img
@@ -175,6 +200,25 @@ export function TeamShirt({ team, size = 48, number }: { team: string; size?: nu
         </span>
       )}
     </span>
+  );
+}
+
+/** Casa y visitante una al lado de la otra. Si de la visitante no hay datos, se dice. */
+export function KitPair({ team, size = 96 }: { team: string; size?: number }) {
+  const label = 'text-[10px] font-extrabold uppercase tracking-widest text-muted';
+  return (
+    <div className="grid grid-cols-2 gap-3 text-center">
+      <figure className="flex min-w-0 flex-col items-center justify-between gap-2">
+        <span className="grid place-items-center" style={{ height: size }}><TeamShirt team={team} size={size} /></span>
+        <figcaption className={label}>{t('Local')}</figcaption>
+      </figure>
+      <figure className="flex min-w-0 flex-col items-center justify-between gap-2">
+        <span className="grid place-items-center" style={{ height: size }}>
+          <DrawnShirt team={team} side="away" size={size} />
+        </span>
+        <figcaption className={label}>{t('Visitante')}</figcaption>
+      </figure>
+    </div>
   );
 }
 

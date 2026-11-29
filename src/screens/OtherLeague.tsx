@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
+import { KitPair, PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
 import { bestMatch, Hero } from '../components/Hero';
 import { MatchCard, useJustScored } from '../components/MatchCard';
 import { EventIcon, MatchStats, NOTE, Nothing } from '../components/MatchSheet';
@@ -366,9 +366,11 @@ function Club({ code, team, matches, onClose }: { code: string; team?: string; m
     <Sheet open={!!team} onClose={onClose} title={team ? teamById(team).name : ''}>
       {team && (
         <>
-          <div className="flex items-center justify-around rounded-2xl p-4" style={{ background: `linear-gradient(135deg, ${teamById(team).colors[0]}40, transparent 70%)` }}>
-            <TeamCrest team={team} size={72} />
-            <TeamShirt team={team} size={120} />
+          <div className="flex flex-col items-center gap-3 rounded-2xl p-4" style={{ background: `linear-gradient(135deg, ${teamById(team).colors[0]}40, transparent 70%)` }}>
+            <TeamCrest team={team} size={64} />
+            <div className="w-full">
+              <KitPair team={team} />
+            </div>
           </div>
           {stadium && (
             <dl className="mt-3 rounded-2xl bg-white/[0.04] p-3 text-sm">

@@ -30,6 +30,7 @@ export interface Club {
   stadium?: string;
   coach?: string;
   kit?: Kit;
+  awayKit?: Kit;
   squad: Player[];
 }
 
@@ -60,8 +61,8 @@ export async function loadClubs(): Promise<Clubs> {
   });
   if (parsed.filter((p) => p.squad.length >= 11).length < 15) throw new Error('No se pudieron leer las plantillas');
 
-  const kitFiles = (info: (typeof parsed)[number]['info']) => {
-    const k = info.home;
+  const kitFiles = (info: (typeof parsed)[number]['info'], side: 'home' | 'away' = 'home') => {
+    const k = info[side];
     return {
       la: k?.la ? `Kit left arm${k.la}.png` : undefined,
       b: k?.b ? `Kit body${k.b}.png` : undefined,
@@ -69,25 +70,29 @@ export async function loadClubs(): Promise<Clubs> {
     };
   };
   const crests = await imageUrls(parsed.flatMap((p) => p.info.crestFile ?? []), 128);
-  const pieces = await imageUrls(parsed.flatMap((p) => Object.values(kitFiles(p.info)).filter((f): f is string => !!f)));
+  const pieces = await imageUrls(parsed.flatMap((p) => [...Object.values(kitFiles(p.info)), ...Object.values(kitFiles(p.info, 'away'))].filter((f): f is string => !!f)));
 
   const taken = new Set<string>();
   const clubs: Clubs = {};
   for (const { team, info, squad } of parsed) {
-    const files = kitFiles(info);
-    const kit = info.home;
-    clubs[team.id] = {
-      crest: info.crestFile ? crests[info.crestFile] : undefined,
-      stadium: info.stadium,
-      coach: info.coach,
-      kit: kit && {
+    const drawn = (side: 'home' | 'away'): Kit | undefined => {
+      const files = kitFiles(info, side);
+      const kit = info[side];
+      return kit && {
         left: kit.leftarm || team.colors[0],
         body: kit.body || team.colors[0],
         right: kit.rightarm || team.colors[0],
         la: files.la && pieces[files.la],
         b: files.b && pieces[files.b],
         ra: files.ra && pieces[files.ra],
-      },
+      };
+    };
+    clubs[team.id] = {
+      crest: info.crestFile ? crests[info.crestFile] : undefined,
+      stadium: info.stadium,
+      coach: info.coach,
+      kit: drawn('home'),
+      awayKit: drawn('away'),
       squad: squad.filter((p) => !taken.has(p.id) && taken.add(p.id)).map((p) => ({ ...p, team: team.id })),
     };
   }

@@ -1,12 +1,15 @@
 /* La quinta pestaña: tu perfil, tus ligas, la clasificación general y tu colección. */
 import { motion } from 'framer-motion';
-import { BookOpen, Camera, ChevronRight, Coins, Flame, Gift, Settings as Gear, Shirt } from 'lucide-react';
+import { BookOpen, Camera, ChevronRight, Coins, Flame, Gift, Palette, Settings as Gear, Shirt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../App';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
 import { FutCard } from '../components/FutCard';
+import { KitArt, KitsSheet, type MyKit } from '../components/kits';
+import { useStored } from '../lib/storage';
 import { LegendSheet } from '../components/LegendSheet';
 import prime from '../data/legends-prime.json';
+import { useCardWidth } from '../lib/cardWidth';
 import { Button, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
 import { currentRound } from '../data/fixtures';
 import { useOfficial } from '../data/live/useLeague';
@@ -32,6 +35,7 @@ const Title = ({ children }: { children: string }) => (
 export function Club({ go, openSettings }: ScreenProps) {
   const [rules, setRules] = useState<'porra' | 'fantasy'>();
   const [credits, setCredits] = useState(false);
+  const [kits, setKits] = useState(false);
   return (
     <>
       <PageHeader title={t('Menú')} kicker={t('Tu club')} />
@@ -50,6 +54,7 @@ export function Club({ go, openSettings }: ScreenProps) {
 
       <Title>{t('Más')}</Title>
       <div className="space-y-2">
+        <Row icon={Palette} label={t('Equipaciones: elige tu camiseta')} onClick={() => setKits(true)} />
         <Row icon={BookOpen} label={t('Reglas de la porra')} onClick={() => setRules('porra')} />
         <Row icon={Shirt} label={t('Reglas del fantasy')} onClick={() => setRules('fantasy')} />
         <Row icon={Gear} label={t('Ajustes, sonido e idioma')} onClick={() => openSettings?.()} />
@@ -58,6 +63,7 @@ export function Club({ go, openSettings }: ScreenProps) {
       <PorraRules open={rules === 'porra'} onClose={() => setRules(undefined)} />
       <FantasyRules open={rules === 'fantasy'} onClose={() => setRules(undefined)} />
       <Credits open={credits} onClose={() => setCredits(false)} />
+      <KitsSheet open={kits} onClose={() => setKits(false)} />
     </>
   );
 }
@@ -95,10 +101,13 @@ function Profile() {
   const { session } = useSession();
   const { coins, earned, streak } = useRewards();
   const name = session?.name ?? t('Invitado');
+  const [kit] = useStored<MyKit>('camiseta', { kind: 'none' });
   return (
     <div className="card p-4" style={{ backgroundImage: 'linear-gradient(160deg, rgb(245 183 59 / 0.2), transparent 55%)' }}>
       <div className="flex items-center gap-3">
-        <span className="display grid size-16 shrink-0 place-items-center rounded-full border-2 border-gold/60 bg-night text-4xl uppercase text-gold">{name.charAt(0)}</span>
+        <span className="display grid size-16 shrink-0 place-items-center rounded-full border-2 border-gold/60 bg-night text-4xl uppercase text-gold">
+          {kit.kind === 'none' ? name.charAt(0) : <KitArt kit={kit} size={kit.kind === 'unicaja' ? 46 : 50} />}
+        </span>
         <span className="min-w-0 flex-1">
           <span className="display block truncate text-3xl">{name}</span>
           <span className="text-xs font-bold text-muted">{t('Nivel {n}', { n: levelOf(earned) })}</span>
@@ -178,6 +187,7 @@ function Album() {
   const [legends, setLegends] = useState<GamePlayer[]>();
   const [shown, setShown] = useState<GamePlayer>();
   const [fresh, setFresh] = useState<GamePlayer>();
+  const width = useCardWidth(3, 120, 8);
 
   useEffect(() => {
     let alive = true;
@@ -216,7 +226,7 @@ function Album() {
         <div className="mt-3 grid grid-cols-3 justify-items-center gap-2">
           {owned.map((p) => (
             <motion.button key={p.id} type="button" whileTap={{ scale: 0.96 }} onClick={() => setShown(p)} className="min-w-0">
-              <FutCard player={p} width={112} />
+              <FutCard player={p} width={width} />
             </motion.button>
           ))}
         </div>

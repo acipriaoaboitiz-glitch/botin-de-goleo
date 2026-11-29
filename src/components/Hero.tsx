@@ -34,7 +34,8 @@ export function Hero({ match, stadium, onClick }: { match: Fixture; stadium?: st
             <TeamShirt team={team.id} size={86} />
             <span className="flex min-w-0 max-w-full items-center gap-1.5">
               <TeamCrest team={team.id} size={22} />
-              <span className="display truncate text-xl uppercase">{team.name}</span>
+              {/* Los nombres largos van en letra más pequeña para que se lean enteros */}
+              <span className={`display truncate uppercase ${team.name.length > 11 ? 'text-[15px]' : 'text-xl'}`}>{team.name}</span>
             </span>
           </span>
         ))}

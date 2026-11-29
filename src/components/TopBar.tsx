@@ -9,7 +9,9 @@ import { money } from '../lib/fantasy';
 import { useNotices } from '../lib/notices';
 import { useSession } from '../lib/session';
 import { levelOf } from '../logic/arcade';
+import { KitArt, type MyKit } from './kits';
 import { ICON, Sheet } from './ui';
+import { useStored } from '../lib/storage';
 
 const round = 'gloss relative grid size-11 shrink-0 place-items-center rounded-full border border-white/[0.12] bg-white/[0.06]';
 
@@ -19,6 +21,7 @@ export function TopBar({ onProfile, onSettings }: { onProfile: () => void; onSet
   const club = session ? (league ?? leagues[0]) : undefined;
   const { notices, unread, markSeen } = useNotices();
   const [open, setOpen] = useState(false);
+  const [kit] = useStored<MyKit>('camiseta', { kind: 'none' });
   const name = session?.name ?? t('Invitado');
 
   return (
@@ -26,7 +29,8 @@ export function TopBar({ onProfile, onSettings }: { onProfile: () => void; onSet
       <div className="flex items-center gap-2 px-3 py-2">
         <button type="button" onClick={onProfile} aria-label={t('Tu perfil')} className="flex min-w-0 flex-1 items-center gap-2 text-left">
           <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-gradient-to-b from-[#1b2438] to-[#0b0f19] shadow-[0_0_16px_rgb(245_183_59/0.3)]">
-            {session ? <span className="display text-2xl uppercase text-gold">{name.charAt(0)}</span> : <img src="./icon.svg" alt="" className="size-9 rounded-full" />}
+            {kit.kind !== 'none' ? <KitArt kit={kit} size={kit.kind === 'unicaja' ? 32 : 34} />
+              : session ? <span className="display text-2xl uppercase text-gold">{name.charAt(0)}</span> : <img src="./icon.svg" alt="" className="size-9 rounded-full" />}
           </span>
           <span className="min-w-0">
             <span className="display block truncate text-lg">{name}</span>

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Info, Shirt, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import type { ScreenProps } from '../App';
-import { PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
+import { KitPair, PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
 import { MatchCard } from '../components/MatchCard';
 import { MatchSheet } from '../components/MatchSheet';
 import { Button, CountUp, EmptyState, ICON, Item, PageHeader, PressCard, Segmented, Sheet, SkeletonCard, SkeletonRows, Stagger } from '../components/ui';
@@ -326,9 +326,11 @@ function ClubSheet({ team, onClose }: { team?: string; onClose: () => void }) {
       )}
       {team && club && (
         <>
-          <div className="flex items-center justify-around rounded-2xl p-4" style={{ background: `linear-gradient(135deg, ${teamById(team).colors[0]}40, transparent 70%)` }}>
-            <TeamCrest team={team} size={72} />
-            <TeamShirt team={team} size={120} />
+          <div className="flex flex-col items-center gap-3 rounded-2xl p-4" style={{ background: `linear-gradient(135deg, ${teamById(team).colors[0]}40, transparent 70%)` }}>
+            <TeamCrest team={team} size={64} />
+            <div className="w-full">
+              <KitPair team={team} />
+            </div>
           </div>
           <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
             {[[t('Estadio'), club.stadium], [t('Entrenador'), club.coach]].map(([label, value]) => (
@@ -369,7 +371,7 @@ function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Sheet open={open} onClose={onClose} title={t('Créditos')}>
       <div className="space-y-3 text-sm text-muted">
         <p>{rich('Directo (marcador, minuto, goles, tarjetas, alineaciones y estadísticas): marcador público de {source}.', { source: link('https://www.espn.com/soccer/', 'ESPN') })}</p>
-        <p>{rich('Otras ligas (marcador, clasificación, goleadores, plantillas y escudos): {source}. Sus camisetas están dibujadas con los colores de cada club.', { source: link('https://www.espn.com/soccer/', 'ESPN') })}</p>
+        <p>{rich('Otras ligas (marcador, clasificación, goleadores, plantillas y escudos): {source}. Camisetas dibujadas: según la ficha de cada club en Wikipedia.', { source: link('https://www.espn.com/soccer/', 'ESPN') })}</p>
         <p>{rich('LaLiga (plantillas, resultados, goleadores y dibujos de camisetas): {source}, licencia {license}.', { source: link('https://en.wikipedia.org/wiki/2026%E2%80%9327_La_Liga', t('Wikipedia en inglés')), license: link('https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY-SA 4.0') })}</p>
         <p>{rich('Retratos y fotos de camisetas: {source}.', { source: link('https://www.thesportsdb.com/', 'TheSportsDB') })}</p>
         <p>{rich('Calendario: {source} (dominio público). Banderas: Wikimedia Commons.', { source: link('https://github.com/openfootball/football.json', 'openfootball') })}</p>

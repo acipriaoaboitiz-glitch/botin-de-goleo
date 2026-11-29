@@ -79,7 +79,7 @@ export function resource<T>(key: string, ttl: number, load: () => Promise<T>) {
   };
 }
 
-const clubs = resource<Clubs>('clubs', 24 * HOUR, loadClubs);
+const clubs = resource<Clubs>('clubs-2', 24 * HOUR, loadClubs);
 const season = resource<Season>('season', HOUR, loadSeason);
 const calendar = resource<Fixture[]>('calendar-v2', 6 * HOUR, async () => {
   const response = await fetch(URL_CALENDAR);

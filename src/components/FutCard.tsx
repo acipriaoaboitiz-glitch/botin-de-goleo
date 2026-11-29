@@ -2,7 +2,8 @@
 import type { ReactNode } from 'react';
 import { countryEs } from '../data/countries';
 import { teamById } from '../data/teams';
-import { Flag, PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
+import { retroOf } from '../data/retro';
+import { AuthenticKit, Flag, PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
 import { t } from '../i18n';
 
 const METALS = {
@@ -39,6 +40,7 @@ export function FutCard({
   const color = teamById(player.team).colors[0];
   // Las leyendas llevan carta dorada y marfil
   const legend = player.id.startsWith('leg:');
+  const retro = retroOf(player.id);
   return (
     <div
       className={`relative shrink-0 rounded-[20px] ${legend ? 'p-[2px]' : 'p-px'}`}
@@ -73,6 +75,12 @@ export function FutCard({
           {!legend && !face && (
             <span className="absolute bottom-0.5 right-0.5">
               <TeamShirt team={player.team} number={player.no} size={width * 0.24} />
+            </span>
+          )}
+          {/* La leyenda, con la camiseta de su época dorada */}
+          {retro && !face && (
+            <span className="absolute bottom-0.5 right-0.5">
+              <AuthenticKit design={retro.design} size={width * 0.22} />
             </span>
           )}
           {legend && (

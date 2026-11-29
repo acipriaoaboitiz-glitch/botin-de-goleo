@@ -13,6 +13,7 @@
     "onces": "node scripts/onces.mjs",
     "retratos-extra": "node scripts/retratos-extra.mjs",
     "camisetas-ligas": "node scripts/camisetas-ligas.mjs",
+    "equipaciones": "node scripts/equipaciones.mjs",
     "retratos-premier": "node scripts/retratos-premier.mjs",
     "ligas": "node scripts/ligas.mjs",
     "sincronizar": "node scripts/sincronizar.mjs"
