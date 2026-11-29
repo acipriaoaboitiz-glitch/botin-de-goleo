@@ -203,8 +203,7 @@ function Scorers({ code }: { code: string }) {
       {data.map((scorer, i) => (
         <Item key={scorer.id} className="card flex items-center gap-3 p-3">
           <span className={`display w-6 text-center text-2xl ${i === 0 ? 'text-gold' : 'text-faint'}`}>{i + 1}</span>
-          {/* Sin id no se buscan fotos: de momento, la camiseta de su club */}
-          <PlayerPortrait player={{ id: '', name: scorer.name, team: scorer.team }} size={58} />
+          <PlayerPortrait player={{ id: '', espn: scorer.id, name: scorer.name, team: scorer.team }} size={58} />
           <div className="min-w-0 flex-1">
             <p className="display truncate text-xl">{scorer.name}</p>
             <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -326,7 +325,7 @@ function Lineups({ match, lineups }: { match: LeagueMatch; lineups: Lineup[] }) 
   for (const [i, { player }] of placed.entries()) {
     nodes[`${team}-${i}`] = {
       name: player.name,
-      player: { id: '', name: player.name, team, no: player.number },
+      player: { id: '', espn: player.id, name: player.name, team, no: player.number },
       goals: player.goals || undefined,
       card: player.red ? 'roja' : player.yellow ? 'amarilla' : undefined,
     };
@@ -345,7 +344,7 @@ function Lineups({ match, lineups }: { match: LeagueMatch; lineups: Lineup[] }) 
       <ul className="grid grid-cols-2 gap-1.5">
         {lineup?.players.filter((p) => !p.starter).map((p) => (
           <li key={p.id} className="flex items-center gap-2 rounded-2xl bg-white/[0.04] p-1.5">
-            <PlayerPortrait player={{ id: '', name: p.name, team, no: p.number }} size={36} />
+            <PlayerPortrait player={{ id: '', espn: p.id, name: p.name, team, no: p.number }} size={36} />
             <span className="min-w-0">
               <span className="display block truncate text-[15px]">{p.name}</span>
               <span className="block text-[10px] text-muted">{p.subbedIn ? t('Ha entrado') : `${t('Dorsal')} ${p.number ?? '–'}`}</span>
@@ -388,7 +387,7 @@ function Club({ code, team, matches, onClose }: { code: string; team?: string; m
                 {roster.players!.filter((p) => p.role === role).map((p) => (
                   <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.04] p-2">
                     <span className="display w-7 text-center text-xl text-muted">{p.no ?? '–'}</span>
-                    <PlayerPortrait player={{ id: '', name: p.name, team, no: p.no }} size={50} />
+                    <PlayerPortrait player={{ id: '', espn: p.id, name: p.name, team, no: p.no }} size={50} />
                     <span className="display min-w-0 flex-1 truncate text-lg">{p.name}</span>
                   </li>
                 ))}

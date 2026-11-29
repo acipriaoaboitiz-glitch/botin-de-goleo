@@ -3,6 +3,7 @@
  * (`npm run retratos`); los que falten se buscan poco a poco y se guardan.
  */
 import { useEffect, useSyncExternalStore } from 'react';
+import premier from '../faces-eng.json';
 import bundled from '../portraits.json';
 import { pickCutout, SPORTSDB, type SportsDbPlayer } from './sportsdb';
 
@@ -14,7 +15,12 @@ const index = bundled as {
 export const teamArt = (team: string) => index.teams[team];
 
 /** Retrato ya localizado de un jugador por su número de ESPN (el del fantasy y los juegos). */
-export const faceOf = (espn: string): string | undefined => index.players[`espn:${espn}`];
+export const faceOf = (espn: string): string | undefined => {
+  // La foto oficial de la Premier lleva la equipación de esta temporada: va primero
+  const code = (premier as Record<string, number>)[espn];
+  return code ? `${PREMIER}/${code}.png` : index.players[`espn:${espn}`];
+};
+const PREMIER = 'https://resources.premierleague.com/premierleague25/photos/players/110x140';
 /** Igual, también para las leyendas (su identificador empieza por "leg:"). */
 export const photoOf = (id: string): string | undefined => (id.startsWith('leg:') ? index.players[id] : faceOf(id));
 
@@ -81,7 +87,7 @@ export function useCutout(player: (Wanted & { espn?: string }) | undefined): str
 
   useEffect(() => {
     // De otras ligas y leyendas no se busca sobre la marcha: sin su club no hay certeza de que sea él
-    if (!player || known || player.team.includes(':') || player.id.startsWith('leg:')) return;
+    if (!player?.id || known || player.team.includes(':') || player.id.startsWith('leg:')) return;
     if (saved && (saved.url || Date.now() - saved.at < RETRY_AFTER)) return;
     queue.set(player.id, player);
     void work();

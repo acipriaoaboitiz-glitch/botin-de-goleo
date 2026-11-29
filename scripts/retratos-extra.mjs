@@ -40,7 +40,9 @@ const same = (found, name, born) =>
   words(found.strPlayer ?? '').some((w) => words(name).includes(w));
 
 const legends = await read('src/data/legends.json');
-const wanted = legends.players.map((p) => ({ key: `leg:${p.id}`, name: p.name, born: p.born }));
+/** Cómo llama la fuente a algunas leyendas. La fecha de nacimiento se sigue exigiendo. */
+const ALSO = { ronaldo: ['Ronaldo'], pele: ['Pele'], xavi: ['Xavi'], raul: ['Raul'], distefano: ['Di Stefano'] };
+const wanted = legends.players.map((p) => ({ key: `leg:${p.id}`, name: p.name, born: p.born, also: ALSO[p.id] }));
 
 // Los más destacados de cada liga, por turnos: si se corta, todas quedan parecidas
 const tops = [];
@@ -62,8 +64,12 @@ let found = 0;
 for (const player of wanted) {
   done++;
   if (!index.players[player.key] && player.born) {
-    const data = await ask(`searchplayers.php?p=${encodeURIComponent(player.name)}`);
-    const match = (data?.player ?? []).find((r) => same(r, player.name, player.born));
+    let match;
+    for (const name of [player.name, ...(player.also ?? [])]) {
+      const data = await ask(`searchplayers.php?p=${encodeURIComponent(name)}`);
+      match = (data?.player ?? []).find((r) => same(r, player.name, player.born));
+      if (match) break;
+    }
     if (match) {
       index.players[player.key] = match.strCutout;
       found++;

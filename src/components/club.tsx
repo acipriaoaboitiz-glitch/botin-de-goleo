@@ -129,6 +129,13 @@ export interface PortraitPlayer {
   espn?: string;
 }
 
+/** Cada fuente encuadra distinto: aquí se deja en cabeza y hombros. */
+const frame = (url: string) => {
+  if (url.includes('thesportsdb')) return 'left-[-30%] top-[-1%] w-[160%]';
+  if (url.includes('premierleague')) return 'left-[-22%] top-0 w-[144%]';
+  return 'inset-0 size-full object-bottom';
+};
+
 /** Busto de carta: recorte de frente que se funde por abajo; sin foto, su camiseta oficial. */
 export function PlayerPortrait({ player, size = 52, bare }: {
   player: PortraitPlayer;
@@ -136,7 +143,7 @@ export function PlayerPortrait({ player, size = 52, bare }: {
   /** Sin escudo en la esquina (en las cartas ya va aparte) */
   bare?: boolean;
 }) {
-  const cutout = useCutout(player.id ? player : undefined);
+  const cutout = useCutout(player.id || player.espn ? player : undefined);
   const [failed, setFailed] = useState<string>();
   const url = REAL_ART && cutout !== failed ? cutout : undefined;
   // Hasta que llega la imagen se ve la camiseta, no un hueco
@@ -161,7 +168,7 @@ export function PlayerPortrait({ player, size = 52, bare }: {
             onError={() => setFailed(url)}
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
-            className={`absolute max-w-none object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${url.includes('thesportsdb') ? 'left-[-30%] top-[-1%] w-[160%]' : 'inset-0 size-full object-bottom'}`}
+            className={`absolute max-w-none object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${frame(url)}`}
           />
         </span>
       )}
