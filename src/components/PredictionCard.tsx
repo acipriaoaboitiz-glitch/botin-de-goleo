@@ -1,0 +1,189 @@
+/* Un partido de la porra: marcador exacto, comodín, comunidad y lo que ha puesto la liga. */
+import { motion } from 'framer-motion';
+import { Lock, Star } from 'lucide-react';
+import { useRef, useState } from 'react';
+import type { Fixture, Score } from '../data/fixtures';
+import { matchKey } from '../data/live/espn';
+import { teamById } from '../data/teams';
+import { spring } from '../lib/core';
+import { formatWhen, scoreOf, shares, type PorraRound, type Prediction } from '../lib/porra';
+import { rpc } from '../lib/server';
+import { invalidate } from '../lib/useRemote';
+import { pointsFor } from '../logic/game';
+import { MatchCard } from './MatchCard';
+import { Avatar, ICON, Stepper } from './ui';
+
+export interface Member {
+  id: string;
+  name: string;
+}
+
+/** Puntos que da (o está dando) un pronóstico, con su insignia. */
+export function PointsBadge({ pick, fixture }: { pick: Prediction | undefined; fixture: Fixture }) {
+  const score = fixture.score ?? fixture.live?.score;
+  if (!pick || !score) return null;
+  const points = pointsFor(scoreOf(pick), score, pick.joker);
+  const live = !fixture.score;
+  const exact = pick.home === score[0] && pick.away === score[1];
+  const tone = !points ? 'bg-white/[0.06] text-muted' : exact ? 'bg-gold text-night' : 'bg-volt text-night';
+  return (
+    <motion.span
+      key={`${points}-${live}`}
+      initial={{ scale: 0.8, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={spring}
+      className={`display whitespace-nowrap rounded-full px-2.5 py-1 text-base ${tone} ${live && points ? 'shadow-[0_0_22px_rgb(0_245_140/0.6)]' : ''}`}
+    >
+      +{points} PTS{live ? ' EN VIVO' : ''}
+    </motion.span>
+  );
+}
+
+export function PredictionCard({
+  fixture, data, me, members, token, locked, jokerBusy, goalAt, onDetail,
+}: {
+  fixture: Fixture;
+  data: PorraRound | undefined;
+  me: string;
+  /** El resto de la liga elegida; vacío en la general */
+  members: Member[];
+  token: string;
+  locked: boolean;
+  /** El comodín de la jornada está en un partido ya empezado */
+  jokerBusy: boolean;
+  goalAt?: number;
+  onDetail: () => void;
+}) {
+  const key = matchKey(fixture);
+  const home = teamById(fixture.home);
+  const away = teamById(fixture.away);
+  const mine = data?.predictions.find((p) => p.user === me && p.match === key);
+  const [draft, setDraft] = useState<Score>();
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [error, setError] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const shown = draft ?? (mine ? scoreOf(mine) : undefined);
+
+  const change = (side: 0 | 1, goals: number) => {
+    const next: Score = [...(shown ?? [0, 0])];
+    next[side] = goals;
+    setDraft(next);
+    setStatus('saving');
+    setError('');
+    clearTimeout(timer.current);
+    // Se espera a que dejes de tocar para no guardar cada pulsación
+    timer.current = setTimeout(async () => {
+      try {
+        await rpc('botin_predict', { p_token: token, p_match: key, p_home: next[0], p_away: next[1] });
+        setStatus('saved');
+        invalidate();
+      } catch (e) {
+        setDraft(undefined);
+        setStatus('idle');
+        setError((e as Error).message);
+      }
+    }, 500);
+  };
+
+  const toggleJoker = async () => {
+    setError('');
+    try {
+      await rpc('botin_joker', { p_token: token, p_match: key });
+      invalidate();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const community = shares(data?.community[key]);
+  const joker = !!mine?.joker;
+
+  return (
+    <MatchCard
+      home={home}
+      away={away}
+      score={fixture.score ?? fixture.live?.score}
+      minute={fixture.live?.minute}
+      goalAt={goalAt}
+      meta={<span>{formatWhen(fixture)}{fixture.score ? ' · Final' : locked ? ' · Cerrado' : ''}</span>}
+      onDetail={onDetail}
+      split={community ?? [0, 0, 0]}
+      splitLabel="Pronósticos de todos"
+      footer={
+        <div className="space-y-2.5">
+          {locked ? (
+            <div className="flex min-h-9 items-center justify-between gap-2 text-sm">
+              <span className="flex items-center gap-1.5 text-muted">
+                <Lock {...ICON} size={14} />
+                {mine ? <>Pusiste <b className="display text-xl text-ink">{mine.home}-{mine.away}</b></> : 'No pronosticaste'}
+                {joker && <Star size={15} className="fill-gold text-gold" aria-label="Con comodín" />}
+              </span>
+              <PointsBadge pick={mine} fixture={fixture} />
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <Stepper label={home.name} value={shown?.[0]} onChange={(v) => change(0, v)} />
+                <Stepper label={away.name} value={shown?.[1]} onChange={(v) => change(1, v)} />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-muted" role="status">
+                  {status === 'saving' ? 'Guardando…' : shown ? 'Guardado ✓' : 'Sin pronóstico'}
+                </span>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.93 }}
+                  onClick={toggleJoker}
+                  disabled={!mine || (jokerBusy && !joker)}
+                  aria-pressed={joker}
+                  title={!mine ? 'Pon primero un marcador' : jokerBusy ? 'El comodín de esta jornada ya está jugado' : 'Duplica los puntos de este partido'}
+                  className={`flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-extrabold disabled:opacity-35 ${joker ? 'border-gold bg-gold text-night shadow-[0_0_22px_rgb(245_183_59/0.5)]' : 'border-gold/40 text-gold'}`}
+                >
+                  <Star size={14} className={joker ? 'fill-night' : ''} /> {joker ? 'Comodín x2 puesto' : 'Comodín x2'}
+                </motion.button>
+              </div>
+            </>
+          )}
+          {error && <p role="alert" className="text-xs font-bold text-crimson">{error}</p>}
+          <p className="text-center text-[11px] text-muted">
+            {community
+              ? <><b className="text-volt">{community[0]}% Local</b> · {community[1]}% Empate · <b className="text-gold">{community[2]}% Visitante</b></>
+              : locked
+                ? 'Nadie pronosticó este partido'
+                : 'Los porcentajes salen con 3 votos o al empezar el partido'}
+          </p>
+          {members.length > 0 && <Rivals fixture={fixture} data={data} members={members} locked={locked} />}
+        </div>
+      }
+    />
+  );
+}
+
+/** Lo que ha puesto cada rival: candado hasta que empiece el partido. */
+export function Rivals({ fixture, data, members, locked }: { fixture: Fixture; data: PorraRound | undefined; members: Member[]; locked: boolean }) {
+  const key = matchKey(fixture);
+  return (
+    <ul className="no-scrollbar flex gap-1.5 overflow-x-auto" aria-label="Pronósticos de la liga">
+      {members.map((m) => {
+        const pick = data?.predictions.find((p) => p.user === m.id && p.match === key);
+        const hidden = data?.hidden.some((h) => h.user === m.id && h.match === key);
+        return (
+          <li key={m.id} className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.05] py-1 pl-1 pr-2.5" title={m.name}>
+            <Avatar name={m.name} size={22} />
+            <span className="max-w-20 truncate text-[11px] font-bold">{m.name}</span>
+            {pick ? (
+              <span className="display flex items-center gap-1 text-base">
+                {pick.home}-{pick.away}
+                {pick.joker && <Star size={11} className="fill-gold text-gold" aria-label="Con comodín" />}
+              </span>
+            ) : hidden && !locked ? (
+              <Lock {...ICON} size={12} className="text-muted" aria-label="Oculto hasta que empiece" />
+            ) : (
+              <span className="text-[11px] text-faint">{hidden ? '…' : '—'}</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

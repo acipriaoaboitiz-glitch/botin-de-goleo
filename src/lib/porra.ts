@@ -1,0 +1,77 @@
+import { kickoffOf, type Fixture, type Score } from '../data/fixtures';
+import { matchKey } from '../data/live/espn';
+import { useOfficial } from '../data/live/useLeague';
+import { rpc } from './server';
+import { useSession } from './session';
+import { useRemote } from './useRemote';
+
+const formatDate = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+
+/** Fecha y, si se conoce, hora del partido. */
+export const formatWhen = (f: Pick<Fixture, 'date' | 'kickoff'>) => {
+  const day = formatDate(f.date);
+  const text = day.charAt(0).toUpperCase() + day.slice(1);
+  return f.kickoff
+    ? `${text} · ${new Date(f.kickoff).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`
+    : text;
+};
+
+/** Con el partido empezado ya no se puede pronosticar. El servidor lo vuelve a comprobar. */
+export const started = (f: Fixture, now = Date.now()) => !!f.score || !!f.live || kickoffOf(f).getTime() <= now;
+
+export interface RankingRow {
+  id: string;
+  name: string;
+  total: number;
+  round_points: number;
+  live_points: number;
+  exact: number;
+  streak: number;
+}
+
+export interface Prediction {
+  match: string;
+  user: string;
+  home: number;
+  away: number;
+  joker: boolean;
+}
+
+export interface PorraRound {
+  ranking: RankingRow[];
+  /** Las propias, y las ajenas de partidos ya empezados */
+  predictions: Prediction[];
+  /** Quién ha pronosticado un partido que aún no ha empezado */
+  hidden: { match: string; user: string }[];
+  /** [local, empate, visitante, votos] */
+  community: Record<string, [number, number, number, number]>;
+}
+
+/** Porra de una jornada, en una liga o (sin liga) la general. */
+export function usePorra(leagueId: string | null, round: number, live: boolean) {
+  const { session } = useSession();
+  return useRemote(
+    session && round ? `porra:${session.id}:${leagueId ?? 'global'}:${round}` : undefined,
+    () => rpc<PorraRound>('botin_porra', { p_token: session!.token, p_league: leagueId, p_round: round }),
+    live ? 20_000 : 60_000,
+  );
+}
+
+export const myPick = (data: PorraRound | undefined, me: string | undefined, fixture: Fixture) =>
+  data?.predictions.find((p) => p.user === me && p.match === matchKey(fixture));
+
+export const scoreOf = (p: { home: number; away: number }): Score => [p.home, p.away];
+
+/** Porcentajes local / empate / visitante que suman 100. */
+export function shares(votes: [number, number, number, number] | undefined): [number, number, number] | undefined {
+  if (!votes || !votes[3]) return undefined;
+  const [home, draw] = [votes[0], votes[1]].map((n) => Math.round((n / votes[3]) * 100));
+  return [home, draw, Math.max(0, 100 - home - draw)];
+}
+
+/** Calendario oficial con directo, y la clasificación real. */
+export function usePorraData() {
+  const { calendar, live, fixtures, table } = useOfficial();
+  return { calendar, live, table, fixtures };
+}

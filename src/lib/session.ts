@@ -1,0 +1,67 @@
+/*
+ * Perfil y ligas. No hay correos ni contraseñas: al elegir nombre, el servidor
+ * entrega una llave que se guarda solo en este dispositivo.
+ */
+import { useEffect } from 'react';
+import { rpc } from './server';
+import { useStored } from './storage';
+import { invalidate, useRemote } from './useRemote';
+
+export interface Session {
+  id: string;
+  name: string;
+  token: string;
+}
+
+export interface League {
+  id: string;
+  name: string;
+  code: string;
+  owner: boolean;
+  members: number;
+  /** Saldo del fantasy en esa liga, en euros */
+  balance: number;
+}
+
+export interface Me {
+  id: string;
+  name: string;
+  leagues: League[];
+}
+
+export function useSession() {
+  const [session, setSession] = useStored<Session | null>('session', null);
+  const [leagueId, setLeagueId] = useStored<string | null>('league', null);
+  const me = useRemote(session ? `me:${session.id}` : undefined, () => rpc<Me>('botin_me', { p_token: session!.token }));
+
+  // La cuenta ya no existe en el servidor: se vuelve a empezar
+  useEffect(() => {
+    if (me.error === 'Sesión no válida') setSession(null);
+  }, [me.error, setSession]);
+
+  const leagues = me.data?.leagues ?? [];
+  const league = leagues.find((l) => l.id === leagueId);
+
+  const register = async (name: string) => {
+    setSession(await rpc<Session>('botin_register', { p_name: name }));
+    setLeagueId(null);
+    invalidate();
+  };
+  const createLeague = async (name: string) => {
+    const created = await rpc<{ id: string }>('botin_create_league', { p_token: session!.token, p_name: name });
+    setLeagueId(created.id);
+    invalidate();
+  };
+  const joinLeague = async (code: string) => {
+    const joined = await rpc<{ id: string }>('botin_join_league', { p_token: session!.token, p_code: code });
+    setLeagueId(joined.id);
+    invalidate();
+  };
+
+  return { session, me, leagues, league, leagueId, setLeagueId, register, createLeague, joinLeague };
+}
+
+/** Código de invitación que viene en el enlace (#/porra?liga=ABC123). */
+export const invitedCode = () => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('liga')?.toUpperCase();
+
+export const inviteLink = (code: string) => `${window.location.origin}${window.location.pathname}#/porra?liga=${code}`;

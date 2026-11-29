@@ -1,0 +1,209 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { Flag, SkipForward, Timer, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Route } from '../../App';
+import { Flag as NationFlag } from '../../components/club';
+import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
+import { Button, ICON, PageHeader, Segmented } from '../../components/ui';
+import { useClubs } from '../../data/live/store';
+import { NATION_PLAYERS, withLeaguePlayers, type NationPlayer } from '../../data/nations';
+import { spring } from '../../lib/core';
+import { useStored } from '../../lib/storage';
+import { FORMATION_11, nationOrder, nationPlayable, openSlot, tryGuess, type Lineup } from '../../logic/game';
+
+type Pool = 'top' | 'mundo';
+type Clock = '0' | '90' | '60';
+type Mode = 'diario' | 'libre';
+type Status = 'setup' | 'playing' | 'won' | 'lost';
+
+const REASON = {
+  desconocido: 'No está en nuestra lista. Prueba con el apellido o con otro jugador.',
+  'otro-pais': 'Ese jugador es de otro país.',
+  'sin-hueco': 'Ya no te queda hueco en su posición.',
+};
+
+export function Naciones({ go }: { go: (r: Route) => void }) {
+  const [pool, setPool] = useState<Pool>('top');
+  const [clock, setClock] = useState<Clock>('0');
+  const [mode, setMode] = useState<Mode>('diario');
+  const [status, setStatus] = useState<Status>('setup');
+  const [queue, setQueue] = useState<string[]>([]);
+  const [lineup, setLineup] = useState<Lineup<NationPlayer>>({});
+  const [query, setQuery] = useState('');
+  const [message, setMessage] = useState('');
+  const [left, setLeft] = useState(0);
+  const [, setBest] = useStored<number>('best-naciones', 0);
+  const input = useRef<HTMLInputElement>(null);
+  const clubs = useClubs().data;
+  // Además de las leyendas, valen los jugadores que hoy juegan en La Liga
+  const players = useMemo(() => withLeaguePlayers(Object.values(clubs ?? {}).flatMap((c) => c.squad)), [clubs]);
+
+  const placed = Object.values(lineup).filter(Boolean).length;
+  const nation = queue[0];
+  const timed = clock !== '0';
+
+  useEffect(() => {
+    if (status !== 'playing' || !timed) return;
+    if (left <= 0) {
+      setStatus('lost');
+      setMessage('Se acabó el tiempo.');
+      return;
+    }
+    const timer = setTimeout(() => setLeft((n) => n - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [status, left, timed]);
+
+  useEffect(() => {
+    if (status === 'won' || status === 'lost') setBest((b) => Math.max(b, placed));
+  }, [status, placed, setBest]);
+
+  const start = () => {
+    const today = new Date().toLocaleDateString('sv-SE');
+    setQueue(nationOrder(mode === 'diario' ? `${today}-${pool}` : null, pool === 'top'));
+    setLineup({});
+    setQuery('');
+    setMessage('');
+    setLeft(Number(clock));
+    setStatus('playing');
+  };
+
+  const submit = () => {
+    const result = tryGuess(query, nation, lineup, players);
+    if (!result.ok) {
+      setMessage(REASON[result.reason]);
+      return;
+    }
+    const next = { ...lineup, [result.slot.id]: result.player };
+    const rest = queue.slice(1);
+    setLineup(next);
+    setQueue(rest);
+    setQuery('');
+    setMessage(`Dentro: ${result.player.name}`);
+    if (!rest.length) setStatus('won');
+    else if (!rest.some((n) => nationPlayable(n, next))) {
+      setStatus('lost');
+      setMessage('No queda ningún país que encaje en los huecos libres.');
+    }
+    input.current?.focus();
+  };
+
+  const skip = () => {
+    setQueue((q) => [...q.slice(1), q[0]]);
+    setQuery('');
+    setMessage('');
+  };
+
+  const nodes: Record<string, PitchNode | undefined> = {};
+  for (const [slot, p] of Object.entries(lineup)) if (p) nodes[slot] = { name: p.name };
+
+  const example = (country: string) =>
+    NATION_PLAYERS.find((p) => p.nation === country && openSlot(FORMATION_11, lineup, p.role))?.name ?? 'sin hueco';
+
+  return (
+    <>
+      <PageHeader
+        title="Once Naciones"
+        kicker={status === 'setup' ? '11 países, 11 jugadores' : `${placed}/11 en el campo`}
+        onBack={() => go('juegos')}
+        right={
+          status === 'playing' && timed ? (
+            <p role="timer" className={`display flex items-center gap-1.5 text-3xl ${left <= 10 ? 'text-crimson' : 'text-volt'}`}>
+              <Timer {...ICON} size={22} /> {left}
+            </p>
+          ) : undefined
+        }
+      />
+
+      {status === 'setup' ? (
+        <div className="card mx-auto max-w-md space-y-4 p-5">
+          <p className="text-sm text-muted">
+            Saldrán 11 países uno a uno. Escribe un jugador de cada uno hasta completar un 4-3-3.
+          </p>
+          <Segmented<Mode> label="Partida" value={mode} onChange={setMode} options={[{ id: 'diario', label: 'Reto del día' }, { id: 'libre', label: 'Libre' }]} />
+          <Segmented<Pool> label="Países" value={pool} onChange={setPool} options={[{ id: 'top', label: 'Potencias' }, { id: 'mundo', label: 'Todo el mundo' }]} />
+          <Segmented<Clock> label="Reloj" value={clock} onChange={setClock} options={[{ id: '0', label: 'Sin reloj' }, { id: '90', label: '90 s' }, { id: '60', label: '60 s' }]} />
+          <Button className="w-full" onClick={start}>Empezar</Button>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="order-2 md:order-1">
+            <TacticalPitch formation={FORMATION_11} nodes={nodes} />
+          </div>
+          <div className="order-1 space-y-3 md:order-2">
+            {status === 'playing' && (
+              <div className="card p-5 text-center">
+                <p className="text-[11px] font-extrabold uppercase tracking-widest text-muted">Un jugador de</p>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={nation}
+                    initial={{ opacity: 0, y: 16, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -12, transition: { duration: 0.1 } }}
+                    transition={spring}
+                    className="flex flex-col items-center gap-2 py-2"
+                  >
+                    <NationFlag nation={nation} size={86} />
+                    <p className="display text-5xl uppercase text-volt">{nation}</p>
+                  </motion.div>
+                </AnimatePresence>
+                <form
+                  className="mt-2 flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submit();
+                  }}
+                >
+                  <input
+                    ref={input}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Nombre o apellido"
+                    aria-label={`Jugador de ${nation}`}
+                    autoComplete="off"
+                    autoFocus
+                    className="min-h-11 min-w-0 flex-1 rounded-2xl border border-white/[0.1] bg-black/40 px-4"
+                  />
+                  <Button type="submit" disabled={query.trim().length < 3}>Fichar</Button>
+                </form>
+                <div className="mt-2 flex gap-2">
+                  <Button variant="ghost" className="flex-1" disabled={queue.length < 2} onClick={skip}>
+                    <SkipForward {...ICON} size={16} /> Luego
+                  </Button>
+                  <Button variant="danger" className="flex-1" onClick={() => { setStatus('lost'); setMessage('Bandera blanca.'); }}>
+                    <Flag {...ICON} size={16} /> Rendirse
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <p aria-live="polite" className="min-h-5 text-center text-sm font-bold text-muted">{message}</p>
+
+            {status === 'won' && (
+              <div className="card p-6 text-center">
+                <Trophy {...ICON} size={48} className="mx-auto text-gold" />
+                <p className="display mt-2 text-4xl uppercase text-gold">Once completo</p>
+                <Button className="mt-4" onClick={() => setStatus('setup')}>Otra partida</Button>
+              </div>
+            )}
+
+            {status === 'lost' && (
+              <div className="card p-5">
+                <p className="display text-3xl uppercase">{placed} de 11</p>
+                <p className="mt-2 text-xs text-muted">Podías haber puesto:</p>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {queue.map((n) => (
+                    <li key={n} className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-2 text-muted"><NationFlag nation={n} size={22} />{n}</span>
+                      <span className="font-bold">{example(n)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button className="mt-4 w-full" onClick={() => setStatus('setup')}>Otra partida</Button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

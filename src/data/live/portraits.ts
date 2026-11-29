@@ -1,0 +1,89 @@
+/*
+ * Retratos y camisetas. La mayoría vienen ya localizados en portraits.json
+ * (`npm run retratos`); los que falten se buscan poco a poco y se guardan.
+ */
+import { useEffect, useSyncExternalStore } from 'react';
+import bundled from '../portraits.json';
+import { pickCutout, SPORTSDB, type SportsDbPlayer } from './sportsdb';
+
+const index = bundled as {
+  players: Record<string, string>;
+  teams: Record<string, { jersey?: string; badge?: string }>;
+};
+
+export const teamArt = (team: string) => index.teams[team];
+
+const STORAGE = 'botin:v1:portraits';
+const RETRY_AFTER = 7 * 86_400_000;
+/** url = '' significa "buscado y no encontrado" */
+type Found = Record<string, { url: string; at: number }>;
+
+let found: Found = {};
+try {
+  found = JSON.parse(localStorage.getItem(STORAGE) ?? '{}');
+} catch {
+  /* sin copia válida */
+}
+
+interface Wanted {
+  id: string;
+  name: string;
+  team: string;
+}
+
+const queue = new Map<string, Wanted>();
+const listeners = new Set<() => void>();
+let working = false;
+
+async function work() {
+  if (working) return;
+  working = true;
+  while (queue.size) {
+    const [id, player] = queue.entries().next().value!;
+    try {
+      const response = await fetch(`${SPORTSDB}/searchplayers.php?p=${encodeURIComponent(player.name)}`);
+      if (!response.ok) throw new Error(String(response.status));
+      const data = (await response.json()) as { player?: SportsDbPlayer[] };
+      found = { ...found, [id]: { url: pickCutout(data.player ?? [], player) ?? '', at: Date.now() } };
+      queue.delete(id);
+      try {
+        localStorage.setItem(STORAGE, JSON.stringify(found));
+      } catch {
+        /* sin espacio */
+      }
+      listeners.forEach((l) => l());
+      await new Promise((r) => setTimeout(r, 2200));
+    } catch {
+      // Límite de consultas: la fuente pide unos 90 segundos
+      await new Promise((r) => setTimeout(r, 95_000));
+    }
+  }
+  working = false;
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+
+/** Dirección del retrato recortado, o undefined si no hay. */
+export function useCutout(player: Wanted | undefined): string | undefined {
+  const id = player?.id ?? '';
+  const known = index.players[id];
+  const saved = useSyncExternalStore(subscribe, () => found[id]);
+
+  useEffect(() => {
+    if (!player || known) return;
+    if (saved && (saved.url || Date.now() - saved.at < RETRY_AFTER)) return;
+    queue.set(player.id, player);
+    void work();
+    return () => {
+      // Lo que ya no está en pantalla no gasta consultas
+      queue.delete(player.id);
+    };
+  }, [id, known, saved]);
+
+  return known ?? (saved?.url || undefined);
+}

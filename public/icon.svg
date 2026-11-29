@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.1" r="1.05">
+      <stop offset="0" stop-color="#1B3158"/>
+      <stop offset="0.55" stop-color="#0A1222"/>
+      <stop offset="1" stop-color="#04060A"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0.1" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#FFF1BF"/>
+      <stop offset="0.35" stop-color="#FFCE55"/>
+      <stop offset="0.72" stop-color="#E9A21F"/>
+      <stop offset="1" stop-color="#9C5F06"/>
+    </linearGradient>
+    <radialGradient id="ball-gold" cx="0.36" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#FFFBE3"/>
+      <stop offset="0.42" stop-color="#FFD35A"/>
+      <stop offset="1" stop-color="#B9740C"/>
+    </radialGradient>
+    <linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="150" y1="150" x2="340" y2="70">
+      <stop offset="0" stop-color="#00F58C" stop-opacity="0"/>
+      <stop offset="1" stop-color="#00F58C"/>
+    </linearGradient>
+    <clipPath id="ball"><circle cx="394" cy="108" r="62"/></clipPath>
+  </defs>
+  <rect id="back" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g id="mark">
+    <!-- iniciales -->
+    <path transform="translate(86 376)" fill="url(#gold)" d="M74.2 0.0L6.6 0.0Q4.6 0.0 3.5 -1.3Q2.3 -2.6 2.6 -5.0L29.7 -226.1Q30.0 -228.4 31.5 -229.7Q33.0 -231.0 35.0 -231.0L93.1 -231.0Q124.7 -231.0 142.4 -217.6Q160.1 -204.3 160.1 -177.2Q160.1 -173.9 159.4 -166.0Q155.4 -135.3 135.3 -120.5Q133.3 -119.5 134.3 -118.5Q152.1 -103.3 152.1 -75.9Q152.1 -72.9 151.5 -66.3Q147.8 -34.3 126.2 -17.2Q104.6 0.0 74.2 0.0ZM83.8 -176.2L79.5 -142.6Q79.5 -140.9 80.9 -140.9L82.8 -140.9Q97.0 -140.9 99.7 -159.4L100.0 -163.7Q100.0 -177.9 87.5 -177.9L85.5 -177.9Q83.8 -177.9 83.8 -176.2ZM92.7 -79.9Q92.7 -87.5 89.8 -92.1Q86.8 -96.7 81.5 -96.7L75.6 -96.7Q73.9 -96.7 73.9 -95.0L69.0 -54.8Q68.3 -53.1 70.3 -53.1L75.9 -53.1Q83.2 -53.1 87.9 -60.1Q92.7 -67.0 92.7 -79.9ZM162.0 -54.5Q162.0 -57.4 162.7 -64.7L175.2 -166.7Q178.9 -197.3 200.3 -215.5Q221.8 -233.6 253.4 -233.6Q282.2 -233.6 299.1 -218.1Q316.1 -202.6 316.1 -176.2Q316.1 -172.6 315.5 -166.0L314.2 -155.1Q313.2 -150.2 308.6 -150.2L258.1 -150.2Q255.8 -150.2 254.6 -151.5Q253.4 -152.8 253.8 -155.1L255.4 -166.7Q256.1 -172.9 253.8 -176.7Q251.5 -180.5 247.2 -180.5Q242.6 -180.5 239.2 -176.7Q236.0 -172.9 235.3 -166.7L222.8 -64.4Q222.1 -58.1 224.4 -54.3Q226.7 -50.5 231.0 -50.5Q235.6 -50.5 238.8 -54.3Q241.9 -58.1 242.6 -64.4L244.9 -80.9Q244.9 -82.5 243.2 -82.5L240.6 -82.5Q238.3 -82.5 237.1 -83.8Q236.0 -85.1 236.3 -87.5L240.9 -125.4Q241.2 -127.7 242.7 -129.0Q244.2 -130.3 246.2 -130.3L306.2 -130.3Q308.6 -130.3 309.7 -129.0Q310.9 -127.7 310.5 -125.4L302.9 -64.7Q299.3 -34.0 277.7 -15.7Q256.1 2.6 224.4 2.6Q195.4 2.6 178.7 -12.7Q162.0 -28.1 162.0 -54.5Z"/>
+    <path d="M70 424C190 452 322 434 446 376" fill="none" stroke="#00F58C" stroke-width="22" stroke-linecap="round"/>
+    <!-- estela -->
+    <g fill="none" stroke="url(#trail)" stroke-linecap="round">
+      <path d="M164 114C208 74 262 62 312 74" stroke-width="16"/>
+      <path d="M214 120C246 102 278 100 306 108" stroke-width="12"/>
+    </g>
+    <!-- balón de oro -->
+    <circle cx="394" cy="108" r="68" fill="#0A1222"/>
+    <circle cx="394" cy="108" r="62" fill="url(#ball-gold)"/>
+    <g clip-path="url(#ball)" fill="#7A4A04" stroke="#7A4A04">
+      <path stroke-width="4" stroke-linejoin="round" d="M394 84l23 17-9 27h-28l-9-27z"/>
+      <path fill="none" stroke-width="6" d="M394 84V44M417 101l39-13M408 128l24 33M380 128l-24 33M371 101l-39-13"/>
+      <path stroke="none" d="M394 52l-20-14h40zM455 89l14-20 6 36zM432 161l24-2-24 26zM356 161l-24-2 24 26zM333 89l-14-20-6 36z"/>
+    </g>
+    <path d="M356 82a46 46 0 0 1 28-24" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="7" stroke-linecap="round"/>
+    <path d="M464 152l6 17 17 6-17 6-6 17-6-17-17-6 17-6z" fill="#FFF1BF"/>
+  </g>
+</svg>

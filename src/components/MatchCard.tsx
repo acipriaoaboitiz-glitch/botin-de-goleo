@@ -1,0 +1,111 @@
+import { motion } from 'framer-motion';
+import { ChevronRight } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import type { Score } from '../data/fixtures';
+import type { Team } from '../data/teams';
+import { itemVariants, spring } from '../lib/core';
+import { TeamCrest } from './club';
+import { CountUp, ICON, LiveBadge, StatBar } from './ui';
+
+const GOAL_MS = 10_000;
+
+/** Verdadero durante los 10 segundos siguientes a un gol. */
+export function useJustScored(goalAt: number | undefined): boolean {
+  const [now, setNow] = useState(() => Date.now());
+  const active = !!goalAt && now - goalAt < GOAL_MS;
+  useEffect(() => {
+    if (!goalAt) return;
+    setNow(Date.now());
+    const timer = setTimeout(() => setNow(Date.now()), Math.max(0, goalAt + GOAL_MS - Date.now()) + 20);
+    return () => clearTimeout(timer);
+  }, [goalAt]);
+  return active;
+}
+
+/** Tarjeta de partido estilo entrada de retransmisión, teñida con los colores de cada club. */
+export function MatchCard({
+  home, away, score, minute, goalAt, meta, onDetail, split, splitLabel, center, footer,
+}: {
+  home: Team;
+  away: Team;
+  score?: Score;
+  /** Solo si se está jugando */
+  minute?: string;
+  goalAt?: number;
+  meta: ReactNode;
+  onDetail?: () => void;
+  /** Reparto local / empate / visitante para la barra inferior */
+  split: [number, number, number];
+  splitLabel: string;
+  /** Sustituye el marcador central */
+  center?: ReactNode;
+  footer?: ReactNode;
+}) {
+  const scored = useJustScored(goalAt);
+
+  const side = (team: Team) => (
+    <div className="flex min-w-0 flex-col items-center gap-1.5">
+      <TeamCrest team={team.id} size={46} />
+      <span className="display w-full truncate text-center text-[15px] uppercase">{team.name}</span>
+    </div>
+  );
+
+  return (
+    <motion.article variants={itemVariants} className={`card shine ${minute !== undefined ? '!border-crimson/40' : ''}`}>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: `radial-gradient(60% 90% at 0% 40%, ${home.colors[0]}2e, transparent 70%), radial-gradient(60% 90% at 100% 40%, ${away.colors[0]}2e, transparent 70%)`,
+        }}
+      />
+      {scored && (
+        <motion.span
+          key={goalAt}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-volt"
+          initial={{ opacity: 0.55 }}
+          animate={{ opacity: [0.55, 0, 0.4, 0] }}
+          transition={{ duration: 1.6 }}
+        />
+      )}
+      <div className="relative flex min-h-10 items-center justify-between gap-2 px-4 pt-2 text-[11px] font-bold text-muted">
+        <span className="flex items-center gap-2">
+          {minute !== undefined ? <LiveBadge minute={minute} /> : meta}
+          {scored && <span role="status" className="goal-tag display rounded-full bg-volt px-2.5 py-0.5 text-sm text-night">¡GOL!</span>}
+        </span>
+        {onDetail && (
+          <motion.button type="button" whileTap={{ scale: 0.9 }} transition={spring} onClick={onDetail} aria-label={`Detalle de ${home.name} contra ${away.name}`} className="relative z-10 -mr-2 flex min-h-9 items-center gap-0.5 rounded-full px-2 text-volt">
+            Detalle <ChevronRight {...ICON} size={14} />
+          </motion.button>
+        )}
+      </div>
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 px-2 pb-3 pt-1">
+        {side(home)}
+        {center ?? (
+          <div className="display flex items-center gap-2 px-2 text-5xl" aria-live="polite">
+            {score ? (
+              <>
+                <CountUp value={score[0]} />
+                <span className="text-faint">:</span>
+                <CountUp value={score[1]} />
+              </>
+            ) : (
+              <span className="text-2xl text-muted">VS</span>
+            )}
+          </div>
+        )}
+        {side(away)}
+      </div>
+      {footer && <div className="relative border-t border-white/[0.06] px-4 py-2.5">{footer}</div>}
+      <StatBar
+        label={splitLabel}
+        parts={[
+          { value: split[0], color: '#00F58C', name: home.name },
+          { value: split[1], color: '#64748B', name: 'Empate' },
+          { value: split[2], color: '#F5B73B', name: away.name },
+        ]}
+      />
+    </motion.article>
+  );
+}
