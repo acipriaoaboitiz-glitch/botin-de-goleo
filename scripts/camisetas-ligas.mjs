@@ -19,7 +19,7 @@ const COUNTRIES = {
   'ksa.1': ['Saudi Arabia', 'Saudi-Arabia'],
 };
 /** Siglas y palabras que unas fuentes ponen y otras no */
-const FILLER = new Set(['fc', 'afc', 'cf', 'sc', 'ac', 'as', 'ss', 'us', 'ssc', 'sk', 'fk', 'sv', 'vfb', 'vfl', 'tsg', 'rc', 'ogc', 'aj', 'cp', 'club', 'calcio', 'de', 'the', '1']);
+const FILLER = new Set(['fc', 'afc', 'cf', 'sc', 'ac', 'as', 'ss', 'us', 'ssc', 'sk', 'fk', 'sv', 'vfb', 'vfl', 'tsg', 'rc', 'ogc', 'aj', 'cp', 'club', 'calcio', 'de', 'the', '1', 'and']);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const read = (path) => readFile(path, 'utf8').then(JSON.parse);
