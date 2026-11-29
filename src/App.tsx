@@ -85,11 +85,11 @@ export default function App() {
   return (
     <MotionConfig reducedMotion={settings.saver ? 'always' : 'user'}>
       {/* Armazón de app nativa: solo se desplaza el contenido */}
-      <div className="flex h-dvh w-full flex-col overflow-hidden">
+      <div id="app-frame">
         {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos */}
         <div key={settings.lang} className="contents">
           <TopBar onHome={() => go('liga')} onCoins={() => go('juegos')} onSettings={() => setSettingsOpen(true)} />
-          <motion.main layoutScroll ref={scroller} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+          <motion.main layoutScroll ref={scroller} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
             <div className="mx-auto w-full max-w-5xl px-4 pb-32 pt-4">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -109,9 +109,9 @@ export default function App() {
           <GlassDock active={route.split('/')[0] as Route} onSelect={go} />
           <Alerts />
         </div>
+        <Toasts />
+        <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </div>
-      <Toasts />
-      <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </MotionConfig>
   );
 }

@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
 @theme {
+  /* La app es de móvil en cualquier pantalla: no hay variantes de escritorio */
+  --breakpoint-*: initial;
   --color-night: #05070b;
   --color-surface: #0c111b;
   --color-raised: #131a29;
@@ -39,6 +41,31 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* El armazón de la app. Con `transform`, lo que va "fijo" se queda dentro de él */
+#app-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+/* En pantallas grandes se ve como un móvil */
+@media (min-width: 520px) and (min-height: 600px) {
+  #app-frame {
+    height: calc(100dvh - 1.5rem);
+    margin-top: 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 2.25rem;
+    box-shadow:
+      0 0 0 100vmax rgb(0 0 0 / 0.66),
+      0 30px 90px rgb(0 0 0 / 0.9);
+  }
 }
 
 /* Focos de estadio: dos haces desde las torres y el resplandor del club */

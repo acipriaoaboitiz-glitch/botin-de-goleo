@@ -1,4 +1,4 @@
-import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, animate, motion, useDragControls, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Minus, Plus, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -109,6 +109,7 @@ export function Sheet({
   open, onClose, title, children,
 }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const drag = useDragControls();
   const close = useRef(onClose);
   close.current = onClose;
 
@@ -130,7 +131,7 @@ export function Sheet({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+        <div className="fixed inset-0 z-50 flex items-end justify-center">
           <motion.div
             className="absolute inset-0 bg-black/60"
             initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
@@ -152,9 +153,15 @@ export function Sheet({
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             dragListener={false}
-            className="card relative flex max-h-[88dvh] w-full max-w-lg flex-col rounded-b-none pb-[env(safe-area-inset-bottom)] outline-none sm:rounded-b-[1.25rem]"
+            dragControls={drag}
+            onDragEnd={(_, info) => (info.offset.y > 90 || info.velocity.y > 600) && close.current()}
+            className="card relative flex max-h-[90%] w-full flex-col rounded-b-none rounded-t-3xl pb-[env(safe-area-inset-bottom)] outline-none"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-3">
+            {/* Tirador: se arrastra hacia abajo para cerrar */}
+            <div onPointerDown={(e) => drag.start(e)} className="flex h-5 shrink-0 cursor-grab touch-none items-center justify-center">
+              <span aria-hidden className="h-1.5 w-11 rounded-full bg-white/25" />
+            </div>
+            <div onPointerDown={(e) => drag.start(e)} className="flex touch-none items-center justify-between gap-3 border-b border-white/[0.06] px-5 pb-3">
               <h2 className="display text-2xl">{title}</h2>
               <motion.button
                 type="button"
@@ -165,12 +172,12 @@ export function Sheet({
                 <X {...ICON} size={18} />
               </motion.button>
             </div>
-            <div className="overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
+            <div className="no-scrollbar min-h-0 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
           </motion.div>
         </div>
       )}
     </AnimatePresence>,
-    document.body,
+    document.getElementById('app-frame') ?? document.body,
   );
 }
 
