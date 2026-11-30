@@ -19,6 +19,7 @@ import { TeamCrest } from '../club';
 import { Flash } from '../TacticalPitch';
 import { Button, CountUp, ICON, Segmented, Sheet } from '../ui';
 import { Confirm, PlayerRow, PlayerSheet } from './PlayerSheet';
+import { millions } from './FutMini';
 import { SquadPitch } from './SquadPitch';
 import { t } from '../../i18n';
 
@@ -60,10 +61,10 @@ export function Team(props: Props) {
   );
 }
 
-/** Al pie de la carta, contra quién juega. */
-function Rival({ fixtures, team, round }: { fixtures: Fixture[]; team: string; round: number }) {
+/** La casilla del rival: contra quién juega. */
+function rivalCell(fixtures: Fixture[], team: string, round: number) {
   const rival = nextRival(fixtures, team, round);
-  return rival ? <>vs <TeamCrest team={rival} size={11} /></> : null;
+  return { value: rival ? <TeamCrest team={rival} size={12} /> : '–', label: 'vs' };
 }
 
 /** Jornada en juego: alineación congelada y puntos al momento. */
@@ -97,7 +98,7 @@ function Matchday({ data, competition, fixtures, round, lineup }: Props & { line
         onPlayer={setOpen}
         info={(p) => ({
           score: points(p.id) ?? '–',
-          footer: <Rival fixtures={fixtures} team={p.team} round={round} />,
+          side: rivalCell(fixtures, p.team, round),
           over: <Flash score={points(p.id)} pill />,
         })}
       />
@@ -168,10 +169,11 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
   const sorted = [...bench].sort((a, b) => 'POR DEF MED DEL'.indexOf(a.position) - 'POR DEF MED DEL'.indexOf(b.position) || b.value - a.value);
   const info = (p: FPlayer, starter: boolean) => {
     const mine = byId.get(p.id)!;
+    // En el campo, el rival; en el banquillo, el precio
     return {
-      footer: starter
-        ? <Rival fixtures={fixtures} team={p.team} round={editRound} />
-        : mine.ask !== null ? <span className="text-gold">{t('En venta')}</span> : money(p.value),
+      side: starter
+        ? rivalCell(fixtures, p.team, editRound)
+        : mine.ask !== null ? { value: <span className="text-gold">{millions(mine.ask)}</span>, label: t('En venta') } : undefined,
     };
   };
 
@@ -219,7 +221,7 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
         onMove={drop}
       />
       <p className="text-center text-xs font-bold text-volt">{t('Arrastra una carta para cambiarla o tócala para ver su ficha.')}</p>
-      <p className="text-center text-xs text-muted">{t('El número son sus puntos de la temporada; el escudo, su próximo rival.')}</p>
+      <p className="text-center text-xs text-muted">{t('La estrella de cada club lleva el marco dorado.')}</p>
       </div>
       <div className="space-y-3">
       <section className="card p-3">

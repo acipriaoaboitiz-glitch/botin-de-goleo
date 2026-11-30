@@ -1,15 +1,17 @@
 import { motion } from 'framer-motion';
 import { CircleHelp } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LeagueBar, ProfileGate } from '../components/Account';
 import { Market, Standings } from '../components/fantasy/Market';
 import { SquadIntro } from '../components/fantasy/SquadIntro';
+import { StarsContext } from '../components/fantasy/stars';
+import { clubStars } from '../logic/stars';
 import { Team } from '../components/fantasy/Team';
 import { Button, CountUp, EmptyState, ICON, PageHeader, Segmented, Sheet, SkeletonPitch } from '../components/ui';
 import { LALIGA } from '../data/competitions';
 import { currentRound } from '../data/fixtures';
 import { competitionName, roundShort, roundsOf, useServerFixtures, WORLD, type Calendar } from '../lib/competition';
-import { countdown, money, roundStart, useFantasy } from '../lib/fantasy';
+import { countdown, money, roundStart, useFantasy, usePlayerList } from '../lib/fantasy';
 import { useIntroQueue } from '../lib/intro';
 import { usePorraData } from '../lib/porra';
 import { useSession, type League } from '../lib/session';
@@ -91,6 +93,8 @@ function Squad({ league, competition, calendar }: { league: League; competition:
   const nextRound = roundsOf(fixtures).find((r) => r > round) ?? round + 1;
   const live = fixtures.some((f) => f.live);
   const { data, error, reload } = useFantasy(league.id, round, live);
+  const everyone = usePlayerList(competition);
+  const stars = useMemo(() => clubStars(everyone.data ?? []), [everyone.data]);
 
   const whole = competition === WORLD;
   const start = data?.startsAt ? new Date(data.startsAt).getTime() : roundStart(fixtures, round, whole);
@@ -99,7 +103,7 @@ function Squad({ league, competition, calendar }: { league: League; competition:
   const mine = data?.standings.find((s) => s.id === session!.id);
 
   return (
-    <>
+    <StarsContext.Provider value={stars}>
       {!data || calendar.status !== 'ready' ? (
         <div className="mt-4">
           {error || calendar.status === 'error'
@@ -171,7 +175,7 @@ function Squad({ league, competition, calendar }: { league: League; competition:
           </div>
         </>
       )}
-    </>
+    </StarsContext.Provider>
   );
 }
 

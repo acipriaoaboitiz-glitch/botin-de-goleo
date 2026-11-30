@@ -1,16 +1,17 @@
 /* Mercado del día con pujas secretas, clausulazos a rivales y clasificación. */
 import { Clock, Lock } from 'lucide-react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { filterMarket, type MarketSort } from '../../logic/play';
 import { countdown, money, useArt, type FantasyState, type MarketPlayer } from '../../lib/fantasy';
 import { rpc } from '../../lib/server';
 import type { League } from '../../lib/session';
 import { invalidate, useNow } from '../../lib/useRemote';
 import { ErrorNote, inputClass, InviteCard, useAction } from '../Account';
-import { FutCard, tierOf } from '../FutCard';
+import { FutCard } from '../FutCard';
 import { Podium } from '../Podium';
 import { Avatar, Button, CountUp, ICON, Item, Segmented, Stagger } from '../ui';
 import { Confirm, PlayerRow, PlayerSheet, StatusBadge } from './PlayerSheet';
+import { StarsContext } from './stars';
 import { m, rich, t } from '../../i18n';
 
 interface Props {
@@ -37,6 +38,7 @@ export function Market(props: Props) {
 }
 
 function Daily({ data, leagueId, token, me }: Props) {
+  const stars = useContext(StarsContext);
   const now = useNow(1000);
   const art = useArt();
   const [open, setOpen] = useState<MarketPlayer>();
@@ -86,7 +88,7 @@ function Daily({ data, leagueId, token, me }: Props) {
           <Item key={p.id} className="card p-3">
             <div className="flex gap-3">
               <button type="button" onClick={() => setOpen(p)} aria-label={t('Ficha de {name}', { name: p.name })} className="shrink-0">
-                <FutCard player={art(p)} width={132} value={p.points} label={t('PTS')} nation={p.nation} position={t(p.position)} tier={tierOf(p.value)} />
+                <FutCard player={art(p)} width={132} value={p.points} label={t('PTS')} nation={p.nation} position={t(p.position)} tier={stars.has(p.id) ? 'gold' : 'plain'} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>

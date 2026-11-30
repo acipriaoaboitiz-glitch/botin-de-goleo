@@ -14,14 +14,14 @@ import { useSettings } from '../../lib/settings';
 import { moveLineup, parseTarget, type DropTarget } from '../../logic/lineup';
 import { ICON } from '../ui';
 import { t } from '../../i18n';
-import { FutMini } from './FutMini';
+import { FutMini, type Cell } from './FutMini';
 
 /** Pausa entre una línea y la siguiente al entrar, en segundos */
 const LINE_DELAY = 0.34;
 
 export interface CardInfo {
   score?: ReactNode;
-  footer?: ReactNode;
+  side?: Cell;
   /** Algo por encima de la carta (el destello de los puntos) */
   over?: ReactNode;
 }
@@ -174,10 +174,10 @@ export function SquadPitch({
   };
 
   const card = (player: FPlayer, starter: boolean) => {
-    const { score, footer, over } = info(player, starter);
+    const { score, side, over } = info(player, starter);
     return (
       <>
-        <FutMini player={player} captain={starter && captain === player.id} score={score} footer={footer} />
+        <FutMini player={player} captain={starter && captain === player.id} score={score} side={side} />
         {over}
       </>
     );
@@ -195,26 +195,24 @@ export function SquadPitch({
   const moving = drag && players.get(drag.id);
   const fromPitch = !!drag && starters.includes(drag.id);
 
+  // En pantallas grandes se encoge entero, para ver a la vez el campo y el banquillo
   return (
-    <div className="overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#04060a] shadow-[0_0_34px_-14px_#00f58c]">
-      <div className="flex items-end justify-between gap-2 border-b border-white/10 bg-white/[0.04] px-3 py-2">
-        <p>
-          <span className="block text-[10px] font-extrabold uppercase tracking-widest text-muted">{total.label}</span>
-          <span className="display text-3xl leading-none text-gold">{total.value}</span>
-        </p>
-        <p className="text-center">
-          <span className="block text-[10px] font-extrabold uppercase tracking-widest text-volt">{t('Titulares · puntúan')}</span>
-          <span className="display text-xl leading-none">{starters.length}/11</span>
-        </p>
-        <p className="text-right">
-          <span className="block text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Formación')}</span>
-          <span className="display text-2xl leading-none">{formation}</span>
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-md overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#04060a] shadow-[0_0_34px_-14px_#00f58c] grande:max-w-[max(20rem,calc((100dvh_-_23rem)*0.667))]">
+      <dl className="grid grid-cols-3 divide-x divide-white/10 border-b border-white/10 bg-white/[0.03] text-center">
+        {[
+          { label: total.label, value: total.value, tone: 'text-volt' },
+          { label: t('Titulares'), value: `${starters.length}/11`, tone: starters.length < 11 ? 'text-gold' : '' },
+          { label: t('Formación'), value: formation, tone: '' },
+        ].map((cell) => (
+          <div key={cell.label} className="min-w-0 px-1 py-2">
+            <dt className="truncate text-[9px] font-extrabold uppercase tracking-wide text-muted">{cell.label}</dt>
+            <dd className={`display text-2xl leading-none ${cell.tone}`}>{cell.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       {/* isolate: las cartas se apilan entre ellas sin tapar las fichas que se abren encima */}
-      {/* En pantallas grandes se encoge para que el banquillo se vea a la vez */}
-      <div className="relative isolate mx-auto aspect-[10/14.6] w-full max-w-md grande:max-w-[max(20rem,calc((100dvh_-_23rem)*0.685))]">
+      <div className="relative isolate aspect-[10/15] w-full">
         <Stage />
         {/* De arriba abajo, para que cada fila quede por encima de la anterior */}
         {[...slots].sort((a, b) => a.y - b.y).map((slot) => {
@@ -246,7 +244,7 @@ export function SquadPitch({
                       onClick={() => onEmpty?.(slot)}
                       disabled={!onEmpty}
                       aria-label={t('Hueco de {role}', { role: t(slot.role) })}
-                      className="grid aspect-[10/13] w-full place-items-center rounded-xl border-2 border-dashed border-white/30 bg-black/40 text-white/60"
+                      className="grid aspect-[64/90] w-full place-items-center rounded-[10px] border-2 border-dashed border-white/30 bg-black/40 text-white/60"
                     >
                       <span className="flex flex-col items-center gap-1">
                         {onEmpty && <Plus {...ICON} size={20} />}
@@ -264,21 +262,21 @@ export function SquadPitch({
       {bench && (
         <div
           data-drop="bench"
-          className={`border-t px-2 pb-2 pt-1.5 transition-colors ${drag && fromPitch ? 'border-volt bg-volt/10' : 'border-white/10 bg-black/60'}`}
+          className={`border-t pb-2 pt-1.5 transition-colors ${drag && fromPitch ? 'border-volt bg-volt/10' : 'border-white/10 bg-black/60'}`}
         >
-          <h3 className="px-1 pb-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">
+          <h3 className="px-3 pb-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">
             {drag && fromPitch
               ? <span className="text-volt">{t('Suelta aquí para mandarlo al banquillo')}</span>
               : <>{t('Banquillo · reservas (no puntúan)')} ({bench.length})</>}
           </h3>
-          <ul className="no-scrollbar flex min-h-24 gap-2 overflow-x-auto px-1 pb-1 pt-1.5 pc:flex-wrap">
+          <ul className="flex min-h-24 w-full flex-wrap justify-center gap-x-[1.5%] gap-y-3 pb-1 pt-1.5">
             {bench.map((player) => {
               const key = `player:${player.id}`;
               // Arrastrando otro suplente no hay nada que marcar aquí
               const style = drag && drag.id !== player.id && !fromPitch ? '' : look(key, { player: player.id }, player.id);
               return (
-                <li key={player.id} data-drop={key} className={`w-[4.4rem] shrink-0 transition duration-150 ${style}`}>
-                  <button {...button(player)} className={`relative block w-full text-left ${onMove ? 'cursor-grab touch-pan-x' : ''}`}>
+                <li key={player.id} data-drop={key} className={`w-[18.6%] transition duration-150 ${style}`}>
+                  <button {...button(player)} className={`relative block w-full text-left ${onMove ? 'cursor-grab touch-none' : ''}`}>
                     {card(player, false)}
                   </button>
                 </li>
@@ -294,7 +292,7 @@ export function SquadPitch({
           className="pointer-events-none fixed z-[90] -translate-x-1/2 -translate-y-[70%] rotate-3 scale-110 drop-shadow-[0_18px_22px_rgb(0_0_0/0.8)]"
           style={{ left: drag.x, top: drag.y, width: drag.width }}
         >
-          <FutMini player={moving} captain={captain === moving.id} score={info(moving, fromPitch).score} footer={info(moving, fromPitch).footer} />
+          <FutMini player={moving} captain={captain === moving.id} score={info(moving, fromPitch).score} side={info(moving, fromPitch).side} />
         </div>,
         document.body,
       )}

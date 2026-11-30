@@ -1,58 +1,104 @@
-/* La carta del fantasy: puntos y puesto, cara, escudo, camiseta, nombre y un dato al pie. */
-import type { ReactNode } from 'react';
+/*
+ * La carta del fantasy, en cuadrícula: foto con puesto y escudo en las esquinas,
+ * nombre y dos casillas iguales. Todas son iguales salvo la estrella de cada club.
+ * Se dibuja siempre a 64×90 y se escala, así guarda las proporciones en cualquier pantalla.
+ */
+import { motion } from 'framer-motion';
+import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useArt, type FPlayer } from '../../lib/fantasy';
-import { t } from '../../i18n';
-import { teamById } from '../../data/teams';
-import { PlayerPortrait, TeamCrest, TeamShirt } from '../club';
-import { tierOf } from '../FutCard';
+import { locale, t } from '../../i18n';
+import { PlayerPortrait, TeamCrest } from '../club';
+import { StarsContext } from './stars';
 
-/** Borde metálico y fondo de la carta según el valor del jugador. */
-const LOOK: Record<string, { edge: string; face: string; ink: string }> = {
-  gold: { edge: 'linear-gradient(160deg, #fff1bd, #f5b73b 40%, #8a5f14 72%, #ffd87a)', face: 'linear-gradient(165deg, #5a4313, #1c160a 55%, #0b0f19)', ink: '#ffd87a' },
-  silver: { edge: 'linear-gradient(160deg, #ffffff, #9fb0c6 45%, #475569 74%, #dbe4ee)', face: 'linear-gradient(165deg, #3a4659, #151b26 55%, #0b0f19)', ink: '#e2eaf4' },
-  bronze: { edge: 'linear-gradient(160deg, #ffc9a0, #b06c40 50%, #5c3319)', face: 'linear-gradient(165deg, #4a2b17, #1c120c 55%, #0b0f19)', ink: '#f0b88a' },
-  plain: { edge: 'linear-gradient(160deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.15) 45%, rgb(255 255 255 / 0.35))', face: 'linear-gradient(165deg, #263043, #10141f 55%, #0b0f19)', ink: '#e8edf5' },
-};
+export interface Cell {
+  value: ReactNode;
+  label: ReactNode;
+}
 
-/** Silueta de escudo: esquinas cortadas arriba y punta abajo. */
-const SHAPE = 'polygon(0 7%, 11% 0, 89% 0, 100% 7%, 100% 87%, 82% 95%, 50% 100%, 18% 95%, 0 87%)';
+/** El precio en millones, sin la coletilla: la pone la etiqueta de la casilla. */
+export const millions = (value: number) => (value / 1e6).toLocaleString(locale(), { maximumFractionDigits: 1 });
 
-export function FutMini({ player, captain, score, footer }: {
+const WIDTH = 64;
+const HEIGHT = 90;
+
+/** Cuánto hay que agrandar la carta para llenar su hueco. */
+function useScale() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const update = () => el.offsetWidth && setScale(el.offsetWidth / WIDTH);
+    update();
+    const watch = new ResizeObserver(update);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return [ref, scale] as const;
+}
+
+function Box({ value, label, accent }: Cell & { accent?: boolean }) {
+  return (
+    <span className="flex min-w-0 flex-col items-center justify-center leading-none">
+      <b className={`display flex h-[12px] items-center text-[13px] leading-none ${accent ? 'text-volt' : 'text-ink'}`}>{value}</b>
+      <span className="mt-px max-w-full truncate text-[6.5px] font-extrabold uppercase tracking-wide text-muted">{label}</span>
+    </span>
+  );
+}
+
+export function FutMini({ player, captain, score, side }: {
   player: FPlayer;
   captain?: boolean;
-  /** Puntos de la esquina; sin ellos, los de toda la temporada */
+  /** Puntos de la casilla izquierda; sin ellos, los de toda la temporada */
   score?: ReactNode;
-  footer?: ReactNode;
+  /** Casilla derecha; sin ella, el precio */
+  side?: Cell;
 }) {
   const art = useArt();
-  const card = art(player);
-  const look = LOOK[tierOf(player.value)] ?? LOOK.plain;
+  const star = useContext(StarsContext).has(player.id);
+  const [ref, scale] = useScale();
   return (
-    <span className="relative block w-full select-none [-webkit-touch-callout:none] [&_img]:pointer-events-none">
-      <span className="block drop-shadow-[0_6px_10px_rgb(0_0_0/0.7)]">
-        <span className="block p-[1.5px]" style={{ background: look.edge, clipPath: SHAPE }}>
-          <span className="block pb-[9%]" style={{ background: look.face, clipPath: SHAPE }}>
-            <span className="relative flex aspect-[1/0.9] items-end justify-end overflow-hidden">
-              <span className="-mr-1 block">
-                <PlayerPortrait player={card} size={50} bare />
+    <span ref={ref} className="relative block w-full select-none [-webkit-touch-callout:none] [&_img]:pointer-events-none" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
+      <span className="absolute left-0 top-0 block origin-top-left" style={{ width: WIDTH, height: HEIGHT, transform: `scale(${scale})` }}>
+        <span
+          className={`block size-full rounded-[9px] shadow-[0_6px_14px_-4px_rgb(0_0_0/0.8)] ${star ? 'p-[1.5px]' : 'p-px'}`}
+          style={{ background: star ? 'linear-gradient(150deg, #fff3c4, #f5b73b 35%, #9a6a12 65%, #ffe08a)' : 'rgb(255 255 255 / 0.16)' }}
+        >
+          <span className="flex size-full flex-col overflow-hidden rounded-[8px] bg-surface">
+            <span
+              className="relative flex min-h-0 flex-1 items-end justify-center overflow-hidden"
+              style={{ background: star ? 'linear-gradient(180deg, #4a3810, #1a150b)' : 'linear-gradient(180deg, #1d2740, var(--color-raised))' }}
+            >
+              <PlayerPortrait player={art(player)} size={52} bare />
+              <b className="display absolute left-0 top-0 grid h-[15px] w-[19px] place-items-center rounded-br-[6px] bg-night/80 text-[9px] uppercase leading-none text-muted">{t(player.position)}</b>
+              <span className="absolute right-0 top-0 grid h-[15px] w-[19px] place-items-center rounded-bl-[6px] bg-night/80">
+                <TeamCrest team={player.team} size={13} />
               </span>
-              <span className="absolute left-1 top-1 flex flex-col items-center leading-none" style={{ color: look.ink }}>
-                <b className="display text-[17px] leading-none">{score ?? player.points}</b>
-                <b className="text-[6.5px] font-extrabold uppercase tracking-wider opacity-80">{t('PTS')}</b>
-                <b className="text-[7px] font-extrabold uppercase tracking-wider">{t(player.position)}</b>
-                <span className="mt-0.5"><TeamCrest team={player.team} size={12} /></span>
-              </span>
-              <span className="absolute -bottom-0.5 right-0"><TeamShirt team={player.team} number={player.number ?? undefined} size={18} /></span>
+              {star && (
+                <>
+                  {/* Un reflejo que pasa de vez en cuando */}
+                  <motion.span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                    initial={{ x: '-130%' }}
+                    animate={{ x: '260%' }}
+                    transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 3.2, ease: 'easeInOut' }}
+                  />
+                  <span aria-label={t('Estrella de su club')} className="absolute bottom-0 right-0 grid size-[13px] place-items-center rounded-tl-[6px] bg-gold text-[9px] leading-none text-night">★</span>
+                </>
+              )}
             </span>
-            <span className="display block truncate border-t px-0.5 pt-0.5 text-center text-[11px] uppercase leading-tight" style={{ borderColor: `${look.ink}55` }}>
+            <span className={`display block h-[15px] shrink-0 truncate px-0.5 text-center text-[11px] uppercase leading-[15px] ${star ? 'bg-gold text-night' : 'border-y border-white/10 bg-night text-ink'}`}>
               {player.name.split(' ').slice(-1)[0]}
             </span>
-            <span className="flex h-[13px] items-center justify-center gap-1 text-[8px] font-extrabold uppercase tracking-wide text-muted">{footer ?? teamById(player.team).code}</span>
+            <span className="grid h-[21px] shrink-0 grid-cols-2 divide-x divide-white/10">
+              <Box value={score ?? player.points} label={t('PTS')} accent />
+              <Box {...(side ?? { value: millions(player.value), label: 'M€' })} />
+            </span>
           </span>
         </span>
+        {captain && <span aria-label={t('Capitán')} className="display absolute -top-2 left-1/2 z-10 grid size-[17px] -translate-x-1/2 place-items-center rounded-full border border-night bg-volt text-[10px] text-night shadow-[0_0_10px_rgb(0_245_140/0.8)]">C</span>}
+        {player.suspended && <span className="display absolute inset-x-0 top-6 z-10 bg-crimson px-0.5 text-center text-[9px] text-white">{t('Sancionado')}</span>}
       </span>
-      {captain && <span aria-label={t('Capitán')} className="display absolute -right-1 -top-1.5 z-10 grid size-5 place-items-center rounded-full border border-night bg-gold text-[11px] text-night shadow-[0_0_12px_rgb(245_183_59/0.9)]">C</span>}
-      {player.suspended && <span className="display absolute inset-x-0 top-1/3 z-10 rounded bg-crimson px-0.5 text-center text-[10px] text-white">{t('Sancionado')}</span>}
     </span>
   );
 }

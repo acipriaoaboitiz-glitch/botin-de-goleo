@@ -5,7 +5,7 @@
  */
 import { AnimatePresence, motion } from 'framer-motion';
 import { SkipForward } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { competitionByCode, leagueLogo } from '../../data/competitions';
 import { FORMATIONS } from '../../data/formations';
@@ -16,6 +16,7 @@ import { useSettings } from '../../lib/settings';
 import { t } from '../../i18n';
 import { FutMini } from './FutMini';
 import { Stage } from './SquadPitch';
+import { StarsContext } from './stars';
 
 const VOLT = '#B8FF00';
 const CYAN = '#00E5FF';
@@ -63,6 +64,8 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
   onClose: () => void;
 }) {
   const [settings] = useSettings();
+  // Las estrellas de club entran a lo grande
+  const stars = useContext(StarsContext);
   // Con ahorro de batería o sin animaciones se va directo al final
   const [still] = useState(() => settings.saver || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [phase, setPhase] = useState<Phase>(still ? 'ready' : 'pack');
@@ -88,7 +91,6 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
   const current = eleven.find((x) => x.slot.y === lines[line]);
   const starting = new Set(eleven.map((x) => x.player.id));
   const bench = data.squad.filter((p) => !starting.has(p.id));
-  const stars = new Set([...eleven].sort((a, b) => b.player.points - a.player.points || b.player.value - a.player.value).slice(0, 3).map((x) => x.player.id));
   const total = eleven.reduce((a, x) => a + x.player.points, 0);
   const captain = data.lineup?.captain;
   const title = initial ? t('Tu plantilla inicial') : t('Tu plantilla');
@@ -185,7 +187,7 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
                 // Las líneas que ya han salido se apagan un poco para mirar la nueva
                 const dim = phase === 'pitch' && !skipped && row < line;
                 return (
-                  <div key={player.id} className={`absolute w-[min(19%,13.5cqh,5.2rem)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 ${dim ? 'opacity-45' : ''}`} style={{ left: `${slot.x}%`, top: `${slot.y}%`, zIndex: Math.round(slot.y) }}>
+                  <div key={player.id} className={`absolute w-[min(19%,12.5cqh,5.2rem)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 ${dim ? 'opacity-45' : ''}`} style={{ left: `${slot.x}%`, top: `${slot.y}%`, zIndex: Math.round(slot.y) }}>
                     <motion.div
                       key={String(skipped)}
                       initial={skipped ? false : { opacity: 0, scale: 2, y: -40, filter: 'brightness(3)' }}
