@@ -1,7 +1,7 @@
 /* Ficha de un jugador: estado, números y de dónde sale cada punto. */
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { useContext, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { play } from '../../lib/audio';
 import { teamById } from '../../data/teams';
 import { roundShort } from '../../lib/competition';
@@ -10,10 +10,9 @@ import { average, money, useArt, type FPlayer, type PlayerGame } from '../../lib
 import { rpc } from '../../lib/server';
 import { useRemote } from '../../lib/useRemote';
 import { PlayerPortrait, TeamCrest } from '../club';
-import { FutCard } from '../FutCard';
 import { Button, ICON, LiveBadge, Sheet, SkeletonRows } from '../ui';
 import { locale, t } from '../../i18n';
-import { StarsContext } from './stars';
+import { FutMini } from './FutMini';
 
 /** Solo hay dos estados que se puedan saber: la fuente no publica lesiones ni dudas. */
 export function StatusBadge({ player }: { player: FPlayer }) {
@@ -95,8 +94,6 @@ export function PlayerSheet({ player, onClose, actions }: { player: FPlayer | un
 }
 
 function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
-  const art = useArt();
-  const star = useContext(StarsContext).has(player.id);
   const games = useRemote(`player:${player.id}`, () => rpc<PlayerGame[]>('botin_player', { p_player: player.id }), 20_000);
   const [open, setOpen] = useState<string>();
   useEffect(() => play('card'), []);
@@ -106,7 +103,7 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-col items-center gap-2 rounded-2xl p-3" style={{ background: `linear-gradient(160deg, ${teamById(player.team).colors[0]}4d, transparent 70%)` }}>
-        <FutCard player={art(player)} width={200} value={player.points} label={t('PTS')} nation={player.nation} position={t(player.position)} tier={star ? 'gold' : 'plain'} />
+        <span className="block w-40"><FutMini player={player} /></span>
         <span className="flex items-center gap-2">
           <span className="display text-lg">{teamById(player.team).name}</span>
           <StatusBadge player={player} />
