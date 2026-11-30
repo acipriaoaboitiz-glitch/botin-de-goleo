@@ -18,6 +18,7 @@ export const DYNAMIC = [
   // Errores del chat
   m('El mensaje debe tener entre 1 y 300 caracteres'), m('Espera un momento antes de escribir otra vez'),
   m('Demasiados mensajes: prueba más tarde'), m('No puedes borrar ese mensaje'),
+  m('Solo el creador puede borrar la liga'),
   // Puestos
   m('POR'), m('DEF'), m('MED'), m('DEL'),
   // Motivos de los puntos del fantasy

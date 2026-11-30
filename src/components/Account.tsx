@@ -1,6 +1,6 @@
 /* Alta de perfil y gestión de ligas privadas. Lo usan la porra y el fantasy. */
 import { motion } from 'framer-motion';
-import { Check, Copy, Globe2, Plus, UserRound } from 'lucide-react';
+import { Check, Copy, Globe2, Plus, Trash2, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { COMPETITIONS, competitionByCode, LALIGA } from '../data/competitions';
 import { competitionName, WORLD } from '../lib/competition';
@@ -209,11 +209,55 @@ export function InviteCard({ league }: { league: League }) {
         </Button>
       </div>
       {manual && <input readOnly value={link} aria-label={t('Enlace de invitación')} onFocus={(e) => e.target.select()} className={`${inputClass} mt-2 w-full`} />}
+      {league.owner && <DeleteLeague league={league} />}
       {local && (
         <p className="mt-2 text-[11px] text-gold">
           {t('La app aún no está publicada: el enlace solo se abre en este ordenador. Tus amigos podrán entrar cuando la publiquemos.')}
         </p>
       )}
     </div>
+  );
+}
+
+/** Borrar la liga entera. Solo lo ve quien la creó, y pide escribir su nombre. */
+function DeleteLeague({ league }: { league: League }) {
+  const { deleteLeague } = useSession();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const { busy, error, run } = useAction();
+  const sure = typed.trim() === league.name.trim();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setTyped('');
+          setOpen(true);
+        }}
+        className="mt-2 flex items-center gap-1.5 text-xs font-bold text-crimson underline-offset-4 hover:underline"
+      >
+        <Trash2 {...ICON} size={14} /> {t('Borrar liga')}
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Borrar liga')}>
+        <p className="rounded-2xl border border-crimson/50 bg-crimson/10 p-3 text-sm">
+          {t('Vas a borrar «{league}» para todos sus miembros. Se pierden plantillas, saldo, mercado y chat. Los pronósticos de la porra se conservan. No se puede deshacer.', { league: league.name })}
+        </p>
+        <form
+          className="mt-3 space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (sure) void run(() => deleteLeague(league.id));
+          }}
+        >
+          <label className="block text-xs font-bold text-muted">
+            {t('Escribe el nombre de la liga para confirmar')}
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={league.name} autoComplete="off" className={`${inputClass} mt-1 w-full text-ink`} />
+          </label>
+          <Button type="submit" variant="danger" disabled={!sure || busy} className="w-full">{t('Borrar para siempre')}</Button>
+        </form>
+        <ErrorNote>{error}</ErrorNote>
+      </Sheet>
+    </>
   );
 }

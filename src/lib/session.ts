@@ -56,6 +56,12 @@ export function useSession() {
     setLeagueId(created.id);
     invalidate();
   };
+  /** Solo quien la creó: el servidor lo comprueba. */
+  const deleteLeague = async (id: string) => {
+    await rpc('botin_delete_league', { p_token: session!.token, p_league: id });
+    setLeagueId(null);
+    invalidate();
+  };
   const joinLeague = async (code: string) => {
     const joined = await rpc<{ id: string }>('botin_join_league', { p_token: session!.token, p_code: code });
     // Si ya estabas dentro, tu plantilla no es nueva
@@ -64,7 +70,7 @@ export function useSession() {
     invalidate();
   };
 
-  return { session, me, leagues, league, leagueId, setLeagueId, register, createLeague, joinLeague };
+  return { session, me, leagues, league, leagueId, setLeagueId, register, createLeague, joinLeague, deleteLeague };
 }
 
 /** Código de invitación que viene en el enlace (#/porra?liga=ABC123). */
