@@ -128,14 +128,14 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
       <h3 className="mb-2 mt-5 text-xs font-extrabold uppercase tracking-widest text-muted">{t('Crear una liga nueva')}</h3>
       <p className="mb-2 text-xs text-muted">{t('Jugadores del fantasy')}</p>
       <div className="mb-3 grid grid-cols-2 gap-2" role="group" aria-label={t('Competición')}>
-        {[...COMPETITIONS.map((c) => c.code), WORLD].map((c) => (
+        {COMPETITIONS.map(({ code: c }, i) => (
           <motion.button
             key={c}
             type="button"
             aria-pressed={c === competition}
             onClick={() => setCompetition(c)}
             whileTap={{ scale: 0.94 }}
-            className={`flex min-h-11 items-center gap-2 rounded-2xl border px-3 text-left text-[13px] font-bold ${c === competition ? 'border-volt bg-volt/15 text-ink' : 'border-white/[0.1] text-muted'} ${c === WORLD ? 'col-span-2 justify-center' : ''}`}
+            className={`flex min-h-11 items-center gap-2 rounded-2xl border px-3 text-left text-[13px] font-bold ${c === competition ? 'border-volt bg-volt/15 text-ink' : 'border-white/[0.1] text-muted'} ${i === COMPETITIONS.length - 1 && i % 2 === 0 ? 'col-span-2 justify-center' : ''}`}
           >
             <CompetitionIcon code={c} />
             <span className="truncate">{competitionName(c)}</span>

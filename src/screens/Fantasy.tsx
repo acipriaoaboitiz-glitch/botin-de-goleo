@@ -202,7 +202,7 @@ export function FantasyRules({ open, onClose }: { open: boolean; onClose: () => 
       </ul>
       <div className="mt-4 space-y-2 text-sm text-muted">
         <p><b className="text-ink">{t('Para empezar:')}</b> {t('15 jugadores al azar, con el once ya puesto, y 100 M€ en las ligas nuevas.')}</p>
-        <p><b className="text-ink">{t('Competición:')}</b> {t('se elige al crear la liga: una de las siete o la Superliga Mundial, que las mezcla. Fuera de LaLiga la jornada es la semana, de lunes a domingo.')}</p>
+        <p><b className="text-ink">{t('Competición:')}</b> {t('se elige al crear la liga: una de las siete. Fuera de LaLiga la jornada es la semana, de lunes a domingo.')}</p>
         <p><b className="text-ink">{t('Capitán:')}</b> {t('puntúa doble.')}</p>
         <p><b className="text-ink">{t('Cierre:')}</b> {t('al empezar el primer partido de la jornada el once se congela. Si ese momento te pilla con saldo negativo, puntúas 0.')}</p>
         <p><b className="text-ink">{t('Mercado')}:</b> {t('cada día salen jugadores libres; las pujas se resuelven a medianoche (hora de Madrid). En Mercado → Clausulazos fichas a los de tus rivales pagando su cláusula.')}</p>
