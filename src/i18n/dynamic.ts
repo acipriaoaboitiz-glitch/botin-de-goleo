@@ -19,6 +19,12 @@ export const DYNAMIC = [
   m('El mensaje debe tener entre 1 y 300 caracteres'), m('Espera un momento antes de escribir otra vez'),
   m('Demasiados mensajes: prueba más tarde'), m('No puedes borrar ese mensaje'),
   m('Solo el creador puede borrar la liga'),
+  // Cuentas con correo
+  m('Correo o contraseña incorrectos'), m('Ya hay una cuenta con ese correo'), m('Confirma tu correo antes de entrar'),
+  m('La contraseña es demasiado débil'), m('La contraseña nueva tiene que ser distinta'), m('Ese correo no vale'),
+  m('Se han enviado demasiados correos: prueba más tarde'), m('Demasiados intentos: prueba más tarde'),
+  m('Ahora mismo no se admiten cuentas nuevas'), m('El enlace ha caducado: pide otro'), m('No se ha podido: inténtalo otra vez'),
+  m('Inicia sesión primero'),
   // Puestos
   m('POR'), m('DEF'), m('MED'), m('DEL'),
   // Motivos de los puntos del fantasy

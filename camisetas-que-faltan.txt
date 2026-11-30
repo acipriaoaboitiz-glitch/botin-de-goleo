@@ -1,0 +1,66 @@
+Liga	Nombre del archivo	Club
+eng.1	eng.1-359.png	Arsenal
+eng.1	eng.1-393.png	Nottm Forest
+ger.1	ger.1-124.png	Dortmund
+ger.1	ger.1-132.png	Bayern Munich
+ger.1	ger.1-126.png	SC Freiburg
+ger.1	ger.1-11420.png	RB Leipzig
+ger.1	ger.1-131.png	Leverkusen
+ger.1	ger.1-137.png	Werder Bremen
+ger.1	ger.1-125.png	Frankfurt
+ger.1	ger.1-134.png	VfB Stuttgart
+ger.1	ger.1-122.png	FC Cologne
+ger.1	ger.1-3307.png	Paderborn
+ger.1	ger.1-2950.png	Mainz
+ger.1	ger.1-10388.png	SV Elversberg
+ger.1	ger.1-127.png	Hamburg SV
+ger.1	ger.1-3841.png	FC Augsburg
+ger.1	ger.1-7911.png	TSG Hoffenheim
+ger.1	ger.1-133.png	Schalke 04
+ger.1	ger.1-598.png	Union Berlin
+ger.1	ger.1-268.png	Gladbach
+fra.1	fra.1-160.png	PSG
+fra.1	fra.1-176.png	Marseille
+fra.1	fra.1-6997.png	Brest
+fra.1	fra.1-167.png	Lyon
+fra.1	fra.1-2502.png	Nice
+fra.1	fra.1-175.png	Lens
+fra.1	fra.1-174.png	AS Monaco
+fra.1	fra.1-169.png	Stade Rennais
+fra.1	fra.1-273.png	Lorient
+fra.1	fra.1-179.png	Toulouse
+fra.1	fra.1-2697.png	Le Mans
+fra.1	fra.1-180.png	Strasbourg
+fra.1	fra.1-170.png	Troyes
+fra.1	fra.1-172.png	AJ Auxerre
+fra.1	fra.1-7868.png	Angers
+fra.1	fra.1-3236.png	Le Havre AC
+tur.1	tur.1-132335.png	Amed SFK
+tur.1	tur.1-436.png	Fenerbahce
+tur.1	tur.1-7914.png	Istanbul BB
+tur.1	tur.1-6870.png	Kasimpasa
+tur.1	tur.1-7656.png	Caykur Rizespor
+tur.1	tur.1-132334.png	Çorum FK
+tur.1	tur.1-996.png	Genclerbirligi
+tur.1	tur.1-9078.png	Alanyaspor
+tur.1	tur.1-7648.png	Konyaspor
+tur.1	tur.1-20070.png	Gaziantep FK
+tur.1	tur.1-20729.png	Eyupspor
+ksa.1	ksa.1-929.png	Al Hilal
+ksa.1	ksa.1-22022.png	Al Qadsiah
+ksa.1	ksa.1-817.png	Al Nassr
+ksa.1	ksa.1-8346.png	Al Ahli
+ksa.1	ksa.1-2276.png	Al Ittihad
+ksa.1	ksa.1-130899.png	Neom SC
+ksa.1	ksa.1-8363.png	Al Ettifaq
+ksa.1	ksa.1-793.png	Al Shabab
+ksa.1	ksa.1-131746.png	Al Diriyah
+ksa.1	ksa.1-21829.png	Al Khaleej
+ksa.1	ksa.1-22028.png	Al Kholood
+ksa.1	ksa.1-21965.png	Al Riyadh
+ksa.1	ksa.1-21827.png	Al Fayha
+ksa.1	ksa.1-21446.png	Al Faisaly
+ksa.1	ksa.1-21964.png	Al Hazem
+ksa.1	ksa.1-13033.png	Al Fateh
+ksa.1	ksa.1-18459.png	Al Taawoun
+ksa.1	ksa.1-21833.png	Abha

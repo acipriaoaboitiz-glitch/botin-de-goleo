@@ -12,6 +12,8 @@ export interface Session {
   id: string;
   name: string;
   token: string;
+  /** Solo en las cuentas con correo */
+  email?: string;
 }
 
 export interface League {
@@ -45,6 +47,17 @@ export function useSession() {
   const leagues = me.data?.leagues ?? [];
   const league = leagues.find((l) => l.id === leagueId);
 
+  /** Entra con la sesión que ha dado el servidor al iniciar sesión con correo. */
+  const adopt = (next: Session) => {
+    setSession(next);
+    setLeagueId(null);
+    invalidate();
+  };
+  const leave = () => {
+    setSession(null);
+    setLeagueId(null);
+    invalidate();
+  };
   const register = async (name: string) => {
     setSession(await rpc<Session>('botin_register', { p_name: name }));
     setLeagueId(null);
@@ -70,7 +83,7 @@ export function useSession() {
     invalidate();
   };
 
-  return { session, me, leagues, league, leagueId, setLeagueId, register, createLeague, joinLeague, deleteLeague };
+  return { session, me, leagues, league, leagueId, setLeagueId, register, createLeague, joinLeague, deleteLeague, adopt, leave };
 }
 
 /** Código de invitación que viene en el enlace (#/porra?liga=ABC123). */

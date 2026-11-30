@@ -9,6 +9,7 @@ import { KitsSheet, type KitChoice } from './components/kits';
 import { LeagueCarousel } from './components/LeagueCarousel';
 import { SettingsSheet } from './components/SettingsSheet';
 import { TopBar } from './components/TopBar';
+import { Welcome } from './components/Welcome';
 import { SkeletonCard } from './components/ui';
 import { useMode } from './lib/arcade';
 import { spring } from './lib/core';
@@ -212,6 +213,7 @@ export default function App() {
           <KitsSheet open={!!kit} onClose={() => setKit(undefined)} initial={kit} />
           <Alerts />
         </div>
+        <Welcome key={`entrada-${settings.lang}`} />
         <Toasts />
         <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </div>

@@ -7,6 +7,7 @@ import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
 import { FutCard } from '../components/FutCard';
 import { KitArt, KitsSheet, useMyKit } from '../components/kits';
 import { LegendSheet } from '../components/LegendSheet';
+import { AccountCard } from '../components/Welcome';
 import prime from '../data/legends-prime.json';
 import { useCardWidth } from '../lib/cardWidth';
 import { Button, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
@@ -39,6 +40,9 @@ export function Club({ go, openSettings }: ScreenProps) {
     <>
       <PageHeader title={t('Menú')} kicker={t('Tu club')} />
       <Profile />
+
+      <Title>{t('Tu cuenta')}</Title>
+      <AccountCard />
 
       <Title>{t('Tus ligas privadas')}</Title>
       <ProfileGate>
