@@ -3,6 +3,7 @@
  * (`npm run retratos`); los que falten se buscan poco a poco y se guardan.
  */
 import { useEffect, useSyncExternalStore } from 'react';
+import clubFaces from '../faces-club.json';
 import premier from '../faces-eng.json';
 import prime from '../legends-prime.json';
 import bundled from '../portraits.json';
@@ -17,10 +18,17 @@ export const teamArt = (team: string) => index.teams[team];
 
 /** Retrato ya localizado de un jugador por su número de ESPN (el del fantasy y los juegos). */
 export const faceOf = (espn: string): string | undefined => {
-  // La foto oficial de la Premier lleva la equipación de esta temporada: va primero
+  // Primero la de la web de su club, que es la de esta temporada (`npm run retratos-clubes`)
+  const own = club[espn];
+  if (own) return own;
   const code = (premier as Record<string, number>)[espn];
   return code ? `${PREMIER}/${code}.png` : index.players[`espn:${espn}`];
 };
+const club = clubFaces as Record<string, string>;
+/** Las plantillas de Wikipedia no llevan número de ESPN: se reconocen por la foto que tenían. */
+const renewed = new Map(Object.entries(club).map(([espn, url]) => [index.players[`espn:${espn}`], url]));
+renewed.delete(undefined as unknown as string);
+const stored = (id: string) => renewed.get(index.players[id]) ?? index.players[id];
 const PREMIER = 'https://resources.premierleague.com/premierleague25/photos/players/110x140';
 export type PrimePhoto = (typeof prime)['messi'] & { head?: number };
 
@@ -91,7 +99,7 @@ const subscribe = (l: () => void) => {
 export function useCutout(player: (Wanted & { espn?: string }) | undefined): string | undefined {
   const id = player?.id ?? '';
   // La foto de época de una leyenda manda sobre la que tenga la otra fuente (a veces ya de mayor)
-  const known = primeOf(id)?.src ?? (player?.espn ? faceOf(player.espn) : undefined) ?? index.players[id];
+  const known = primeOf(id)?.src ?? (player?.espn ? faceOf(player.espn) : undefined) ?? stored(id);
   const saved = useSyncExternalStore(subscribe, () => found[id]);
 
   useEffect(() => {

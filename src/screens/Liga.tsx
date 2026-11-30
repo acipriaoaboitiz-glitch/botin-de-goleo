@@ -373,7 +373,7 @@ function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
         <p>{rich('Directo (marcador, minuto, goles, tarjetas, alineaciones y estadísticas): marcador público de {source}.', { source: link('https://www.espn.com/soccer/', 'ESPN') })}</p>
         <p>{rich('Otras ligas (marcador, clasificación, goleadores, plantillas y escudos): {source}. Camisetas dibujadas: según la ficha de cada club en Wikipedia.', { source: link('https://www.espn.com/soccer/', 'ESPN') })}</p>
         <p>{rich('LaLiga (plantillas, resultados, goleadores y dibujos de camisetas): {source}, licencia {license}.', { source: link('https://en.wikipedia.org/wiki/2026%E2%80%9327_La_Liga', t('Wikipedia en inglés')), license: link('https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY-SA 4.0') })}</p>
-        <p>{rich('Retratos y fotos de camisetas: {source}.', { source: link('https://www.thesportsdb.com/', 'TheSportsDB') })}</p>
+        <p>{rich('Retratos y fotos de camisetas: {source}. Además, retratos de las webs de la Premier League, Barcelona, Valencia, Osasuna y Real Sociedad.', { source: link('https://www.thesportsdb.com/', 'TheSportsDB') })}</p>
         <p>{rich('Calendario: {source} (dominio público). Banderas: Wikimedia Commons.', { source: link('https://github.com/openfootball/football.json', 'openfootball') })}</p>
         <p>{t('Los escudos, camisetas y retratos pertenecen a sus dueños. La app solo enlaza a ellos: no es oficial ni tiene relación con ninguna liga ni club.')}</p>
       </div>

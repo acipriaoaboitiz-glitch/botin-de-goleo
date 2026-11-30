@@ -18,6 +18,7 @@
     "trofeos": "node scripts/trofeos.mjs",
     "equipaciones": "node scripts/equipaciones.mjs",
     "retratos-premier": "node scripts/retratos-premier.mjs",
+    "retratos-clubes": "node scripts/retratos-clubes.mjs",
     "ligas": "node scripts/ligas.mjs",
     "sincronizar": "node scripts/sincronizar.mjs",
     "recalcular": "node scripts/sincronizar.mjs --recalcular"

@@ -125,6 +125,11 @@ export interface PortraitPlayer {
 const frame = (url: string) => {
   if (url.includes('thesportsdb')) return 'left-[-30%] top-[-1%] w-[160%]';
   if (url.includes('premierleague')) return 'left-[-22%] top-0 w-[144%]';
+  // Las webs de los clubes: medidas para que la cara salga igual de grande que en las demás
+  if (url.includes('fcbarcelona')) return 'left-[-27%] top-[4%] w-[154%]';
+  if (url.includes('valenciacf')) return 'left-[-7%] top-[2%] w-[114%]';
+  if (url.includes('osasuna')) return 'left-[-17%] top-[4%] w-[134%]';
+  if (url.includes('realsociedad')) return 'left-[-25%] top-[7%] w-[150%]';
   return 'inset-0 size-full object-bottom';
 };
 
