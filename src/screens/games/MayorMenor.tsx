@@ -19,7 +19,7 @@ type Metric = 'value' | 'goals' | 'career' | 'titles';
 
 /** Qué se puede comparar en cada modo: solo cosas que significan lo mismo para los dos. */
 const metricsOf = (mode: string): Metric[] =>
-  mode === 'leyendas' ? ['career', 'titles'] : mode === 'esp.1' ? ['value', 'goals'] : mode === 'todo' ? ['value', 'goals', 'career', 'titles'] : ['goals'];
+  mode === 'leyendas' ? ['career', 'titles'] : mode === 'esp.1' || mode === 'actual' ? ['value', 'goals'] : mode === 'todo' ? ['value', 'goals', 'career', 'titles'] : ['goals'];
 
 const NAMES: Record<Metric, string> = { value: m('Valor'), goals: m('Goles'), career: m('Carrera'), titles: m('Títulos') };
 

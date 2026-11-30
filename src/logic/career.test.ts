@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { seeded } from '../lib/core';
 import { advance, END_AGE, newCareer, offers, retired, totals, type Club } from './career';
 
-const clubs: Club[] = Array.from({ length: 40 }, (_, i) => ({ id: `c${i}`, level: 60 + (i % 32), league: 'esp.1' }));
-const who = { name: 'Prueba', number: 10, foot: 'derecha', nation: 'Spain', position: 'DEL', pace: 'normal' } as const;
+const clubs: Club[] = Array.from({ length: 80 }, (_, i) => ({ id: `c${i}`, level: 55 + (i % 36), league: 'x', country: i % 2 ? 'ES' : 'AR', tier: 1 + (i % 2) }));
+const who = { name: 'Prueba', number: 10, foot: 'derecha', nation: 'ES', position: 'DC', pace: 'normal' } as const;
 
-const play = (seed: string, position: 'DEL' | 'POR' = 'DEL') => {
+const play = (seed: string, position: 'DC' | 'POR' = 'DC') => {
   const rng = seeded(seed);
   let career = newCareer({ ...who, position });
   for (let i = 0; i < 40 && !retired(career); i++) career = advance(career, offers(career, clubs, rng)[0], rng);
@@ -13,11 +13,11 @@ const play = (seed: string, position: 'DEL' | 'POR' = 'DEL') => {
 };
 
 describe('carrera', () => {
-  it('empieza con tres ofertas de cantera de clubes distintos y modestos', () => {
+  it('empieza con tres canteras distintas de su país', () => {
     const first = offers(newCareer(who), clubs, seeded('a'));
     expect(first.map((o) => o.kind)).toEqual(['cantera', 'cantera', 'cantera']);
     expect(new Set(first.map((o) => o.club.id)).size).toBe(3);
-    expect(first.every((o) => o.club.level <= 76)).toBe(true);
+    expect(first.every((o) => o.club.country === 'ES')).toBe(true);
   });
 
   it('siempre termina, como tarde a los 38, y los números cuadran', () => {

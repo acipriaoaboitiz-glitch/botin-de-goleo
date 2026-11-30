@@ -35,8 +35,9 @@ function load(source: string): Promise<GamePlayer[]> {
   return found;
 }
 
+/** 'actual' son todos los de esta temporada, sin leyendas. */
 const sourcesOf = (mode: Mode) =>
-  mode === 'todo' ? [...OTHER_LEAGUES, 'leyendas'] : mode === 'esp.1' ? [] : [mode];
+  mode === 'todo' ? [...OTHER_LEAGUES, 'leyendas'] : mode === 'actual' ? OTHER_LEAGUES : mode === 'esp.1' ? [] : [mode];
 
 /**
  * Los jugadores del modo elegido, y aparte los que tienen retrato. LaLiga viene
@@ -45,7 +46,7 @@ const sourcesOf = (mode: Mode) =>
 export function useGamePlayers(chosen?: Mode) {
   const [stored] = useMode();
   const mode = chosen ?? stored;
-  const spain = mode === 'todo' || mode === 'esp.1';
+  const spain = mode === 'todo' || mode === 'actual' || mode === 'esp.1';
   const list = usePlayerList();
   const [extra, setExtra] = useState<{ mode: Mode; players?: GamePlayer[]; failed?: boolean }>();
   const [attempt, setAttempt] = useState(0);
@@ -93,6 +94,12 @@ export function useRewards() {
   const [{ spent }] = useCollection();
   // `coins` son las que quedan; `earned`, todas las ganadas (dan el nivel)
   return { coins: rewards.coins - spent, earned: rewards.coins, streak: currentStreak(rewards, today()), playedToday: rewards.day === today(), award };
+}
+
+/** Con quién se juega a los minijuegos: los jugadores de hoy o las leyendas. */
+export function useGameMode() {
+  const [saved, setMode] = useStored<'actual' | 'leyendas'>('juegos-modo', 'actual');
+  return [saved === 'leyendas' ? saved : 'actual', setMode] as const;
 }
 
 /** El mejor resultado de un juego. */

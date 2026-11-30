@@ -3,16 +3,13 @@ import { motion } from 'framer-motion';
 import { Shirt, Trophy as Cup } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
-import { Flag, TeamCrest } from '../../components/club';
 import { HelpButton, ResultCard } from '../../components/gamekit';
-import { Button, CountUp, ICON, PageHeader, Segmented, SkeletonCard } from '../../components/ui';
-import { COMPETITIONS, competitionByCode, LALIGA } from '../../data/competitions';
-import { countryEs } from '../../data/countries';
-import { loadSquads, OTHER_LEAGUES } from '../../data/pools';
-import { TEAMS, teamById } from '../../data/teams';
+import { Button, CountUp, ICON, PageHeader, Segmented } from '../../components/ui';
+import { REAL_ART } from '../../config';
+import { CLUBS, clubById, COUNTRY_CODES, countryLabel, flagOf, MAIN_COUNT, regionOf, type Region } from '../../data/careerWorld';
 import { useBest, useRewards } from '../../lib/arcade';
 import { play } from '../../lib/audio';
-import { spring } from '../../lib/core';
+import { normalize, spring } from '../../lib/core';
 import { celebrate } from '../../lib/fx';
 import { money } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
@@ -20,59 +17,34 @@ import {
   advance, decide, legacy, marketValue, MOMENTS, newCareer, offers, retired, totals,
   type Career, type Club, type Moment, type Offer, type Pace, type Position, type Trophy,
 } from '../../logic/career';
-import { countryName } from '../../i18n/countries';
-import { m, t } from '../../i18n';
-
-/* ---------------------------------------------------------------- Clubes */
-
-const LEVEL: Record<string, number> = { 'eng.1': 76, 'esp.1': 74, 'ita.1': 73, 'ger.1': 73, 'fra.1': 70, 'tur.1': 66, 'ksa.1': 67 };
-/** Los grandes de siempre suben de nivel */
-const BIG: [RegExp, number][] = [
-  [/^(real madrid|barcelona|man city|manchester city|liverpool|arsenal|bayern munich|psg|internazionale)$/i, 14],
-  [/^(atl[eé]tico|chelsea|man united|manchester united|juventus|ac milan|napoli|dortmund|leverkusen|tottenham)$/i, 10],
-  [/^(athletic|betis|villarreal|newcastle|aston villa|as roma|lazio|atalanta|rb leipzig|marseille|as monaco|lille|lyon|galatasaray|fenerbahce|fenerbahçe|al hilal|al nassr)$/i, 6],
-];
-
-function levelOf(id: string, league: string): number {
-  const name = teamById(id).name;
-  const big = BIG.find(([re]) => re.test(name))?.[1] ?? 0;
-  // Una pequeña diferencia fija entre los demás
-  const spread = ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 11) - 7;
-  return Math.min(92, LEVEL[league] + (big || spread));
-}
-
-function useClubList(): Club[] | undefined {
-  const [clubs, setClubs] = useState<Club[]>();
-  useEffect(() => {
-    let alive = true;
-    void Promise.all(OTHER_LEAGUES.map((code) => loadSquads(code).then((r) => ({ code, ids: [...new Set(r.players.map((p) => p.team))] }))))
-      .then((leagues) => {
-        if (!alive) return;
-        const all = [{ code: LALIGA.code, ids: TEAMS.map((x) => x.id) }, ...leagues];
-        setClubs(all.flatMap(({ code, ids }) => ids.map((id) => ({ id, league: code, level: levelOf(id, code) }))));
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return clubs;
-}
+import { currentLang, m, t } from '../../i18n';
 
 /* ---------------------------------------------------------------- Textos */
 
-const NATIONS = ['Spain', 'Argentina', 'Brazil', 'France', 'England', 'Germany', 'Italy', 'Portugal', 'Netherlands', 'Belgium', 'Croatia', 'Uruguay', 'Colombia', 'Mexico', 'Morocco', 'Japan'];
-const SPOTS: { id: Position; label: string; at: string }[] = [
-  { id: 'DEL', label: m('Delantero'), at: 'top-[10%]' },
-  { id: 'MED', label: m('Centrocampista'), at: 'top-[34%]' },
-  { id: 'DEF', label: m('Defensa'), at: 'top-[58%]' },
-  { id: 'POR', label: m('Portero'), at: 'top-[80%]' },
+const SPOTS: { id: Position; label: string; x: number; y: number }[] = [
+  { id: 'EI', label: m('Extremo izquierdo'), x: 16, y: 14 }, { id: 'DC', label: m('Delantero centro'), x: 50, y: 8 }, { id: 'ED', label: m('Extremo derecho'), x: 84, y: 14 },
+  { id: 'MCO', label: m('Mediapunta'), x: 50, y: 26 }, { id: 'MI', label: m('Interior izquierdo'), x: 16, y: 38 }, { id: 'MC', label: m('Mediocentro'), x: 50, y: 43 },
+  { id: 'MD', label: m('Interior derecho'), x: 84, y: 38 }, { id: 'MCD', label: m('Pivote'), x: 50, y: 59 }, { id: 'LI', label: m('Lateral izquierdo'), x: 16, y: 69 },
+  { id: 'DFC', label: m('Defensa central'), x: 50, y: 75 }, { id: 'LD', label: m('Lateral derecho'), x: 84, y: 69 }, { id: 'POR', label: m('Portero'), x: 50, y: 91 },
 ];
 const CUPS: Record<Trophy, { icon: string; name: string }> = {
   liga: { icon: '🏆', name: m('Ligas') },
   copa: { icon: '🥇', name: m('Copas') },
-  champions: { icon: '⭐', name: 'Champions' },
+  europa: { icon: '🥈', name: m('Copas internacionales') },
+  champions: { icon: '⭐', name: m('Copas de campeones') },
+  continente: { icon: '🏅', name: m('Torneos continentales') },
   mundial: { icon: '🌍', name: m('Mundiales') },
+  bota: { icon: '👟', name: m('Botas de Oro') },
   balon: { icon: '🟡', name: m('Balones de Oro') },
+};
+/** Cómo se llama cada torneo según de dónde seas o dónde juegues. */
+const CONTINENT: Record<Region, { champions: string; europa: string; nations: string }> = {
+  uefa: { champions: 'Champions League', europa: 'Europa League', nations: 'Eurocopa' },
+  conmebol: { champions: 'Libertadores', europa: 'Sudamericana', nations: 'Copa América' },
+  concacaf: { champions: 'Concacaf Champions', europa: 'Leagues Cup', nations: 'Copa Oro' },
+  afc: { champions: 'AFC Champions', europa: 'AFC Cup', nations: 'Copa Asia' },
+  caf: { champions: 'CAF Champions', europa: 'Copa Confederación', nations: 'Copa África' },
+  ofc: { champions: 'OFC Champions', europa: 'OFC Cup', nations: 'Copa Oceanía' },
 };
 const OFFER: Record<Offer['kind'], { title: string; action: string }> = {
   cantera: { title: m('Tres canteras te quieren'), action: m('Empezar en') },
@@ -85,18 +57,36 @@ const MOMENT: Record<Moment['id'], { text: string; risky: string; safe: string; 
   penalti: { text: m('Penalti en el último minuto.'), risky: m('Tirarlo a lo Panenka'), safe: m('Que lo tire otro'), good: m('¡Golazo! Ya eres ídolo.'), bad: m('La atrapa el portero. Meses duros.') },
   agente: { text: m('Un agente promete llevarte a lo más alto.'), risky: m('Firmar con él'), safe: m('Seguir con los míos'), good: m('Te abre puertas y creces.'), bad: m('Todo era humo.') },
   capitan: { text: m('El vestuario te propone como capitán.'), risky: m('Aceptar el brazalete'), safe: m('Aún no'), good: m('El liderazgo te hace mejor.'), bad: m('La presión te pesa.') },
+  concentracion: { text: m('Puedes hacer una pretemporada extra por tu cuenta.'), risky: m('Ir a por todas'), safe: m('Entrenar como siempre'), good: m('Vuelves como un avión.'), bad: m('Te pasas de carga.') },
+  posicion: { text: m('El míster quiere probarte en otra posición.'), risky: m('Reinventarme'), safe: m('Me quedo en la mía'), good: m('Has nacido para ese sitio.'), bad: m('No te encuentras en el campo.') },
+  prensa: { text: m('La prensa pide que hables de tu futuro.'), risky: m('Soltarlo todo'), safe: m('Silencio'), good: m('La afición te adora.'), bad: m('Se lía una buena.') },
+  dieta: { text: m('Te proponen cambiar tu alimentación y descanso.'), risky: m('Cambiar hábitos'), safe: m('Seguir igual'), good: m('Te notas más fino.'), bad: m('Te cuesta adaptarte.') },
 };
+
+/** Escudo del club; si no carga, sus iniciales sobre su color. */
+function Badge({ id, size }: { id: string; size: number }) {
+  const club = clubById(id);
+  const [failed, setFailed] = useState('');
+  if (!club || !REAL_ART || failed === id) {
+    return <span className="display grid shrink-0 place-items-center rounded-full uppercase" style={{ width: size, height: size, background: club?.color ?? '#334155', fontSize: size * 0.34 }}>{club?.name.slice(0, 2)}</span>;
+  }
+  return <img src={club.logo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(id)} className="shrink-0 object-contain" style={{ width: size, height: size }} />;
+}
+
+const Pennant = ({ code, size = 24 }: { code: string; size?: number }) => (
+  <img src={flagOf(code)} alt="" referrerPolicy="no-referrer" className="shrink-0 rounded-sm object-cover" style={{ width: size, height: size * 0.66 }} />
+);
 
 /* ---------------------------------------------------------------- Pantalla */
 
 export function Carrera({ go }: ScreenProps) {
-  const [career, setCareer] = useStored<Career | null>('carrera', null);
-  const clubs = useClubList();
+  // Clave nueva: las partidas del formato anterior no valen
+  const [career, setCareer] = useStored<Career | null>('carrera2', null);
   return (
     <>
       <PageHeader title={t('Tu carrera')} kicker={t('De la cantera a la leyenda')} onBack={() => go('juegos')} right={<HelpButton />} />
       <div className="mx-auto max-w-3xl">
-        {!clubs ? <SkeletonCard /> : !career ? <Create onStart={setCareer} /> : <Play career={career} clubs={clubs} onChange={setCareer} />}
+        {!career ? <Create onStart={setCareer} /> : <Play career={career} clubs={CLUBS} onChange={setCareer} />}
       </div>
     </>
   );
@@ -106,15 +96,20 @@ function Create({ onStart }: { onStart: (c: Career) => void }) {
   const [name, setName] = useState('');
   const [number, setNumber] = useState(10);
   const [foot, setFoot] = useState<Career['foot']>('derecha');
-  const [nation, setNation] = useState('Spain');
-  const [position, setPosition] = useState<Position>('DEL');
+  const [nation, setNation] = useState('ES');
+  const [position, setPosition] = useState<Position>('DC');
+  const [query, setQuery] = useState('');
+  const [more, setMore] = useState(false);
+  const lang = currentLang();
+  const q = normalize(query);
+  const countries = COUNTRY_CODES.filter((code, i) => (q ? normalize(countryLabel(code, lang)).includes(q) : more || i < MAIN_COUNT || code === nation));
   const [pace, setPace] = useState<Pace>('normal');
   const field = 'w-full rounded-2xl border border-white/10 bg-black/40 px-4 font-bold';
   return (
     <div className="space-y-3">
       <Segmented<Pace> label={t('Ritmo')} value={pace} onChange={setPace} options={[{ id: 'intensa', label: t('Intensa') }, { id: 'normal', label: t('Normal') }, { id: 'expres', label: t('Exprés') }]} />
       <p className="text-center text-xs text-muted">{t(pace === 'intensa' ? 'Decides cada temporada.' : pace === 'normal' ? 'Decides cada dos temporadas.' : 'Decides cada cuatro temporadas.')}</p>
-      <div className="grid gap-3 grande:grid-cols-3">
+      <div className="grid gap-3 grande:grid-cols-[minmax(0,0.9fr)_minmax(0,1.7fr)_minmax(0,1fr)]">
         <section className="card flex flex-col items-center gap-3 p-4">
           <span className="relative grid size-32 place-items-center">
             <Shirt size={128} strokeWidth={0.7} className="absolute text-volt" />
@@ -129,24 +124,27 @@ function Create({ onStart }: { onStart: (c: Career) => void }) {
         </section>
         <section className="card p-3">
           <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Nacionalidad')}</h3>
-          <div className="grid grid-cols-2 gap-1.5">
-            {NATIONS.map((n) => (
-              <button key={n} type="button" aria-pressed={nation === n} onClick={() => setNation(n)} className={`flex min-w-0 items-center gap-2 rounded-xl border px-2 text-xs font-bold ${nation === n ? 'border-volt bg-volt/15' : 'border-white/[0.07]'}`}>
-                <Flag nation={countryEs(n)} size={24} />
-                <span className="truncate">{countryName(countryEs(n))}</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Buscar país')} aria-label={t('Buscar país')} className={`${field} mb-2`} />
+          <div className="grid max-h-80 grid-cols-2 gap-1.5 overflow-y-auto overscroll-contain">
+            {countries.map((code) => (
+              <button key={code} type="button" aria-pressed={nation === code} onClick={() => setNation(code)} className={`flex min-w-0 items-center gap-2 rounded-xl border px-2 text-xs font-bold ${nation === code ? 'border-volt bg-volt/15' : 'border-white/[0.07]'}`}>
+                <Pennant code={code} />
+                <span className="truncate">{countryLabel(code, lang)}</span>
               </button>
             ))}
           </div>
+          {!more && !q && <button type="button" onClick={() => setMore(true)} className="mt-1 w-full text-xs font-bold text-volt">{t('Ver más países')}</button>}
         </section>
-        <section className="card relative min-h-80 overflow-hidden !bg-[#0a1d13]" style={{ backgroundImage: 'repeating-linear-gradient(#0d2417 0 40px, #0a1d13 40px 80px)' }}>
+        <section className="card relative min-h-96 overflow-hidden !bg-[#0a1d13]" style={{ backgroundImage: 'repeating-linear-gradient(#0d2417 0 40px, #0a1d13 40px 80px)' }}>
           <span aria-hidden className="absolute inset-3 rounded border border-white/15" />
           {SPOTS.map((s) => (
-            <button key={s.id} type="button" aria-pressed={position === s.id} onClick={() => setPosition(s.id)} className={`absolute left-1/2 w-40 -translate-x-1/2 rounded-full border text-sm font-extrabold ${s.at} ${position === s.id ? 'border-volt bg-volt text-night' : 'border-white/25 bg-night/70'}`}>
-              {t(s.label)}
+            <button key={s.id} type="button" aria-pressed={position === s.id} aria-label={t(s.label)} title={t(s.label)} onClick={() => setPosition(s.id)} style={{ left: `${s.x}%`, top: `${s.y}%` }} className={`absolute w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border text-sm font-extrabold ${position === s.id ? 'border-volt bg-volt text-night' : 'border-white/25 bg-night/70'}`}>
+              {s.id}
             </button>
           ))}
         </section>
       </div>
+      <p className="text-center text-xs text-muted">{t(SPOTS.find((s) => s.id === position)!.label)} · {countryLabel(nation, lang)}</p>
       <Button className="w-full" disabled={name.trim().length < 2} onClick={() => onStart(newCareer({ name: name.trim(), number, foot, nation, position, pace }))}>{t('Empezar carrera')}</Button>
     </div>
   );
@@ -159,7 +157,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
     offers: offers(c, clubs, Math.random),
     moment: c.seasons.length && Math.random() < 0.4 ? MOMENTS[Math.floor(Math.random() * MOMENTS.length)] : undefined,
   });
-  const [stage, setStage] = useStored<ReturnType<typeof draw> | null>('carrera-etapa', null);
+  const [stage, setStage] = useStored<ReturnType<typeof draw> | null>('carrera2-etapa', null);
   const [news, setNews] = useState('');
   const over = retired(career);
   const [, offerBest] = useBest('carrera');
@@ -172,11 +170,21 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
     if (!over && stage?.age !== career.age) setStage(draw(career));
   }, [career.age, over, stage?.age]);
 
+  /** Con el nombre del torneo que toca: por el país del club o el tuyo. */
+  const cupName = (key: Trophy, club = career.club) => {
+    const region = regionOf(clubById(club)?.country ?? career.nation);
+    if (key === 'champions') return CONTINENT[region].champions;
+    if (key === 'europa') return CONTINENT[region].europa;
+    if (key === 'continente') return CONTINENT[regionOf(career.nation)].nations;
+    return t(CUPS[key].name);
+  };
+
   const choose = (offer: Offer) => {
     const next = advance(career, offer, Math.random);
     const won = next.seasons.slice(career.seasons.length).flatMap((s) => s.trophies);
+    const mine = next.seasons.at(-1)!.club;
     setStage(null);
-    setNews(won.length ? `${t('¡Has ganado!')} ${won.map((w) => CUPS[w].icon).join(' ')}` : '');
+    setNews(won.length ? `${t('¡Has ganado!')} ${won.map((w) => `${CUPS[w].icon} ${cupName(w, mine)}`).join(' · ')}` : '');
     if (won.length) celebrate('goal', won.includes('champions') || won.includes('mundial') || won.includes('balon'));
     else play('card');
     onChange(next);
@@ -217,11 +225,11 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           <div className="min-w-0 flex-1">
             <p className="display truncate text-3xl uppercase">{career.name} <span className="text-muted">{career.number}</span></p>
             <p className="flex items-center gap-2 text-xs text-muted">
-              <Flag nation={countryEs(career.nation)} size={22} /> {t(SPOTS.find((s) => s.id === career.position)!.label)} · {t('{n} años', { n: career.age })}
+              <Pennant code={career.nation} size={22} /> {career.position} · {t('{n} años', { n: career.age })}
             </p>
             <p className="text-xs font-bold text-volt">{money(marketValue(career.ovr, career.age))}</p>
           </div>
-          {career.club && <TeamCrest team={career.club} size={52} />}
+          {career.club && <Badge id={career.club} size={52} />}
         </div>
         <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
           {stat(t('Partidos'), x.games)}
@@ -229,6 +237,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           {stat(t('Asist.'), x.assists)}
           {stat(t('Selección'), career.caps)}
         </div>
+        <p className="mt-1.5 text-center text-[11px] text-muted">{t('Con la selección: {n} goles en {m} partidos', { n: career.intl, m: career.caps })}</p>
         <div className="mt-2 flex min-h-8 flex-wrap items-center justify-center gap-1.5">
           {!x.trophies.length && <span className="flex items-center gap-1 text-xs text-faint"><Cup {...ICON} size={14} /> {t('Vitrina vacía')}</span>}
           {(Object.keys(CUPS) as Trophy[]).map((key) => {
@@ -256,8 +265,15 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
         <motion.section initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="card !border-gold/50 p-4 text-center">
           <p className="display text-2xl uppercase">{t(MOMENT[current.moment.id].text)}</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button onClick={() => answer(true)}>{t(MOMENT[current.moment.id].risky)}</Button>
-            <Button variant="ghost" onClick={() => answer(false)}>{t(MOMENT[current.moment.id].safe)}</Button>
+            <button type="button" onClick={() => answer(true)} className="rounded-2xl border border-volt/50 bg-volt/10 p-3">
+              <b className="block text-sm">{t(MOMENT[current.moment.id].risky)}</b>
+              <span className="mt-1 block text-xs font-extrabold text-volt">+{current.moment.win} · {Math.round(current.moment.odds * 100)}%</span>
+              <span className="block text-xs font-extrabold text-crimson">{current.moment.lose} · {Math.round((1 - current.moment.odds) * 100)}%</span>
+            </button>
+            <button type="button" onClick={() => answer(false)} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+              <b className="block text-sm">{t(MOMENT[current.moment.id].safe)}</b>
+              <span className="mt-1 block text-xs text-muted">{t('Sin cambios')}</span>
+            </button>
           </div>
         </motion.section>
       ) : current ? (
@@ -265,11 +281,11 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           <h3 className="mb-2 text-center text-xs font-extrabold uppercase tracking-widest text-volt">{t(OFFER[current.offers[0].kind].title)}</h3>
           <div className="grid grid-cols-3 gap-2">
             {current.offers.map((o) => (
-              <motion.button key={`${o.kind}-${o.club.id}`} type="button" whileTap={{ scale: 0.95 }} onClick={() => choose(o)} className="card shine flex min-w-0 flex-col items-center gap-1.5 p-3 text-center" style={{ backgroundImage: `linear-gradient(170deg, ${teamById(o.club.id).colors[0]}55, transparent 70%)` }}>
+              <motion.button key={`${o.kind}-${o.club.id}`} type="button" whileTap={{ scale: 0.95 }} onClick={() => choose(o)} className="card shine flex min-w-0 flex-col items-center gap-1.5 p-3 text-center" style={{ backgroundImage: `linear-gradient(170deg, ${clubById(o.club.id)?.color}55, transparent 70%)` }}>
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t(OFFER[o.kind].action)}</span>
-                <TeamCrest team={o.club.id} size={54} />
-                <span className="display w-full truncate text-lg uppercase">{teamById(o.club.id).name}</span>
-                <span className="w-full truncate text-[10px] text-muted">{competitionByCode(COMPETITIONS.some((c) => c.code === o.club.league) ? o.club.league : LALIGA.code).name}</span>
+                <Badge id={o.club.id} size={54} />
+                <span className="display w-full truncate text-lg uppercase">{clubById(o.club.id)?.name}</span>
+                <span className="w-full truncate text-[10px] text-muted"><span className="inline-flex items-center gap-1"><Pennant code={o.club.country} size={14} /> {clubById(o.club.id)?.leagueName}</span></span>
               </motion.button>
             ))}
           </div>
@@ -284,8 +300,8 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
               <div key={s.age} className="contents">
                 <b className="display text-lg">{s.age}</b>
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <TeamCrest team={s.club} size={22} />
-                  <span className="truncate font-bold">{teamById(s.club).name}</span>
+                  <Badge id={s.club} size={22} />
+                  <span className="truncate font-bold">{clubById(s.club)?.name}</span>
                   <span className="shrink-0">{s.trophies.map((w) => CUPS[w].icon).join('')}</span>
                 </span>
                 <b className="text-gold">{s.ovr}</b>

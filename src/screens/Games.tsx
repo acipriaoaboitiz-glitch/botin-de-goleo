@@ -2,8 +2,8 @@
 import { Flame } from 'lucide-react';
 import type { Route, ScreenProps } from '../App';
 import { GamePreview, type PreviewKind } from '../components/GamePreview';
-import { ICON, PageHeader, PressCard, Stagger } from '../components/ui';
-import { useRewards } from '../lib/arcade';
+import { ICON, PageHeader, PressCard, Segmented, Stagger } from '../components/ui';
+import { useGameMode, useRewards } from '../lib/arcade';
 import { useStored } from '../lib/storage';
 import { m, t } from '../i18n';
 
@@ -66,6 +66,7 @@ const SECTIONS: { title: string; games: Game[] }[] = [
 
 export function Games({ go }: ScreenProps) {
   const { playedToday, streak } = useRewards();
+  const [mode, setMode] = useGameMode();
 
   return (
     <>
@@ -77,6 +78,10 @@ export function Games({ go }: ScreenProps) {
             ? t('Juega hoy para no perder tu racha: {n} {unit}.', { n: streak, unit: streak === 1 ? t('día') : t('días') })
             : t('Juega cada día para encadenar una racha.')}
       </p>
+      <div className="mx-auto mt-3 max-w-md">
+        <Segmented<'actual' | 'leyendas'> label={t('Jugadores')} value={mode} onChange={setMode} options={[{ id: 'actual', label: t('Normal') }, { id: 'leyendas', label: t('Leyendas') }]} />
+        <p className="mt-1 text-center text-[11px] text-muted">{mode === 'actual' ? t('Todos los jugadores actuales de las siete ligas.') : t('Solo las leyendas de la historia.')}</p>
+      </div>
       {SECTIONS.map((section) => (
         <section key={section.title}>
           <h2 className="mb-2 mt-5 text-xs font-extrabold uppercase tracking-widest text-volt">{t(section.title)}</h2>

@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import type { Route } from '../App';
 import { teamById } from '../data/teams';
 import { fame } from '../data/pools';
-import { useGamePlayers } from '../lib/arcade';
+import { useGameMode, useGamePlayers } from '../lib/arcade';
 import { normalize } from '../lib/core';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { inputClass } from './Account';
@@ -15,10 +15,14 @@ import { t } from '../i18n';
 
 /** Marco común: título, volver y espera de los jugadores. */
 export function GameShell({
-  title, kicker, go, children,
-}: { title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
-  // Los juegos son globales: todas las ligas y las leyendas, al azar
-  const data = useGamePlayers('todo');
+  title, kicker, go, children, only,
+}: {
+  /** Hay juegos que solo tienen sentido con unos jugadores */
+  only?: 'actual' | 'leyendas';
+  title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
+  // Globales y al azar: o todos los de hoy o las leyendas, según se elija en el menú
+  const [mode] = useGameMode();
+  const data = useGamePlayers(only ?? mode);
   return (
     <>
       <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<HelpButton />} />

@@ -21,7 +21,7 @@ const TRIES = 3;
 
 export function Trayectoria({ go }: ScreenProps) {
   return (
-    <GameShell title={t('Trayectoria')} kicker={t('Los clubes de una leyenda')} go={go}>
+    <GameShell title={t('Trayectoria')} kicker={t('Los clubes de una leyenda')} go={go} only="leyendas">
       {(data) => <Play data={data} />}
     </GameShell>
   );
