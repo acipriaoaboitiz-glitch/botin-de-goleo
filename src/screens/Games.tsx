@@ -1,94 +1,99 @@
-/* Hub de minijuegos: tarjetas de evento con jugadores reales, monedas y racha. */
-import { motion } from 'framer-motion';
-import { ArrowUpDown, CircleHelp, Dice5, Flame, Globe2, Goal, Grid3x3, Target, Users, type LucideIcon } from 'lucide-react';
+/* Menú de minijuegos: todas las fichas iguales, agrupadas por el tipo de juego. */
+import { Flame } from 'lucide-react';
 import type { Route, ScreenProps } from '../App';
-import { PlayerPortrait } from '../components/club';
+import { GamePreview, type PreviewKind } from '../components/GamePreview';
 import { ICON, PageHeader, PressCard, Stagger } from '../components/ui';
-import { famous } from '../data/pools';
-import { useGamePlayers, useRewards } from '../lib/arcade';
-import { useArt, type FPlayer } from '../lib/fantasy';
+import { useRewards } from '../lib/arcade';
 import { useStored } from '../lib/storage';
 import { m, t } from '../i18n';
 
-interface Event {
+interface Game {
   to: Route;
-  icon: LucideIcon;
+  art: PreviewKind;
   title: string;
   text: string;
   tint: string;
-  coins: string;
-  best: string;
-  record: (n: number) => string;
+  best?: string;
+  record?: (n: number) => string;
+  fresh?: boolean;
 }
 
-const EVENTS: Event[] = [
-  { to: 'juegos/misterio', icon: CircleHelp, title: m('¿Quién es?'), text: m('Adivina al jugador en 5 intentos'), tint: '#7c3aed', coins: m('hasta 120 monedas'), best: 'best-misterio', record: (n) => t('racha {n}', { n }) },
-  { to: 'juegos/mayor-menor', icon: ArrowUpDown, title: m('Mayor o menor'), text: m('Valor y goles, cara a cara'), tint: '#0ea5e9', coins: m('10 monedas por acierto'), best: 'best-mayor', record: (n) => t('racha {n}', { n }) },
-  { to: 'juegos/grid', icon: Grid3x3, title: m('Cuadrícula 3x3'), text: m('Cruza clubes y selecciones'), tint: '#00f58c', coins: m('15 monedas por casilla'), best: 'best-grid', record: (n) => t('{n} de {total}', { n, total: 9 }) },
-  { to: 'juegos/penaltis', icon: Goal, title: m('Tanda de penaltis'), text: m('Cinco lanzamientos contra un portero real'), tint: '#ff2e4c', coins: m('20 monedas por gol'), best: 'best-penaltis', record: (n) => t('{n} de {total}', { n, total: 5 }) },
-  { to: 'juegos/falta', icon: Target, title: m('Falta directa'), text: m('Comba por encima de la barrera'), tint: '#f5b73b', coins: m('1 moneda cada 10 puntos'), best: 'best-falta', record: (n) => t('{n} puntos', { n }) },
-  { to: 'juegos/once', icon: Users, title: m('Adivina el once'), text: m('Partidos reales y onces de la historia'), tint: '#2563eb', coins: m('10 monedas por jugador'), best: 'best-once', record: (n) => t('{n} de {total}', { n, total: 11 }) },
-];
+const streakRecord = (n: number) => t('racha {n}', { n });
+const of = (total: number) => (n: number) => t('{n} de {total}', { n, total });
 
-const CLASSICS: { to: Route; icon: LucideIcon; title: string }[] = [
-  { to: 'juegos/siete', icon: Dice5, title: m('Siete de Siete') },
-  { to: 'juegos/naciones', icon: Globe2, title: m('Once Naciones') },
+const SECTIONS: { title: string; games: Game[] }[] = [
+  {
+    title: m('Adivina'),
+    games: [
+      { to: 'juegos/misterio', art: 'misterio', title: m('¿Quién es?'), text: m('Adivina al jugador en 5 intentos'), tint: '#a78bfa', best: 'best-misterio', record: streakRecord },
+      { to: 'juegos/apellido', art: 'apellido', title: m('Apellido'), text: m('Letra a letra, en 6 intentos'), tint: '#00f58c', best: 'best-apellido', record: streakRecord, fresh: true },
+      { to: 'juegos/impostor', art: 'impostor', title: m('El impostor'), text: m('Caza al que no encaja'), tint: '#ff5c74', best: 'best-impostor', record: streakRecord, fresh: true },
+      { to: 'juegos/once', art: 'once', title: m('Adivina el once'), text: m('Partidos reales y onces de la historia'), tint: '#60a5fa', best: 'best-once', record: of(11) },
+    ],
+  },
+  {
+    title: m('Cuánto sabes'),
+    games: [
+      { to: 'juegos/conexiones', art: 'conexiones', title: m('Conexiones'), text: m('Cuatro grupos de cuatro'), tint: '#c084fc', best: 'best-conexiones', record: of(4), fresh: true },
+      { to: 'juegos/top10', art: 'top10', title: m('Top 10'), text: m('Nombra a los máximos goleadores'), tint: '#f5b73b', best: 'best-top10', record: of(10), fresh: true },
+      { to: 'juegos/grid', art: 'grid', title: m('Cuadrícula 3x3'), text: m('Cruza clubes y selecciones'), tint: '#00f58c', best: 'best-grid', record: of(9) },
+      { to: 'juegos/mayor-menor', art: 'mayor', title: m('Mayor o menor'), text: m('Valor y goles, cara a cara'), tint: '#38bdf8', best: 'best-mayor', record: streakRecord },
+    ],
+  },
+  {
+    title: m('A balón parado'),
+    games: [
+      { to: 'juegos/penaltis', art: 'penaltis', title: m('Tanda de penaltis'), text: m('Cinco lanzamientos contra un portero real'), tint: '#ff2e4c', best: 'best-penaltis', record: of(5) },
+      { to: 'juegos/falta', art: 'falta', title: m('Falta directa'), text: m('Comba por encima de la barrera'), tint: '#f5b73b', best: 'best-falta', record: (n) => t('{n} puntos', { n }) },
+    ],
+  },
+  {
+    title: m('Monta tu once'),
+    games: [
+      { to: 'juegos/siete', art: 'siete', title: m('Siete de Siete'), text: m('Leyendas de Mundiales: gana 7 de 7'), tint: '#f5b73b' },
+      { to: 'juegos/naciones', art: 'naciones', title: m('Once Naciones'), text: m('Un jugador de cada país que salga'), tint: '#38bdf8' },
+    ],
+  },
 ];
 
 export function Games({ go }: ScreenProps) {
-  const { faces } = useGamePlayers();
-  const art = useArt();
   const { playedToday, streak } = useRewards();
-  const stars = famous(faces, EVENTS.length * 2);
 
   return (
     <>
-      <PageHeader title={t('Minijuegos')} kicker={t('Eventos en directo')} right={<Streak />} />
-      <p className="mb-3 rounded-2xl border border-white/[0.08] bg-surface/80 px-4 py-2.5 text-xs text-muted">
+      <PageHeader title={t('Minijuegos')} kicker={t('{n} juegos', { n: SECTIONS.flatMap((s) => s.games).length })} right={<Streak />} />
+      <p className="mb-1 rounded-2xl border border-white/[0.08] bg-surface/80 px-4 py-2.5 text-xs text-muted">
         {playedToday
           ? t('Racha asegurada: {n} {unit}. Vuelve mañana para sumar otro.', { n: streak, unit: streak === 1 ? t('día') : t('días') })
           : streak
             ? t('Juega hoy para no perder tu racha: {n} {unit}.', { n: streak, unit: streak === 1 ? t('día') : t('días') })
             : t('Juega cada día para encadenar una racha.')}
       </p>
-      <Stagger className="grid gap-3 sm:grid-cols-2">
-        {EVENTS.map((e, i) => (
-          <Card key={e.to} event={e} onClick={() => go(e.to)} star={stars[i]} art={art} />
-        ))}
-      </Stagger>
-
-      <h2 className="mb-2 mt-6 text-xs font-extrabold uppercase tracking-widest text-muted">{t('Clásicos')}</h2>
-      <Stagger className="grid grid-cols-2 gap-3">
-        {CLASSICS.map((c) => (
-          <PressCard key={c.to} onClick={() => go(c.to)} className="flex items-center gap-3 p-4">
-            <c.icon {...ICON} className="shrink-0 text-volt" />
-            <span className="display text-xl uppercase">{t(c.title)}</span>
-          </PressCard>
-        ))}
-      </Stagger>
+      {SECTIONS.map((section) => (
+        <section key={section.title}>
+          <h2 className="mb-2 mt-5 text-xs font-extrabold uppercase tracking-widest text-volt">{t(section.title)}</h2>
+          <Stagger className="grid grid-cols-2 gap-3 pc:grid-cols-3 pc:gap-4 grande:grid-cols-4">
+            {section.games.map((g) => <Tile key={g.to} game={g} onClick={() => go(g.to)} />)}
+          </Stagger>
+        </section>
+      ))}
       <p className="mt-4 text-center text-xs text-faint">{t('Las monedas se guardan en este móvil. No dan ventaja en la porra ni en el fantasy.')}</p>
     </>
   );
 }
 
-function Card({ event, onClick, star, art }: { event: Event; onClick: () => void; star?: FPlayer; art: ReturnType<typeof useArt> }) {
-  const [best] = useStored<number>(event.best, 0);
+function Tile({ game, onClick }: { game: Game; onClick: () => void }) {
+  const [best] = useStored<number>(game.best ?? 'best-none', 0);
   return (
-    <PressCard onClick={onClick} className="min-h-40 p-4">
-      <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${event.tint}55, transparent 62%)` }} />
-      {star && (
-        <motion.span aria-hidden className="absolute -bottom-1 -right-2" initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 0.95 }}>
-          <PlayerPortrait player={art(star)} size={132} bare />
-        </motion.span>
-      )}
-      <span className="relative block max-w-[66%]">
-        <event.icon {...ICON} size={26} style={{ color: event.tint }} />
-        <span className="display mt-2 block hyphens-auto break-words text-3xl uppercase">{t(event.title)}</span>
-        <span className="mt-1 block text-xs text-ink/80">{t(event.text)}</span>
-        <span className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-extrabold">
-          <span className="rounded-full bg-gold/20 px-2 py-0.5 text-gold">{t(event.coins)}</span>
-          {best > 0 && <span className="rounded-full bg-white/10 px-2 py-0.5">{t('Récord')} {event.record(best)}</span>}
-        </span>
+    <PressCard onClick={onClick} className="!flex h-full min-w-0 flex-col overflow-hidden">
+      <span className="relative block p-3" style={{ background: `linear-gradient(160deg, ${game.tint}40, transparent 80%)` }}>
+        <GamePreview kind={game.art} tint={game.tint} />
+        {game.fresh && <span className="absolute left-2 top-2 rounded-full bg-volt px-2 py-0.5 text-[10px] font-extrabold uppercase text-night">{t('Nuevo')}</span>}
+      </span>
+      <span className="flex flex-1 flex-col p-3 pt-2">
+        <span className="display hyphens-auto break-words text-xl uppercase pc:text-2xl">{t(game.title)}</span>
+        <span className="mt-0.5 block text-[11px] text-muted pc:text-[13px]">{t(game.text)}</span>
+        {best > 0 && game.record && <span className="mt-auto block pt-2 text-[11px] font-extrabold text-gold">{t('Récord')} {game.record(best)}</span>}
       </span>
     </PressCard>
   );

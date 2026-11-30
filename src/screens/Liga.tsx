@@ -61,7 +61,7 @@ function Results() {
           <ChevronRight {...ICON} size={18} /><span className="sr-only">{t('Jornada siguiente')}</span>
         </Button>
       </div>
-      <Stagger key={round} className="grid gap-3 md:grid-cols-2">
+      <Stagger key={round} className="grid gap-3 grande:grid-cols-2">
         {matches.map((f) => (
           <MatchCard
             key={f.id}
@@ -173,7 +173,7 @@ function Spain() {
         ) : tab === 'goles' ? (
           <Scorers />
         ) : (
-          <Stagger className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stagger className="grid grid-cols-2 gap-3 grande:grid-cols-4">
             {table.map((r) => (
               <Item key={r.id}>
                 <ClubTile team={r.id} onClick={() => setClub(r.id)} />

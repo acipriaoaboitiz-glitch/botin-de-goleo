@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PlayerSearch } from '../../components/arcade';
 import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
-import { Button, ICON } from '../../components/ui';
+import { ResultCard } from '../../components/gamekit';
+import { ICON, Segmented } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import { countryName } from '../../i18n/countries';
 import { photoOf, primeOf } from '../../data/live/portraits';
@@ -16,7 +17,8 @@ import { teamById } from '../../data/teams';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
-import { spring } from '../../lib/core';
+import { shuffle, spring, type Rng } from '../../lib/core';
+import { useRound } from '../../lib/round';
 import { useArt } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
 import { mysteryCoins, MYSTERY_TRIES, PIXELS } from '../../logic/arcade';
@@ -25,21 +27,28 @@ import { t } from '../../i18n';
 export function Misterio({ go }: ScreenProps) {
   return (
     <GameShell title={t('¿Quién es?')} kicker={t('Jugador misterioso')} go={go}>
-      {(data) => <Play data={data} />}
+      {(data) => <Pick data={data} />}
     </GameShell>
   );
 }
 
-const random = (pool: GamePlayer[], not?: string) => {
-  const options = pool.filter((p) => p.id !== not);
-  return options[Math.floor(Math.random() * options.length)];
-};
+function Pick({ data }: { data: ReturnType<typeof useGamePlayers> }) {
+  const [kind, setKind] = useState<'diario' | 'libre'>('diario');
+  return (
+    <div className="space-y-3">
+      <Segmented<'diario' | 'libre'> label={t('Partida')} value={kind} onChange={setKind} options={[{ id: 'diario', label: t('Reto del día') }, { id: 'libre', label: t('Libre') }]} />
+      <Play key={kind} data={data} daily={kind === 'diario'} />
+    </div>
+  );
+}
 
-function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
+function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily: boolean }) {
   // Solo conocidos, con cara y país
   const pool = famous(data.faces.filter((p) => p.nation && p.played > 0), 150);
-  const [target, setTarget] = useState(() => random(pool));
-  const [guesses, setGuesses] = useState<GamePlayer[]>([]);
+  const draw = (rng: Rng, not: string[]) => shuffle(pool.map((p) => p.id).sort(), rng).find((id) => !not.includes(id)) ?? '';
+  const round = useRound(`misterio-${data.mode}`, daily, draw, (id) => data.all.some((p) => p.id === id));
+  const target = data.all.find((p) => p.id === round.target);
+  const guesses = round.guesses.flatMap((id) => data.all.find((p) => p.id === id) ?? []);
   const [run, setRun] = useStored<number>('run-misterio', 0);
   const [, offerBest] = useBest('misterio');
   const { award } = useRewards();
@@ -54,7 +63,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const guess = (p: GamePlayer) => {
     if (over || guesses.some((g) => g.id === p.id)) return;
     const next = [...guesses, p];
-    setGuesses(next);
+    round.guess(p.id);
     if (p.id === target.id) {
       award(mysteryCoins(next.length));
       setRun(run + 1);
@@ -67,8 +76,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   };
   const again = () => {
     play('card');
-    setTarget(random(pool, target.id));
-    setGuesses([]);
+    round.next();
   };
 
   const clues = [
@@ -91,18 +99,25 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="flex flex-col items-center">
             <PlayerPortrait player={art(target)} size={200} />
             <p className="display mt-1 text-3xl uppercase">{target.name}</p>
-            <p className={`text-sm font-bold ${won ? 'text-volt' : 'text-crimson'}`}>
-              {won ? t('¡Es él! +{n} monedas', { n: mysteryCoins(guesses.length) }) : t('Se te escapó')}
-            </p>
-            <Button className="mt-3" onClick={again}>{t('Otro jugador')}</Button>
           </motion.div>
         ) : (
           <>
-            <Pixelated url={photoOf(target.id)!} id={target.id} cells={PIXELS[step]} dark={step === 0} onError={again} />
+            <Pixelated url={photoOf(target.id) ?? ''} id={target.id} cells={PIXELS[step]} dark={step === 0} onError={round.skip} />
             <p className="mt-2 text-xs font-bold text-muted">{t('Intento {n} de {total}', { n: guesses.length + 1, total: MYSTERY_TRIES })}</p>
           </>
         )}
       </div>
+
+      {over && (
+        <ResultCard
+          title={won ? t('¡Es él! +{n} monedas', { n: mysteryCoins(guesses.length) }) : t('Se te escapó')}
+          good={won}
+          stars={won ? (guesses.length <= 2 ? 3 : guesses.length <= 4 ? 2 : 1) : 0}
+          share={`${t('¿Quién es?')} ${daily ? new Date().toLocaleDateString() : ''}: ${won ? guesses.length : 'X'}/${MYSTERY_TRIES}\n${guesses.map((g) => (g.id === target.id ? '🟩' : '🟥')).join('')}`}
+          again={daily ? undefined : again}
+          againLabel={t('Otro jugador')}
+        />
+      )}
 
       <ul className="grid grid-cols-2 gap-2">
         {clues.map((c, i) => {

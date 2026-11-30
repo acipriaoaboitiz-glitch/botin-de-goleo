@@ -153,9 +153,10 @@ export const WALL = { half: 12, height: 22, at: 0.45 };
 const reachHeight = (power: number) => (power - 40) * 0.82;
 
 /** Posición del balón en el camino (t de 0 a 1). La comba abre el balón y lo trae de vuelta. */
-export function flight(shot: Shot, t: number): { x: number; y: number } {
+export function flight(shot: Shot, t: number, wind = 0): { x: number; y: number } {
   return {
-    x: shot.aim * 62 * t + shot.curve * 30 * Math.sin(Math.PI * t),
+    // El viento empuja cada vez más según avanza el balón
+    x: shot.aim * 62 * t + shot.curve * 30 * Math.sin(Math.PI * t) + wind * t * t,
     y: Math.max(0, reachHeight(shot.power) * t + 10 * 4 * t * (1 - t)),
   };
 }
@@ -164,12 +165,12 @@ export type KickResult = 'diana' | 'gol' | 'parada' | 'barrera' | 'fuera';
 
 export const KICK_POINTS: Record<KickResult, number> = { diana: 200, gol: 100, parada: 0, barrera: 0, fuera: 0 };
 
-export function freeKick(shot: Shot, wallX: number): { result: KickResult; keeperX: number } {
+export function freeKick(shot: Shot, wallX: number, wind = 0): { result: KickResult; keeperX: number } {
   // El portero se coloca en el palo que no tapa la barrera
   const home = wallX < 0 ? 16 : -16;
-  const wall = flight(shot, WALL.at);
+  const wall = flight(shot, WALL.at, wind);
   if (Math.abs(wall.x - wallX) < WALL.half && wall.y < WALL.height) return { result: 'barrera', keeperX: home };
-  const end = flight(shot, 1);
+  const end = flight(shot, 1, wind);
   const raw = reachHeight(shot.power);
   if (Math.abs(end.x) > GOAL.half || raw > GOAL.height) return { result: 'fuera', keeperX: home };
   // La escuadra es imparable

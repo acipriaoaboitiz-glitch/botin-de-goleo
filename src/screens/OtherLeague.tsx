@@ -73,7 +73,7 @@ export function OtherLeague({ competition }: { competition: Competition }) {
         ) : tab === 'goles' ? (
           <Scorers code={code} />
         ) : (
-          <Stagger className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stagger className="grid grid-cols-2 gap-3 grande:grid-cols-4">
             {order.map((id) => (
               <Item key={id}>
                 <motion.button
@@ -130,7 +130,7 @@ function Weeks({ matches, order, goalAt, onOpen }: {
           <ChevronRight {...ICON} size={18} /><span className="sr-only">{t('Semana siguiente')}</span>
         </Button>
       </div>
-      <Stagger key={week} className="grid gap-3 md:grid-cols-2">
+      <Stagger key={week} className="grid gap-3 grande:grid-cols-2">
         {shown.map((match) => (
           <MatchCard
             key={match.id}

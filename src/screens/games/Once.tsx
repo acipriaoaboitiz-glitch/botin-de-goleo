@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PlayerSearch } from '../../components/arcade';
 import { Flag, TeamCrest } from '../../components/club';
+import { ResultCard } from '../../components/gamekit';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { Button, EmptyState, SkeletonPitch } from '../../components/ui';
 import { competitionByCode } from '../../data/competitions';
@@ -202,6 +203,7 @@ function Play({ board, next }: { board: Board; next: () => void }) {
   const [lives, setLives] = useState(LIVES);
   const [message, setMessage] = useState('');
   const [gaveUp, setGaveUp] = useState(false);
+  const [hinted, setHinted] = useState<string[]>([]);
   const [, offerBest] = useBest('once');
   const { award } = useRewards();
   const art = useArt();
@@ -224,12 +226,19 @@ function Play({ board, next }: { board: Board; next: () => void }) {
     }
   };
 
+  /** La pista enseña la inicial de uno que falte, a cambio de un fallo. */
+  const hidden = starters.filter((s) => !found.includes(s.id) && !hinted.includes(s.id));
+  const hint = () => {
+    setHinted([...hinted, any(hidden).id]);
+    setLives(lives - 1);
+  };
+
   const nodes: Record<string, PitchNode> = {};
   starters.forEach((starter, i) => {
     const show = over || found.includes(starter.id);
     nodes[`s${i}`] = show
       ? { name: starter.name, player: { ...art(starter), no: starter.number ?? undefined } }
-      : { name: '?', badge: starter.number ? String(starter.number) : '?' };
+      : { name: hinted.includes(starter.id) ? `${starter.name.split(' ').at(-1)![0]}…` : '?', badge: starter.number ? String(starter.number) : '?' };
   });
 
   return (
@@ -246,11 +255,19 @@ function Play({ board, next }: { board: Board; next: () => void }) {
       <TacticalPitch slots={places.map((p, i) => ({ id: `s${i}`, role: p.role, x: p.x, y: p.y }))} nodes={nodes} />
       {over ? (
         <>
-          <p className="display text-center text-3xl uppercase">{done ? t('¡Once completo!') : t('Has sacado {n} de {total}', { n: found.length, total: 11 })}</p>
-          <Button className="w-full" onClick={next}>{t('Otro partido')}</Button>
+          <ResultCard
+            title={done ? t('¡Once completo!') : t('Has sacado {n} de {total}', { n: found.length, total: 11 })}
+            good={found.length >= 6}
+            stars={done ? 3 : found.length >= 8 ? 2 : found.length >= 4 ? 1 : 0}
+            coins={found.length * 10}
+            share={`${t('Adivina el once')}: ${found.length}/11\n${starters.map((s) => (found.includes(s.id) ? '🟩' : '⬛')).join('')}`}
+            again={next}
+            againLabel={t('Otro partido')}
+          />
         </>
       ) : (
         <>
+          <Button variant="ghost" className="w-full" disabled={lives <= 1 || !hidden.length} onClick={hint}>{t('Pista (cuesta un fallo)')}</Button>
           <div className="flex gap-2">
             <Button variant="ghost" className="flex-1" onClick={() => setGaveUp(true)}>{t('Rendirme')}</Button>
             <Button variant="ghost" className="flex-1" onClick={next}>{t('Otro partido')}</Button>

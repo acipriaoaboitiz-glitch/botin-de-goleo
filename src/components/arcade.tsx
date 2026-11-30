@@ -9,6 +9,7 @@ import { normalize } from '../lib/core';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { inputClass } from './Account';
 import { PlayerPortrait, TeamCrest } from './club';
+import { HelpButton } from './gamekit';
 import { Button, EmptyState, PageHeader, SkeletonCard } from './ui';
 import { t } from '../i18n';
 
@@ -19,7 +20,7 @@ export function GameShell({
   const data = useGamePlayers();
   return (
     <>
-      <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} />
+      <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<HelpButton />} />
       {data.all.length ? (
         // Al cambiar de liga la partida empieza de cero
         <div key={data.mode} className="mx-auto max-w-xl">{children(data)}</div>

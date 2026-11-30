@@ -2,13 +2,15 @@ import { motion } from 'framer-motion';
 import { Dice5, RotateCcw, Swords, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Route } from '../../App';
-import { Flag } from '../../components/club';
+import { Flag, PlayerPortrait } from '../../components/club';
+import { HelpButton, ResultCard } from '../../components/gamekit';
+import { loadLegends, type GamePlayer } from '../../data/pools';
 import { countryName } from '../../i18n/countries';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { Button, CountUp, ICON, Item, PageHeader, Segmented, Stagger } from '../../components/ui';
 import { FORMATION_NAMES, type FormationName } from '../../data/formations';
 import type { LegendPlayer, LegendSquad } from '../../data/worldcups';
-import { spring } from '../../lib/core';
+import { normalize, spring } from '../../lib/core';
 import { useStored } from '../../lib/storage';
 import { canPick, openSlot, rollSquad, simulateRun, teamRating, type Lineup, type Pick, type RunMatch } from '../../logic/game';
 import { t } from '../../i18n';
@@ -23,6 +25,15 @@ export function Siete({ go }: { go: (r: Route) => void }) {
   const [run, setRun] = useState<RunMatch[]>();
   const [shown, setShown] = useState(0);
   const [, setBest] = useStored<number>('best-siete', 0);
+  // Las caras de quienes además están entre las leyendas de la app
+  const [faces, setFaces] = useState(new Map<string, GamePlayer>());
+  useEffect(() => {
+    let alive = true;
+    void loadLegends().then((r) => alive && setFaces(new Map(r.players.map((p) => [normalize(p.name), p]))));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const picks = Object.values(lineup).filter((p): p is Pick => !!p);
   const complete = picks.length === 11;
@@ -71,6 +82,7 @@ export function Siete({ go }: { go: (r: Route) => void }) {
         title={t('Siete de Siete')}
         kicker={t('Once: {n}/11 · Media {rating}', { n: picks.length, rating: rating || '–' })}
         onBack={() => go('juegos')}
+        right={<HelpButton />}
       />
 
       {picks.length === 0 && !squad && (
@@ -84,7 +96,7 @@ export function Siete({ go }: { go: (r: Route) => void }) {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 pc:grid-cols-2">
         <TacticalPitch formation={formation} nodes={nodes} />
 
         <div>
@@ -129,6 +141,7 @@ export function Siete({ go }: { go: (r: Route) => void }) {
                         className="shine flex min-h-11 w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.04] px-3 text-left disabled:opacity-30"
                       >
                         <span className="w-9 text-[11px] font-extrabold text-muted">{t(p.role)}</span>
+                        {faces.has(normalize(p.name)) && <PlayerPortrait player={faces.get(normalize(p.name))!} size={40} bare />}
                         <span className="flex-1 truncate text-sm font-bold">{p.name}</span>
                         <span className="display text-xl text-volt">{p.rating}</span>
                       </motion.button>
@@ -180,7 +193,16 @@ export function Siete({ go }: { go: (r: Route) => void }) {
                   </span>
                 </motion.div>
               ))}
-              {finished && <Button className="w-full" onClick={reset}>{t('Nueva partida')}</Button>}
+              {finished && (
+                <ResultCard
+                  title={`${wins} ${t('de 7')}`}
+                  good={wins >= 5}
+                  stars={wins === 7 ? 3 : wins >= 5 ? 2 : wins >= 3 ? 1 : 0}
+                  share={`${t('Siete de Siete')}: ${wins}/7\n${run.map((x) => (x.won ? '🟩' : '🟥')).join('')}`}
+                  again={reset}
+                  againLabel={t('Nueva partida')}
+                />
+              )}
             </div>
           )}
           <p className="mt-3 text-center text-xs text-muted">{t('Selecciones y jugadores reales; las notas son inventadas para el juego.')}</p>

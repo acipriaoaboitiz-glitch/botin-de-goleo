@@ -21,7 +21,8 @@ import { m, t } from './i18n';
 export type Route =
   | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club'
   | 'juegos/misterio' | 'juegos/mayor-menor' | 'juegos/grid' | 'juegos/penaltis' | 'juegos/falta' | 'juegos/once'
-  | 'juegos/siete' | 'juegos/naciones';
+  | 'juegos/siete' | 'juegos/naciones'
+  | 'juegos/apellido' | 'juegos/impostor' | 'juegos/conexiones' | 'juegos/top10';
 
 export interface ScreenProps {
   go: (r: Route) => void;
@@ -46,6 +47,10 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
   'juegos/once': game(() => import('./screens/games/Once'), 'Once'),
   'juegos/siete': game(() => import('./screens/games/Siete'), 'Siete'),
   'juegos/naciones': game(() => import('./screens/games/Naciones'), 'Naciones'),
+  'juegos/apellido': game(() => import('./screens/games/Apellido'), 'Apellido'),
+  'juegos/impostor': game(() => import('./screens/games/Impostor'), 'Impostor'),
+  'juegos/conexiones': game(() => import('./screens/games/Conexiones'), 'Conexiones'),
+  'juegos/top10': game(() => import('./screens/games/Top10'), 'Top10'),
 };
 
 export const TABS: { id: Route; label: string; icon: LucideIcon }[] = [
@@ -60,6 +65,13 @@ const fromHash = (): Route => {
   const hash = window.location.hash.replace(/^#\/?/, '').split('?')[0];
   return hash in SCREENS ? (hash as Route) : 'liga';
 };
+
+/** Cuánto ancho aprovecha cada pantalla en el ordenador. */
+const widthOf = (route: Route) =>
+  route === 'liga' || route === 'juegos' ? 'pc:max-w-[80rem]'
+  : route === 'juegos/siete' || route === 'juegos/naciones' ? 'pc:max-w-[64rem]'
+  : route.startsWith('juegos/') ? 'pc:max-w-[44rem]'
+  : 'pc:max-w-[64rem]';
 
 export default function App() {
   const [route, setRoute] = useState<Route>(fromHash);
@@ -95,11 +107,11 @@ export default function App() {
       {/* Armazón de app nativa: solo se desplaza el contenido */}
       <div id="app-frame">
         {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos */}
-        <div key={settings.lang} className="contents">
+        <div key={settings.lang} className="app-shell contents pc:grid">
           <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} />
           {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" ni "Leyendas" */}
           {(section === 'liga' || section === 'porra' || section === 'juegos') && (
-            <div className="shrink-0 border-b border-white/[0.06] bg-night/50">
+            <div className="app-leagues min-w-0 shrink-0 border-b border-white/[0.06] bg-night/50">
               <LeagueCarousel
                 key={section}
                 value={section === 'porra' && (mode === 'todo' || mode === 'leyendas') ? 'esp.1' : mode}
@@ -110,7 +122,7 @@ export default function App() {
             </div>
           )}
           <motion.main layoutScroll ref={scroller} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-            <div className="w-full px-4 pb-8 pt-4">
+            <div className={`mx-auto w-full px-4 pb-8 pt-4 pc:px-8 pc:pt-7 ${widthOf(route)}`}>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={route}

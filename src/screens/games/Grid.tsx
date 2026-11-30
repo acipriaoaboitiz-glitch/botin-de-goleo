@@ -5,6 +5,7 @@ import { Fragment, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PlayerSearch } from '../../components/arcade';
 import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
+import { ResultCard } from '../../components/gamekit';
 import { Button, ICON } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import { countryName } from '../../i18n/countries';
@@ -132,11 +133,22 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         </>
       )}
       {!over && !cell && <p className="text-center text-sm text-muted">{t('Toca una casilla.')}</p>}
-      {over && <p className="display text-center text-3xl uppercase">{count === 9 ? t('¡Tablero completo!') : t('Has hecho {n} de {total}', { n: count, total: 9 })}</p>}
-      <div className="flex gap-2">
-        {!over && <Button variant="ghost" className="flex-1" onClick={() => setSolution(true)}>{t('Rendirme')}</Button>}
-        <Button variant={over ? 'volt' : 'ghost'} className="flex-1" onClick={again}>{t('Tablero nuevo')}</Button>
-      </div>
+      {over ? (
+        <ResultCard
+          title={count === 9 ? t('¡Tablero completo!') : t('Has hecho {n} de {total}', { n: count, total: 9 })}
+          good={count >= 5}
+          stars={count === 9 ? 3 : count >= 6 ? 2 : count >= 3 ? 1 : 0}
+          coins={count * 15}
+          share={`${t('Cuadrícula 3x3')}: ${count}/9\n${grid.nations.map((n) => grid.teams.map((c) => (filled[`${n}|${c}`] ? '🟩' : '⬛')).join('')).join('\n')}`}
+          again={again}
+          againLabel={t('Tablero nuevo')}
+        />
+      ) : (
+        <div className="flex gap-2">
+          <Button variant="ghost" className="flex-1" onClick={() => setSolution(true)}>{t('Rendirme')}</Button>
+          <Button variant="ghost" className="flex-1" onClick={again}>{t('Tablero nuevo')}</Button>
+        </div>
+      )}
       <p className="text-center text-[11px] text-faint">
         {data.mode !== 'leyendas' && t('Cuentan las plantillas actuales y el país con el que figura cada jugador.')}
         {(data.mode === 'leyendas' || data.mode === 'todo') && ` ${t('Las leyendas cuentan con cualquiera de sus clubes.')}`}

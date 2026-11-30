@@ -1,0 +1,140 @@
+/* El dibujo de cada ficha del menú: enseña de un vistazo cómo se juega. */
+import type { ReactNode } from 'react';
+
+export type PreviewKind =
+  | 'misterio' | 'apellido' | 'once' | 'impostor' | 'grid' | 'conexiones' | 'top10' | 'mayor'
+  | 'penaltis' | 'falta' | 'siete' | 'naciones';
+
+const DIM = 'rgb(255 255 255 / 0.14)';
+
+const Box = ({ x, y, w, h, fill = DIM, r = 3 }: { x: number; y: number; w: number; h: number; fill?: string; r?: number }) => (
+  <rect x={x} y={y} width={w} height={h} rx={r} fill={fill} />
+);
+
+const Head = ({ x, y, fill = DIM }: { x: number; y: number; fill?: string }) => (
+  <g fill={fill}>
+    <circle cx={x} cy={y} r="6" />
+    <path d={`M${x - 10} ${y + 19}a10 11 0 0 1 20 0Z`} />
+  </g>
+);
+
+const Word = ({ children, x, y, size = 14, fill = '#f8fafc' }: { children: ReactNode; x: number; y: number; size?: number; fill?: string }) => (
+  <text x={x} y={y} textAnchor="middle" fontSize={size} fontWeight="800" fontFamily="'Barlow Condensed', sans-serif" fill={fill}>{children}</text>
+);
+
+const goalFrame = <path d="M18 62V14H102V62" fill="none" stroke="#f8fafc" strokeWidth="3" />;
+const ball = (x: number, y: number) => <circle cx={x} cy={y} r="6" fill="#f8fafc" />;
+
+function art(kind: PreviewKind, tint: string): ReactNode {
+  switch (kind) {
+    case 'misterio':
+      return (
+        <>
+          {[0, 1, 2, 3].flatMap((c) => [0, 1, 2, 3].map((r) => <Box key={`${c}${r}`} x={38 + c * 11} y={10 + r * 13} w={10} h={12} r={1} fill={(c + r * 3) % 4 === 0 ? tint : DIM} />))}
+          <Word x={60} y={47} size={34}>?</Word>
+        </>
+      );
+    case 'apellido':
+      return (
+        <>
+          {['KANE', 'MANE'].flatMap((word, row) => [...word].map((letter, i) => (
+            <g key={`${row}${i}`}>
+              <Box x={24 + i * 19} y={16 + row * 23} w={17} h={20} fill={row === 1 || i > 0 ? tint : DIM} />
+              <Word x={32.5 + i * 19} y={31 + row * 23} fill="#05070b">{letter}</Word>
+            </g>
+          )))}
+        </>
+      );
+    case 'once':
+      return (
+        <>
+          <rect x="24" y="6" width="72" height="62" rx="4" fill="none" stroke={DIM} strokeWidth="2" />
+          <path d="M24 37H96" stroke={DIM} strokeWidth="2" />
+          <circle cx="60" cy="37" r="9" fill="none" stroke={DIM} strokeWidth="2" />
+          {[[60, 61], [36, 49], [52, 51], [68, 51], [84, 49], [44, 36], [60, 39], [76, 36], [40, 19], [60, 14], [80, 19]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4" fill={i % 3 ? tint : '#f8fafc'} />)}
+        </>
+      );
+    case 'impostor':
+      return (
+        <>
+          {[28, 60, 92].map((x) => <Head key={x} x={x} y={14} />)}
+          <Head x={28} y={45} />
+          <Head x={60} y={45} fill={tint} />
+          <Head x={92} y={45} />
+          <Word x={60} y={58} fill="#05070b">?</Word>
+        </>
+      );
+    case 'grid':
+      return (
+        <>
+          {[0, 1, 2].flatMap((c) => [0, 1, 2].map((r) => <Box key={`${c}${r}`} x={31 + c * 20} y={8 + r * 20} w={18} h={18} fill={[0, 4, 5].includes(c * 3 + r) ? tint : DIM} />))}
+        </>
+      );
+    case 'conexiones':
+      return (
+        <>
+          {['#f5b73b', '#00f58c', '#38bdf8', '#c084fc'].flatMap((color, r) => [0, 1, 2, 3].map((c) => <Box key={`${r}${c}`} x={24 + c * 18.5} y={9 + r * 15} w={17} h={13} fill={r < 2 ? color : DIM} />))}
+        </>
+      );
+    case 'top10':
+      return (
+        <>
+          {[1, 2, 3, 4].map((n, i) => (
+            <g key={n}>
+              <Word x={27} y={19 + i * 15} size={12}>{n}</Word>
+              <Box x={36} y={9 + i * 15} w={62 - i * 9} h={12} fill={i % 2 ? DIM : tint} />
+            </g>
+          ))}
+        </>
+      );
+    case 'mayor':
+      return (
+        <>
+          <Box x={22} y={10} w={32} h={54} r={6} />
+          <Box x={66} y={10} w={32} h={54} r={6} />
+          <path d="M38 48V28M30 36 38 27 46 36M82 28V48M74 40 82 49 90 40" fill="none" stroke={tint} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      );
+    case 'penaltis':
+      return (
+        <>
+          {goalFrame}
+          <circle cx="60" cy="38" r="6" fill={tint} />
+          <path d="M44 42 60 46 76 42M60 46V60" fill="none" stroke={tint} strokeWidth="5" strokeLinecap="round" />
+          {ball(34, 24)}
+        </>
+      );
+    case 'falta':
+      return (
+        <>
+          {goalFrame}
+          {[34, 46, 58].map((x) => <Box key={x} x={x} y={38} w={9} h={24} />)}
+          <path d="M40 70Q112 56 90 24" fill="none" stroke={tint} strokeWidth="3" strokeDasharray="5 4" />
+          {ball(90, 23)}
+        </>
+      );
+    case 'siete':
+      return (
+        <>
+          <Box x={36} y={13} w={48} h={48} r={10} fill={tint} />
+          <Word x={60} y={50} size={38} fill="#05070b">7</Word>
+        </>
+      );
+    case 'naciones':
+      return (
+        <>
+          <circle cx="60" cy="37" r="28" fill="none" stroke={tint} strokeWidth="3" />
+          <ellipse cx="60" cy="37" rx="12" ry="28" fill="none" stroke={tint} strokeWidth="2" />
+          <path d="M32 37H88M37 21H83M37 53H83" stroke={tint} strokeWidth="2" />
+        </>
+      );
+  }
+}
+
+export function GamePreview({ kind, tint }: { kind: PreviewKind; tint: string }) {
+  return (
+    <svg viewBox="0 0 120 74" aria-hidden className="block aspect-[120/74] w-full">
+      {art(kind, tint)}
+    </svg>
+  );
+}

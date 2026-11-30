@@ -5,8 +5,7 @@ import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../App';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
 import { FutCard } from '../components/FutCard';
-import { KitArt, KitsSheet, type MyKit } from '../components/kits';
-import { useStored } from '../lib/storage';
+import { KitArt, KitsSheet, useMyKit } from '../components/kits';
 import { LegendSheet } from '../components/LegendSheet';
 import prime from '../data/legends-prime.json';
 import { useCardWidth } from '../lib/cardWidth';
@@ -101,12 +100,12 @@ function Profile() {
   const { session } = useSession();
   const { coins, earned, streak } = useRewards();
   const name = session?.name ?? t('Invitado');
-  const [kit] = useStored<MyKit>('camiseta', { kind: 'none' });
+  const [kit] = useMyKit();
   return (
     <div className="card p-4" style={{ backgroundImage: 'linear-gradient(160deg, rgb(245 183 59 / 0.2), transparent 55%)' }}>
       <div className="flex items-center gap-3">
         <span className="display grid size-16 shrink-0 place-items-center rounded-full border-2 border-gold/60 bg-night text-4xl uppercase text-gold">
-          {kit.kind === 'none' ? name.charAt(0) : <KitArt kit={kit} size={kit.kind === 'unicaja' ? 46 : 50} />}
+          {kit.kind === 'none' ? name.charAt(0) : <KitArt kit={kit} size={50} />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="display block truncate text-3xl">{name}</span>
@@ -223,7 +222,7 @@ function Album() {
         </Button>
       </div>
       {!!owned.length && (
-        <div className="mt-3 grid grid-cols-3 justify-items-center gap-2">
+        <div className="mt-3 grid grid-cols-3 justify-items-center gap-2 pc:grid-cols-6">
           {owned.map((p) => (
             <motion.button key={p.id} type="button" whileTap={{ scale: 0.96 }} onClick={() => setShown(p)} className="min-w-0">
               <FutCard player={p} width={width} />

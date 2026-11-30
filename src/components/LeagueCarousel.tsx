@@ -50,7 +50,7 @@ export function LeagueCarousel({ value, onChange, modes, allLabel }: {
   }, [value]);
 
   return (
-    <div ref={strip} role="group" aria-label={t('Competición')} className="no-scrollbar relative flex gap-2 overflow-x-auto px-3 py-2">
+    <div ref={strip} role="group" aria-label={t('Competición')} className="no-scrollbar relative flex gap-2 overflow-x-auto px-3 py-2 pc:px-8 pc:py-3 grande:flex-wrap">
       {options.map((o) => {
         const active = o.code === value;
         return (

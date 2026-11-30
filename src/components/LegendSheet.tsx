@@ -5,7 +5,7 @@ import { countryName } from '../i18n/countries';
 import { legendGoals, type GamePlayer } from '../data/pools';
 import { teamById } from '../data/teams';
 import { locale, t } from '../i18n';
-import { AuthenticKit, TeamCrest } from './club';
+import { TeamCrest } from './club';
 import { FutCard } from './FutCard';
 import { Sheet } from './ui';
 
@@ -25,7 +25,7 @@ export function LegendSheet({ player, onClose }: { player: GamePlayer | undefine
           </div>
           {retro && (
             <div className="mt-4 flex items-center gap-4 rounded-2xl bg-white/[0.04] p-3">
-              <AuthenticKit design={retro.design} size={72} />
+              <TeamCrest team={player.team} size={64} />
               <p className="min-w-0 flex-1">
                 <span className="block text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Camiseta de su época (dibujo)')}</span>
                 <span className="display block truncate text-xl">{COUNTRY_KITS.has(retro.team) ? countryName(retro.team) : retro.team} · {retro.year}</span>

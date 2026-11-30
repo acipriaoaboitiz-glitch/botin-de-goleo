@@ -39,7 +39,7 @@ function pick(lines: Line[], now = Date.now()): Line[] {
 
 export function AllLeagues({ onLeague }: { onLeague: (code: string) => void }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 grande:grid grande:grid-cols-2 grande:items-start grande:gap-4 grande:space-y-0 ancho:grid-cols-3">
       <Spain onOpen={() => onLeague(LALIGA.code)} />
       {COMPETITIONS.filter((c) => c.code !== LALIGA.code).map((c) => (
         <Abroad key={c.code} competition={c} onOpen={() => onLeague(c.code)} />
@@ -136,7 +136,7 @@ export function Legends() {
   if (!players) return <SkeletonCard />;
   return (
     <>
-      <div className="grid grid-cols-2 justify-items-center gap-3">
+      <div className="grid grid-cols-2 justify-items-center gap-3 pc:grid-cols-3 pc:gap-5 grande:grid-cols-4 ancho:grid-cols-6">
         {players.map((p) => (
           <motion.button key={p.id} type="button" whileTap={{ scale: 0.96 }} onClick={() => setOpen(p)} className="min-w-0">
             <FutCard player={p} width={width} nation={p.nation} value={p.legend ? legendTitles(p.legend) : undefined} label={t('Títulos')} />

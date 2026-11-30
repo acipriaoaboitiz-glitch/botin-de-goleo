@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Flag, SkipForward, Timer, Trophy } from 'lucide-react';
+import { Flag, SkipForward, Timer } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../../App';
 import { Flag as NationFlag } from '../../components/club';
+import { HelpButton, ResultCard } from '../../components/gamekit';
 import { countryName } from '../../i18n/countries';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { Button, ICON, PageHeader, Segmented } from '../../components/ui';
@@ -112,7 +113,7 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
             <p role="timer" className={`display flex items-center gap-1.5 text-3xl ${left <= 10 ? 'text-crimson' : 'text-volt'}`}>
               <Timer {...ICON} size={22} /> {left}
             </p>
-          ) : undefined
+          ) : <HelpButton />
         }
       />
 
@@ -127,11 +128,11 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
           <Button className="w-full" onClick={start}>{t('Empezar')}</Button>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="order-2 md:order-1">
+        <div className="grid gap-4 pc:grid-cols-2">
+          <div className="order-2 pc:order-1">
             <TacticalPitch formation={FORMATION_11} nodes={nodes} />
           </div>
-          <div className="order-1 space-y-3 md:order-2">
+          <div className="order-1 space-y-3 pc:order-2">
             {status === 'playing' && (
               <div className="card p-5 text-center">
                 <p className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Un jugador de')}</p>
@@ -181,11 +182,14 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
             <p aria-live="polite" className="min-h-5 text-center text-sm font-bold text-muted">{message}</p>
 
             {status === 'won' && (
-              <div className="card p-6 text-center">
-                <Trophy {...ICON} size={48} className="mx-auto text-gold" />
-                <p className="display mt-2 text-4xl uppercase text-gold">{t('Once completo')}</p>
-                <Button className="mt-4" onClick={() => setStatus('setup')}>{t('Otra partida')}</Button>
-              </div>
+              <ResultCard
+                title={t('Once completo')}
+                good
+                stars={3}
+                share={`${t('Once Naciones')}: 11/11\n${'🟩'.repeat(11)}`}
+                again={() => setStatus('setup')}
+                againLabel={t('Otra partida')}
+              />
             )}
 
             {status === 'lost' && (
@@ -200,7 +204,16 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
                     </li>
                   ))}
                 </ul>
-                <Button className="mt-4 w-full" onClick={() => setStatus('setup')}>{t('Otra partida')}</Button>
+                <div className="mt-4">
+                  <ResultCard
+                    title={t('{n} de {total}', { n: placed, total: 11 })}
+                    good={false}
+                    stars={placed >= 8 ? 2 : placed >= 4 ? 1 : 0}
+                    share={`${t('Once Naciones')}: ${placed}/11\n${'🟩'.repeat(placed)}${'⬛'.repeat(11 - placed)}`}
+                    again={() => setStatus('setup')}
+                    againLabel={t('Otra partida')}
+                  />
+                </div>
               </div>
             )}
           </div>

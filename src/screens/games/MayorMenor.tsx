@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
 import { FutCard } from '../../components/FutCard';
+import { ResultCard } from '../../components/gamekit';
 import { Button, CountUp, ICON, Segmented } from '../../components/ui';
 import { famous, groupOf, legendTitles, type GamePlayer } from '../../data/pools';
 import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
@@ -143,11 +144,16 @@ function Play({ data, metric }: { data: ReturnType<typeof useGamePlayers>; metri
         })}
       </div>
       {state === 'wrong' ? (
-        <div className="card p-4 text-center">
-          <p className="display text-3xl uppercase text-crimson">{t('Fallo')}</p>
+        <ResultCard
+          title={t('Fallo')}
+          good={false}
+          stars={streak >= 10 ? 3 : streak >= 5 ? 2 : streak ? 1 : 0}
+          coins={streak * 10}
+          share={`${t('Mayor o menor')}: ${t('racha {n}', { n: streak })}`}
+          again={restart}
+        >
           <p className="text-sm text-muted">{t('Encadenaste {n}.', { n: streak })}</p>
-          <Button className="mt-3 w-full" onClick={restart}>{t('Jugar otra vez')}</Button>
-        </div>
+        </ResultCard>
       ) : (
         <>
           <p className="text-center text-sm">

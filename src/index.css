@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  /* La app es de móvil en cualquier pantalla: no hay variantes de escritorio */
+  /* Las variantes de pantalla son `pc`, `grande` y `ancho` (más abajo) */
   --breakpoint-*: initial;
   --color-night: #05070b;
   --color-surface: #0c111b;
@@ -15,6 +15,11 @@
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Oswald', system-ui, sans-serif;
 }
+
+/* `pc`: hay menú lateral. `grande` y `ancho`: caben más columnas */
+@custom-variant pc (@media (min-width: 700px));
+@custom-variant grande (@media (min-width: 1100px));
+@custom-variant ancho (@media (min-width: 1440px));
 
 /* Color de los focos: cambia con el club o la liga que se mira */
 @property --tint {
@@ -49,22 +54,34 @@ body {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 430px;
   height: 100dvh;
-  margin: 0 auto;
   overflow: hidden;
   transform: translateZ(0);
 }
-/* En pantallas grandes se ve como un móvil */
-@media (min-width: 520px) and (min-height: 600px) {
-  #app-frame {
-    height: calc(100dvh - 1.5rem);
-    margin-top: 0.75rem;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    border-radius: 2.25rem;
-    box-shadow:
-      0 0 0 100vmax rgb(0 0 0 / 0.66),
-      0 30px 90px rgb(0 0 0 / 0.9);
+/* Desde tableta: menú a la izquierda y el contenido a su lado. Más estrecho, la barra va abajo */
+@media (min-width: 700px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100%;
+  }
+  .app-shell > header {
+    grid-area: 1 / 2;
+  }
+  .app-shell > .app-leagues {
+    grid-area: 2 / 2;
+  }
+  .app-shell > main {
+    grid-area: 3 / 2;
+  }
+  .app-shell > nav {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+}
+@media (min-width: 1100px) {
+  .app-shell {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
   }
 }
 

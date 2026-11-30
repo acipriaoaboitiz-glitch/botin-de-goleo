@@ -131,7 +131,7 @@ export function Sheet({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
+        <div className="fixed inset-0 z-50 flex items-end justify-center pc:items-center pc:p-8">
           <motion.div
             className="absolute inset-0 bg-black/60"
             initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
@@ -155,7 +155,7 @@ export function Sheet({
             dragListener={false}
             dragControls={drag}
             onDragEnd={(_, info) => (info.offset.y > 90 || info.velocity.y > 600) && close.current()}
-            className="card relative flex max-h-[90%] w-full flex-col rounded-b-none rounded-t-3xl pb-[env(safe-area-inset-bottom)] outline-none"
+            className="card relative flex max-h-[90%] w-full flex-col rounded-b-none rounded-t-3xl pb-[env(safe-area-inset-bottom)] outline-none pc:max-w-2xl pc:rounded-3xl"
           >
             {/* Tirador: se arrastra hacia abajo para cerrar */}
             <div onPointerDown={(e) => drag.start(e)} className="flex h-5 shrink-0 cursor-grab touch-none items-center justify-center">

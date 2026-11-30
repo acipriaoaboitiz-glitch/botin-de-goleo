@@ -56,7 +56,7 @@ function Daily({ data, leagueId, token, me }: Props) {
         </p>
       )}
       {!data.market.length && <p className="card p-5 text-center text-sm text-muted">{t('Hoy ya no queda nadie en el mercado.')}</p>}
-      <Stagger className="grid gap-3 md:grid-cols-2">
+      <Stagger className="grid gap-3 grande:grid-cols-2">
         {data.market.map((p) => (
           <Item key={p.id} className="card p-3">
             <div className="flex gap-3">

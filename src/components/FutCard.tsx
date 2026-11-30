@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { countryEs } from '../data/countries';
 import { teamById } from '../data/teams';
 import { retroOf } from '../data/retro';
-import { AuthenticKit, Flag, PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
+import { Flag, PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
 import { t } from '../i18n';
 
 const METALS = {
@@ -80,7 +80,7 @@ export function FutCard({
           {/* La leyenda, con la camiseta de su época dorada */}
           {retro && !face && (
             <span className="absolute bottom-0.5 right-0.5">
-              <AuthenticKit design={retro.design} size={width * 0.22} />
+              <TeamCrest team={player.team} size={width * 0.2} />
             </span>
           )}
           {legend && (

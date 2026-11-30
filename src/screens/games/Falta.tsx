@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PowerMeter } from '../../components/arcade';
 import { PlayerPortrait } from '../../components/club';
+import { Crowd, ResultCard } from '../../components/gamekit';
 import { Button } from '../../components/ui';
 import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { famous, type GamePlayer } from '../../data/pools';
@@ -33,14 +34,17 @@ const cast = (list: GamePlayer[]) => {
   return { taker, keeper: any(famous(list.filter((p) => p.position === 'POR' && p.team !== taker?.team), 21)) };
 };
 const wallSide = () => (Math.random() < 0.5 ? -12 : 12);
+/** El primer disparo sin viento; luego, cada vez más y hacia cualquier lado. */
+const WIND = [0, 4, 7, 10, 13];
+const gust = (shot: number) => WIND[Math.min(shot, WIND.length - 1)] * (Math.random() < 0.5 ? -1 : 1);
 
 const TEXT: Record<KickResult, string> = {
   diana: m('¡Por la escuadra!'), gol: m('¡Golazo!'), parada: m('La saca el portero'), barrera: m('En la barrera'), fuera: m('Fuera'),
 };
 
 /** El balón en el dibujo: avanza hacia la portería y sube. */
-const onScreen = (shot: Shot, t: number) => {
-  const p = flight(shot, t);
+const onScreen = (shot: Shot, t: number, wind: number) => {
+  const p = flight(shot, t, wind);
   return { x: p.x, y: SPOT * (1 - t) - p.y };
 };
 
@@ -49,6 +53,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [aim, setAim] = useState(0.55);
   const [curve, setCurve] = useState(0);
   const [wallX, setWallX] = useState(wallSide);
+  const [wind, setWind] = useState(0);
   const [ball, setBall] = useState({ x: 0, y: SPOT, r: 4 });
   const [keeperX, setKeeperX] = useState<number>();
   const [result, setResult] = useState<KickResult>();
@@ -71,7 +76,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const ready = !flying && !result && !over;
 
   const kick = (shot: Shot) => {
-    const outcome = freeKick(shot, wallX);
+    const outcome = freeKick(shot, wallX, wind);
     // En la barrera el balón se queda a medio camino
     const end = outcome.result === 'barrera' ? WALL.at : 1;
     setFlying(true);
@@ -79,7 +84,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       duration: 0.95 * end,
       ease: 'easeOut',
       onUpdate: (at) => {
-        setBall({ ...onScreen(shot, at), r: 4 - 1.8 * at });
+        setBall({ ...onScreen(shot, at, wind), r: 4 - 1.8 * at });
         setKeeperX(home + (outcome.keeperX - home) * Math.min(1, at * 1.15));
       },
       onComplete: () => {
@@ -101,11 +106,13 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     setBall({ x: 0, y: SPOT, r: 4 });
     setKeeperX(undefined);
     setWallX(wallSide());
+    setWind(gust(taken.length));
   };
   const again = () => {
     setPlayers(cast(castFrom(data)));
     setTaken([]);
     resume();
+    setWind(0);
   };
   /** Dedo o rat\u00f3n, en las unidades del dibujo. */
   const at = (e: PointerEvent<SVGSVGElement>) => {
@@ -160,9 +167,13 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         <span className="display text-4xl text-gold">{points}<span className="text-sm text-muted"> {t('pts')}</span></span>
       </div>
 
+      <p className="text-center text-xs font-extrabold uppercase tracking-widest text-muted">
+        {t('Viento')}: <span className={wind ? 'text-gold' : ''}>{wind === 0 ? '0' : wind < 0 ? `← ${-wind}` : `${wind} →`}</span>
+      </p>
+
       <div className="card">
         <svg ref={svg} viewBox="-60 -50 120 84" className="block w-full touch-none select-none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="img" aria-label={t('Portería, barrera y balón')}>
-          <rect x="-60" y="-50" width="120" height="50" fill="#0b1524" />
+          <Crowd x={-60} y={-50} width={120} height={50} />
           <rect x="-60" y="0" width="120" height="34" fill="#0d2417" />
           <path d="M-60 12h120" stroke="#fff" strokeOpacity="0.15" strokeWidth="0.5" />
           {/* red y palos */}
@@ -212,11 +223,15 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       )}
 
       {over ? (
-        <div className="card p-4 text-center">
-          <p className="display text-4xl text-gold">{t('{n} puntos', { n: points })}</p>
-          <p className="text-sm text-muted">+{points / 10} {t('monedas')}</p>
-          <Button className="mt-3 w-full" onClick={again}>{t('Otra ronda')}</Button>
-        </div>
+        <ResultCard
+          title={t('{n} puntos', { n: points })}
+          good={points >= 300}
+          stars={points >= 700 ? 3 : points >= 400 ? 2 : points >= 100 ? 1 : 0}
+          coins={points / 10}
+          share={`${t('Falta directa')}: ${t('{n} puntos', { n: points })}\n${taken.map((k) => (k === 'diana' ? '🎯' : k === 'gol' ? '⚽' : '❌')).join('')}`}
+          again={again}
+          againLabel={t('Otra ronda')}
+        />
       ) : result ? (
         <Button className="w-full" onClick={resume}>{taken.length === SHOTS ? t('Ver el resultado') : t('Siguiente falta')}</Button>
       ) : !buttons ? (

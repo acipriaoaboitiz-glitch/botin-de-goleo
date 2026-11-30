@@ -62,6 +62,9 @@ describe('falta directa', () => {
     expect(freeKick({ aim: 0.4, curve: 0, power: 100 }, -12).result).toBe('fuera');
     expect(freeKick({ aim: 1, curve: 0, power: 75 }, -12).result).toBe('fuera');
   });
+  it('el viento desvía el balón', () => {
+    expect(freeKick({ aim: 0.65, curve: 0, power: 82 }, -12, 14).result).toBe('fuera');
+  });
   it('flojo hacia el portero es parada', () => {
     expect(freeKick({ aim: 0.25, curve: 0, power: 62 }, -12).result).toBe('parada');
   });

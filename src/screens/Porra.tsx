@@ -129,7 +129,7 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
       </div>
 
       {calendar.status === 'loading' && (
-        <div className="mt-4 grid gap-3 md:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
+        <div className="mt-4 grid gap-3 grande:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
       )}
       {calendar.status === 'error' && (
         <div className="mt-4">
@@ -168,9 +168,9 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
 
           {tab === 'partidos' ? (
             !data && !error ? (
-              <div className="mt-4 grid gap-3 md:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
+              <div className="mt-4 grid gap-3 grande:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
             ) : (
-              <Stagger key={`${round}-${leagueId}`} className="mt-4 grid gap-3 md:grid-cols-2">
+              <Stagger key={`${round}-${leagueId}`} className="mt-4 grid gap-3 grande:grid-cols-2">
                 {matches.map((f) => (
                   <PredictionCard
                     key={f.id}

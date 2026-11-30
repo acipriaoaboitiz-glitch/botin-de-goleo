@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FORMATIONS, type FormationName, type Slot } from '../data/formations';
 import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
-import { AuthenticKit, PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
+import { PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
 import { Ball, ICON } from './ui';
 import { locale, t } from '../i18n';
 
@@ -163,8 +163,8 @@ function Chip({ node, slot, empty, highlight }: { node?: PitchNode; slot: Slot; 
         {node?.badge ? (
           <span className="display text-[17px]">{node.badge}</span>
         ) : node ? (
-          // Sin foto posible (jugadores de la historia): una camiseta, nunca unas iniciales
-          <AuthenticKit design={{ style: 'plain', a: '#e2e8f0', b: '#00a862' }} size={30} />
+          // Sin foto posible (jugadores de la historia): su inicial
+          <span className="display text-[17px] uppercase">{surname(node.name).charAt(0)}</span>
         ) : empty ? (
           <Plus {...ICON} size={18} />
         ) : (

@@ -151,7 +151,7 @@ function Squad({ league, competition, calendar }: { league: League; competition:
             />
           )}
 
-          <div className="mx-auto max-w-xl">
+          <div className={`mx-auto max-w-xl ${tab === 'mercado' ? 'pc:max-w-none' : ''}`}>
             {tab === 'equipo' && <Team data={data} competition={competition} fixtures={fixtures} round={round} nextRound={nextRound} playing={playing} leagueId={league.id} token={session!.token} />}
             {tab === 'equipo' && data.squad.length > 0 && (
               <button type="button" onClick={() => setReplay(true)} className="mx-auto mt-2 block min-h-11 px-4 text-xs font-bold text-muted underline underline-offset-4">
