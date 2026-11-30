@@ -15,6 +15,8 @@ const PHOTO = `https://img.uefa.com/imgml/TP/players/1/${SEASON}/324x324`;
 const HEADERS = { 'User-Agent': 'BotinDeGoleo/0.1' };
 const LEAGUES = ['esp.1', 'eng.1', 'ita.1', 'ger.1', 'fra.1', 'tur.1', 'ksa.1'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Camiseta blanca que se funde con el fondo y sale mordida al recortar: se queda la foto anterior
+const BADLY_CUT = new Set(['250176455']); // Marc Guiu
 
 const env = Object.fromEntries(
   (await Promise.all(['.env', '.env.local'].map((f) => readFile(f, 'utf8').catch(() => ''))))
@@ -117,7 +119,7 @@ const used = new Map();
 for (const { photo } of matches.values()) used.set(photo, (used.get(photo) ?? 0) + 1);
 
 const faces = {};
-const list = [...matches].filter(([, m]) => used.get(m.photo) === 1);
+const list = [...matches].filter(([, m]) => used.get(m.photo) === 1 && !BADLY_CUT.has(String(m.photo)));
 const sizes = new Map();
 for (let i = 0; i < list.length; i += 8) {
   await Promise.all(
