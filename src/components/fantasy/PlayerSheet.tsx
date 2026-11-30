@@ -39,7 +39,7 @@ export function PlayerRow({
             <span className="flex items-center gap-1.5 text-[11px] text-muted">
               <TeamCrest team={player.team} size={13} />
               <b className="text-ink">{t(player.position)}</b>
-              <span className="truncate">{detail ?? t('{points} pts · media {average}', { points: player.points, average: average(player).toLocaleString(locale()) })}</span>
+              <span className="truncate">{detail ?? `${player.points} ${t('pts')}`}</span>
             </span>
             {(player.suspended || !player.active) && <StatusBadge player={player} />}
           </span>
@@ -104,7 +104,7 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-col items-center gap-2 rounded-2xl p-3" style={{ background: `linear-gradient(160deg, ${teamById(player.team).colors[0]}4d, transparent 70%)` }}>
-        <FutCard player={art(player)} width={200} value={average(player).toLocaleString(locale())} label={t('media')} nation={player.nation} position={t(player.position)} tier={tierOf(player.value)} />
+        <FutCard player={art(player)} width={200} value={player.points} label={t('PTS')} nation={player.nation} position={t(player.position)} tier={tierOf(player.value)} />
         <span className="flex items-center gap-2">
           <span className="display text-lg">{teamById(player.team).name}</span>
           <StatusBadge player={player} />
@@ -113,7 +113,7 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
 
       <dl className="grid grid-cols-4 gap-2 text-center">
         {[
-          [t('Valor'), money(player.value)], [t('Puntos'), player.points], [t('Media'), average(player).toLocaleString(locale())], [t('Partidos'), player.played],
+          [t('Valor'), money(player.value)], [t('Puntos'), player.points], [t('Por partido'), average(player).toLocaleString(locale())], [t('Partidos'), player.played],
           [t('Goles'), player.goals], [t('Asist.'), player.assists], [t('Minutos'), player.minutes], [t('Dorsal'), player.number ?? '–'],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-white/[0.04] px-1 py-2">

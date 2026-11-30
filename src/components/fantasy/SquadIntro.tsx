@@ -1,7 +1,7 @@
 /*
- * Presentación de la plantilla, rápida como la apertura de un sobre: el pack, los
- * once saltando al campo de portería a delantera, el banquillo y a jugar. Unos
- * cuatro segundos y medio, y siempre se puede saltar. Solo enseña lo repartido.
+ * Presentación de la plantilla: el sobre, el once saliendo al campo línea a línea
+ * (portería, defensa, medios y delantera), el banquillo y a jugar. Unos ocho
+ * segundos, y siempre se puede saltar. Solo enseña lo repartido.
  */
 import { AnimatePresence, motion } from 'framer-motion';
 import { SkipForward } from 'lucide-react';
@@ -10,21 +10,21 @@ import { createPortal } from 'react-dom';
 import { competitionByCode, leagueLogo } from '../../data/competitions';
 import { FORMATIONS } from '../../data/formations';
 import { play, unlockAudio } from '../../lib/audio';
-import { average, money, placeLineup, type FantasyState, type SquadPlayer } from '../../lib/fantasy';
+import { money, placeLineup, type FantasyState, type SquadPlayer } from '../../lib/fantasy';
 import { confetti, vibrate } from '../../lib/fx';
 import { useSettings } from '../../lib/settings';
-import { locale, t } from '../../i18n';
+import { t } from '../../i18n';
 import { FutMini } from './FutMini';
+import { Stage } from './SquadPitch';
 
 const VOLT = '#B8FF00';
 const CYAN = '#00E5FF';
 const GOLD = '#F5B73B';
 /** Cuándo pasa cada cosa, en milisegundos */
 const OPEN_AT = 500;
-const DEPLOY_AT = 800;
-const STEP = 90;
-const BENCH_AT = 3200;
-const READY_AT = 4200;
+/** Lo que dura la salida de cada línea y la pausa entre sus jugadores */
+const LINE_MS = 1300;
+const MATE_MS = 140;
 
 type Phase = 'pack' | 'pitch' | 'bench' | 'ready';
 
@@ -68,6 +68,9 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
   const [phase, setPhase] = useState<Phase>(still ? 'ready' : 'pack');
   const dialog = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // La línea que está saliendo, empezando por la portería
+  const [line, setLine] = useState(0);
+  const [skipped, setSkipped] = useState(still);
   const close = useRef(onClose);
   close.current = onClose;
   const info = competitionByCode(competition);
@@ -80,10 +83,13 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
   const eleven = FORMATIONS[formation]
     .flatMap((slot) => (placed[slot.id] ? [{ slot, player: byId.get(placed[slot.id])! }] : []))
     .sort((a, b) => b.slot.y - a.slot.y || a.slot.x - b.slot.x);
+  const lines = [...new Set(eleven.map((x) => x.slot.y))];
+  const lineName = { POR: t('Portería'), DEF: t('Defensa'), MED: t('Centro del campo'), DEL: t('Delantera') };
+  const current = eleven.find((x) => x.slot.y === lines[line]);
   const starting = new Set(eleven.map((x) => x.player.id));
   const bench = data.squad.filter((p) => !starting.has(p.id));
-  const stars = new Set([...eleven].sort((a, b) => average(b.player) - average(a.player) || b.player.value - a.player.value).slice(0, 3).map((x) => x.player.id));
-  const rating = eleven.length ? Math.round((eleven.reduce((a, x) => a + average(x.player), 0) / eleven.length) * 10) / 10 : 0;
+  const stars = new Set([...eleven].sort((a, b) => b.player.points - a.player.points || b.player.value - a.player.value).slice(0, 3).map((x) => x.player.id));
+  const total = eleven.reduce((a, x) => a + x.player.points, 0);
   const captain = data.lineup?.captain;
   const title = initial ? t('Tu plantilla inicial') : t('Tu plantilla');
 
@@ -96,9 +102,18 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
     play('flare');
     vibrate([40, 30, 80]);
     setPhase('pitch');
-    eleven.forEach((x, i) => later(i * STEP, () => { play('card'); if (stars.has(x.player.id)) vibrate(30); }));
-    later(BENCH_AT - DEPLOY_AT, () => { setPhase('bench'); play('reveal'); });
-    later(READY_AT - DEPLOY_AT, () => { setPhase('ready'); confetti([VOLT, CYAN, GOLD]); });
+    lines.forEach((y, i) => later(i * LINE_MS, () => {
+      setLine(i);
+      play('card');
+      if (eleven.some((x) => x.slot.y === y && stars.has(x.player.id))) vibrate(30);
+    }));
+    later(lines.length * LINE_MS, () => { setPhase('bench'); play('reveal'); });
+    later(lines.length * LINE_MS + 1200, () => { setPhase('ready'); confetti([VOLT, CYAN, GOLD]); });
+  };
+  const skip = () => {
+    stop();
+    setSkipped(true);
+    setPhase('ready');
   };
 
   useEffect(() => {
@@ -130,7 +145,7 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
           <span className="block truncate text-[11px] font-bold text-muted">{league} · {info.code === competition ? info.name : ''}</span>
         </span>
         {phase !== 'ready' && (
-          <button type="button" onClick={() => { stop(); setPhase('ready'); }} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.06] px-4 text-xs font-extrabold uppercase tracking-widest text-muted">
+          <button type="button" onClick={skip} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.06] px-4 text-xs font-extrabold uppercase tracking-widest text-muted">
             {t('Saltar')} <SkipForward size={14} aria-hidden />
           </button>
         )}
@@ -154,23 +169,34 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
           </motion.div>
         ) : (
           <motion.div key="pitch" className="relative z-10 flex min-h-0 flex-1 flex-col" initial={still ? false : { opacity: 0, scale: 1.15 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }}>
-            <div className="relative mx-auto my-2 min-h-0 w-full max-w-xl flex-1" style={{ perspective: 1100 }}>
-              {/* el campo, un poco tumbado */}
-              <div aria-hidden className="absolute inset-x-2 inset-y-1 rounded-2xl border-2" style={{ borderColor: 'rgb(184 255 0 / 0.35)', background: 'repeating-linear-gradient(#0b2417 0 9%, #081c12 9% 18%)', transform: 'rotateX(14deg)', boxShadow: '0 0 60px rgb(0 229 255 / 0.2) inset' }}>
-                <span className="absolute inset-x-0 top-1/2 border-t border-white/20" />
-                <span className="absolute left-1/2 top-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20" />
-              </div>
-              {eleven.map(({ slot, player }, i) => (
-                <div key={player.id} className="absolute w-[19%] max-w-[5.2rem] -translate-x-1/2 -translate-y-1/2" style={{ left: `${slot.x}%`, top: `${slot.y}%`, zIndex: Math.round(slot.y) }}>
-                  <motion.div
-                    initial={still ? false : { opacity: 0, scale: 2.2, y: -30, filter: 'brightness(3)' }}
-                    animate={{ opacity: 1, scale: stars.has(player.id) && !still ? [2.2, 1.28, 1] : 1, y: 0, filter: 'brightness(1)' }}
-                    transition={{ delay: still ? 0 : (i * STEP) / 1000, duration: stars.has(player.id) ? 0.5 : 0.25 }}
-                  >
-                    {card(player)}
-                  </motion.div>
-                </div>
-              ))}
+            {/* Qué línea está saliendo */}
+            <p aria-live="polite" className="flex h-9 items-end justify-center">
+              {phase === 'pitch' && !skipped && current && (
+                <motion.b key={line} initial={{ opacity: 0, letterSpacing: '0.6em' }} animate={{ opacity: 1, letterSpacing: '0.12em' }} transition={{ duration: 0.6 }} className="display text-2xl uppercase text-white">
+                  {lineName[current.slot.role]}
+                </motion.b>
+              )}
+            </p>
+            <div className="relative mx-auto mb-2 mt-1 min-h-0 w-full max-w-xl flex-1" style={{ containerType: 'size' }}>
+              <Stage />
+              {eleven.map(({ slot, player }) => {
+                const row = lines.indexOf(slot.y);
+                const mate = eleven.filter((x) => x.slot.y === slot.y).findIndex((x) => x.player.id === player.id);
+                // Las líneas que ya han salido se apagan un poco para mirar la nueva
+                const dim = phase === 'pitch' && !skipped && row < line;
+                return (
+                  <div key={player.id} className={`absolute w-[min(19%,13.5cqh,5.2rem)] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 ${dim ? 'opacity-45' : ''}`} style={{ left: `${slot.x}%`, top: `${slot.y}%`, zIndex: Math.round(slot.y) }}>
+                    <motion.div
+                      key={String(skipped)}
+                      initial={skipped ? false : { opacity: 0, scale: 2, y: -40, filter: 'brightness(3)' }}
+                      animate={{ opacity: 1, scale: stars.has(player.id) && !skipped ? [2, 1.25, 1] : 1, y: 0, filter: 'brightness(1)' }}
+                      transition={{ delay: skipped ? 0 : (row * LINE_MS + mate * MATE_MS) / 1000, duration: stars.has(player.id) ? 0.9 : 0.65, ease: 'easeOut' }}
+                    >
+                      {card(player)}
+                    </motion.div>
+                  </div>
+                );
+              })}
             </div>
 
             <motion.div initial={false} animate={{ y: showBench ? 0 : 140, opacity: showBench ? 1 : 0 }} transition={{ type: 'spring', stiffness: 260, damping: 28 }} className="border-t border-white/10 bg-black/75 px-3 py-2">
@@ -189,8 +215,8 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
                       <b className={`display text-2xl ${data.balance < 0 ? 'text-crimson' : ''}`} style={data.balance < 0 ? undefined : { color: VOLT }}>{money(data.balance)}</b>
                     </p>
                     <p>
-                      <span className="block text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Media del once')}</span>
-                      <b className="display text-2xl text-gold">{rating.toLocaleString(locale())}</b>
+                      <span className="block text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Puntos del once')}</span>
+                      <b className="display text-2xl text-gold">{total}</b>
                     </p>
                   </div>
                   <motion.button type="button" onClick={onClose} whileTap={{ scale: 0.96 }} className="display mx-auto mt-1 block min-h-12 w-full max-w-xl rounded-full text-xl uppercase text-night" style={{ background: VOLT, boxShadow: '0 0 30px rgb(184 255 0 / 0.55)' }}>

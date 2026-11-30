@@ -180,7 +180,7 @@ function Chip({ node, slot, empty, highlight }: { node?: PitchNode; slot: Slot; 
 }
 
 /** Destello verde o rojo cuando cambian los puntos de un jugador, con lo que ha sumado o restado. */
-function Flash({ score, pill }: { score: number | undefined; pill: boolean }) {
+export function Flash({ score, pill }: { score: number | undefined; pill: boolean }) {
   const previous = useRef(score);
   const [flash, setFlash] = useState<{ at: number; delta: number }>();
   useEffect(() => {

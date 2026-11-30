@@ -1,20 +1,25 @@
 /* Mi equipo: el campo de la jornada que se juega y el once para la siguiente. */
 import { captainPick, lineupAlerts, type Alert } from '../../logic/play';
 import { Crown, Wand2 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Fixture } from '../../data/fixtures';
 import { FORMATIONS, FORMATION_NAMES, type Slot } from '../../data/formations';
 import {
-  autoLineup, average, fitFormation, money, nextRival, placeLineup, useArt, usePlayerList,
-  type FantasyState, type SavedLineup, type SquadPlayer,
+  autoLineup, fitFormation, money, nextRival, placeLineup, usePlayerList,
+  type FantasyState, type FPlayer, type SavedLineup, type SquadPlayer,
 } from '../../lib/fantasy';
+import { play } from '../../lib/audio';
+import { toast, vibrate } from '../../lib/fx';
+import { moveLineup, type DropTarget } from '../../logic/lineup';
 import { roundShort } from '../../lib/competition';
 import { rpc } from '../../lib/server';
 import { invalidate } from '../../lib/useRemote';
 import { ErrorNote, inputClass, useAction } from '../Account';
-import { TacticalPitch, type PitchNode } from '../TacticalPitch';
+import { TeamCrest } from '../club';
+import { Flash } from '../TacticalPitch';
 import { Button, CountUp, ICON, Segmented, Sheet } from '../ui';
 import { Confirm, PlayerRow, PlayerSheet } from './PlayerSheet';
+import { SquadPitch } from './SquadPitch';
 import { t } from '../../i18n';
 
 interface Props {
@@ -55,9 +60,14 @@ export function Team(props: Props) {
   );
 }
 
+/** Al pie de la carta, contra quién juega. */
+function Rival({ fixtures, team, round }: { fixtures: Fixture[]; team: string; round: number }) {
+  const rival = nextRival(fixtures, team, round);
+  return rival ? <>vs <TeamCrest team={rival} size={11} /></> : null;
+}
+
 /** Jornada en juego: alineación congelada y puntos al momento. */
 function Matchday({ data, competition, fixtures, round, lineup }: Props & { lineup: SavedLineup }) {
-  const art = useArt();
   const [open, setOpen] = useState<string>();
   const everyone = usePlayerList(competition);
   // Quien se haya vendido con la jornada ya empezada sigue en el once congelado
@@ -68,19 +78,6 @@ function Matchday({ data, competition, fixtures, round, lineup }: Props & { line
     return mine.length ? mine.reduce((a, l) => a + l.points, 0) : undefined;
   };
 
-  const nodes: Record<string, PitchNode | undefined> = {};
-  for (const [slot, id] of Object.entries(placed)) {
-    const p = byId.get(id)!;
-    nodes[slot] = {
-      name: p.name,
-      player: art(p),
-      captain: lineup.captain === id,
-      score: points(id),
-      scoreKind: 'points',
-      rival: nextRival(fixtures, p.team, round),
-      out: p.suspended,
-    };
-  }
   const total = data.lines.reduce((a, l) => a + l.points, 0);
   const live = data.lines.some((l) => l.live);
 
@@ -91,7 +88,19 @@ function Matchday({ data, competition, fixtures, round, lineup }: Props & { line
         <p className={`display text-5xl ${live ? 'text-volt' : ''}`}><CountUp value={total} /></p>
       </div>
       {data.inRed && <p className="rounded-2xl border border-crimson bg-crimson/15 p-3 text-center text-sm font-bold text-crimson">{t('Empezaste la jornada en números rojos: puntúas 0.')}</p>}
-      <TacticalPitch formation={lineup.formation} nodes={nodes} onSlot={(s) => setOpen(placed[s.id])} />
+      <SquadPitch
+        formation={lineup.formation}
+        placed={placed}
+        players={byId}
+        captain={lineup.captain}
+        total={{ label: t('Puntos'), value: total }}
+        onPlayer={setOpen}
+        info={(p) => ({
+          score: points(p.id) ?? '–',
+          footer: <Rival fixtures={fixtures} team={p.team} round={round} />,
+          over: <Flash score={points(p.id)} pill />,
+        })}
+      />
       <p className="text-center text-xs text-muted">{t('Alineación congelada. El número son sus puntos (el capitán ya cuenta doble).')}</p>
       <PlayerSheet player={open ? byId.get(open) : undefined} onClose={() => setOpen(undefined)} />
     </>
@@ -99,8 +108,9 @@ function Matchday({ data, competition, fixtures, round, lineup }: Props & { line
 }
 
 function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRound: number }) {
-  const art = useArt();
   const { error, run } = useAction();
+  // Los cambios se guardan de uno en uno, para que el último sea el que quede
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const [draft, setDraft] = useState<SavedLineup>();
   const [selected, setSelected] = useState<string>();
   const [slot, setSlot] = useState<Slot>();
@@ -119,9 +129,11 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
     setDraft(next);
     void run(async () => {
       try {
-        await rpc('botin_save_lineup', {
+        const sent = queue.current.then(() => rpc('botin_save_lineup', {
           p_token: token, p_league: leagueId, p_formation: next.formation, p_players: next.players, p_captain: next.captain,
-        });
+        }));
+        queue.current = sent.catch(() => {});
+        await sent;
         invalidate();
       } catch (e) {
         setDraft(undefined);
@@ -129,28 +141,39 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
       }
     });
   };
-  /** Mete a un jugador, sacando a otro si hace falta. */
+  /** Guarda el once nuevo; si el capitán sale, se queda sin capitán. */
+  const put = (next: string[]) =>
+    save({ ...lineup, players: next, captain: lineup.captain && next.includes(lineup.captain) ? lineup.captain : null });
+  /** Mete a un jugador en el hueco de otro, en el elegido o en el primero libre. */
   const field = (id: string, out?: string) => {
-    const kept = Object.values(placed).filter((x) => x !== out && x !== id);
-    save({ ...lineup, players: [...kept, id], captain: lineup.captain === out ? null : lineup.captain });
+    const to = out
+      ? Object.keys(placed).find((s) => placed[s] === out)
+      : slot?.id ?? FORMATIONS[lineup.formation].find((s) => s.role === position(id) && !placed[s.id])?.id;
+    const next = to && moveLineup(lineup.formation, placed, position, id, { slot: to });
+    if (Array.isArray(next)) put(next);
     setSelected(undefined);
     setSlot(undefined);
   };
+  /** Lo que pasa al soltar una carta que se arrastra. */
+  const drop = (id: string, target: DropTarget) => {
+    const next = moveLineup(lineup.formation, placed, position, id, target);
+    if (next === 'role') toast(t('No se puede'), t('Solo puedes cambiar jugadores del mismo puesto'), 'gold');
+    if (!Array.isArray(next)) return;
+    play('card');
+    vibrate(30);
+    put(next);
+  };
   const bencherFor = (role: string) => bench.filter((p) => p.position === role);
 
-  const nodes: Record<string, PitchNode | undefined> = {};
-  for (const [slotId, id] of Object.entries(placed)) {
-    const p = byId.get(id)!;
-    nodes[slotId] = {
-      name: p.name,
-      player: art(p),
-      captain: lineup.captain === id,
-      score: average(p),
-      scoreKind: 'average',
-      rival: nextRival(fixtures, p.team, editRound),
-      out: p.suspended,
+  const sorted = [...bench].sort((a, b) => 'POR DEF MED DEL'.indexOf(a.position) - 'POR DEF MED DEL'.indexOf(b.position) || b.value - a.value);
+  const info = (p: FPlayer, starter: boolean) => {
+    const mine = byId.get(p.id)!;
+    return {
+      footer: starter
+        ? <Rival fixtures={fixtures} team={p.team} round={editRound} />
+        : mine.ask !== null ? <span className="text-gold">{t('En venta')}</span> : money(p.value),
     };
-  }
+  };
 
   const player = selected ? byId.get(selected) : undefined;
   const eleven = data.squad.filter((p) => starters.has(p.id));
@@ -183,14 +206,20 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
         </Button>
       </div>
       <ErrorNote>{error}</ErrorNote>
-      <div className="rounded-[1.4rem] border-2 border-volt/60 p-1 shadow-[0_0_34px_-10px_#00f58c]">
-        <p className="flex items-center justify-between px-2 py-1 text-[11px] font-extrabold uppercase tracking-widest text-volt">
-          <span>{t('Titulares · puntúan')}</span>
-          <span className="display text-lg">{starters.size}/11</span>
-        </p>
-        <TacticalPitch formation={lineup.formation} nodes={nodes} onSlot={(s) => (placed[s.id] ? setSelected(placed[s.id]) : setSlot(s))} />
-      </div>
-      <p className="text-center text-xs text-muted">{t('El número es su media de puntos; el escudo, su próximo rival.')}</p>
+      <SquadPitch
+        formation={lineup.formation}
+        placed={placed}
+        players={byId}
+        captain={lineup.captain}
+        total={{ label: t('Puntos del once'), value: eleven.reduce((a, p) => a + p.points, 0) }}
+        bench={sorted}
+        info={info}
+        onPlayer={setSelected}
+        onEmpty={setSlot}
+        onMove={drop}
+      />
+      <p className="text-center text-xs font-bold text-volt">{t('Arrastra una carta para cambiarla o tócala para ver su ficha.')}</p>
+      <p className="text-center text-xs text-muted">{t('El número son sus puntos de la temporada; el escudo, su próximo rival.')}</p>
       </div>
       <div className="space-y-3">
       <section className="card p-3">
@@ -210,20 +239,6 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
           ))}
         </ul>
       </section>
-
-      <div className="rounded-[1.4rem] border border-dashed border-white/20 bg-black/40 p-2">
-      <h3 className="px-1 pb-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo · reservas (no puntúan)')} ({bench.length})</h3>
-      <ul className="space-y-2 opacity-80">
-        {[...bench].sort((a, b) => 'POR DEF MED DEL'.indexOf(a.position) - 'POR DEF MED DEL'.indexOf(b.position) || b.value - a.value).map((p) => (
-          <PlayerRow
-            key={p.id}
-            player={p}
-            onClick={() => setSelected(p.id)}
-            right={<span className="text-right"><span className="display block text-xl">{money(p.value)}</span>{p.ask !== null && <span className="text-[10px] font-bold text-gold">{t('En venta')}</span>}</span>}
-          />
-        ))}
-      </ul>
-      </div>
 
       <Sheet open={!!slot} onClose={() => setSlot(undefined)} title={t('Elegir {role}', { role: slot ? t(slot.role) : '' })}>
         {slot && (

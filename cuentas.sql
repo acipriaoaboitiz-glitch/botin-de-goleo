@@ -1,4 +1,4 @@
--- Cuentas con correo y contraseña. BORRADOR SIN APLICAR: no se ha ejecutado en ninguna base de datos.
+-- Cuentas con correo y contraseña. APLICADO el 2026-11-30 (migración `botin_cuentas_correo`).
 --
 -- Idea: Supabase Auth comprueba quién eres y, a cambio, el juego entrega la misma clase de llave
 -- que usa todo lo demás. Las funciones actuales no cambian, salvo `botin.uid` (al final se

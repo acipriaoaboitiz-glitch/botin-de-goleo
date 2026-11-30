@@ -2,7 +2,7 @@
 import { Clock, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { filterMarket, type MarketSort } from '../../logic/play';
-import { average, countdown, money, useArt, type FantasyState, type MarketPlayer } from '../../lib/fantasy';
+import { countdown, money, useArt, type FantasyState, type MarketPlayer } from '../../lib/fantasy';
 import { rpc } from '../../lib/server';
 import type { League } from '../../lib/session';
 import { invalidate, useNow } from '../../lib/useRemote';
@@ -11,7 +11,7 @@ import { FutCard, tierOf } from '../FutCard';
 import { Podium } from '../Podium';
 import { Avatar, Button, CountUp, ICON, Item, Segmented, Stagger } from '../ui';
 import { Confirm, PlayerRow, PlayerSheet, StatusBadge } from './PlayerSheet';
-import { locale, m, rich, t } from '../../i18n';
+import { m, rich, t } from '../../i18n';
 
 interface Props {
   data: FantasyState;
@@ -86,7 +86,7 @@ function Daily({ data, leagueId, token, me }: Props) {
           <Item key={p.id} className="card p-3">
             <div className="flex gap-3">
               <button type="button" onClick={() => setOpen(p)} aria-label={t('Ficha de {name}', { name: p.name })} className="shrink-0">
-                <FutCard player={art(p)} width={132} value={average(p).toLocaleString(locale())} label={t('media')} nation={p.nation} position={t(p.position)} tier={tierOf(p.value)} />
+                <FutCard player={art(p)} width={132} value={p.points} label={t('PTS')} nation={p.nation} position={t(p.position)} tier={tierOf(p.value)} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>

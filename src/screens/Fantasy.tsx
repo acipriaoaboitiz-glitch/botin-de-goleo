@@ -52,7 +52,7 @@ function Manager() {
       {!league ? (
         me.data && (
           <div className="mt-4">
-            <EmptyState art="campo" title={t('Necesitas una liga')} text={t('El fantasy se juega entre amigos. Pulsa «+ Liga» para crear la tuya o unirte con un código. Recibirás un equipo al azar (11 titulares y 4 suplentes) y 50 M€.')} />
+            <EmptyState art="campo" title={t('Necesitas una liga')} text={t('El fantasy se juega entre amigos. Pulsa «+ Liga» para crear la tuya o unirte con un código. Recibirás un equipo al azar (11 titulares y 4 suplentes) y 100 M€.')} />
           </div>
         )
       ) : competition === LALIGA.code ? (
@@ -197,7 +197,7 @@ export function FantasyRules({ open, onClose }: { open: boolean; onClose: () => 
         ))}
       </ul>
       <div className="mt-4 space-y-2 text-sm text-muted">
-        <p><b className="text-ink">{t('Para empezar:')}</b> {t('15 jugadores al azar, con el once ya puesto, y 50 M€ en las ligas nuevas.')}</p>
+        <p><b className="text-ink">{t('Para empezar:')}</b> {t('15 jugadores al azar, con el once ya puesto, y 100 M€ en las ligas nuevas.')}</p>
         <p><b className="text-ink">{t('Competición:')}</b> {t('se elige al crear la liga: una de las siete o la Superliga Mundial, que las mezcla. Fuera de LaLiga la jornada es la semana, de lunes a domingo.')}</p>
         <p><b className="text-ink">{t('Capitán:')}</b> {t('puntúa doble.')}</p>
         <p><b className="text-ink">{t('Cierre:')}</b> {t('al empezar el primer partido de la jornada el once se congela. Si ese momento te pilla con saldo negativo, puntúas 0.')}</p>
