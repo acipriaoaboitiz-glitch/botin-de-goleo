@@ -23,6 +23,14 @@ const of = (total: number) => (n: number) => t('{n} de {total}', { n, total });
 
 const SECTIONS: { title: string; games: Game[] }[] = [
   {
+    title: m('Los que enganchan'),
+    games: [
+      { to: 'juegos/contrarreloj', art: 'contrarreloj', title: m('Contrarreloj'), text: m('Un minuto a tope'), tint: '#ff2e4c', best: 'best-contrarreloj', record: (n) => t('{n} puntos', { n }), fresh: true },
+      { to: 'juegos/quesito', art: 'quesito', title: m('Quesito'), text: m('¿Qué plantilla es?'), tint: '#f5b73b', best: 'best-quesito', record: streakRecord, fresh: true },
+      { to: 'juegos/piramide', art: 'piramide', title: m('Pirámide'), text: m('Ordena a los diez'), tint: '#c084fc', best: 'best-piramide', record: of(10), fresh: true },
+    ],
+  },
+  {
     title: m('Vive el fútbol'),
     games: [
       { to: 'juegos/carrera', art: 'carrera', title: m('Tu carrera'), text: m('De la cantera a la leyenda'), tint: '#f5b73b', best: 'best-carrera', record: (n) => t('{n} puntos', { n }), fresh: true },

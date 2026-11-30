@@ -1,6 +1,6 @@
 /* Trayectoria: por los clubes en los que jugó, adivina la leyenda. */
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PlayerSearch } from '../../components/arcade';
 import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
@@ -9,11 +9,10 @@ import { Button } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import type { GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
-import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
+import { fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { spring } from '../../lib/core';
 import { useArt } from '../../lib/fantasy';
-import { celebrate } from '../../lib/fx';
+import { celebrate, fail } from '../../lib/fx';
 import { countryName } from '../../i18n/countries';
 import { t } from '../../i18n';
 
@@ -28,7 +27,7 @@ export function Trayectoria({ go }: ScreenProps) {
 }
 
 const draw = (pool: GamePlayer[], not?: string) => {
-  const options = pool.filter((p) => p.id !== not);
+  const options = fresh(pool.filter((p) => p.id !== not), 15);
   return options[Math.floor(Math.random() * options.length)];
 };
 
@@ -42,6 +41,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [, offerBest] = useBest('trayectoria');
   const { award } = useRewards();
   const art = useArt();
+  useEffect(() => markSeen([target?.id]), [target?.id]);
 
   if (!target) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores para este juego.')}</p>;
 
@@ -56,7 +56,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       award(60 - wrong.length * 15);
       celebrate('goal', true);
     } else {
-      play('wrong');
+      fail();
       setWrong([...wrong, p.name]);
       if (wrong.length + 1 >= TRIES) setStreak(0);
     }

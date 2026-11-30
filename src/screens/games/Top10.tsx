@@ -10,9 +10,8 @@ import { Button, ICON } from '../../components/ui';
 import { competitionByCode } from '../../data/competitions';
 import { groupOf, type GamePlayer } from '../../data/pools';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
 import { spring } from '../../lib/core';
-import { celebrate } from '../../lib/fx';
+import { celebrate, fail } from '../../lib/fx';
 import { TOP_LIVES, topScorers, topSlot } from '../../logic/quiz';
 import { t } from '../../i18n';
 
@@ -57,7 +56,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     if (found.some((x) => x?.id === p.id)) return setMessage(t('{name} ya está en la lista.', { name: p.name }));
     const slot = topSlot(board, found, p);
     if (slot < 0) {
-      play('wrong');
+      fail();
       setLives(lives - 1);
       return setMessage(t('{name} no está: lleva {n} goles.', { name: p.name, n: p.goals }));
     }

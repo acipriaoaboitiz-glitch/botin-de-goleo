@@ -2266,6 +2266,141 @@
    ]
   },
   {
+   "id": "spain-2026",
+   "nation": "Spain",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_final",
+   "colors": [
+    "#c60b1e",
+    "#ffc400"
+   ],
+   "players": [
+    {
+     "name": "Unai Simón",
+     "place": "GK",
+     "number": 23
+    },
+    {
+     "name": "Pedro Porro",
+     "place": "RB",
+     "number": 12
+    },
+    {
+     "name": "Pau Cubarsí",
+     "place": "CB",
+     "number": 22
+    },
+    {
+     "name": "Aymeric Laporte",
+     "place": "CB",
+     "number": 14
+    },
+    {
+     "name": "Marc Cucurella",
+     "place": "LB",
+     "number": 24
+    },
+    {
+     "name": "Rodri",
+     "place": "DM",
+     "number": 16
+    },
+    {
+     "name": "Dani Olmo",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Fabián Ruiz",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Lamine Yamal",
+     "place": "RF",
+     "number": 19
+    },
+    {
+     "name": "Mikel Oyarzabal",
+     "place": "CF",
+     "number": 21
+    },
+    {
+     "name": "Álex Baena",
+     "place": "LF",
+     "number": 15
+    }
+   ]
+  },
+  {
+   "id": "argentina-2026",
+   "nation": "Argentina",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_final",
+   "colors": [
+    "#75aadb",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Emiliano Martínez",
+     "place": "GK",
+     "number": 23
+    },
+    {
+     "name": "Gonzalo Montiel",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Cristian Romero",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Lisandro Martínez",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Nicolás Tagliafico",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Rodrigo De Paul",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Enzo Fernández",
+     "place": "CM",
+     "number": 24
+    },
+    {
+     "name": "Alexis Mac Allister",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Nicolás González",
+     "place": "LM",
+     "number": 15
+    },
+    {
+     "name": "Lionel Messi",
+     "place": "CF",
+     "number": 10,
+     "legend": "messi"
+    },
+    {
+     "name": "Julián Alvarez",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
    "id": "czechoslovakia-1976",
    "nation": "Czechoslovakia",
    "year": 1976,

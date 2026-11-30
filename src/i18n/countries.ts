@@ -15,6 +15,8 @@ const ISO: Record<string, string> = {
   'Arabia Saudí': 'SA', 'Kosovo': 'XK', 'Bosnia y Herzegovina': 'BA', 'Gambia': 'GM', 'Túnez': 'TN', 'Congo': 'CG', 'Surinam': 'SR', 'Burkina Faso': 'BF', 'Montenegro': 'ME', 'Jamaica': 'JM', 'Uzbekistán': 'UZ', 'Zambia': 'ZM', 'Lituania': 'LT', 'Mauritania': 'MR', 'Benín': 'BJ', 'República Centroafricana': 'CF', 'Jordania': 'JO', 'Curazao': 'CW', 'Haití': 'HT', 'Armenia': 'AM', 'Guinea Ecuatorial': 'GQ', 'Luxemburgo': 'LU', 'Tanzania': 'TZ', 'Panamá': 'PA', 'Emiratos Árabes': 'AE', 'Liberia': 'LR', 'Azerbaiyán': 'AZ', 'Nueva Zelanda': 'NZ', 'Mozambique': 'MZ', 'Níger': 'NE', 'Letonia': 'LV', 'Estonia': 'EE', 'Filipinas': 'PH', 'Tailandia': 'TH', 'Sierra Leona': 'SL', 'Burundi': 'BI', 'Martinica': 'MQ', 'Madagascar': 'MG', 'Honduras': 'HN', 'Irak': 'IQ', 'Nueva Caledonia': 'NC', 'Ruanda': 'RW', 'Guayana Francesa': 'GF',
 };
 
+export const isoOf = (spanish: string): string | undefined => ISO[spanish];
+
 /** El euskera no viene en todos los navegadores: nombres escritos a mano. */
 const EU: Record<string, string> = {
   Albania: 'Albania', Alemania: 'Alemania', 'Alemania Federal': 'Alemaniako Errepublika Federala', Angola: 'Angola', Argelia: 'Aljeria',

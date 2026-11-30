@@ -1,7 +1,7 @@
 /* Bingo: salen jugadores de uno en uno; colócalos en una casilla que cumplan. */
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
 import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
@@ -10,11 +10,10 @@ import { Button } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import { famous, type GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
-import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
+import { fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { shuffle, spring } from '../../lib/core';
 import { useArt } from '../../lib/fantasy';
-import { celebrate } from '../../lib/fx';
+import { celebrate, fail } from '../../lib/fx';
 import { makeBingo, inCategory, type Category } from '../../logic/quiz';
 import { countryName } from '../../i18n/countries';
 import { t } from '../../i18n';
@@ -29,7 +28,8 @@ export function Bingo({ go }: ScreenProps) {
 
 const deal = (data: ReturnType<typeof useGamePlayers>) => {
   // Solo conocidos y con cara; si no diera para un tablero, cualquiera
-  const board = makeBingo(famous(data.faces, 320)) ?? makeBingo(famous(data.all, 480));
+  const pool = famous(data.faces, 700);
+  const board = makeBingo(fresh(pool, 280)) ?? makeBingo(pool) ?? makeBingo(famous(data.all, 480));
   return board && { cells: board.categories, queue: shuffle(board.players) };
 };
 
@@ -42,15 +42,15 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const { award } = useRewards();
   const art = useArt();
 
-  if (!board) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores para este juego.')}</p>;
-
   const count = Object.keys(filled).length;
-  const player = board.queue[turn];
+  const player = board?.queue[turn];
   const over = count === 16 || !player;
+  useEffect(() => markSeen([player?.id]), [player?.id]);
+  if (!board) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores para este juego.')}</p>;
   const label = (c: Category) => (c.kind === 'club' ? teamById(c.value).name : countryName(countryEs(c.value)));
 
   const place = (i: number) => {
-    if (over || filled[i]) return;
+    if (over || !player || filled[i]) return;
     if (inCategory(player, board.cells[i])) {
       setFilled({ ...filled, [i]: player });
       setTurn(turn + 1);
@@ -60,7 +60,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       celebrate(count === 15 ? 'goal' : 'correct', count === 15);
     } else {
       // Fallar cuesta dos jugadores
-      play('wrong');
+      fail();
       setMiss(i);
       setTurn(turn + 2);
     }

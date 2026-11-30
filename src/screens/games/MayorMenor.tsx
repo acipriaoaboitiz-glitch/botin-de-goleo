@@ -8,9 +8,8 @@ import { FutCard } from '../../components/FutCard';
 import { ResultCard } from '../../components/gamekit';
 import { Button, CountUp, ICON, Segmented } from '../../components/ui';
 import { famous, groupOf, legendTitles, type GamePlayer } from '../../data/pools';
-import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
-import { celebrate } from '../../lib/fx';
+import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { celebrate, fail } from '../../lib/fx';
 import { spring } from '../../lib/core';
 import { money, useArt } from '../../lib/fantasy';
 import { m, rich, t } from '../../i18n';
@@ -67,13 +66,13 @@ const amount = (p: GamePlayer, metric: Metric) =>
 function poolFor(data: ReturnType<typeof useGamePlayers>, metric: Metric): GamePlayer[] {
   if (metric === 'career' || metric === 'titles') return data.all.filter((p) => p.legend);
   const played = castFrom(data).filter((p) => !p.legend && p.played > 0 && (metric !== 'value' || groupOf(p) === 'esp.1'));
-  if (metric === 'value') return famous(played, 220);
+  if (metric === 'value') return famous(played, 500);
   // Con goles, que no sean casi todos cero
-  return [...played].sort((a, b) => b.goals - a.goals || b.value - a.value).slice(0, 90);
+  return [...played].sort((a, b) => b.goals - a.goals || b.value - a.value).slice(0, 260);
 }
 
 function draw(pool: GamePlayer[], used: Set<string>): GamePlayer {
-  const free = pool.filter((p) => !used.has(p.id));
+  const free = fresh(pool.filter((p) => !used.has(p.id)), 30);
   const from = free.length ? free : pool.filter((p) => p.id !== [...used].at(-1));
   return from[Math.floor(Math.random() * from.length)];
 }
@@ -91,6 +90,7 @@ function Play({ data, metric }: { data: ReturnType<typeof useGamePlayers>; metri
   const { award } = useRewards();
   const art = useArt();
   const [left, right] = pair;
+  useEffect(() => markSeen([left?.id, right?.id]), [left?.id, right?.id]);
 
   useEffect(() => {
     if (state !== 'right') return;
@@ -116,7 +116,7 @@ function Play({ data, metric }: { data: ReturnType<typeof useGamePlayers>; metri
       award(10);
       celebrate('correct', (streak + 1) % 5 === 0);
     } else {
-      play('wrong');
+      fail();
       setState('wrong');
     }
   };

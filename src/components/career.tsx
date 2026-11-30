@@ -51,7 +51,7 @@ export function SeasonReel({ seasons, after, badge, clubName, cupName, onClose }
   after: number;
   badge: (club: string) => ReactNode;
   clubName: (club: string) => string;
-  cupName: (trophy: Trophy, club: string) => string;
+  cupName: (trophy: Trophy, club: string) => ReactNode;
   onClose: () => void;
 }) {
   const [settings] = useSettings();

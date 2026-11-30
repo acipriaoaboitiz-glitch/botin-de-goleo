@@ -97,7 +97,7 @@ const crestOf = (key) => legends.clubs[key] ?? crests.find((c) => c.name.toLower
  * ficha es el de la primera tabla.
  */
 const YEARS = {
-  '%y FIFA World Cup final': [1966, 1970, 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022],
+  '%y FIFA World Cup final': [1966, 1970, 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026],
   'UEFA Euro %y final': [1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024],
   '%y Copa América final': [2015, 2019, 2021, 2024],
   '%y European Cup final': [1968, 1972, 1977, 1980, 1985, 1989, 1991, 1992],
@@ -184,6 +184,15 @@ for (const match of [...MATCHES, ...SEASONS]) {
 teams.push(...(await finals(new Set(teams.map((x) => `${x.nation ?? x.name}-${x.year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'))))));
 
 for (const x of teams) if (x.nation === 'Germany' && x.year < 1991) x.nation = 'West Germany';
+
+/* Escudos que la fuente de leyendas no trae: de los clubes de las ligas de la app */
+const OTHER_NAMES = { 'Nottingham Forest': /nott/i, Milan: /^ac milan$/i, 'Borussia Dortmund': /^(borussia )?dortmund$/i, 'Bayer Leverkusen': /leverkusen/i, 'Tottenham Hotspur': /tottenham|spurs/i, 'Hamburger SV': /hamburg/i };
+const clubList = (await Promise.all(['eng.1', 'ita.1', 'ger.1', 'fra.1'].map(async (code) => JSON.parse(await readFile(`src/data/ligas/${code}.json`, 'utf8')).teams))).flat();
+for (const x of teams) {
+  if (x.logo || x.nation) continue;
+  const like = OTHER_NAMES[x.name];
+  x.logo = clubList.find((c) => (like ? like.test(c.name) : c.name.toLowerCase() === x.name.toLowerCase()))?.logo;
+}
 
 await writeFile(OUT, `${JSON.stringify({ generated: new Date().toISOString().slice(0, 10), teams }, null, 1)}\n`);
 for (const team of teams) console.log(`${team.id.padEnd(24)} ${team.players.slice(0, 3).map((p) => p.name).join(', ')}`);

@@ -7,7 +7,7 @@ import { PlayerPortrait, TeamCrest, TeamShirt } from '../../components/club';
 import { Crowd, ResultCard } from '../../components/gamekit';
 import { famous, type GamePlayer } from '../../data/pools';
 import { Ball, Button } from '../../components/ui';
-import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { celebrate, confetti } from '../../lib/fx';
 import { spring } from '../../lib/core';
@@ -28,13 +28,14 @@ const any = (list: GamePlayer[]) => list[Math.floor(Math.random() * list.length)
 
 /** Tu lanzador y tu portero, y los del rival. */
 function duel(cast: GamePlayer[]) {
-  const shooters = famous(cast.filter((p) => p.position === 'DEL' || p.position === 'MED'), 42);
-  const keepers = famous(cast.filter((p) => p.position === 'POR'), 21);
+  const shooters = fresh(famous(cast.filter((p) => p.position === 'DEL' || p.position === 'MED'), 200));
+  const keepers = fresh(famous(cast.filter((p) => p.position === 'POR'), 100), 12);
   const kicker = any(shooters);
   const keeper = any(keepers.filter((p) => p.team !== kicker?.team));
   // Si no hay dos porteros de clubes distintos, vale cualquier otro
   const own = any(keepers.filter((p) => p.team !== keeper?.team && p.id !== keeper?.id)) ?? any(keepers.filter((p) => p.id !== keeper?.id)) ?? keeper;
   const striker = any(shooters.filter((p) => p.id !== kicker?.id && p.team !== kicker?.team));
+  markSeen([kicker?.id, keeper?.id, own?.id, striker?.id]);
   return { kicker, keeper, own, striker };
 }
 

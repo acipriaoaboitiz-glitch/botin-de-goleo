@@ -13,12 +13,11 @@ import { layoutLineup, type LiveMatch, type TeamId } from '../../data/live/espn'
 import { useLeagueData } from '../../data/live/espnLeague';
 import { teamIdOf } from '../../data/live/leagueParse';
 import { useLiveFootballData, useMatchSummary } from '../../data/live/useLiveFootballData';
-import { loadHistoric, OTHER_LEAGUES, type GamePlayer, type HistoricXI } from '../../data/pools';
+import { loadHistoric, type GamePlayer, type HistoricXI } from '../../data/pools';
 import { teamById } from '../../data/teams';
-import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { useArt, type FPlayer } from '../../lib/fantasy';
-import { play } from '../../lib/audio';
-import { celebrate } from '../../lib/fx';
+import { celebrate, fail } from '../../lib/fx';
 import { formatDay, rich, t } from '../../i18n';
 import { countryName } from '../../i18n/countries';
 
@@ -36,15 +35,27 @@ export function Once({ go }: ScreenProps) {
 
 const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
+/** Uno que no haya salido hace poco, y se apunta. */
+function nextOne<T extends { id: string }>(list: T[]): T {
+  const one = any(fresh(list.map((x) => ({ id: `once:${x.id}`, x })), 1 + Math.floor(list.length / 3)));
+  markSeen([one?.id]);
+  return one?.x;
+}
+
+const TOP_LEAGUES = ['esp.1', 'eng.1', 'ita.1', 'ger.1'];
+const BIG_NATIONS = new Set(['Spain', 'Argentina', 'Brazil', 'France', 'Germany', 'West Germany', 'Italy', 'England', 'Netherlands', 'Portugal', 'Uruguay']);
+const TOP_CLUBS = new Set(['Real Madrid', 'Barcelona', 'Atlético Madrid', 'Valencia', 'Manchester United', 'Manchester City', 'Liverpool', 'Arsenal', 'Chelsea', 'Tottenham Hotspur', 'Nottingham Forest', 'Milan', 'Inter Milan', 'Juventus', 'Sampdoria', 'Bayern Munich', 'Borussia Dortmund', 'Bayer Leverkusen', 'Hamburger SV']);
+const BIG_TEAMS = /^(real madrid|barcelona|atl[eé]tico( madrid)?|athletic( club)?|villarreal|betis|real sociedad|man city|man united|manchester (city|united)|liverpool|arsenal|chelsea|tottenham|spurs|newcastle|aston villa|juventus|internazionale|inter|ac milan|milan|napoli|as roma|roma|lazio|atalanta|bayern( munich)?|dortmund|leverkusen|rb leipzig|stuttgart|eintracht frankfurt)$/i;
+
 /** De dónde sale el once: 'leyendas' (historia) o el código de una liga. */
 function Pick({ data }: { data: Data }) {
   // La mitad, de la historia (finales de selecciones y clubes); la otra mitad, de esta temporada
-  // En "Leyendas", onces de la historia; en "Normal", partidos de esta temporada de cualquier liga
-  const roll = () => (data.mode !== 'todo' && data.mode !== 'actual' ? data.mode : any(['esp.1', ...OTHER_LEAGUES]));
+  // En "Leyendas", la historia; en "Normal", mitad selecciones y mitad partidos grandes de hoy
+  const roll = () => (data.mode === 'leyendas' ? 'leyendas' : Math.random() < 0.4 ? 'selecciones' : any(TOP_LEAGUES));
   const [turn, setTurn] = useState(() => ({ source: roll(), n: 0 }));
   /** En "Todo", cada partida puede venir de un sitio distinto */
-  const reroll = data.mode === 'todo' || data.mode === 'actual' ? () => setTurn({ source: roll(), n: turn.n + 1 }) : undefined;
-  if (turn.source === 'leyendas') return <History key={turn.n} data={data} reroll={reroll} />;
+  const reroll = data.mode !== 'leyendas' ? () => setTurn({ source: roll(), n: turn.n + 1 }) : undefined;
+  if (turn.source === 'leyendas' || turn.source === 'selecciones') return <History key={turn.n} data={data} nations={turn.source === 'selecciones'} reroll={reroll} />;
   if (turn.source === 'esp.1') return <Spain key={turn.n} data={data} reroll={reroll} />;
   return <Abroad key={turn.n} data={data} code={turn.source} reroll={reroll} />;
 }
@@ -66,15 +77,16 @@ interface Board {
 
 /* ---------------------------------------------------------------- Equipos de la historia */
 
-function History({ data, reroll }: { data: Data; reroll?: () => void }) {
+function History({ data, nations, reroll }: { data: Data; nations?: boolean; reroll?: () => void }) {
   const [teams, setTeams] = useState<HistoricXI[]>();
   const [current, setCurrent] = useState<HistoricXI>();
   useEffect(() => {
     let alive = true;
-    void loadHistoric().then((list) => {
+    void loadHistoric().then((all) => {
       if (!alive) return;
+      const list = all.filter((x) => (x.nation ? BIG_NATIONS.has(x.nation) : !nations && TOP_CLUBS.has(x.name)));
       setTeams(list);
-      setCurrent(any(list));
+      setCurrent(nextOne(list));
     });
     return () => {
       alive = false;
@@ -106,7 +118,7 @@ function History({ data, reroll }: { data: Data; reroll?: () => void }) {
       ? t('Los once que más partidos de liga empezaron esa temporada, según la Wikipedia.')
       : t('El once que empezó aquella final, según la Wikipedia.'),
   };
-  const next = reroll ?? (() => setCurrent(any(teams.filter((x) => x.id !== current.id))));
+  const next = reroll ?? (() => setCurrent(nextOne(teams.filter((x) => x.id !== current.id))));
   return <Play key={board.key} board={board} next={next} />;
 }
 
@@ -129,18 +141,20 @@ interface Challenge {
 }
 
 function choose(matches: LiveMatch[], not?: string): Challenge | undefined {
-  const match = any(matches.filter((m) => m.id !== not));
-  return match && { match, team: Math.random() < 0.5 ? match.home : match.away };
+  const match = nextOne(matches.filter((m) => m.id !== not));
+  // Del partido, siempre el once de un grande
+  const sides = match ? [match.home, match.away].filter((id) => BIG_TEAMS.test(teamById(id).name)) : [];
+  return match && { match, team: any(sides.length ? sides : [match.home, match.away]) };
 }
 
 type Source = { code: string; idOf: TeamId };
 
 function FromMatches({ data, matches, error, source, reroll }: { data: Data; matches: LiveMatch[]; error: boolean; source?: Source; reroll?: () => void }) {
-  // Los últimos partidos terminados
-  const played = matches
-    .filter((m) => m.completed)
-    .sort((a, b) => b.kickoff.localeCompare(a.kickoff))
-    .slice(0, 20);
+  // Solo partidos grandes ya jugados; si hay pocos, los de al menos un grande
+  const done = matches.filter((m) => m.completed).sort((a, b) => b.kickoff.localeCompare(a.kickoff));
+  const big = (id: string) => BIG_TEAMS.test(teamById(id).name);
+  const both = done.filter((m) => big(m.home) && big(m.away));
+  const played = (both.length >= 3 ? both : done.filter((m) => big(m.home) || big(m.away))).slice(0, 20);
   const [chosen, setChallenge] = useState<Challenge>();
   // Se elige en cuanto llegan los partidos y ya no cambia solo
   const challenge = chosen ?? (played.length ? choose(played) : undefined);
@@ -222,7 +236,7 @@ function Play({ board, next }: { board: Board; next: () => void }) {
       award(10);
       celebrate(all.length === 11 ? 'goal' : 'correct', all.length === 11);
     } else {
-      play('wrong');
+      fail();
       setLives(lives - 1);
       setMessage(t('{name} no está en este once.', { name: p.name }));
     }

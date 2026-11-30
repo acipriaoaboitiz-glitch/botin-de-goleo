@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 export type PreviewKind =
   | 'misterio' | 'apellido' | 'once' | 'impostor' | 'grid' | 'conexiones' | 'top10' | 'mayor'
-  | 'penaltis' | 'falta' | 'siete' | 'naciones' | 'carrera' | 'bingo' | 'trayectoria';
+  | 'penaltis' | 'falta' | 'siete' | 'naciones' | 'carrera' | 'bingo' | 'trayectoria' | 'contrarreloj' | 'quesito' | 'piramide';
 
 const DIM = 'rgb(255 255 255 / 0.14)';
 
@@ -47,6 +47,30 @@ function art(kind: PreviewKind, tint: string): ReactNode {
           <path d="M22 54C40 10 52 62 66 40S92 22 100 20" fill="none" stroke={DIM} strokeWidth="3" strokeDasharray="5 4" />
           {[[22, 54], [46, 34], [70, 36]].map(([x, y]) => <path key={x} d={`M${x - 9} ${y - 10}h18v10q-2 8-9 11-7-3-9-11z`} fill={tint} />)}
           <Word x={100} y={30} size={26}>?</Word>
+        </>
+      );
+    case 'contrarreloj':
+      return (
+        <>
+          <circle cx="60" cy="40" r="26" fill="none" stroke={DIM} strokeWidth="6" />
+          <path d="M60 14a26 26 0 1 1-24 36" fill="none" stroke={tint} strokeWidth="6" strokeLinecap="round" />
+          <path d="M65 24 50 43h10l-5 15 16-21H61z" fill="#f8fafc" />
+        </>
+      );
+    case 'quesito':
+      return (
+        <>
+          <circle cx="60" cy="37" r="28" fill={DIM} />
+          <path d="M60 37V9a28 28 0 0 1 26 39z" fill={tint} />
+          <path d="M60 37l26 11a28 28 0 0 1-39 14z" fill="#38bdf8" />
+          <circle cx="60" cy="37" r="12" fill="#0c111b" />
+          <Word x={60} y={42}>?</Word>
+        </>
+      );
+    case 'piramide':
+      return (
+        <>
+          {[1, 2, 3, 4].flatMap((n, row) => Array.from({ length: n }, (_, i) => <Box key={`${row}-${i}`} x={60 - n * 10 + i * 20 + 1} y={8 + row * 15} w={18} h={13} fill={row === 0 ? tint : row === 1 ? '#f8fafc' : DIM} />))}
         </>
       );
     case 'misterio':

@@ -37,9 +37,29 @@ export function confetti(colors = ['#00f58c', '#f5b73b', '#f8fafc', '#38bdf8']) 
   setTimeout(() => layer.remove(), 2200);
 }
 
+/** La pantalla del juego se sacude al fallar y da un pequeño salto al acertar. */
+function bump(sound: Sound) {
+  if (quiet()) return;
+  const stage = document.querySelector('main > div');
+  if (!stage) return;
+  if (sound === 'wrong') {
+    stage.animate([{ translate: '0' }, { translate: '-11px' }, { translate: '10px' }, { translate: '-6px' }, { translate: '4px' }, { translate: '0' }], { duration: 360, easing: 'ease-out' });
+  } else if (sound === 'correct' || sound === 'goal') {
+    stage.animate([{ scale: '1' }, { scale: '1.018' }, { scale: '1' }], { duration: 280, easing: 'ease-out' });
+  }
+}
+
+/** Un fallo: sonido, vibración y sacudida. */
+export function fail() {
+  play('wrong');
+  vibrate([60, 40, 60]);
+  bump('wrong');
+}
+
 /** Sonido, vibración y, si toca, confeti. */
 export function celebrate(sound: Sound = 'correct', big = false) {
   play(sound);
+  bump(sound);
   vibrate(big ? [30, 50, 30, 50, 60] : [25, 40, 25]);
   if (big) confetti();
 }

@@ -9,9 +9,8 @@ import { ResultCard } from '../../components/gamekit';
 import { ICON, Segmented } from '../../components/ui';
 import { famous } from '../../data/pools';
 import { teamById } from '../../data/teams';
-import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
-import { celebrate } from '../../lib/fx';
+import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { celebrate, fail } from '../../lib/fx';
 import { shuffle, type Rng } from '../../lib/core';
 import { useRound } from '../../lib/round';
 import { useArt } from '../../lib/fantasy';
@@ -45,12 +44,16 @@ function Pick({ data }: { data: ReturnType<typeof useGamePlayers> }) {
 
 function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily: boolean }) {
   const draw = (rng: Rng, not: string[]) => {
-    const ids = famous(castFrom(data), 160).filter((p) => surnameOf(p.name)).map((p) => p.id).sort();
+    const pool = famous(castFrom(data), 420).filter((p) => surnameOf(p.name));
+    const ids = (daily ? pool : fresh(pool)).map((p) => p.id).sort();
     return shuffle(ids, rng).find((id) => !not.includes(id)) ?? '';
   };
   const round = useRound(`apellido-${data.mode}`, daily, draw, (id) => data.all.some((p) => p.id === id));
   const player = data.all.find((p) => p.id === round.target);
   const { guesses } = round;
+  useEffect(() => {
+    if (!daily) markSeen([round.target]);
+  }, [round.target, daily]);
   const [typed, setTyped] = useState('');
   const [streak, setStreak] = useState(0);
   const [, offerBest] = useBest('apellido');
@@ -76,7 +79,7 @@ function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily:
         celebrate('goal', true);
       } else if (next.length === SURNAME_TRIES) {
         setStreak(0);
-        play('wrong');
+        fail();
       }
       return;
     }

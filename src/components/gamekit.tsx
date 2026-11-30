@@ -7,6 +7,9 @@ import { m, t } from '../i18n';
 import { Button, ICON, Sheet } from './ui';
 
 const HELP: Record<string, string[]> = {
+  contrarreloj: [m('Club o país: responde todo lo que puedas en 60 segundos. Encadenar multiplica los puntos y fallar quita tiempo.'), m('Cada cinco aciertos seguidos ganas tres segundos.')],
+  quesito: [m('Cada trozo es un país de la plantilla; cuanto más grande, más jugadores.'), m('Tienes tres intentos y en cada uno se destapa más.')],
+  piramide: [m('Salen diez jugadores de uno en uno: toca el hueco donde crees que va.'), m('Toca dos huecos para intercambiarlos.')],
   carrera: [m('Crea tu futbolista y elige club en cada etapa.'), m('Algunos momentos son una apuesta: puedes ganar o perder nivel.')],
   bingo: [m('Salen jugadores de uno en uno: toca la casilla de su club o país.'), m('Si fallas, pierdes dos turnos.')],
   trayectoria: [m('Mira los clubes y adivina de quién son.'), m('Tienes tres intentos. Cada fallo abre una pista.')],

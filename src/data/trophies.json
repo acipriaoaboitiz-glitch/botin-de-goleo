@@ -1,0 +1,381 @@
+{
+ "liga:eng.1": {
+  "name": "Premier League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/9a6kw51689108793.png"
+ },
+ "liga:eng.2": {
+  "name": "EFL Championship",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/dl1l3m1688629871.png"
+ },
+ "liga:eng.3": {
+  "name": "League One",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/o1ng4c1795171139.png"
+ },
+ "liga:esp.1": {
+  "name": "LaLiga",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/vc2z6q1684416521.png"
+ },
+ "liga:esp.2": {
+  "name": "LaLiga 2",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/nh2xon1709099775.png"
+ },
+ "liga:ita.1": {
+  "name": "Serie A",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/83l94y1684416466.png"
+ },
+ "liga:ita.2": {
+  "name": "Serie B",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/2xmgql1778366833.png"
+ },
+ "liga:ger.1": {
+  "name": "Bundesliga",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/0o56hs1684416407.png"
+ },
+ "liga:ger.2": {
+  "name": "2. Bundesliga",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/7rvmlk1703070285.png"
+ },
+ "liga:fra.1": {
+  "name": "Ligue 1",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/ygfgeq1684416349.png"
+ },
+ "liga:fra.2": {
+  "name": "Ligue 2",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/d75jcc1715850603.png"
+ },
+ "liga:por.1": {
+  "name": "Primeira Liga",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/3v5npc1726462062.png"
+ },
+ "liga:ned.1": {
+  "name": "Eredivisie",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/wx9n831722781060.png"
+ },
+ "liga:bel.1": {
+  "name": "Pro League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/tvuvwy1422267731.png"
+ },
+ "liga:tur.1": {
+  "name": "Süper Lig",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/2oirc41681158648.png"
+ },
+ "liga:sco.1": {
+  "name": "Scottish Premiership",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/pxrvyk1792352593.png"
+ },
+ "liga:rus.1": {
+  "name": "Premier Liga",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/zg8zxb1750688658.png"
+ },
+ "liga:aut.1": {
+  "name": "Bundesliga (Austria)",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/hnur7q1706871878.png"
+ },
+ "liga:den.1": {
+  "name": "Superligaen",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/uqywpu1422281651.png"
+ },
+ "liga:gre.1": {
+  "name": "Super League (Grecia)",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/y96u431716371640.png"
+ },
+ "liga:swe.1": {
+  "name": "Allsvenskan",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/0zpqqm1610917265.png"
+ },
+ "liga:nor.1": {
+  "name": "Eliteserien",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/uz9kw61778714637.png"
+ },
+ "liga:sui.1": {
+  "name": "Super League (Suiza)",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/4sy0tr1781804644.png"
+ },
+ "liga:arg.1": {
+  "name": "Liga Profesional",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/9sj4611777273081.png"
+ },
+ "liga:arg.2": {
+  "name": "Primera Nacional",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/2zkgh41740066332.png"
+ },
+ "liga:arg.3": {
+  "name": "Primera B"
+ },
+ "liga:bra.1": {
+  "name": "Brasileirão",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/02ftjh1684945323.png"
+ },
+ "liga:bra.2": {
+  "name": "Série B",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/s6a14o1778446984.png"
+ },
+ "liga:uru.1": {
+  "name": "Campeonato Uruguayo",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/6b3fgj1702965059.png"
+ },
+ "liga:chi.1": {
+  "name": "Primera División de Chile",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/pc5q211747119036.png"
+ },
+ "liga:col.1": {
+  "name": "Liga BetPlay",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/6axlxc1696412612.png"
+ },
+ "liga:per.1": {
+  "name": "Liga 1 (Perú)",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/tbe4ol1638922521.png"
+ },
+ "liga:ecu.1": {
+  "name": "LigaPro",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/trq1b41716301832.png"
+ },
+ "liga:par.1": {
+  "name": "Primera de Paraguay",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/kio0ex1610751915.png"
+ },
+ "liga:bol.1": {
+  "name": "División Profesional",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/vt5nd01607476112.png"
+ },
+ "liga:ven.1": {
+  "name": "Liga FUTVE",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/gv26jk1702962694.png"
+ },
+ "liga:mex.1": {
+  "name": "Liga MX",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/rpqwss1422012934.png"
+ },
+ "liga:usa.1": {
+  "name": "MLS Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/k50lm81684415987.png"
+ },
+ "liga:crc.1": {
+  "name": "Liga FPD",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/og8kft1716291553.png"
+ },
+ "liga:gua.1": {
+  "name": "Liga Nacional de Guatemala"
+ },
+ "liga:hon.1": {
+  "name": "Liga Nacional de Honduras"
+ },
+ "liga:ksa.1": {
+  "name": "Saudi Pro League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/tkaj2z1747536256.png"
+ },
+ "liga:jpn.1": {
+  "name": "J1 League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/mbbzjn1750168223.png"
+ },
+ "liga:chn.1": {
+  "name": "Chinese Super League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/p8cqdw1697888301.png"
+ },
+ "liga:aus.1": {
+  "name": "A-League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/uxssyx1422266419.png"
+ },
+ "copa:GB-ENG": {
+  "name": "FA Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/a7r8r71777395539.png"
+ },
+ "copa:ES": {
+  "name": "Copa del Rey",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/skezda1544978155.png"
+ },
+ "copa:IT": {
+  "name": "Coppa Italia",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/6pewpq1701383911.png"
+ },
+ "copa:DE": {
+  "name": "DFB-Pokal",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/ndkh4l1689575720.png"
+ },
+ "copa:FR": {
+  "name": "Coupe de France",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/ge50231779493990.png"
+ },
+ "copa:PT": {
+  "name": "Taça de Portugal",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/vzfp6k1549461835.png"
+ },
+ "copa:NL": {
+  "name": "KNVB Beker"
+ },
+ "copa:BE": {
+  "name": "Copa de Bélgica",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/kjcazc1782151263.png"
+ },
+ "copa:TR": {
+  "name": "Copa de Turquía"
+ },
+ "copa:GB-SCT": {
+  "name": "Scottish Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/swnyde1776706387.png"
+ },
+ "copa:RU": {
+  "name": "Copa de Rusia",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/uf3kbo1782109484.png"
+ },
+ "copa:AT": {
+  "name": "ÖFB-Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/mz3t511782344609.png"
+ },
+ "copa:DK": {
+  "name": "DBU Pokalen"
+ },
+ "copa:GR": {
+  "name": "Copa de Grecia",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/ud36ai1781757494.png"
+ },
+ "copa:SE": {
+  "name": "Svenska Cupen",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/npi5x51779557615.png"
+ },
+ "copa:NO": {
+  "name": "NM Cupen",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/5df4xs1751133808.png"
+ },
+ "copa:CH": {
+  "name": "Copa de Suiza",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/sioo5g1779556450.png"
+ },
+ "copa:AR": {
+  "name": "Copa Argentina"
+ },
+ "copa:BR": {
+  "name": "Copa do Brasil",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/jv27c41776553182.png"
+ },
+ "copa:UY": {
+  "name": "Copa Uruguay",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/1zx6st1761788930.png"
+ },
+ "copa:CL": {
+  "name": "Copa Chile",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/ssu74w1732152889.png"
+ },
+ "copa:CO": {
+  "name": "Copa Colombia",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/w2brvd1702705447.png"
+ },
+ "copa:PE": {
+  "name": "Copa de la Liga (Perú)",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/q8w6ie1794806999.png"
+ },
+ "copa:EC": {
+  "name": "Copa Ecuador",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/gghphb1776553146.png"
+ },
+ "copa:PY": {
+  "name": "Copa Paraguay",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/uj9fdu1780941744.png"
+ },
+ "copa:BO": {
+  "name": "Copa Bolivia"
+ },
+ "copa:VE": {
+  "name": "Copa Venezuela"
+ },
+ "copa:MX": {
+  "name": "Copa MX"
+ },
+ "copa:US": {
+  "name": "U.S. Open Cup"
+ },
+ "copa:CR": {
+  "name": "Copa de Costa Rica"
+ },
+ "copa:GT": {
+  "name": "Copa de Guatemala"
+ },
+ "copa:HN": {
+  "name": "Copa de Honduras"
+ },
+ "copa:SA": {
+  "name": "King Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/ksw3bw1782452834.png"
+ },
+ "copa:JP": {
+  "name": "Copa del Emperador",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/mqxhib1751166276.png"
+ },
+ "copa:CN": {
+  "name": "Chinese FA Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/bejdkn1747538900.png"
+ },
+ "copa:AU": {
+  "name": "Australia Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/du068i1782340613.png"
+ },
+ "champions:uefa": {
+  "name": "Champions League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/31y13d1747884950.png"
+ },
+ "champions:conmebol": {
+  "name": "Copa Libertadores",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/oev42h1696615691.png"
+ },
+ "champions:concacaf": {
+  "name": "Concacaf Champions Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/upac7t1780186383.png"
+ },
+ "champions:afc": {
+  "name": "AFC Champions League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/5dzvma1747117869.png"
+ },
+ "champions:caf": {
+  "name": "CAF Champions League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/oimgad1782708694.png"
+ },
+ "champions:ofc": {
+  "name": "OFC Champions League"
+ },
+ "europa:uefa": {
+  "name": "Europa League",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/czo8tz1747884321.png"
+ },
+ "europa:conmebol": {
+  "name": "Copa Sudamericana",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/rt0th41696615897.png"
+ },
+ "europa:concacaf": {
+  "name": "Leagues Cup",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/0w4lv21696139535.png"
+ },
+ "europa:afc": {
+  "name": "AFC Cup"
+ },
+ "europa:caf": {
+  "name": "Copa Confederación CAF"
+ },
+ "europa:ofc": {
+  "name": "OFC Cup"
+ },
+ "continente:uefa": {
+  "name": "Eurocopa",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/zaomgo1549535961.png"
+ },
+ "continente:conmebol": {
+  "name": "Copa América",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/9xlcbn1701101277.png"
+ },
+ "continente:concacaf": {
+  "name": "Copa Oro"
+ },
+ "continente:afc": {
+  "name": "Copa Asia",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/9zysg71701099946.png"
+ },
+ "continente:caf": {
+  "name": "Copa África"
+ },
+ "continente:ofc": {
+  "name": "Copa de Naciones OFC"
+ },
+ "mundial:fifa": {
+  "name": "Copa del Mundo",
+  "img": "https://r2.thesportsdb.com/images/media/league/trophy/mmyv4f1724782185.png"
+ }
+}

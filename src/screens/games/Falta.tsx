@@ -6,7 +6,7 @@ import { GameShell, PowerMeter } from '../../components/arcade';
 import { PlayerPortrait } from '../../components/club';
 import { Crowd, ResultCard } from '../../components/gamekit';
 import { Button } from '../../components/ui';
-import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { famous, type GamePlayer } from '../../data/pools';
 import { useStored } from '../../lib/storage';
 import { play } from '../../lib/audio';
@@ -30,8 +30,10 @@ export function Falta({ go }: ScreenProps) {
 
 const any = (list: GamePlayer[]) => list[Math.floor(Math.random() * list.length)];
 const cast = (list: GamePlayer[]) => {
-  const taker = any(famous(list.filter((p) => p.position !== 'POR'), 42));
-  return { taker, keeper: any(famous(list.filter((p) => p.position === 'POR' && p.team !== taker?.team), 21)) };
+  const taker = any(fresh(famous(list.filter((p) => p.position !== 'POR'), 200)));
+  const keeper = any(fresh(famous(list.filter((p) => p.position === 'POR' && p.team !== taker?.team), 100), 12));
+  markSeen([taker?.id, keeper?.id]);
+  return { taker, keeper };
 };
 const wallSide = () => (Math.random() < 0.5 ? -12 : 12);
 /** El primer disparo sin viento; luego, cada vez más y hacia cualquier lado. */

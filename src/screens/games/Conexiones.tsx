@@ -9,10 +9,9 @@ import { Button } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import { famous, type GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
-import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
+import { fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { shuffle, spring } from '../../lib/core';
-import { celebrate } from '../../lib/fx';
+import { celebrate, fail } from '../../lib/fx';
 import { inCategory, makeConnections, type Category, type Group } from '../../logic/quiz';
 import { countryName } from '../../i18n/countries';
 import { t } from '../../i18n';
@@ -29,7 +28,9 @@ const LIVES = 4;
 const COLORS = ['#f5b73b', '#00f58c', '#38bdf8', '#c084fc'];
 
 function deal(data: ReturnType<typeof useGamePlayers>) {
-  const groups = makeConnections(famous(data.all, 240));
+  const pool = famous(data.all, 480);
+  const groups = makeConnections(fresh(pool, 220)) ?? makeConnections(pool);
+  markSeen(groups?.flatMap((g) => g.players.map((p) => p.id)) ?? []);
   return groups && { groups, order: shuffle(groups.flatMap((g) => g.players)) };
 }
 
@@ -64,7 +65,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       celebrate(solved.length === 3 ? 'goal' : 'correct', solved.length === 3);
       return;
     }
-    play('wrong');
+    fail();
     setLives(lives - 1);
     const best = Math.max(...board.groups.map((g) => picked.filter((p) => inCategory(p, g.category)).length));
     setMessage(best === 3 ? t('¡Casi! Tres de esos cuatro van juntos.') : t('Esos cuatro no forman un grupo.'));

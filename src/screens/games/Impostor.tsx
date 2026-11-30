@@ -10,11 +10,10 @@ import { countryEs } from '../../data/countries';
 import { photoOf } from '../../data/live/portraits';
 import { famous } from '../../data/pools';
 import { teamById } from '../../data/teams';
-import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
+import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { spring } from '../../lib/core';
 import { useArt } from '../../lib/fantasy';
-import { celebrate } from '../../lib/fx';
+import { celebrate, fail } from '../../lib/fx';
 import { makeImpostor } from '../../logic/quiz';
 import { countryName } from '../../i18n/countries';
 import { t } from '../../i18n';
@@ -27,7 +26,12 @@ export function Impostor({ go }: ScreenProps) {
   );
 }
 
-const deal = (data: ReturnType<typeof useGamePlayers>) => makeImpostor(famous(castFrom(data), 300));
+const deal = (data: ReturnType<typeof useGamePlayers>) => {
+  const pool = famous(castFrom(data), 600);
+  const round = makeImpostor(fresh(pool, 200)) ?? makeImpostor(pool);
+  markSeen(round?.players.map((p) => p.id) ?? []);
+  return round;
+};
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [round, setRound] = useState(() => deal(data));
@@ -51,7 +55,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       award(15);
       celebrate('correct', (streak + 1) % 5 === 0);
     } else {
-      play('wrong');
+      fail();
     }
   };
   const next = () => {

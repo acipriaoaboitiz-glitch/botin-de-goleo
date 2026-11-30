@@ -23,7 +23,8 @@ export type Route =
   | 'juegos/misterio' | 'juegos/mayor-menor' | 'juegos/grid' | 'juegos/penaltis' | 'juegos/falta' | 'juegos/once'
   | 'juegos/siete' | 'juegos/naciones'
   | 'juegos/apellido' | 'juegos/impostor' | 'juegos/conexiones' | 'juegos/top10'
-  | 'juegos/carrera' | 'juegos/trayectoria' | 'juegos/bingo';
+  | 'juegos/carrera' | 'juegos/trayectoria' | 'juegos/bingo'
+  | 'juegos/contrarreloj' | 'juegos/quesito' | 'juegos/piramide';
 
 export interface ScreenProps {
   go: (r: Route) => void;
@@ -55,6 +56,9 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
   'juegos/carrera': game(() => import('./screens/games/Carrera'), 'Carrera'),
   'juegos/trayectoria': game(() => import('./screens/games/Trayectoria'), 'Trayectoria'),
   'juegos/bingo': game(() => import('./screens/games/Bingo'), 'Bingo'),
+  'juegos/contrarreloj': game(() => import('./screens/games/Contrarreloj'), 'Contrarreloj'),
+  'juegos/quesito': game(() => import('./screens/games/Quesito'), 'Quesito'),
+  'juegos/piramide': game(() => import('./screens/games/Piramide'), 'Piramide'),
 };
 
 export const TABS: { id: Route; label: string; icon: LucideIcon }[] = [

@@ -7,6 +7,7 @@ import { headCrop } from '../logic/crop';
 import { useClubs } from '../data/live/store';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
+import { isoOf } from '../i18n/countries';
 import { Crest } from './ui';
 
 /** La primera imagen de la lista que no haya fallado. */
@@ -222,12 +223,17 @@ const FLAGS: Record<string, string> = {
   'Kosovo': 'Kosovo', 'Bosnia y Herzegovina': 'Bosnia and Herzegovina', 'Gambia': 'The Gambia', 'Túnez': 'Tunisia', 'Congo': 'the Republic of the Congo', 'Surinam': 'Suriname', 'Burkina Faso': 'Burkina Faso', 'Montenegro': 'Montenegro', 'Jamaica': 'Jamaica', 'Uzbekistán': 'Uzbekistan', 'Zambia': 'Zambia', 'Lituania': 'Lithuania', 'Mauritania': 'Mauritania', 'Benín': 'Benin', 'República Centroafricana': 'the Central African Republic', 'Jordania': 'Jordan', 'Curazao': 'Curaçao', 'Haití': 'Haiti', 'Armenia': 'Armenia', 'Guinea Ecuatorial': 'Equatorial Guinea', 'Luxemburgo': 'Luxembourg', 'Tanzania': 'Tanzania', 'Panamá': 'Panama', 'Emiratos Árabes': 'the United Arab Emirates', 'Liberia': 'Liberia', 'Azerbaiyán': 'Azerbaijan', 'Nueva Zelanda': 'New Zealand', 'Mozambique': 'Mozambique', 'Níger': 'Niger', 'Letonia': 'Latvia', 'Estonia': 'Estonia', 'Filipinas': 'the Philippines', 'Tailandia': 'Thailand', 'Sierra Leona': 'Sierra Leone', 'Burundi': 'Burundi', 'Martinica': 'France', 'Madagascar': 'Madagascar', 'Honduras': 'Honduras', 'Irak': 'Iraq', 'Nueva Caledonia': 'New Caledonia', 'Ruanda': 'Rwanda', 'Guayana Francesa': 'France', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo', 'País Vasco': 'the Basque Country',
 };
 
-const flagUrl = (nation: string) =>
-  FLAGS[nation] && `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(`Flag of ${FLAGS[nation]}.svg`)}?width=120`;
+const HOME_NATIONS: Record<string, string> = { Inglaterra: 'gb-eng', Escocia: 'gb-sct', Gales: 'gb-wls', 'Irlanda del Norte': 'gb-nir' };
+
+const flagUrl = (nation: string) => {
+  const code = HOME_NATIONS[nation] ?? isoOf(nation)?.toLowerCase();
+  if (code) return `https://flagcdn.com/w80/${code}.png`;
+  return FLAGS[nation] && `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(`Flag of ${FLAGS[nation]}.svg`)}?width=120`;
+};
 
 /** Bandera del país (dominio público, desde Wikimedia Commons). */
 export function Flag({ nation, size = 34 }: { nation: string; size?: number }) {
-  const name = FLAGS[nation];
+  const name = flagUrl(nation);
   const [failed, setFailed] = useState(false);
   if (!name || failed) {
     return <span aria-hidden className="display grid shrink-0 place-items-center rounded-md bg-white/10 text-[11px]" style={{ width: size, height: size * 0.66 }}>{nation.slice(0, 3).toUpperCase()}</span>;
@@ -236,7 +242,6 @@ export function Flag({ nation, size = 34 }: { nation: string; size?: number }) {
     <img
       src={flagUrl(nation)}
       alt=""
-      loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className="shrink-0 rounded-md border border-white/15 object-cover shadow-[0_6px_10px_-4px_rgb(0_0_0/0.8)]"

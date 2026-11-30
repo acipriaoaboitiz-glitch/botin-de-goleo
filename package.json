@@ -15,6 +15,7 @@
     "camisetas-ligas": "node scripts/camisetas-ligas.mjs",
     "camisetas-propias": "node scripts/camisetas-propias.mjs",
     "carrera-clubes": "node scripts/carrera-clubes.mjs",
+    "trofeos": "node scripts/trofeos.mjs",
     "equipaciones": "node scripts/equipaciones.mjs",
     "retratos-premier": "node scripts/retratos-premier.mjs",
     "ligas": "node scripts/ligas.mjs",

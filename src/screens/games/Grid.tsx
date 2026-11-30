@@ -11,8 +11,7 @@ import { countryEs } from '../../data/countries';
 import { countryName } from '../../i18n/countries';
 import { teamById } from '../../data/teams';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
-import { celebrate } from '../../lib/fx';
+import { celebrate, fail } from '../../lib/fx';
 import { spring } from '../../lib/core';
 import { fame, type GamePlayer } from '../../data/pools';
 import { useArt } from '../../lib/fantasy';
@@ -51,7 +50,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     if (Object.values(filled).some((x) => x.id === p.id)) return setMessage(t('{name} ya está en el tablero.', { name: p.name }));
     setTries(tries - 1);
     if (!fits(p, nation, team)) {
-      play('wrong');
+      fail();
       return setMessage(p.nation !== nation
         ? t('{name} no vale: no es de {country}.', { name: p.name, country: countryName(countryEs(nation)) })
         : p.legend

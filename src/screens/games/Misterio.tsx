@@ -14,7 +14,7 @@ import { headCrop } from '../../logic/crop';
 import { competitionByCode } from '../../data/competitions';
 import { famous, groupOf, type GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
-import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
 import { shuffle, spring, type Rng } from '../../lib/core';
@@ -44,11 +44,15 @@ function Pick({ data }: { data: ReturnType<typeof useGamePlayers> }) {
 
 function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily: boolean }) {
   // Solo conocidos, con cara y país
-  const pool = famous(data.faces.filter((p) => p.nation && p.played > 0), 150);
-  const draw = (rng: Rng, not: string[]) => shuffle(pool.map((p) => p.id).sort(), rng).find((id) => !not.includes(id)) ?? '';
+  const pool = famous(data.faces.filter((p) => p.nation && p.played > 0), 420);
+  // El reto del día sale igual para todos; en libre, además, sin repetir
+  const draw = (rng: Rng, not: string[]) => shuffle((daily ? pool : fresh(pool)).map((p) => p.id).sort(), rng).find((id) => !not.includes(id)) ?? '';
   const round = useRound(`misterio-${data.mode}`, daily, draw, (id) => data.all.some((p) => p.id === id));
   const target = data.all.find((p) => p.id === round.target);
   const guesses = round.guesses.flatMap((id) => data.all.find((p) => p.id === id) ?? []);
+  useEffect(() => {
+    if (!daily) markSeen([round.target]);
+  }, [round.target, daily]);
   const [run, setRun] = useStored<number>('run-misterio', 0);
   const [, offerBest] = useBest('misterio');
   const { award } = useRewards();

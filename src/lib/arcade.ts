@@ -6,7 +6,8 @@ import { loadLegends, loadSquads, OTHER_LEAGUES, type GamePlayer } from '../data
 import { currentStreak, NO_REWARDS, reward, type Rewards } from '../logic/arcade';
 import { useCollection } from './collection';
 import { usePlayerList } from './fantasy';
-import { useStored } from './storage';
+import { pickFresh, remember } from '../logic/fresh';
+import { readStored, useStored, writeStored } from './storage';
 
 export const today = () => new Date().toLocaleDateString('sv-SE');
 
@@ -101,6 +102,13 @@ export function useGameMode() {
   const [saved, setMode] = useStored<'actual' | 'leyendas'>('juegos-modo', 'actual');
   return [saved === 'leyendas' ? saved : 'actual', setMode] as const;
 }
+
+/** De una lista, los que no han salido hace poco en ningún juego. */
+export const fresh = <T extends { id: string }>(players: T[], need = 40) => pickFresh(players, (p) => p.id, readStored<string[]>('vistos', []), Math.min(need, players.length));
+
+/** Apunta lo que se acaba de enseñar. */
+export const markSeen = (ids: (string | undefined)[]) =>
+  writeStored('vistos', remember(readStored<string[]>('vistos', []), ids.filter((x): x is string => !!x)));
 
 /** El mejor resultado de un juego. */
 export function useBest(game: string) {

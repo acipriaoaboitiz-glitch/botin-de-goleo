@@ -7,7 +7,8 @@ import { actionOf, KeyMatch, OvrChart, SeasonReel, tierOfOvr } from '../../compo
 import { HelpButton, ResultCard } from '../../components/gamekit';
 import { Button, CountUp, ICON, PageHeader, Segmented } from '../../components/ui';
 import { REAL_ART } from '../../config';
-import { CLUBS, clubById, COUNTRY_CODES, countryLabel, flagOf, MAIN_COUNT, regionOf, type Region } from '../../data/careerWorld';
+import { realTrophy, TrophyArt } from '../../data/careerTrophies';
+import { CLUBS, clubById, COUNTRY_CODES, countryLabel, flagOf, MAIN_COUNT } from '../../data/careerWorld';
 import { useBest, useRewards } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { normalize, spring } from '../../lib/core';
@@ -37,15 +38,6 @@ const CUPS: Record<Trophy, { icon: string; name: string }> = {
   mundial: { icon: '🌍', name: m('Mundiales') },
   bota: { icon: '👟', name: m('Botas de Oro') },
   balon: { icon: '🟡', name: m('Balones de Oro') },
-};
-/** Cómo se llama cada torneo según de dónde seas o dónde juegues. */
-const CONTINENT: Record<Region, { champions: string; europa: string; nations: string }> = {
-  uefa: { champions: 'Champions League', europa: 'Europa League', nations: 'Eurocopa' },
-  conmebol: { champions: 'Libertadores', europa: 'Sudamericana', nations: 'Copa América' },
-  concacaf: { champions: 'Concacaf Champions', europa: 'Leagues Cup', nations: 'Copa Oro' },
-  afc: { champions: 'AFC Champions', europa: 'AFC Cup', nations: 'Copa Asia' },
-  caf: { champions: 'CAF Champions', europa: 'Copa Confederación', nations: 'Copa África' },
-  ofc: { champions: 'OFC Champions', europa: 'OFC Cup', nations: 'Copa Oceanía' },
 };
 const OFFER: Record<Offer['kind'], { title: string; action: string }> = {
   cantera: { title: m('Tres canteras te quieren'), action: m('Empezar en') },
@@ -175,14 +167,17 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
     if (!over && stage?.age !== career.age) setStage(draw(career));
   }, [career.age, over, stage?.age]);
 
-  /** Con el nombre del torneo que toca: por el país del club o el tuyo. */
-  const cupName = (key: Trophy, club = career.club) => {
-    const region = regionOf(clubById(club)?.country ?? career.nation);
-    if (key === 'champions') return CONTINENT[region].champions;
-    if (key === 'europa') return CONTINENT[region].europa;
-    if (key === 'continente') return CONTINENT[regionOf(career.nation)].nations;
-    return t(CUPS[key].name);
-  };
+  /** El nombre real del torneo: por la liga y el país del club, o por tu selección. */
+  const cupName = (key: Trophy, club = career.club) => realTrophy(key, club, career.nation).name ?? t(CUPS[key].name);
+  const art = (key: Trophy, club: string, size: number) => <TrophyArt trophy={realTrophy(key, club, career.nation)} fallback={CUPS[key].icon} size={size} />;
+  // La vitrina junta las que son la misma competición
+  const cabinet = new Map<string, { key: Trophy; club: string; n: number }>();
+  for (const s of career.seasons) {
+    for (const key of s.trophies) {
+      const id = realTrophy(key, s.club, career.nation).key;
+      cabinet.set(id, { key, club: s.club, n: (cabinet.get(id)?.n ?? 0) + 1 });
+    }
+  }
 
   const choose = (offer: Offer) => {
     const next = advance(career, offer, Math.random);
@@ -233,7 +228,12 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           after={career.ovr}
           badge={(id) => <Badge id={id} size={56} />}
           clubName={(id) => clubById(id)?.name ?? ''}
-          cupName={(trophy, club) => `${CUPS[trophy].icon} ${cupName(trophy, club)}`}
+          cupName={(trophy, club) => (
+            <span className="flex items-center justify-center gap-2">
+              {art(trophy, club, 64)}
+              <span className="min-w-0">{cupName(trophy, club)}</span>
+            </span>
+          )}
           onClose={() => setReel(undefined)}
         />
       )}
@@ -261,10 +261,13 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
         <p className="mt-1.5 text-center text-[11px] text-muted">{t('Con la selección: {n} goles en {m} partidos', { n: career.intl, m: career.caps })}</p>
         <div className="mt-2 flex min-h-8 flex-wrap items-center justify-center gap-1.5">
           {!x.trophies.length && <span className="flex items-center gap-1 text-xs text-faint"><Cup {...ICON} size={14} /> {t('Vitrina vacía')}</span>}
-          {(Object.keys(CUPS) as Trophy[]).map((key) => {
-            const n = x.trophies.filter((w) => w === key).length;
-            return n ? <span key={key} className="rounded-full bg-black/35 px-2.5 py-1 text-xs font-extrabold">{CUPS[key].icon} {n} {t(CUPS[key].name)}</span> : null;
-          })}
+          {[...cabinet].map(([id, { key, club, n }]) => (
+            <motion.span key={id} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring} className="flex w-[4.6rem] flex-col items-center gap-0.5 rounded-xl bg-black/35 p-1.5 text-center">
+              {art(key, club, 44)}
+              <b className="display text-base text-gold">×{n}</b>
+              <span className="w-full text-[9px] font-bold leading-tight [overflow-wrap:anywhere]">{cupName(key, club)}</span>
+            </motion.span>
+          ))}
         </div>
         {career.seasons.length > 0 && <div className="mt-2"><OvrChart seasons={career.seasons} now={career.ovr} /></div>}
       </motion.section>
@@ -326,7 +329,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
                 <span className="flex min-w-0 items-center gap-1.5">
                   <Badge id={s.club} size={22} />
                   <span className="truncate font-bold">{clubById(s.club)?.name}</span>
-                  <span className="shrink-0">{s.trophies.map((w) => CUPS[w].icon).join('')}</span>
+                  <span className="flex shrink-0 items-center">{s.trophies.map((w) => <span key={w}>{art(w, s.club, 18)}</span>)}</span>
                 </span>
                 <b className="text-gold">{s.ovr}</b>
                 <span>{s.games}</span>
