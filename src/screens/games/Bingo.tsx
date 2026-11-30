@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
-import { Flag, TeamCrest } from '../../components/club';
+import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
 import { Button } from '../../components/ui';
 import { countryEs } from '../../data/countries';
@@ -13,6 +13,7 @@ import { teamById } from '../../data/teams';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { shuffle, spring } from '../../lib/core';
+import { useArt } from '../../lib/fantasy';
 import { celebrate } from '../../lib/fx';
 import { makeBingo, inCategory, type Category } from '../../logic/quiz';
 import { countryName } from '../../i18n/countries';
@@ -27,7 +28,8 @@ export function Bingo({ go }: ScreenProps) {
 }
 
 const deal = (data: ReturnType<typeof useGamePlayers>) => {
-  const board = makeBingo(famous(data.all, 480));
+  // Solo conocidos y con cara; si no diera para un tablero, cualquiera
+  const board = makeBingo(famous(data.faces, 320)) ?? makeBingo(famous(data.all, 480));
   return board && { cells: board.categories, queue: shuffle(board.players) };
 };
 
@@ -38,6 +40,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [miss, setMiss] = useState<number>();
   const [, offerBest] = useBest('bingo');
   const { award } = useRewards();
+  const art = useArt();
 
   if (!board) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores para este juego.')}</p>;
 
@@ -76,9 +79,13 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         <span className="text-muted">{t('Quedan {n} jugadores', { n: Math.max(0, board.queue.length - turn) })}</span>
       </div>
       {!over && (
-        <motion.p key={player.id} initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={spring} className="card display p-3 text-center text-3xl uppercase">
-          {player.name}
-        </motion.p>
+        <motion.div key={player.id} initial={{ y: -10, opacity: 0, scale: 0.95 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={spring} className="card flex items-center gap-3 p-3">
+          <PlayerPortrait player={art(player)} size={104} bare faceOnly />
+          <span className="min-w-0 flex-1">
+            <span className="display block text-3xl uppercase [overflow-wrap:anywhere]">{player.name}</span>
+            <span className="block text-[11px] font-extrabold uppercase tracking-widest text-muted">{t(player.position)}</span>
+          </span>
+        </motion.div>
       )}
       <div className="grid grid-cols-4 gap-1.5">
         {board.cells.map((c, i) => (

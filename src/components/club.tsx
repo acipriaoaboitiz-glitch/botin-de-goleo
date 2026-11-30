@@ -128,11 +128,13 @@ const frame = (url: string) => {
 };
 
 /** Busto de carta: recorte de frente que se funde por abajo; sin foto, su camiseta oficial. */
-export function PlayerPortrait({ player, size = 52, bare }: {
+export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
   player: PortraitPlayer;
   size?: number;
   /** Sin escudo en la esquina (en las cartas ya va aparte) */
   bare?: boolean;
+  /** Donde la camiseta delataría la respuesta: sin foto, solo su inicial */
+  faceOnly?: boolean;
 }) {
   const cutout = useCutout(player.id || player.espn ? player : undefined);
   const [failed, setFailed] = useState<string>();
@@ -176,7 +178,9 @@ export function PlayerPortrait({ player, size = 52, bare }: {
           />
         </span>
       )}
-      {(!url || loaded !== url) && <NoPhoto player={player} size={size} bare={bare} />}
+      {(!url || loaded !== url) && (faceOnly
+        ? <span className="display absolute inset-0 grid place-items-center uppercase text-muted" style={{ fontSize: size * 0.42 }}>{(player as { name: string }).name.slice(0, 1)}</span>
+        : <NoPhoto player={player} size={size} bare={bare} />)}
     </span>
   );
 }
