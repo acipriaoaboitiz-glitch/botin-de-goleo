@@ -1,5 +1,5 @@
 -- El once se guarda en el orden en que llega, para que cada jugador se quede en el
--- hueco del campo donde se ha soltado. PENDIENTE: todavía no está aplicado.
+-- hueco del campo donde se ha soltado. APLICADO el 2026-11-30 (migración `botin_orden_del_once`).
 -- Solo cambia la línea que quita repetidos; lo demás de la función queda igual.
 do $cambio$
 declare
