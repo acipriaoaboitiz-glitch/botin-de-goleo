@@ -49,6 +49,7 @@ export interface Career {
 }
 
 export const START_AGE = 16;
+export const MAX_OVR = 99;
 export const END_AGE = 38;
 
 export const newCareer = (who: Pick<Career, 'name' | 'number' | 'foot' | 'nation' | 'position' | 'pace'>): Career => ({
@@ -97,6 +98,16 @@ export function offers(career: Career, clubs: Club[], rng: Rng): Offer[] {
 
 /* ---------------------------------------------------------------- Temporadas */
 
+/**
+ * Cuanto más arriba, más cuesta subir: cada punto por encima de 80 es más caro
+ * que el anterior, y llegar a 99 es casi imposible. Bajar cuesta lo de siempre.
+ */
+export function improve(ovr: number, change: number, rng: Rng): number {
+  const ease = change <= 0 ? 1 : ovr >= 96 ? 0.3 : ovr >= 93 ? 0.4 : ovr >= 89 ? 0.45 : ovr >= 84 ? 0.6 : ovr >= 78 ? 0.85 : 1;
+  // Las fracciones se sortean: así un avance pequeño no se pierde ni se regala
+  return clamp(Math.floor(ovr + change * ease + rng()), 45, MAX_OVR);
+}
+
 const GOALS: Record<Position, number> = { DC: 0.62, EI: 0.38, ED: 0.38, MCO: 0.3, MI: 0.2, MD: 0.2, MC: 0.14, MCD: 0.07, LI: 0.05, LD: 0.05, DFC: 0.07, POR: 0 };
 const ASSISTS: Record<Position, number> = { DC: 0.15, EI: 0.28, ED: 0.28, MCO: 0.34, MI: 0.27, MD: 0.27, MC: 0.2, MCD: 0.11, LI: 0.15, LD: 0.15, DFC: 0.03, POR: 0.01 };
 
@@ -117,7 +128,7 @@ export function playSeason(career: Career, club: Club, rng: Rng): { season: Seas
   const quality = Math.pow(clamp((career.ovr + career.form) / 80, 0.4, 1.25), 3);
   const goals = Math.round(games * GOALS[career.position] * quality * between(rng, 0.6, 1.4));
   const assists = Math.round(games * ASSISTS[career.position] * quality * between(rng, 0.6, 1.4));
-  const ovr = Math.round(clamp(career.ovr + growth(career.age, games, rng), 45, 97));
+  const ovr = improve(career.ovr, growth(career.age, games, rng), rng);
 
   const trophies: Trophy[] = [];
   const boost = games > 20 ? clamp(edge / 200, -0.05, 0.08) : 0;
@@ -177,7 +188,7 @@ export function decide(career: Career, moment: Moment, risky: boolean, rng: Rng)
   if (!risky) return { career };
   const good = rng() < moment.odds;
   const delta = good ? moment.win : moment.lose;
-  return { career: { ...career, ovr: clamp(career.ovr + delta, 45, 97) }, good };
+  return { career: { ...career, ovr: improve(career.ovr, delta, rng) }, good };
 }
 
 /* ---------------------------------------------------------------- Resumen */

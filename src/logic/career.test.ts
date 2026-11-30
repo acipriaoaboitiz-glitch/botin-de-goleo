@@ -26,12 +26,18 @@ describe('carrera', () => {
       expect(retired(career)).toBe(true);
       expect(career.age).toBeLessThanOrEqual(END_AGE);
       expect(career.seasons.length).toBe(career.age - 16);
-      expect(career.seasons.every((s) => s.games >= 0 && s.goals >= 0 && s.ovr >= 45 && s.ovr <= 97)).toBe(true);
+      expect(career.seasons.every((s) => s.games >= 0 && s.goals >= 0 && s.ovr >= 45 && s.ovr <= 99)).toBe(true);
     }
   });
 
   it('un delantero marca mucho más que un portero', () => {
     expect(totals(play('x')).goals).toBeGreaterThan(totals(play('x', 'POR')).goals + 20);
+  });
+
+  it('llegar muy arriba es raro y nunca se pasa de 99', () => {
+    const peaks = Array.from({ length: 300 }, (_, n) => totals(play(`p${n}`)).peak);
+    expect(Math.max(...peaks)).toBeLessThanOrEqual(99);
+    expect(peaks.filter((p) => p >= 95).length).toBeLessThan(15);
   });
 
   it('la misma semilla da la misma carrera', () => {
