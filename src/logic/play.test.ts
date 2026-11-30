@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Fixture, Score } from '../data/fixtures';
-import { captainPick, filterMarket, lineupAlerts, recentForm, suggestScore } from './play';
+import { captainPick, exactFeed, filterMarket, lineupAlerts, movement, recentForm, suggestScore } from './play';
 
 const match = (date: string, home: string, away: string, score?: Score) => ({ date, home, away, score }) as Fixture;
 const player = (id: string, points: number, extra: Partial<{ suspended: boolean; position: string; price: number }> = {}) => ({
@@ -18,6 +18,19 @@ describe('porra', () => {
     expect(suggestScore(['G', 'G', 'G'], ['P', 'P', 'P'])).toEqual([2, 0]);
     expect(suggestScore(['P', 'P', 'P'], ['G', 'G', 'G'])).toEqual([0, 2]);
     expect(suggestScore([], [])).toEqual([1, 1]);
+  });
+});
+
+describe('muro y clasificación', () => {
+  it('solo salen los plenos, con el comodín doblado', () => {
+    const picks = [{ match: 'a', user: 'u1', home: 2, away: 1, joker: true }, { match: 'a', user: 'u2', home: 1, away: 0, joker: false }];
+    expect(exactFeed([{ key: 'a', score: [2, 1] }], picks)).toEqual([{ match: 'a', user: 'u1', home: 2, away: 1, points: 20 }]);
+  });
+
+  it('dice quién sube y quién baja con la jornada', () => {
+    const moves = movement([{ id: 'x', total: 20, round_points: 15 }, { id: 'y', total: 18, round_points: 0 }]);
+    expect(moves.get('x')).toBe(1);
+    expect(moves.get('y')).toBe(-1);
   });
 });
 

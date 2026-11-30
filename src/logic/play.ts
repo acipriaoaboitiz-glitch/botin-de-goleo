@@ -30,6 +30,29 @@ export function suggestScore(home: Form, away: Form): Score {
   return [1, 1];
 }
 
+/** Quién ha clavado cada resultado ya terminado. */
+export function exactFeed(
+  finished: { key: string; score: Score }[],
+  predictions: { match: string; user: string; home: number; away: number; joker: boolean }[],
+) {
+  return finished.flatMap(({ key, score }) =>
+    predictions
+      .filter((p) => p.match === key && p.home === score[0] && p.away === score[1])
+      .map((p) => ({ match: key, user: p.user, home: p.home, away: p.away, points: p.joker ? 20 : 10 })),
+  );
+}
+
+/**
+ * Cuántos puestos ha subido (positivo) o bajado cada uno con la jornada: se
+ * compara con la tabla de antes de sumarla.
+ */
+export function movement(rows: { id: string; total: number; round_points: number }[]): Map<string, number> {
+  const place = (value: (r: (typeof rows)[number]) => number) => new Map([...rows].sort((a, b) => value(b) - value(a)).map((r, i) => [r.id, i]));
+  const before = place((r) => r.total - r.round_points);
+  const now = place((r) => r.total);
+  return new Map(rows.map((r) => [r.id, before.get(r.id)! - now.get(r.id)!]));
+}
+
 /* ---------------------------------------------------------------- Fantasy */
 
 interface Rated {

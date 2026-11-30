@@ -183,7 +183,13 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
         </Button>
       </div>
       <ErrorNote>{error}</ErrorNote>
-      <TacticalPitch formation={lineup.formation} nodes={nodes} onSlot={(s) => (placed[s.id] ? setSelected(placed[s.id]) : setSlot(s))} />
+      <div className="rounded-[1.4rem] border-2 border-volt/60 p-1 shadow-[0_0_34px_-10px_#00f58c]">
+        <p className="flex items-center justify-between px-2 py-1 text-[11px] font-extrabold uppercase tracking-widest text-volt">
+          <span>{t('Titulares · puntúan')}</span>
+          <span className="display text-lg">{starters.size}/11</span>
+        </p>
+        <TacticalPitch formation={lineup.formation} nodes={nodes} onSlot={(s) => (placed[s.id] ? setSelected(placed[s.id]) : setSlot(s))} />
+      </div>
       <p className="text-center text-xs text-muted">{t('El número es su media de puntos; el escudo, su próximo rival.')}</p>
       </div>
       <div className="space-y-3">
@@ -205,8 +211,9 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
         </ul>
       </section>
 
-      <h3 className="pt-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')} ({bench.length})</h3>
-      <ul className="space-y-2">
+      <div className="rounded-[1.4rem] border border-dashed border-white/20 bg-black/40 p-2">
+      <h3 className="px-1 pb-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo · reservas (no puntúan)')} ({bench.length})</h3>
+      <ul className="space-y-2 opacity-80">
         {[...bench].sort((a, b) => 'POR DEF MED DEL'.indexOf(a.position) - 'POR DEF MED DEL'.indexOf(b.position) || b.value - a.value).map((p) => (
           <PlayerRow
             key={p.id}
@@ -216,6 +223,7 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
           />
         ))}
       </ul>
+      </div>
 
       <Sheet open={!!slot} onClose={() => setSlot(undefined)} title={t('Elegir {role}', { role: slot ? t(slot.role) : '' })}>
         {slot && (

@@ -103,7 +103,7 @@ export function TacticalPitch({
               aria-label={node ? `${node.name}, ${t(slot.role)}` : t('Hueco de {role}', { role: t(slot.role) })}
               className="flex w-full flex-col items-center disabled:!cursor-default"
             >
-              {node?.player ? <Card node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} />}
+              {node?.player ? <Card key={node.player.id} node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} />}
             </motion.button>
           </motion.div>
         );

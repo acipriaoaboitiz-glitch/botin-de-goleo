@@ -12,6 +12,7 @@ import { invalidate } from '../lib/useRemote';
 import { pointsFor } from '../logic/game';
 import { QUICK_SCORES, type Form } from '../logic/play';
 import { MatchCard } from './MatchCard';
+import { CompareTable } from './PorraExtras';
 import { Avatar, ICON, Stepper } from './ui';
 import { t } from '../i18n';
 
@@ -36,7 +37,7 @@ export function PointsBadge({ pick, fixture }: { pick: Prediction | undefined; f
       transition={spring}
       className={`display whitespace-nowrap rounded-full px-2.5 py-1 text-base ${tone} ${points && exact ? 'gold-flash' : ''} ${live && points ? 'shadow-[0_0_22px_rgb(0_245_140/0.6)]' : ''}`}
     >
-      +{points} {t('PTS')}{live ? ` ${t('EN VIVO')}` : ''}
+      +{points} {t('PTS')}{live ? ` ${t('PROVISIONALES')}` : ''}
     </motion.span>
   );
 }
@@ -107,6 +108,8 @@ export function PredictionCard({
   const joker = !!mine?.joker;
 
   return (
+    <div id={`porra-${fixture.id}`} className={`relative rounded-[1.35rem] border-2 ${joker ? 'border-gold shadow-[0_0_28px_-6px_#f5b73b]' : !locked && shown ? 'border-volt/60' : 'border-transparent'}`}>
+    {joker && <span aria-hidden className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-gold px-3 text-[10px] font-extrabold uppercase text-night">★ x2</span>}
     <MatchCard
       home={home}
       away={away}
@@ -192,10 +195,13 @@ export function PredictionCard({
                 ? t('Nadie pronosticó este partido')
                 : t('Los porcentajes salen con 3 votos o al cerrarse el partido')}
           </p>
-          {members.length > 0 && <Rivals fixture={fixture} data={data} members={members} locked={locked} />}
+          {members.length > 0 && (locked
+            ? <CompareTable fixture={fixture} data={data} rows={[{ id: me, name: t('tú'), me: true }, ...members]} />
+            : <Rivals fixture={fixture} data={data} members={members} locked={locked} />)}
         </div>
       }
     />
+    </div>
   );
 }
 

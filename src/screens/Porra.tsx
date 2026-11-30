@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
 import { MatchSheet } from '../components/MatchSheet';
 import { Podium } from '../components/Podium';
+import { PlenoWall, PorraHero } from '../components/PorraExtras';
 import { PredictionCard } from '../components/PredictionCard';
 import { RoundSummary } from '../components/RoundSummary';
 import {
@@ -20,7 +21,7 @@ import { closed, usePorra, usePorraData, type RankingRow } from '../lib/porra';
 import { useSession } from '../lib/session';
 import { useMode } from '../lib/arcade';
 import { useNow } from '../lib/useRemote';
-import { recentForm } from '../logic/play';
+import { movement, recentForm } from '../logic/play';
 import { MatchDetail } from './OtherLeague';
 import { t } from '../i18n';
 
@@ -172,6 +173,7 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
             </p>
           )}
 
+          {tab === 'partidos' && data && <PorraHero matches={matches} mine={mine} now={now} />}
           {tab === 'partidos' && data && (
             <RoundSummary key={round} matches={matches} season={fixtures} mine={mine} token={session!.token} now={now} title={roundTitle(competition, round)} />
           )}
@@ -180,6 +182,8 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
               {t('Solo los que faltan ({n})', { n: missing.length })}
             </button>
           )}
+
+          {tab === 'partidos' && data && league && <PlenoWall matches={matches} data={data} names={new Map(data.ranking.map((r) => [r.id, r.name]))} />}
 
           {tab === 'partidos' ? (
             !data && !error ? (
@@ -222,6 +226,7 @@ function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: s
   const value = (r: RankingRow) => (by === 'total' ? r.total : r.round_points);
   const sorted = by === 'total' ? rows : [...rows].sort((a, b) => b.round_points - a.round_points);
   const best = sorted[0] ? value(sorted[0]) : 0;
+  const moves = movement(rows);
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mt-3">
@@ -235,7 +240,14 @@ function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: s
         return (
           <Item key={r.id}>
             <motion.div layout transition={spring} className={`card flex items-center gap-3 p-3 ${r.id === me ? '!border-volt/40' : ''}`}>
-              <span className={`display w-6 text-center text-2xl ${leader ? 'text-gold' : 'text-faint'}`}>{i + 1}</span>
+              <span className="flex w-7 flex-col items-center">
+                <span className={`display text-2xl ${leader ? 'text-gold' : 'text-faint'}`}>{i + 1}</span>
+                {by === 'total' && !!moves.get(r.id) && (
+                  <span className={`text-[10px] font-extrabold ${moves.get(r.id)! > 0 ? 'text-volt' : 'text-crimson'}`}>
+                    {moves.get(r.id)! > 0 ? '▲' : '▼'}{Math.abs(moves.get(r.id)!)}
+                  </span>
+                )}
+              </span>
               <Avatar name={r.name} color={leader ? '#F5B73B' : '#00F58C'} />
               <div className="min-w-0 flex-1">
                 <p className="display truncate text-xl">{r.name}{r.id === me && <span className="text-sm text-muted"> · {t('tú')}</span>}</p>
