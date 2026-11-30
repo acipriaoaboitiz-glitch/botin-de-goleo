@@ -15,6 +15,9 @@ export const DYNAMIC = [
   m('Sesión no válida'), m('Sobran jugadores en una línea para esa formación'), m('Solo puedes alinear jugadores tuyos'),
   m('Tu comodín de esta jornada ya está jugado'), m('Tu plantilla está llena'), m('Ya estás en 10 ligas'),
   m('Competición desconocida'), m('Esa competición todavía no tiene jugadores'),
+  // Errores del chat
+  m('El mensaje debe tener entre 1 y 300 caracteres'), m('Espera un momento antes de escribir otra vez'),
+  m('Demasiados mensajes: prueba más tarde'), m('No puedes borrar ese mensaje'),
   // Puestos
   m('POR'), m('DEF'), m('MED'), m('DEL'),
   // Motivos de los puntos del fantasy

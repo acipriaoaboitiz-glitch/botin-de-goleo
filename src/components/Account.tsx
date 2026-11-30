@@ -7,6 +7,7 @@ import { competitionName, WORLD } from '../lib/competition';
 import { hasServer } from '../lib/server';
 import { invitedCode, inviteLink, useSession, type League } from '../lib/session';
 import { Flag } from './club';
+import { LeagueChatButton } from './LeagueChat';
 import { Button, EmptyState, ICON, Sheet, SkeletonRows } from './ui';
 import { t } from '../i18n';
 
@@ -114,6 +115,8 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
 
   if (me.loading) return <SkeletonRows rows={1} avatar="size-0" />;
 
+  const current = leagues.find((l) => l.id === selected);
+
   const chips: { id: string | null; name: string; competition?: string }[] = [...(withGlobal ? [{ id: null, name: t('Global') }] : []), ...leagues];
   const forms = (
     <>
@@ -149,7 +152,8 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
   return (
     <>
       {me.error && <ErrorNote>{t(me.error)}</ErrorNote>}
-      <div className="no-scrollbar flex gap-2 overflow-x-auto py-1" role="group" aria-label={t('Liga')}>
+      <div className="flex items-center gap-2">
+      <div className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto py-1" role="group" aria-label={t('Liga')}>
         {chips.map((c) => {
           const on = c.id === selected;
           return (
@@ -168,6 +172,8 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
         <motion.button type="button" onClick={() => setOpen(true)} className="flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-dashed border-white/25 px-4 text-sm font-bold">
           <Plus {...ICON} size={16} /> {t('Liga')}
         </motion.button>
+      </div>
+      {current && <LeagueChatButton key={current.id} league={current} />}
       </div>
       <Sheet open={open} onClose={() => setOpen(false)} title={t('Ligas privadas')}>{forms}</Sheet>
     </>
