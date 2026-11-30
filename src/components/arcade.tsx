@@ -17,7 +17,8 @@ import { t } from '../i18n';
 export function GameShell({
   title, kicker, go, children,
 }: { title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
-  const data = useGamePlayers();
+  // Los juegos son globales: todas las ligas y las leyendas, al azar
+  const data = useGamePlayers('todo');
   return (
     <>
       <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<HelpButton />} />

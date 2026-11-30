@@ -7,7 +7,8 @@ import { GameShell, PlayerSearch } from '../../components/arcade';
 import { TeamCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
 import { Button, ICON } from '../../components/ui';
-import { isLegend, type GamePlayer } from '../../data/pools';
+import { competitionByCode } from '../../data/competitions';
+import { groupOf, type GamePlayer } from '../../data/pools';
 import { useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { spring } from '../../lib/core';
@@ -23,12 +24,21 @@ export function Top10({ go }: ScreenProps) {
   );
 }
 
+/** Un grupo al azar con diez goleadores, distinto del anterior. */
+function draw(players: GamePlayer[], not?: string): { scope: string } {
+  const scopes = [...new Set(players.map(groupOf))].filter((s) => topScorers(players.filter((p) => groupOf(p) === s)));
+  const options = scopes.length > 1 ? scopes.filter((s) => s !== not) : scopes;
+  return { scope: options[Math.floor(Math.random() * options.length)] ?? '' };
+}
+
 const empty = (): (GamePlayer | undefined)[] => Array(10).fill(undefined);
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
-  // Goles de carrera y de esta temporada no se mezclan
-  const [pool] = useState(() => data.all.filter((p) => isLegend(p.id) === (data.mode === 'leyendas')));
-  const [board] = useState(() => topScorers(pool));
+  // Cada tablero, de una liga o de las leyendas: goles de carrera y de temporada no se mezclan
+  const [turn, setTurn] = useState(() => draw(data.all));
+  const { scope } = turn;
+  const pool = data.all.filter((p) => groupOf(p) === scope);
+  const board = topScorers(pool);
   const [found, setFound] = useState(empty);
   const [lives, setLives] = useState(TOP_LIVES);
   const [message, setMessage] = useState('');
@@ -58,6 +68,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     celebrate(count === 9 ? 'goal' : 'correct', count === 9);
   };
   const again = () => {
+    setTurn(draw(data.all, scope));
     setFound(empty());
     setLives(TOP_LIVES);
     setMessage('');
@@ -74,6 +85,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           ))}
         </span>
       </div>
+      <p className="display text-center text-2xl uppercase text-volt">{scope === 'leyendas' ? t('Leyendas') : competitionByCode(scope).name}</p>
       {!over && <PlayerSearch players={pool} onPick={pick} hideClub />}
       {message && !over && <p role="status" className="text-sm font-bold text-crimson">{message}</p>}
       <ol className="space-y-1">
@@ -108,7 +120,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         <Button variant="ghost" className="w-full" onClick={() => setGivenUp(true)}>{t('Rendirme')}</Button>
       )}
       <p className="text-center text-[11px] text-faint">
-        {data.mode === 'leyendas'
+        {scope === 'leyendas'
           ? t('Goles en liga y con su selección en toda su carrera, según la Wikipedia.')
           : t('Goles de liga de esta temporada. Fuera de LaLiga, a fecha del último repaso de plantillas.')}
       </p>

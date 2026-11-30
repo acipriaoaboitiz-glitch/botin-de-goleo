@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29",
+ "generated": "2026-11-30",
  "teams": [
   {
    "id": "barca-2009",
@@ -495,6 +495,9447 @@
      "name": "Dennis Bergkamp",
      "place": "CF",
      "number": 10
+    }
+   ]
+  },
+  {
+   "id": "england-1966",
+   "nation": "England",
+   "year": 1966,
+   "source": "https://en.wikipedia.org/wiki/1966_FIFA_World_Cup_final",
+   "colors": [
+    "#f5f5f5",
+    "#c8102e"
+   ],
+   "players": [
+    {
+     "name": "Gordon Banks",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "George Cohen",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Jack Charlton",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Bobby Moore",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Ray Wilson",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Nobby Stiles",
+     "place": "DM",
+     "number": 4
+    },
+    {
+     "name": "Alan Ball",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Bobby Charlton",
+     "place": "CM",
+     "number": 9
+    },
+    {
+     "name": "Martin Peters",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Roger Hunt",
+     "place": "CF",
+     "number": 21
+    },
+    {
+     "name": "Geoff Hurst",
+     "place": "CF",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "germany-1966",
+   "nation": "West Germany",
+   "year": 1966,
+   "source": "https://en.wikipedia.org/wiki/1966_FIFA_World_Cup_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Hans Tilkowski",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Willi Schulz",
+     "place": "SW",
+     "number": 5
+    },
+    {
+     "name": "Horst-Dieter Höttges",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Wolfgang Weber",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Karl-Heinz Schnellinger",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Helmut Haller",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Franz Beckenbauer",
+     "place": "CM",
+     "number": 4,
+     "legend": "beckenbauer"
+    },
+    {
+     "name": "Wolfgang Overath",
+     "place": "CM",
+     "number": 12
+    },
+    {
+     "name": "Lothar Emmerich",
+     "place": "LW",
+     "number": 11
+    },
+    {
+     "name": "Uwe Seeler",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Sigfried Held",
+     "place": "CF",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "brazil-1970",
+   "nation": "Brazil",
+   "year": 1970,
+   "source": "https://en.wikipedia.org/wiki/1970_FIFA_World_Cup_final",
+   "colors": [
+    "#ffdf00",
+    "#009c3b"
+   ],
+   "players": [
+    {
+     "name": "Félix",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Carlos Alberto",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Brito",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Piazza",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Everaldo",
+     "place": "LB",
+     "number": 16
+    },
+    {
+     "name": "Clodoaldo",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Gérson",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Jairzinho",
+     "place": "RW",
+     "number": 7
+    },
+    {
+     "name": "Rivellino",
+     "place": "LW",
+     "number": 11
+    },
+    {
+     "name": "Pelé",
+     "place": "SS",
+     "number": 10,
+     "legend": "pele"
+    },
+    {
+     "name": "Tostão",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "italy-1970",
+   "nation": "Italy",
+   "year": 1970,
+   "source": "https://en.wikipedia.org/wiki/1970_FIFA_World_Cup_final",
+   "colors": [
+    "#0066b2",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Enrico Albertosi",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Tarcisio Burgnich",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Roberto Rosato",
+     "place": "CB",
+     "number": 8
+    },
+    {
+     "name": "Pierluigi Cera",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Giacinto Facchetti",
+     "place": "LWB",
+     "number": 3
+    },
+    {
+     "name": "Mario Bertini",
+     "place": "DM",
+     "number": 10
+    },
+    {
+     "name": "Giancarlo De Sisti",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Angelo Domenghini",
+     "place": "RW",
+     "number": 13
+    },
+    {
+     "name": "Sandro Mazzola",
+     "place": "AM",
+     "number": 15
+    },
+    {
+     "name": "Roberto Boninsegna",
+     "place": "CF",
+     "number": 20
+    },
+    {
+     "name": "Gigi Riva",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "netherlands-1974",
+   "nation": "Netherlands",
+   "year": 1974,
+   "source": "https://en.wikipedia.org/wiki/1974_FIFA_World_Cup_final",
+   "colors": [
+    "#ff6c00",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Jan Jongbloed",
+     "place": "GK",
+     "number": 8
+    },
+    {
+     "name": "Wim Suurbier",
+     "place": "RB",
+     "number": 20
+    },
+    {
+     "name": "Wim Rijsbergen",
+     "place": "CB",
+     "number": 17
+    },
+    {
+     "name": "Arie Haan",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Ruud Krol",
+     "place": "LB",
+     "number": 12
+    },
+    {
+     "name": "Wim Jansen",
+     "place": "DM",
+     "number": 6
+    },
+    {
+     "name": "Johan Neeskens",
+     "place": "CM",
+     "number": 13
+    },
+    {
+     "name": "Willem van Hanegem",
+     "place": "CM",
+     "number": 3
+    },
+    {
+     "name": "Johnny Rep",
+     "place": "RW",
+     "number": 16
+    },
+    {
+     "name": "Rob Rensenbrink",
+     "place": "LW",
+     "number": 15
+    },
+    {
+     "name": "Johan Cruyff",
+     "place": "CF",
+     "number": 14,
+     "legend": "cruyff"
+    }
+   ]
+  },
+  {
+   "id": "germany-1974",
+   "nation": "West Germany",
+   "year": 1974,
+   "source": "https://en.wikipedia.org/wiki/1974_FIFA_World_Cup_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Sepp Maier",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Franz Beckenbauer",
+     "place": "SW",
+     "number": 5,
+     "legend": "beckenbauer"
+    },
+    {
+     "name": "Berti Vogts",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Hans-Georg Schwarzenbeck",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Paul Breitner",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Rainer Bonhof",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Wolfgang Overath",
+     "place": "CM",
+     "number": 12
+    },
+    {
+     "name": "Uli Hoeneß",
+     "place": "AM",
+     "number": 14
+    },
+    {
+     "name": "Jürgen Grabowski",
+     "place": "RW",
+     "number": 9
+    },
+    {
+     "name": "Bernd Hölzenbein",
+     "place": "LW",
+     "number": 17
+    },
+    {
+     "name": "Gerd Müller",
+     "place": "CF",
+     "number": 13
+    }
+   ]
+  },
+  {
+   "id": "argentina-1978",
+   "nation": "Argentina",
+   "year": 1978,
+   "source": "https://en.wikipedia.org/wiki/1978_FIFA_World_Cup_final",
+   "colors": [
+    "#75aadb",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Ubaldo Fillol",
+     "place": "GK",
+     "number": 5
+    },
+    {
+     "name": "Jorge Olguín",
+     "place": "RB",
+     "number": 15
+    },
+    {
+     "name": "Luis Galván",
+     "place": "CB",
+     "number": 7
+    },
+    {
+     "name": "Daniel Passarella",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Alberto Tarantini",
+     "place": "LB",
+     "number": 20
+    },
+    {
+     "name": "Américo Gallego",
+     "place": "DM",
+     "number": 6
+    },
+    {
+     "name": "Osvaldo Ardiles",
+     "place": "CM",
+     "number": 2
+    },
+    {
+     "name": "Mario Kempes",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Daniel Bertoni",
+     "place": "RW",
+     "number": 4
+    },
+    {
+     "name": "Oscar Ortiz",
+     "place": "LW",
+     "number": 16
+    },
+    {
+     "name": "Leopoldo Luque",
+     "place": "CF",
+     "number": 14
+    }
+   ]
+  },
+  {
+   "id": "netherlands-1978",
+   "nation": "Netherlands",
+   "year": 1978,
+   "source": "https://en.wikipedia.org/wiki/1978_FIFA_World_Cup_final",
+   "colors": [
+    "#ff6c00",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Jan Jongbloed",
+     "place": "GK",
+     "number": 8
+    },
+    {
+     "name": "Ruud Krol",
+     "place": "SW",
+     "number": 5
+    },
+    {
+     "name": "Wim Jansen",
+     "place": "RB",
+     "number": 6
+    },
+    {
+     "name": "Ernie Brandts",
+     "place": "CB",
+     "number": 22
+    },
+    {
+     "name": "Jan Poortvliet",
+     "place": "LB",
+     "number": 2
+    },
+    {
+     "name": "Johan Neeskens",
+     "place": "RM",
+     "number": 13
+    },
+    {
+     "name": "Arie Haan",
+     "place": "CM",
+     "number": 9
+    },
+    {
+     "name": "Willy van de Kerkhof",
+     "place": "LM",
+     "number": 11
+    },
+    {
+     "name": "René van de Kerkhof",
+     "place": "RF",
+     "number": 10
+    },
+    {
+     "name": "Johnny Rep",
+     "place": "CF",
+     "number": 16
+    },
+    {
+     "name": "Rob Rensenbrink",
+     "place": "LF",
+     "number": 12
+    }
+   ]
+  },
+  {
+   "id": "italy-1982",
+   "nation": "Italy",
+   "year": 1982,
+   "source": "https://en.wikipedia.org/wiki/1982_FIFA_World_Cup_final",
+   "colors": [
+    "#0066b2",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Dino Zoff",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Gaetano Scirea",
+     "place": "SW",
+     "number": 7
+    },
+    {
+     "name": "Giuseppe Bergomi",
+     "place": "RB",
+     "number": 3
+    },
+    {
+     "name": "Claudio Gentile",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Fulvio Collovati",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Antonio Cabrini",
+     "place": "LB",
+     "number": 4
+    },
+    {
+     "name": "Gabriele Oriali",
+     "place": "DM",
+     "number": 13
+    },
+    {
+     "name": "Marco Tardelli",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Bruno Conti",
+     "place": "RW",
+     "number": 16
+    },
+    {
+     "name": "Francesco Graziani",
+     "place": "LW",
+     "number": 19
+    },
+    {
+     "name": "Paolo Rossi",
+     "place": "CF",
+     "number": 20
+    }
+   ]
+  },
+  {
+   "id": "germany-1982",
+   "nation": "West Germany",
+   "year": 1982,
+   "source": "https://en.wikipedia.org/wiki/1982_FIFA_World_Cup_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Harald Schumacher",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Uli Stielike",
+     "place": "SW",
+     "number": 15
+    },
+    {
+     "name": "Manfred Kaltz",
+     "place": "RB",
+     "number": 20
+    },
+    {
+     "name": "Karlheinz Förster",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Bernd Förster",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Hans-Peter Briegel",
+     "place": "LB",
+     "number": 2
+    },
+    {
+     "name": "Wolfgang Dremmler",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Paul Breitner",
+     "place": "CM",
+     "number": 3
+    },
+    {
+     "name": "Karl-Heinz Rummenigge",
+     "place": "RW",
+     "number": 11
+    },
+    {
+     "name": "Pierre Littbarski",
+     "place": "LW",
+     "number": 7
+    },
+    {
+     "name": "Klaus Fischer",
+     "place": "CF",
+     "number": 8
+    }
+   ]
+  },
+  {
+   "id": "argentina-1986",
+   "nation": "Argentina",
+   "year": 1986,
+   "source": "https://en.wikipedia.org/wiki/1986_FIFA_World_Cup_final",
+   "colors": [
+    "#75aadb",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Nery Pumpido",
+     "place": "GK",
+     "number": 18
+    },
+    {
+     "name": "José Luis Brown",
+     "place": "SW",
+     "number": 5
+    },
+    {
+     "name": "José Luis Cuciuffo",
+     "place": "CB",
+     "number": 9
+    },
+    {
+     "name": "Oscar Ruggeri",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Ricardo Giusti",
+     "place": "RWB",
+     "number": 14
+    },
+    {
+     "name": "Julio Olarticoechea",
+     "place": "LWB",
+     "number": 16
+    },
+    {
+     "name": "Sergio Batista",
+     "place": "DM",
+     "number": 2
+    },
+    {
+     "name": "Jorge Burruchaga",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Héctor Enrique",
+     "place": "CM",
+     "number": 12
+    },
+    {
+     "name": "Diego Maradona",
+     "place": "SS",
+     "number": 10,
+     "legend": "maradona"
+    },
+    {
+     "name": "Jorge Valdano",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "germany-1986",
+   "nation": "West Germany",
+   "year": 1986,
+   "source": "https://en.wikipedia.org/wiki/1986_FIFA_World_Cup_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Harald Schumacher",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Ditmar Jakobs",
+     "place": "SW",
+     "number": 17
+    },
+    {
+     "name": "Andreas Brehme",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Karlheinz Förster",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Thomas Berthold",
+     "place": "RWB",
+     "number": 14
+    },
+    {
+     "name": "Hans-Peter Briegel",
+     "place": "LWB",
+     "number": 2
+    },
+    {
+     "name": "Norbert Eder",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Lothar Matthäus",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Felix Magath",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Karl-Heinz Rummenigge",
+     "place": "CF",
+     "number": 11
+    },
+    {
+     "name": "Klaus Allofs",
+     "place": "CF",
+     "number": 19
+    }
+   ]
+  },
+  {
+   "id": "germany-1990",
+   "nation": "West Germany",
+   "year": 1990,
+   "source": "https://en.wikipedia.org/wiki/1990_FIFA_World_Cup_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Bodo Illgner",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Klaus Augenthaler",
+     "place": "SW",
+     "number": 5
+    },
+    {
+     "name": "Guido Buchwald",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Jürgen Kohler",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Thomas Berthold",
+     "place": "RWB",
+     "number": 14
+    },
+    {
+     "name": "Andreas Brehme",
+     "place": "LWB",
+     "number": 3
+    },
+    {
+     "name": "Thomas Häßler",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Lothar Matthäus",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Pierre Littbarski",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Rudi Völler",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Jürgen Klinsmann",
+     "place": "CF",
+     "number": 18
+    }
+   ]
+  },
+  {
+   "id": "argentina-1990",
+   "nation": "Argentina",
+   "year": 1990,
+   "source": "https://en.wikipedia.org/wiki/1990_FIFA_World_Cup_final",
+   "colors": [
+    "#75aadb",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Sergio Goycochea",
+     "place": "GK",
+     "number": 12
+    },
+    {
+     "name": "Juan Simón",
+     "place": "SW",
+     "number": 20
+    },
+    {
+     "name": "José Serrizuela",
+     "place": "CB",
+     "number": 18
+    },
+    {
+     "name": "Oscar Ruggeri",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "José Basualdo",
+     "place": "RWB",
+     "number": 4
+    },
+    {
+     "name": "Roberto Sensini",
+     "place": "LWB",
+     "number": 17
+    },
+    {
+     "name": "Néstor Lorenzo",
+     "place": "DM",
+     "number": 13
+    },
+    {
+     "name": "Jorge Burruchaga",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Pedro Troglio",
+     "place": "CM",
+     "number": 21
+    },
+    {
+     "name": "Diego Maradona",
+     "place": "SS",
+     "number": 10,
+     "legend": "maradona"
+    },
+    {
+     "name": "Gustavo Dezotti",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "brazil-1994",
+   "nation": "Brazil",
+   "year": 1994,
+   "source": "https://en.wikipedia.org/wiki/1994_FIFA_World_Cup_final",
+   "colors": [
+    "#ffdf00",
+    "#009c3b"
+   ],
+   "players": [
+    {
+     "name": "Cláudio Taffarel",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Jorginho",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Aldair",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Márcio Santos",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Branco",
+     "place": "LB",
+     "number": 6
+    },
+    {
+     "name": "Mazinho",
+     "place": "RM",
+     "number": 17
+    },
+    {
+     "name": "Mauro Silva",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Dunga",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Zinho",
+     "place": "LM",
+     "number": 9
+    },
+    {
+     "name": "Bebeto",
+     "place": "CF",
+     "number": 7
+    },
+    {
+     "name": "Romário",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "italy-1994",
+   "nation": "Italy",
+   "year": 1994,
+   "source": "https://en.wikipedia.org/wiki/1994_FIFA_World_Cup_final",
+   "colors": [
+    "#0066b2",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Gianluca Pagliuca",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Roberto Mussi",
+     "place": "RB",
+     "number": 8
+    },
+    {
+     "name": "Franco Baresi",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "CB",
+     "number": 5,
+     "legend": "maldini"
+    },
+    {
+     "name": "Antonio Benarrivo",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Nicola Berti",
+     "place": "RM",
+     "number": 14
+    },
+    {
+     "name": "Dino Baggio",
+     "place": "CM",
+     "number": 13
+    },
+    {
+     "name": "Demetrio Albertini",
+     "place": "CM",
+     "number": 11
+    },
+    {
+     "name": "Roberto Donadoni",
+     "place": "LM",
+     "number": 16
+    },
+    {
+     "name": "Roberto Baggio",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Daniele Massaro",
+     "place": "CF",
+     "number": 19
+    }
+   ]
+  },
+  {
+   "id": "brazil-1998",
+   "nation": "Brazil",
+   "year": 1998,
+   "source": "https://en.wikipedia.org/wiki/1998_FIFA_World_Cup_final",
+   "colors": [
+    "#ffdf00",
+    "#009c3b"
+   ],
+   "players": [
+    {
+     "name": "Cláudio Taffarel",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Cafu",
+     "place": "RB",
+     "number": 2,
+     "legend": "cafu"
+    },
+    {
+     "name": "Júnior Baiano",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Aldair",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Roberto Carlos",
+     "place": "LB",
+     "number": 6,
+     "legend": "robertocarlos"
+    },
+    {
+     "name": "Dunga",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "César Sampaio",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Leonardo",
+     "place": "AM",
+     "number": 18
+    },
+    {
+     "name": "Rivaldo",
+     "place": "AM",
+     "number": 10,
+     "legend": "rivaldo"
+    },
+    {
+     "name": "Bebeto",
+     "place": "CF",
+     "number": 20
+    },
+    {
+     "name": "Ronaldo",
+     "place": "CF",
+     "number": 9,
+     "legend": "ronaldo"
+    }
+   ]
+  },
+  {
+   "id": "france-1998",
+   "nation": "France",
+   "year": 1998,
+   "source": "https://en.wikipedia.org/wiki/1998_FIFA_World_Cup_final",
+   "colors": [
+    "#002654",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Fabien Barthez",
+     "place": "GK",
+     "number": 16
+    },
+    {
+     "name": "Lilian Thuram",
+     "place": "RB",
+     "number": 15
+    },
+    {
+     "name": "Frank Leboeuf",
+     "place": "CB",
+     "number": 18
+    },
+    {
+     "name": "Marcel Desailly",
+     "place": "CB",
+     "number": 8
+    },
+    {
+     "name": "Bixente Lizarazu",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Didier Deschamps",
+     "place": "DM",
+     "number": 7
+    },
+    {
+     "name": "Christian Karembeu",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Emmanuel Petit",
+     "place": "CM",
+     "number": 17
+    },
+    {
+     "name": "Zinedine Zidane",
+     "place": "AM",
+     "number": 10,
+     "legend": "zidane"
+    },
+    {
+     "name": "Youri Djorkaeff",
+     "place": "CF",
+     "number": 6
+    },
+    {
+     "name": "Stéphane Guivarc'h",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "germany-2002",
+   "nation": "Germany",
+   "year": 2002,
+   "source": "https://en.wikipedia.org/wiki/2002_FIFA_World_Cup_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Oliver Kahn",
+     "place": "GK",
+     "number": 1,
+     "legend": "kahn"
+    },
+    {
+     "name": "Thomas Linke",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Carsten Ramelow",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Christoph Metzelder",
+     "place": "CB",
+     "number": 21
+    },
+    {
+     "name": "Torsten Frings",
+     "place": "RM",
+     "number": 22
+    },
+    {
+     "name": "Dietmar Hamann",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Jens Jeremies",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Marco Bode",
+     "place": "LM",
+     "number": 17
+    },
+    {
+     "name": "Bernd Schneider",
+     "place": "AM",
+     "number": 19
+    },
+    {
+     "name": "Miroslav Klose",
+     "place": "CF",
+     "number": 11
+    },
+    {
+     "name": "Oliver Neuville",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "brazil-2002",
+   "nation": "Brazil",
+   "year": 2002,
+   "source": "https://en.wikipedia.org/wiki/2002_FIFA_World_Cup_final",
+   "colors": [
+    "#ffdf00",
+    "#009c3b"
+   ],
+   "players": [
+    {
+     "name": "Marcos",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Lúcio",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Edmílson",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Roque Júnior",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Cafu",
+     "place": "RWB",
+     "number": 2,
+     "legend": "cafu"
+    },
+    {
+     "name": "Roberto Carlos",
+     "place": "LWB",
+     "number": 6,
+     "legend": "robertocarlos"
+    },
+    {
+     "name": "Gilberto Silva",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Kléberson",
+     "place": "CM",
+     "number": 15
+    },
+    {
+     "name": "Ronaldinho",
+     "place": "AM",
+     "number": 11,
+     "legend": "ronaldinho"
+    },
+    {
+     "name": "Rivaldo",
+     "place": "CF",
+     "number": 10,
+     "legend": "rivaldo"
+    },
+    {
+     "name": "Ronaldo",
+     "place": "CF",
+     "number": 9,
+     "legend": "ronaldo"
+    }
+   ]
+  },
+  {
+   "id": "italy-2006",
+   "nation": "Italy",
+   "year": 2006,
+   "source": "https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_final",
+   "colors": [
+    "#0066b2",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Gianluigi Buffon",
+     "place": "GK",
+     "number": 1,
+     "legend": "buffon"
+    },
+    {
+     "name": "Gianluca Zambrotta",
+     "place": "RB",
+     "number": 19
+    },
+    {
+     "name": "Fabio Cannavaro",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Marco Materazzi",
+     "place": "CB",
+     "number": 23
+    },
+    {
+     "name": "Fabio Grosso",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Mauro Camoranesi",
+     "place": "RM",
+     "number": 16
+    },
+    {
+     "name": "Gennaro Gattuso",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Andrea Pirlo",
+     "place": "CM",
+     "number": 21,
+     "legend": "pirlo"
+    },
+    {
+     "name": "Simone Perrotta",
+     "place": "LM",
+     "number": 20
+    },
+    {
+     "name": "Francesco Totti",
+     "place": "AM",
+     "number": 10,
+     "legend": "totti"
+    },
+    {
+     "name": "Luca Toni",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "france-2006",
+   "nation": "France",
+   "year": 2006,
+   "source": "https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_final",
+   "colors": [
+    "#002654",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Fabien Barthez",
+     "place": "GK",
+     "number": 16
+    },
+    {
+     "name": "Willy Sagnol",
+     "place": "RB",
+     "number": 19
+    },
+    {
+     "name": "Lilian Thuram",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "William Gallas",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Eric Abidal",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Patrick Vieira",
+     "place": "CM",
+     "number": 4,
+     "legend": "vieira"
+    },
+    {
+     "name": "Claude Makélélé",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Franck Ribéry",
+     "place": "RW",
+     "number": 22
+    },
+    {
+     "name": "Zinedine Zidane",
+     "place": "AM",
+     "number": 10,
+     "legend": "zidane"
+    },
+    {
+     "name": "Florent Malouda",
+     "place": "LW",
+     "number": 7
+    },
+    {
+     "name": "Thierry Henry",
+     "place": "CF",
+     "number": 12,
+     "legend": "henry"
+    }
+   ]
+  },
+  {
+   "id": "netherlands-2010",
+   "nation": "Netherlands",
+   "year": 2010,
+   "source": "https://en.wikipedia.org/wiki/2010_FIFA_World_Cup_final",
+   "colors": [
+    "#ff6c00",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Maarten Stekelenburg",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Gregory van der Wiel",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "John Heitinga",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Joris Mathijsen",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Giovanni van Bronckhorst",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "Mark van Bommel",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Nigel de Jong",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Arjen Robben",
+     "place": "RW",
+     "number": 11,
+     "legend": "robben"
+    },
+    {
+     "name": "Wesley Sneijder",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Dirk Kuyt",
+     "place": "LW",
+     "number": 7
+    },
+    {
+     "name": "Robin van Persie",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "france-2018",
+   "nation": "France",
+   "year": 2018,
+   "source": "https://en.wikipedia.org/wiki/2018_FIFA_World_Cup_final",
+   "colors": [
+    "#002654",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Hugo Lloris",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Benjamin Pavard",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Raphaël Varane",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Samuel Umtiti",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Lucas Hernandez",
+     "place": "LB",
+     "number": 21
+    },
+    {
+     "name": "Paul Pogba",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "N'Golo Kanté",
+     "place": "CM",
+     "number": 13
+    },
+    {
+     "name": "Kylian Mbappé",
+     "place": "RW",
+     "number": 10
+    },
+    {
+     "name": "Antoine Griezmann",
+     "place": "AM",
+     "number": 7
+    },
+    {
+     "name": "Blaise Matuidi",
+     "place": "LW",
+     "number": 14
+    },
+    {
+     "name": "Olivier Giroud",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "croatia-2018",
+   "nation": "Croatia",
+   "year": 2018,
+   "source": "https://en.wikipedia.org/wiki/2018_FIFA_World_Cup_final",
+   "colors": [
+    "#e8112d",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Danijel Subašić",
+     "place": "GK",
+     "number": 23
+    },
+    {
+     "name": "Šime Vrsaljko",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Dejan Lovren",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Domagoj Vida",
+     "place": "CB",
+     "number": 21
+    },
+    {
+     "name": "Ivan Strinić",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Ivan Rakitić",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Marcelo Brozović",
+     "place": "CM",
+     "number": 11
+    },
+    {
+     "name": "Ante Rebić",
+     "place": "RW",
+     "number": 18
+    },
+    {
+     "name": "Luka Modrić",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Ivan Perišić",
+     "place": "LW",
+     "number": 4
+    },
+    {
+     "name": "Mario Mandžukić",
+     "place": "CF",
+     "number": 17
+    }
+   ]
+  },
+  {
+   "id": "france-2022",
+   "nation": "France",
+   "year": 2022,
+   "source": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final",
+   "colors": [
+    "#002654",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Hugo Lloris",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Jules Koundé",
+     "place": "RB",
+     "number": 5
+    },
+    {
+     "name": "Raphaël Varane",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Dayot Upamecano",
+     "place": "CB",
+     "number": 18
+    },
+    {
+     "name": "Théo Hernandez",
+     "place": "LB",
+     "number": 22
+    },
+    {
+     "name": "Aurélien Tchouaméni",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Adrien Rabiot",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Ousmane Dembélé",
+     "place": "RW",
+     "number": 11
+    },
+    {
+     "name": "Antoine Griezmann",
+     "place": "AM",
+     "number": 7
+    },
+    {
+     "name": "Kylian Mbappé",
+     "place": "LW",
+     "number": 10
+    },
+    {
+     "name": "Olivier Giroud",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "czechoslovakia-1976",
+   "nation": "Czechoslovakia",
+   "year": 1976,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1976_final",
+   "colors": [
+    "#d7141a",
+    "#11457e"
+   ],
+   "players": [
+    {
+     "name": "Ivo Viktor",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Anton Ondruš",
+     "place": "SW",
+     "number": 4
+    },
+    {
+     "name": "Ján Pivarník",
+     "place": "RB",
+     "number": 5
+    },
+    {
+     "name": "Koloman Gögh",
+     "place": "CB",
+     "number": 12
+    },
+    {
+     "name": "Jozef Čapkovič",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Karol Dobiaš",
+     "place": "CM",
+     "number": 2
+    },
+    {
+     "name": "Jozef Móder",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Antonín Panenka",
+     "place": "AM",
+     "number": 7
+    },
+    {
+     "name": "Marián Masný",
+     "place": "RW",
+     "number": 10
+    },
+    {
+     "name": "Zdeněk Nehoda",
+     "place": "LW",
+     "number": 11
+    },
+    {
+     "name": "Ján Švehlík",
+     "place": "CF",
+     "number": 17
+    }
+   ]
+  },
+  {
+   "id": "germany-1976",
+   "nation": "West Germany",
+   "year": 1976,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1976_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Sepp Maier",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Franz Beckenbauer",
+     "place": "SW",
+     "number": 5,
+     "legend": "beckenbauer"
+    },
+    {
+     "name": "Berti Vogts",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Hans-Georg Schwarzenbeck",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Bernard Dietz",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Rainer Bonhof",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Herbert Wimmer",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Erich Beer",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Uli Hoeneß",
+     "place": "RW",
+     "number": 8
+    },
+    {
+     "name": "Bernd Hölzenbein",
+     "place": "LW",
+     "number": 11
+    },
+    {
+     "name": "Dieter Müller",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "belgium-1980",
+   "nation": "Belgium",
+   "year": 1980,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1980_final",
+   "colors": [
+    "#e30613",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Jean-Marie Pfaff",
+     "place": "GK",
+     "number": 12
+    },
+    {
+     "name": "Eric Gerets",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Walter Meeuws",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Luc Millecamps",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Michel Renquin",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "Julien Cools",
+     "place": "RM",
+     "number": 6
+    },
+    {
+     "name": "Wilfried Van Moer",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "René Vandereycken",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Raymond Mommens",
+     "place": "LM",
+     "number": 17
+    },
+    {
+     "name": "François Van der Elst",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Jan Ceulemans",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "germany-1980",
+   "nation": "West Germany",
+   "year": 1980,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1980_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Toni Schumacher",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Uli Stielike",
+     "place": "SW",
+     "number": 15
+    },
+    {
+     "name": "Bernard Dietz",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Karlheinz Förster",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Manfred Kaltz",
+     "place": "RWB",
+     "number": 20
+    },
+    {
+     "name": "Hans-Peter Briegel",
+     "place": "LWB",
+     "number": 2
+    },
+    {
+     "name": "Bernd Schuster",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Hansi Müller",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Karl-Heinz Rummenigge",
+     "place": "AM",
+     "number": 8
+    },
+    {
+     "name": "Horst Hrubesch",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Klaus Allofs",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "france-1984",
+   "nation": "France",
+   "year": 1984,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1984_final",
+   "colors": [
+    "#002654",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Joël Bats",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Patrick Battiston",
+     "place": "RB",
+     "number": 5
+    },
+    {
+     "name": "Maxime Bossis",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Yvon Le Roux",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Jean-François Domergue",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Luis Fernandez",
+     "place": "DM",
+     "number": 6
+    },
+    {
+     "name": "Alain Giresse",
+     "place": "CM",
+     "number": 12
+    },
+    {
+     "name": "Jean Tigana",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Michel Platini",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Bernard Lacombe",
+     "place": "CF",
+     "number": 17
+    },
+    {
+     "name": "Bruno Bellone",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "spain-1984",
+   "nation": "Spain",
+   "year": 1984,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1984_final",
+   "colors": [
+    "#c60b1e",
+    "#ffc400"
+   ],
+   "players": [
+    {
+     "name": "Luis Arconada",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Santiago Urquiaga",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Ricardo Gallego",
+     "place": "CB",
+     "number": 10
+    },
+    {
+     "name": "Salva",
+     "place": "CB",
+     "number": 12
+    },
+    {
+     "name": "José Antonio Camacho",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Lobo Carrasco",
+     "place": "RM",
+     "number": 11
+    },
+    {
+     "name": "Víctor Muñoz",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Francisco",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Julio Alberto",
+     "place": "LM",
+     "number": 14
+    },
+    {
+     "name": "Juan Señor",
+     "place": "AM",
+     "number": 7
+    },
+    {
+     "name": "Santillana",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "soviet-union-1988",
+   "nation": "Soviet Union",
+   "year": 1988,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1988_final",
+   "colors": [
+    "#cc0000",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Rinat Dasayev",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Anatoliy Demyanenko",
+     "place": "RB",
+     "number": 5
+    },
+    {
+     "name": "Sergei Aleinikov",
+     "place": "CB",
+     "number": 7
+    },
+    {
+     "name": "Vagiz Khidiyatullin",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Vasyl Rats",
+     "place": "LB",
+     "number": 6
+    },
+    {
+     "name": "Hennadiy Lytovchenko",
+     "place": "RM",
+     "number": 8
+    },
+    {
+     "name": "Oleksandr Zavarov",
+     "place": "CM",
+     "number": 9
+    },
+    {
+     "name": "Oleksiy Mykhaylychenko",
+     "place": "CM",
+     "number": 15
+    },
+    {
+     "name": "Sergey Gotsmanov",
+     "place": "LM",
+     "number": 18
+    },
+    {
+     "name": "Oleh Protasov",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Igor Belanov",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "netherlands-1988",
+   "nation": "Netherlands",
+   "year": 1988,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1988_final",
+   "colors": [
+    "#ff6c00",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Hans van Breukelen",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Berry van Aerle",
+     "place": "RB",
+     "number": 6
+    },
+    {
+     "name": "Frank Rijkaard",
+     "place": "CB",
+     "number": 17
+    },
+    {
+     "name": "Ronald Koeman",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Adri van Tiggelen",
+     "place": "LB",
+     "number": 2
+    },
+    {
+     "name": "Gerald Vanenburg",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Jan Wouters",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Arnold Mühren",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Erwin Koeman",
+     "place": "LM",
+     "number": 13
+    },
+    {
+     "name": "Ruud Gullit",
+     "place": "CF",
+     "number": 10,
+     "legend": "gullit"
+    },
+    {
+     "name": "Marco van Basten",
+     "place": "CF",
+     "number": 12,
+     "legend": "vanbasten"
+    }
+   ]
+  },
+  {
+   "id": "denmark-1992",
+   "nation": "Denmark",
+   "year": 1992,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1992_final",
+   "colors": [
+    "#c60c30",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Peter Schmeichel",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Lars Olsen",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Torben Piechnik",
+     "place": "CB",
+     "number": 12
+    },
+    {
+     "name": "Kent Nielsen",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "John Sivebæk",
+     "place": "RWB",
+     "number": 2
+    },
+    {
+     "name": "Kim Christofte",
+     "place": "LWB",
+     "number": 6
+    },
+    {
+     "name": "John Jensen",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Kim Vilfort",
+     "place": "CM",
+     "number": 18
+    },
+    {
+     "name": "Henrik Larsen",
+     "place": "AM",
+     "number": 13
+    },
+    {
+     "name": "Brian Laudrup",
+     "place": "SS",
+     "number": 11
+    },
+    {
+     "name": "Flemming Povlsen",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "germany-1992",
+   "nation": "Germany",
+   "year": 1992,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1992_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Bodo Illgner",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Guido Buchwald",
+     "place": "SW",
+     "number": 6
+    },
+    {
+     "name": "Jürgen Kohler",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Thomas Helmer",
+     "place": "CB",
+     "number": 14
+    },
+    {
+     "name": "Stefan Reuter",
+     "place": "RWB",
+     "number": 2
+    },
+    {
+     "name": "Andreas Brehme",
+     "place": "LWB",
+     "number": 3
+    },
+    {
+     "name": "Matthias Sammer",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Stefan Effenberg",
+     "place": "CM",
+     "number": 17
+    },
+    {
+     "name": "Thomas Häßler",
+     "place": "AM",
+     "number": 8
+    },
+    {
+     "name": "Karl-Heinz Riedle",
+     "place": "CF",
+     "number": 11
+    },
+    {
+     "name": "Jürgen Klinsmann",
+     "place": "CF",
+     "number": 18
+    }
+   ]
+  },
+  {
+   "id": "czech-republic-1996",
+   "nation": "Czech Republic",
+   "year": 1996,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1996_final",
+   "colors": [
+    "#d7141a",
+    "#11457e"
+   ],
+   "players": [
+    {
+     "name": "Petr Kouba",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Miroslav Kadlec",
+     "place": "SW",
+     "number": 5
+    },
+    {
+     "name": "Michal Horňák",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Jan Suchopárek",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Pavel Nedvěd",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Radek Bejbl",
+     "place": "CM",
+     "number": 13
+    },
+    {
+     "name": "Karel Rada",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Karel Poborský",
+     "place": "RW",
+     "number": 8
+    },
+    {
+     "name": "Patrik Berger",
+     "place": "AM",
+     "number": 14
+    },
+    {
+     "name": "Jiří Němec",
+     "place": "LW",
+     "number": 7
+    },
+    {
+     "name": "Pavel Kuka",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "germany-1996",
+   "nation": "Germany",
+   "year": 1996,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1996_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Andreas Köpke",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Matthias Sammer",
+     "place": "SW",
+     "number": 6
+    },
+    {
+     "name": "Markus Babbel",
+     "place": "CB",
+     "number": 14
+    },
+    {
+     "name": "Thomas Helmer",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Thomas Strunz",
+     "place": "RWB",
+     "number": 19
+    },
+    {
+     "name": "Christian Ziege",
+     "place": "LWB",
+     "number": 17
+    },
+    {
+     "name": "Dieter Eilts",
+     "place": "DM",
+     "number": 21
+    },
+    {
+     "name": "Mehmet Scholl",
+     "place": "AM",
+     "number": 8
+    },
+    {
+     "name": "Thomas Häßler",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Jürgen Klinsmann",
+     "place": "CF",
+     "number": 18
+    },
+    {
+     "name": "Stefan Kuntz",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "france-2000",
+   "nation": "France",
+   "year": 2000,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2000_final",
+   "colors": [
+    "#002654",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Fabien Barthez",
+     "place": "GK",
+     "number": 16
+    },
+    {
+     "name": "Lilian Thuram",
+     "place": "RB",
+     "number": 15
+    },
+    {
+     "name": "Marcel Desailly",
+     "place": "CB",
+     "number": 8
+    },
+    {
+     "name": "Laurent Blanc",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Bixente Lizarazu",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Patrick Vieira",
+     "place": "CM",
+     "number": 4,
+     "legend": "vieira"
+    },
+    {
+     "name": "Didier Deschamps",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Youri Djorkaeff",
+     "place": "RW",
+     "number": 6
+    },
+    {
+     "name": "Zinedine Zidane",
+     "place": "AM",
+     "number": 10,
+     "legend": "zidane"
+    },
+    {
+     "name": "Thierry Henry",
+     "place": "LW",
+     "number": 12,
+     "legend": "henry"
+    },
+    {
+     "name": "Christophe Dugarry",
+     "place": "CF",
+     "number": 21
+    }
+   ]
+  },
+  {
+   "id": "italy-2000",
+   "nation": "Italy",
+   "year": 2000,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2000_final",
+   "colors": [
+    "#0066b2",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Francesco Toldo",
+     "place": "GK",
+     "number": 12
+    },
+    {
+     "name": "Fabio Cannavaro",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Alessandro Nesta",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Mark Iuliano",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Gianluca Pessotto",
+     "place": "RWB",
+     "number": 11
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "LWB",
+     "number": 3,
+     "legend": "maldini"
+    },
+    {
+     "name": "Demetrio Albertini",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Luigi Di Biagio",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Stefano Fiore",
+     "place": "AM",
+     "number": 18
+    },
+    {
+     "name": "Francesco Totti",
+     "place": "SS",
+     "number": 20,
+     "legend": "totti"
+    },
+    {
+     "name": "Marco Delvecchio",
+     "place": "CF",
+     "number": 21
+    }
+   ]
+  },
+  {
+   "id": "portugal-2004",
+   "nation": "Portugal",
+   "year": 2004,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2004_final",
+   "colors": [
+    "#a50021",
+    "#006600"
+   ],
+   "players": [
+    {
+     "name": "Ricardo",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Miguel",
+     "place": "RB",
+     "number": 13
+    },
+    {
+     "name": "Jorge Andrade",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Ricardo Carvalho",
+     "place": "CB",
+     "number": 16
+    },
+    {
+     "name": "Nuno Valente",
+     "place": "LB",
+     "number": 14
+    },
+    {
+     "name": "Maniche",
+     "place": "CM",
+     "number": 18
+    },
+    {
+     "name": "Costinha",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "place": "RW",
+     "number": 17,
+     "legend": "cristiano"
+    },
+    {
+     "name": "Deco",
+     "place": "AM",
+     "number": 20
+    },
+    {
+     "name": "Luís Figo",
+     "place": "LW",
+     "number": 7,
+     "legend": "figo"
+    },
+    {
+     "name": "Pauleta",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "greece-2004",
+   "nation": "Greece",
+   "year": 2004,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2004_final",
+   "colors": [
+    "#0d5eaf",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Antonios Nikopolidis",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Giourkas Seitaridis",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Michalis Kapsis",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Traianos Dellas",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Takis Fyssas",
+     "place": "LB",
+     "number": 14
+    },
+    {
+     "name": "Kostas Katsouranis",
+     "place": "DM",
+     "number": 21
+    },
+    {
+     "name": "Theodoros Zagorakis",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Angelos Basinas",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Angelos Charisteas",
+     "place": "RW",
+     "number": 9
+    },
+    {
+     "name": "Stelios Giannakopoulos",
+     "place": "LW",
+     "number": 8
+    },
+    {
+     "name": "Zisis Vryzas",
+     "place": "CF",
+     "number": 15
+    }
+   ]
+  },
+  {
+   "id": "germany-2008",
+   "nation": "Germany",
+   "year": 2008,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2008_final",
+   "colors": [
+    "#f5f5f5",
+    "#111111"
+   ],
+   "players": [
+    {
+     "name": "Jens Lehmann",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Arne Friedrich",
+     "place": "RB",
+     "number": 3
+    },
+    {
+     "name": "Per Mertesacker",
+     "place": "CB",
+     "number": 17
+    },
+    {
+     "name": "Christoph Metzelder",
+     "place": "CB",
+     "number": 21
+    },
+    {
+     "name": "Philipp Lahm",
+     "place": "LB",
+     "number": 16
+    },
+    {
+     "name": "Torsten Frings",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Thomas Hitzlsperger",
+     "place": "CM",
+     "number": 15
+    },
+    {
+     "name": "Bastian Schweinsteiger",
+     "place": "RW",
+     "number": 7
+    },
+    {
+     "name": "Michael Ballack",
+     "place": "AM",
+     "number": 13
+    },
+    {
+     "name": "Lukas Podolski",
+     "place": "LW",
+     "number": 20
+    },
+    {
+     "name": "Miroslav Klose",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "spain-2008",
+   "nation": "Spain",
+   "year": 2008,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2008_final",
+   "colors": [
+    "#c60b1e",
+    "#ffc400"
+   ],
+   "players": [
+    {
+     "name": "Iker Casillas",
+     "place": "GK",
+     "number": 1,
+     "legend": "casillas"
+    },
+    {
+     "name": "Sergio Ramos",
+     "place": "RB",
+     "number": 15,
+     "legend": "ramos"
+    },
+    {
+     "name": "Carlos Marchena",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Carles Puyol",
+     "place": "CB",
+     "number": 5,
+     "legend": "puyol"
+    },
+    {
+     "name": "Joan Capdevila",
+     "place": "LB",
+     "number": 11
+    },
+    {
+     "name": "Marcos Senna",
+     "place": "DM",
+     "number": 19
+    },
+    {
+     "name": "Andrés Iniesta",
+     "place": "RM",
+     "number": 6,
+     "legend": "iniesta"
+    },
+    {
+     "name": "Xavi",
+     "place": "CM",
+     "number": 8,
+     "legend": "xavi"
+    },
+    {
+     "name": "Cesc Fàbregas",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "David Silva",
+     "place": "LM",
+     "number": 21
+    },
+    {
+     "name": "Fernando Torres",
+     "place": "CF",
+     "number": 9,
+     "legend": "torres"
+    }
+   ]
+  },
+  {
+   "id": "spain-2012",
+   "nation": "Spain",
+   "year": 2012,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2012_final",
+   "colors": [
+    "#c60b1e",
+    "#ffc400"
+   ],
+   "players": [
+    {
+     "name": "Iker Casillas",
+     "place": "GK",
+     "number": 1,
+     "legend": "casillas"
+    },
+    {
+     "name": "Álvaro Arbeloa",
+     "place": "RB",
+     "number": 17
+    },
+    {
+     "name": "Gerard Piqué",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Sergio Ramos",
+     "place": "CB",
+     "number": 15,
+     "legend": "ramos"
+    },
+    {
+     "name": "Jordi Alba",
+     "place": "LB",
+     "number": 18
+    },
+    {
+     "name": "Sergio Busquets",
+     "place": "DM",
+     "number": 16
+    },
+    {
+     "name": "Xavi",
+     "place": "CM",
+     "number": 8,
+     "legend": "xavi"
+    },
+    {
+     "name": "Xabi Alonso",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Cesc Fàbregas",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "David Silva",
+     "place": "AM",
+     "number": 21
+    },
+    {
+     "name": "Andrés Iniesta",
+     "place": "AM",
+     "number": 6,
+     "legend": "iniesta"
+    }
+   ]
+  },
+  {
+   "id": "italy-2012",
+   "nation": "Italy",
+   "year": 2012,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2012_final",
+   "colors": [
+    "#0066b2",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Gianluigi Buffon",
+     "place": "GK",
+     "number": 1,
+     "legend": "buffon"
+    },
+    {
+     "name": "Ignazio Abate",
+     "place": "RB",
+     "number": 7
+    },
+    {
+     "name": "Andrea Barzagli",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Leonardo Bonucci",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Giorgio Chiellini",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Andrea Pirlo",
+     "place": "DM",
+     "number": 21,
+     "legend": "pirlo"
+    },
+    {
+     "name": "Claudio Marchisio",
+     "place": "RW",
+     "number": 8
+    },
+    {
+     "name": "Riccardo Montolivo",
+     "place": "AM",
+     "number": 18
+    },
+    {
+     "name": "Daniele De Rossi",
+     "place": "LW",
+     "number": 16
+    },
+    {
+     "name": "Mario Balotelli",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Antonio Cassano",
+     "place": "CF",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "portugal-2016",
+   "nation": "Portugal",
+   "year": 2016,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2016_final",
+   "colors": [
+    "#a50021",
+    "#006600"
+   ],
+   "players": [
+    {
+     "name": "Rui Patrício",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Cédric",
+     "place": "RB",
+     "number": 21
+    },
+    {
+     "name": "Pepe",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "José Fonte",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Raphaël Guerreiro",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "William Carvalho",
+     "place": "DM",
+     "number": 14
+    },
+    {
+     "name": "Renato Sanches",
+     "place": "RW",
+     "number": 16
+    },
+    {
+     "name": "Adrien Silva",
+     "place": "AM",
+     "number": 23
+    },
+    {
+     "name": "João Mário",
+     "place": "LW",
+     "number": 10
+    },
+    {
+     "name": "Nani",
+     "place": "CF",
+     "number": 17
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "place": "CF",
+     "number": 7,
+     "legend": "cristiano"
+    }
+   ]
+  },
+  {
+   "id": "france-2016",
+   "nation": "France",
+   "year": 2016,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2016_final",
+   "colors": [
+    "#002654",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Hugo Lloris",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Bacary Sagna",
+     "place": "RB",
+     "number": 19
+    },
+    {
+     "name": "Laurent Koscielny",
+     "place": "CB",
+     "number": 21
+    },
+    {
+     "name": "Samuel Umtiti",
+     "place": "CB",
+     "number": 22
+    },
+    {
+     "name": "Patrice Evra",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Moussa Sissoko",
+     "place": "RM",
+     "number": 18
+    },
+    {
+     "name": "Paul Pogba",
+     "place": "CM",
+     "number": 15
+    },
+    {
+     "name": "Blaise Matuidi",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Dimitri Payet",
+     "place": "LM",
+     "number": 8
+    },
+    {
+     "name": "Antoine Griezmann",
+     "place": "SS",
+     "number": 7
+    },
+    {
+     "name": "Olivier Giroud",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "italy-2020",
+   "nation": "Italy",
+   "year": 2020,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2020_final",
+   "colors": [
+    "#0066b2",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Gianluigi Donnarumma",
+     "place": "GK",
+     "number": 21
+    },
+    {
+     "name": "Giovanni Di Lorenzo",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Leonardo Bonucci",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Giorgio Chiellini",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Emerson Palmieri",
+     "place": "LB",
+     "number": 13
+    },
+    {
+     "name": "Jorginho",
+     "place": "DM",
+     "number": 8
+    },
+    {
+     "name": "Nicolò Barella",
+     "place": "CM",
+     "number": 18
+    },
+    {
+     "name": "Marco Verratti",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Federico Chiesa",
+     "place": "RW",
+     "number": 14
+    },
+    {
+     "name": "Lorenzo Insigne",
+     "place": "LW",
+     "number": 10
+    },
+    {
+     "name": "Ciro Immobile",
+     "place": "CF",
+     "number": 17
+    }
+   ]
+  },
+  {
+   "id": "england-2020",
+   "nation": "England",
+   "year": 2020,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2020_final",
+   "colors": [
+    "#f5f5f5",
+    "#c8102e"
+   ],
+   "players": [
+    {
+     "name": "Jordan Pickford",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Kyle Walker",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "John Stones",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Harry Maguire",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Kieran Trippier",
+     "place": "RWB",
+     "number": 12
+    },
+    {
+     "name": "Luke Shaw",
+     "place": "LWB",
+     "number": 3
+    },
+    {
+     "name": "Kalvin Phillips",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Declan Rice",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Raheem Sterling",
+     "place": "RW",
+     "number": 10
+    },
+    {
+     "name": "Mason Mount",
+     "place": "LW",
+     "number": 19
+    },
+    {
+     "name": "Harry Kane",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "spain-2024",
+   "nation": "Spain",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2024_final",
+   "colors": [
+    "#c60b1e",
+    "#ffc400"
+   ],
+   "players": [
+    {
+     "name": "Unai Simón",
+     "place": "GK",
+     "number": 23
+    },
+    {
+     "name": "Dani Carvajal",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Robin Le Normand",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Aymeric Laporte",
+     "place": "CB",
+     "number": 14
+    },
+    {
+     "name": "Marc Cucurella",
+     "place": "LB",
+     "number": 24
+    },
+    {
+     "name": "Rodri",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Fabián Ruiz",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Lamine Yamal",
+     "place": "RW",
+     "number": 19
+    },
+    {
+     "name": "Dani Olmo",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Nico Williams",
+     "place": "LW",
+     "number": 17
+    },
+    {
+     "name": "Álvaro Morata",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "england-2024",
+   "nation": "England",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/UEFA_Euro_2024_final",
+   "colors": [
+    "#f5f5f5",
+    "#c8102e"
+   ],
+   "players": [
+    {
+     "name": "Jordan Pickford",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Kyle Walker",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "John Stones",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Marc Guéhi",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Bukayo Saka",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Kobbie Mainoo",
+     "place": "CM",
+     "number": 26
+    },
+    {
+     "name": "Declan Rice",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Luke Shaw",
+     "place": "LM",
+     "number": 3
+    },
+    {
+     "name": "Phil Foden",
+     "place": "AM",
+     "number": 11
+    },
+    {
+     "name": "Jude Bellingham",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Harry Kane",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "chile-2015",
+   "nation": "Chile",
+   "year": 2015,
+   "source": "https://en.wikipedia.org/wiki/2015_Copa_Am%C3%A9rica_final",
+   "colors": [
+    "#d52b1e",
+    "#0039a6"
+   ],
+   "players": [
+    {
+     "name": "Claudio Bravo",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Francisco Silva",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Marcelo Díaz",
+     "place": "CB",
+     "number": 21
+    },
+    {
+     "name": "Gary Medel",
+     "place": "CB",
+     "number": 17
+    },
+    {
+     "name": "Mauricio Isla",
+     "place": "RM",
+     "number": 4
+    },
+    {
+     "name": "Charles Aránguiz",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Arturo Vidal",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Jean Beausejour",
+     "place": "LM",
+     "number": 15
+    },
+    {
+     "name": "Jorge Valdivia",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Eduardo Vargas",
+     "place": "CF",
+     "number": 11
+    },
+    {
+     "name": "Alexis Sánchez",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "argentina-2015",
+   "nation": "Argentina",
+   "year": 2015,
+   "source": "https://en.wikipedia.org/wiki/2015_Copa_Am%C3%A9rica_final",
+   "colors": [
+    "#75aadb",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Sergio Romero",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Pablo Zabaleta",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Martín Demichelis",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Nicolás Otamendi",
+     "place": "CB",
+     "number": 17
+    },
+    {
+     "name": "Marcos Rojo",
+     "place": "LB",
+     "number": 16
+    },
+    {
+     "name": "Lucas Biglia",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Javier Mascherano",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Lionel Messi",
+     "place": "RW",
+     "number": 10,
+     "legend": "messi"
+    },
+    {
+     "name": "Javier Pastore",
+     "place": "AM",
+     "number": 21
+    },
+    {
+     "name": "Ángel Di María",
+     "place": "LW",
+     "number": 7
+    },
+    {
+     "name": "Sergio Agüero",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "brazil-2019",
+   "nation": "Brazil",
+   "year": 2019,
+   "source": "https://en.wikipedia.org/wiki/2019_Copa_Am%C3%A9rica_final",
+   "colors": [
+    "#ffdf00",
+    "#009c3b"
+   ],
+   "players": [
+    {
+     "name": "Alisson",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dani Alves",
+     "place": "RB",
+     "number": 13
+    },
+    {
+     "name": "Marquinhos",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Thiago Silva",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Alex Sandro",
+     "place": "LB",
+     "number": 12
+    },
+    {
+     "name": "Arthur",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Casemiro",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Gabriel Jesus",
+     "place": "RW",
+     "number": 9
+    },
+    {
+     "name": "Philippe Coutinho",
+     "place": "AM",
+     "number": 11
+    },
+    {
+     "name": "Everton",
+     "place": "LW",
+     "number": 19
+    },
+    {
+     "name": "Roberto Firmino",
+     "place": "CF",
+     "number": 20
+    }
+   ]
+  },
+  {
+   "id": "peru-2019",
+   "nation": "Peru",
+   "year": 2019,
+   "source": "https://en.wikipedia.org/wiki/2019_Copa_Am%C3%A9rica_final",
+   "colors": [
+    "#d91023",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Pedro Gallese",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Luis Advíncula",
+     "place": "RB",
+     "number": 17
+    },
+    {
+     "name": "Carlos Zambrano",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Luis Abram",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Miguel Trauco",
+     "place": "LB",
+     "number": 6
+    },
+    {
+     "name": "Renato Tapia",
+     "place": "CM",
+     "number": 13
+    },
+    {
+     "name": "Yoshimar Yotún",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Edison Flores",
+     "place": "RW",
+     "number": 20
+    },
+    {
+     "name": "Christian Cueva",
+     "place": "AM",
+     "number": 8
+    },
+    {
+     "name": "André Carrillo",
+     "place": "LW",
+     "number": 18
+    },
+    {
+     "name": "Paolo Guerrero",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "argentina-2021",
+   "nation": "Argentina",
+   "year": 2021,
+   "source": "https://en.wikipedia.org/wiki/2021_Copa_Am%C3%A9rica_final",
+   "colors": [
+    "#75aadb",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Emiliano Martínez",
+     "place": "GK",
+     "number": 23
+    },
+    {
+     "name": "Gonzalo Montiel",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Cristian Romero",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Nicolás Otamendi",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Marcos Acuña",
+     "place": "LB",
+     "number": 8
+    },
+    {
+     "name": "Rodrigo De Paul",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Leandro Paredes",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Giovani Lo Celso",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Lionel Messi",
+     "place": "RF",
+     "number": 10,
+     "legend": "messi"
+    },
+    {
+     "name": "Lautaro Martínez",
+     "place": "CF",
+     "number": 22
+    },
+    {
+     "name": "Ángel Di María",
+     "place": "LF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "brazil-2021",
+   "nation": "Brazil",
+   "year": 2021,
+   "source": "https://en.wikipedia.org/wiki/2021_Copa_Am%C3%A9rica_final",
+   "colors": [
+    "#ffdf00",
+    "#009c3b"
+   ],
+   "players": [
+    {
+     "name": "Ederson",
+     "place": "GK",
+     "number": 23
+    },
+    {
+     "name": "Danilo",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Marquinhos",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Thiago Silva",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Renan Lodi",
+     "place": "LB",
+     "number": 16
+    },
+    {
+     "name": "Casemiro",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Fred",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Richarlison",
+     "place": "RW",
+     "number": 7
+    },
+    {
+     "name": "Lucas Paquetá",
+     "place": "AM",
+     "number": 17
+    },
+    {
+     "name": "Everton",
+     "place": "LW",
+     "number": 19
+    },
+    {
+     "name": "Neymar",
+     "place": "CF",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "argentina-2024",
+   "nation": "Argentina",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/2024_Copa_Am%C3%A9rica_final",
+   "colors": [
+    "#75aadb",
+    "#ffffff"
+   ],
+   "players": [
+    {
+     "name": "Emiliano Martínez",
+     "place": "GK",
+     "number": 23
+    },
+    {
+     "name": "Gonzalo Montiel",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Cristian Romero",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Lisandro Martínez",
+     "place": "CB",
+     "number": 25
+    },
+    {
+     "name": "Nicolás Tagliafico",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Ángel Di María",
+     "place": "RM",
+     "number": 11
+    },
+    {
+     "name": "Rodrigo De Paul",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Enzo Fernández",
+     "place": "CM",
+     "number": 24
+    },
+    {
+     "name": "Alexis Mac Allister",
+     "place": "LM",
+     "number": 20
+    },
+    {
+     "name": "Lionel Messi",
+     "place": "CF",
+     "number": 10,
+     "legend": "messi"
+    },
+    {
+     "name": "Julián Alvarez",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "colombia-2024",
+   "nation": "Colombia",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/2024_Copa_Am%C3%A9rica_final",
+   "colors": [
+    "#fcd116",
+    "#003893"
+   ],
+   "players": [
+    {
+     "name": "Camilo Vargas",
+     "place": "GK",
+     "number": 12
+    },
+    {
+     "name": "Santiago Arias",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Davinson Sánchez",
+     "place": "CB",
+     "number": 23
+    },
+    {
+     "name": "Carlos Cuesta",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Johan Mojica",
+     "place": "LB",
+     "number": 17
+    },
+    {
+     "name": "Richard Ríos",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Jefferson Lerma",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Jhon Arias",
+     "place": "CM",
+     "number": 11
+    },
+    {
+     "name": "James Rodríguez",
+     "place": "RF",
+     "number": 10
+    },
+    {
+     "name": "Jhon Córdoba",
+     "place": "CF",
+     "number": 24
+    },
+    {
+     "name": "Luis Díaz",
+     "place": "LF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "benfica-1968",
+   "name": "Benfica",
+   "year": 1968,
+   "source": "https://en.wikipedia.org/wiki/1968_European_Cup_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "José Henrique",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Adolfo Calisto",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Humberto Fernandes",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Jacinto Santos",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Fernando Cruz",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "Jaime Graça",
+     "place": "RM",
+     "number": 6
+    },
+    {
+     "name": "Mário Coluna",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "José Augusto",
+     "place": "LM",
+     "number": 8
+    },
+    {
+     "name": "José Torres",
+     "place": "RF",
+     "number": 9
+    },
+    {
+     "name": "Eusébio",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "António Simões",
+     "place": "LF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "manchester-united-1968",
+   "name": "Manchester United",
+   "year": 1968,
+   "source": "https://en.wikipedia.org/wiki/1968_European_Cup_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Alex Stepney",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Shay Brennan",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Tony Dunne",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Paddy Crerand",
+     "place": "RM",
+     "number": 4
+    },
+    {
+     "name": "Bill Foulkes",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Nobby Stiles",
+     "place": "LM",
+     "number": 6
+    },
+    {
+     "name": "George Best",
+     "place": "RF",
+     "number": 7
+    },
+    {
+     "name": "Brian Kidd",
+     "place": "CF",
+     "number": 8
+    },
+    {
+     "name": "Bobby Charlton",
+     "place": "CM",
+     "number": 9
+    },
+    {
+     "name": "David Sadler",
+     "place": "CB",
+     "number": 10
+    },
+    {
+     "name": "John Aston",
+     "place": "LF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "inter-milan-1972",
+   "name": "Inter Milan",
+   "year": 1972,
+   "source": "https://en.wikipedia.org/wiki/1972_European_Cup_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Ivano Bordon",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Mauro Bellugi",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Giacinto Facchetti",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Gabriele Oriali",
+     "place": "DM",
+     "number": 4
+    },
+    {
+     "name": "Mario Giubertoni",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Tarcisio Burgnich",
+     "place": "SW",
+     "number": 6
+    },
+    {
+     "name": "Jair da Costa",
+     "place": "RW",
+     "number": 7
+    },
+    {
+     "name": "Gianfranco Bedin",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Roberto Boninsegna",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Sandro Mazzola",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Mario Frustalupi",
+     "place": "LF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "ajax-1972",
+   "name": "Ajax",
+   "year": 1972,
+   "source": "https://en.wikipedia.org/wiki/1972_European_Cup_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/139.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Heinz Stuy",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Wim Suurbier",
+     "place": "RB",
+     "number": 3
+    },
+    {
+     "name": "Barry Hulshoff",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Horst Blankenburg",
+     "place": "CB",
+     "number": 12
+    },
+    {
+     "name": "Ruud Krol",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "Johan Neeskens",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Arie Haan",
+     "place": "CM",
+     "number": 15
+    },
+    {
+     "name": "Gerrie Mühren",
+     "place": "CM",
+     "number": 9
+    },
+    {
+     "name": "Sjaak Swart",
+     "place": "RW",
+     "number": 8
+    },
+    {
+     "name": "Johan Cruyff",
+     "place": "CF",
+     "number": 14,
+     "legend": "cruyff"
+    },
+    {
+     "name": "Piet Keizer",
+     "place": "LW",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "nottingham-forest-1980",
+   "name": "Nottingham Forest",
+   "year": 1980,
+   "source": "https://en.wikipedia.org/wiki/1980_European_Cup_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Peter Shilton",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Viv Anderson",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Larry Lloyd",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Kenny Burns",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Frank Gray",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Ian Bowyer",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "John McGovern",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Gary Mills",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Martin O'Neill",
+     "place": "RW",
+     "number": 7
+    },
+    {
+     "name": "John Robertson",
+     "place": "LW",
+     "number": 11
+    },
+    {
+     "name": "Garry Birtles",
+     "place": "CF",
+     "number": 9
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png"
+  },
+  {
+   "id": "hamburger-sv-1980",
+   "name": "Hamburger SV",
+   "year": 1980,
+   "source": "https://en.wikipedia.org/wiki/1980_European_Cup_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Rudi Kargus",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Ivan Buljan",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Peter Nogly",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Ditmar Jakobs",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Manfred Kaltz",
+     "place": "RM",
+     "number": 2
+    },
+    {
+     "name": "Holger Hieronymus",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Felix Magath",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Caspar Memering",
+     "place": "LM",
+     "number": 8
+    },
+    {
+     "name": "Kevin Keegan",
+     "place": "AM",
+     "number": 7
+    },
+    {
+     "name": "Willi Reimann",
+     "place": "CF",
+     "number": 11
+    },
+    {
+     "name": "Jürgen Milewski",
+     "place": "CF",
+     "number": 9
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/127.png"
+  },
+  {
+   "id": "liverpool-1985",
+   "name": "Liverpool",
+   "year": 1985,
+   "source": "https://en.wikipedia.org/wiki/1985_European_Cup_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Bruce Grobbelaar",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Phil Neal",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Jim Beglin",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Mark Lawrenson",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Steve Nicol",
+     "place": "RM",
+     "number": 5
+    },
+    {
+     "name": "Alan Hansen",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Kenny Dalglish",
+     "place": "CF",
+     "number": 7
+    },
+    {
+     "name": "Ronnie Whelan",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Ian Rush",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Paul Walsh",
+     "place": "LW",
+     "number": 10
+    },
+    {
+     "name": "John Wark",
+     "place": "CM",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "juventus-1985",
+   "name": "Juventus",
+   "year": 1985,
+   "source": "https://en.wikipedia.org/wiki/1985_European_Cup_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Stefano Tacconi",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Luciano Favero",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Antonio Cabrini",
+     "place": "LM",
+     "number": 3
+    },
+    {
+     "name": "Massimo Bonini",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Sergio Brio",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Gaetano Scirea",
+     "place": "SW",
+     "number": 6
+    },
+    {
+     "name": "Massimo Briaschi",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Marco Tardelli",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Paolo Rossi",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Michel Platini",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Zbigniew Boniek",
+     "place": "SS",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "steaua-bucure-ti-1989",
+   "name": "Steaua București",
+   "year": 1989,
+   "source": "https://en.wikipedia.org/wiki/1989_European_Cup_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Silviu Lung",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dan Petrescu",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Nicolae Ungureanu",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Adrian Bumbescu",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Tudorel Stoica",
+     "place": "RM",
+     "number": 5
+    },
+    {
+     "name": "Ștefan Iovan",
+     "place": "LB",
+     "number": 6
+    },
+    {
+     "name": "Marius Lăcătuș",
+     "place": "CF",
+     "number": 7
+    },
+    {
+     "name": "Daniel Minea",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Victor Pițurcă",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Gheorghe Hagi",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Iosif Rotariu",
+     "place": "LM",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "milan-1989",
+   "name": "Milan",
+   "year": 1989,
+   "source": "https://en.wikipedia.org/wiki/1989_European_Cup_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Giovanni Galli",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Mauro Tassotti",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "LB",
+     "number": 3,
+     "legend": "maldini"
+    },
+    {
+     "name": "Angelo Colombo",
+     "place": "RM",
+     "number": 4
+    },
+    {
+     "name": "Alessandro Costacurta",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Franco Baresi",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Roberto Donadoni",
+     "place": "LM",
+     "number": 7
+    },
+    {
+     "name": "Frank Rijkaard",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Marco van Basten",
+     "place": "CF",
+     "number": 9,
+     "legend": "vanbasten"
+    },
+    {
+     "name": "Ruud Gullit",
+     "place": "AM",
+     "number": 10,
+     "legend": "gullit"
+    },
+    {
+     "name": "Carlo Ancelotti",
+     "place": "CM",
+     "number": 11
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png"
+  },
+  {
+   "id": "red-star-belgrade-1991",
+   "name": "Red Star Belgrade",
+   "year": 1991,
+   "source": "https://en.wikipedia.org/wiki/1991_European_Cup_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Stevan Stojanović",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Refik Šabanadžović",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Ilija Najdoski",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Siniša Mihajlović",
+     "place": "CB",
+     "number": 8
+    },
+    {
+     "name": "Slobodan Marović",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Miodrag Belodedici",
+     "place": "DM",
+     "number": 5
+    },
+    {
+     "name": "Dragiša Binić",
+     "place": "RM",
+     "number": 11
+    },
+    {
+     "name": "Robert Prosinečki",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Dejan Savićević",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Vladimir Jugović",
+     "place": "LM",
+     "number": 2
+    },
+    {
+     "name": "Darko Pančev",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "marseille-1991",
+   "name": "Marseille",
+   "year": 1991,
+   "source": "https://en.wikipedia.org/wiki/1991_European_Cup_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/176.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Pascal Olmeta",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Basile Boli",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Carlos Mozer",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Bernard Casoni",
+     "place": "CB",
+     "number": 7
+    },
+    {
+     "name": "Manuel Amoros",
+     "place": "RM",
+     "number": 2
+    },
+    {
+     "name": "Laurent Fournier",
+     "place": "CM",
+     "number": 11
+    },
+    {
+     "name": "Bruno Germain",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Éric Di Meco",
+     "place": "LM",
+     "number": 3
+    },
+    {
+     "name": "Chris Waddle",
+     "place": "RF",
+     "number": 8
+    },
+    {
+     "name": "Jean-Pierre Papin",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Abedi Pele",
+     "place": "LF",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "barcelona-1992",
+   "name": "Barcelona",
+   "year": 1992,
+   "source": "https://en.wikipedia.org/wiki/1992_European_Cup_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Andoni Zubizarreta",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Ronald Koeman",
+     "place": "SW",
+     "number": 4
+    },
+    {
+     "name": "Albert Ferrer",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Nando",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Pep Guardiola",
+     "place": "DM",
+     "number": 10
+    },
+    {
+     "name": "Eusebio Sacristán",
+     "place": "RWB",
+     "number": 11
+    },
+    {
+     "name": "Juan Carlos",
+     "place": "LWB",
+     "number": 5
+    },
+    {
+     "name": "José Mari Bakero",
+     "place": "AM",
+     "number": 6
+    },
+    {
+     "name": "Michael Laudrup",
+     "place": "AM",
+     "number": 9
+    },
+    {
+     "name": "Hristo Stoichkov",
+     "place": "SS",
+     "number": 8
+    },
+    {
+     "name": "Julio Salinas",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "sampdoria-1992",
+   "name": "Sampdoria",
+   "year": 1992,
+   "source": "https://en.wikipedia.org/wiki/1992_European_Cup_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2734.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Gianluca Pagliuca",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Moreno Mannini",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Pietro Vierchowod",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Marco Lanna",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Srečko Katanec",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Attilio Lombardo",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Fausto Pari",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Toninho Cerezo",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Ivano Bonetti",
+     "place": "LM",
+     "number": 11
+    },
+    {
+     "name": "Roberto Mancini",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Gianluca Vialli",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "marseille-1993",
+   "name": "Marseille",
+   "year": 1993,
+   "source": "https://en.wikipedia.org/wiki/1993_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/176.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Fabien Barthez",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Jocelyn Angloma",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Éric Di Meco",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Basile Boli",
+     "place": "SW",
+     "number": 4
+    },
+    {
+     "name": "Franck Sauzée",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Marcel Desailly",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Jean-Jacques Eydelie",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Alen Bokšić",
+     "place": "CF",
+     "number": 8
+    },
+    {
+     "name": "Rudi Völler",
+     "place": "LF",
+     "number": 9
+    },
+    {
+     "name": "Abedi Pele",
+     "place": "RF",
+     "number": 10
+    },
+    {
+     "name": "Didier Deschamps",
+     "place": "CM",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "milan-1993",
+   "name": "Milan",
+   "year": 1993,
+   "source": "https://en.wikipedia.org/wiki/1993_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Sebastiano Rossi",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Mauro Tassotti",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Alessandro Costacurta",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Franco Baresi",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "LB",
+     "number": 3,
+     "legend": "maldini"
+    },
+    {
+     "name": "Gianluigi Lentini",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Demetrio Albertini",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Frank Rijkaard",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Roberto Donadoni",
+     "place": "LM",
+     "number": 10
+    },
+    {
+     "name": "Marco van Basten",
+     "place": "CF",
+     "number": 9,
+     "legend": "vanbasten"
+    },
+    {
+     "name": "Daniele Massaro",
+     "place": "CF",
+     "number": 11
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png"
+  },
+  {
+   "id": "milan-1994",
+   "name": "Milan",
+   "year": 1994,
+   "source": "https://en.wikipedia.org/wiki/1994_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Sebastiano Rossi",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Mauro Tassotti",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Filippo Galli",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "CB",
+     "number": 6,
+     "legend": "maldini"
+    },
+    {
+     "name": "Christian Panucci",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Zvonimir Boban",
+     "place": "RM",
+     "number": 9
+    },
+    {
+     "name": "Demetrio Albertini",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Marcel Desailly",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Roberto Donadoni",
+     "place": "LM",
+     "number": 7
+    },
+    {
+     "name": "Dejan Savićević",
+     "place": "RF",
+     "number": 10
+    },
+    {
+     "name": "Daniele Massaro",
+     "place": "LF",
+     "number": 11
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png"
+  },
+  {
+   "id": "barcelona-1994",
+   "name": "Barcelona",
+   "year": 1994,
+   "source": "https://en.wikipedia.org/wiki/1994_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Andoni Zubizarreta",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Albert Ferrer",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Pep Guardiola",
+     "place": "DM",
+     "number": 3
+    },
+    {
+     "name": "Ronald Koeman",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Miguel Ángel Nadal",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "José Mari Bakero",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Sergi Barjuán",
+     "place": "LB",
+     "number": 7
+    },
+    {
+     "name": "Hristo Stoichkov",
+     "place": "RF",
+     "number": 8
+    },
+    {
+     "name": "Guillermo Amor",
+     "place": "CM",
+     "number": 9
+    },
+    {
+     "name": "Romário",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Txiki Begiristain",
+     "place": "LF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "ajax-1995",
+   "name": "Ajax",
+   "year": 1995,
+   "source": "https://en.wikipedia.org/wiki/1995_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/139.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Edwin van der Sar",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Michael Reiziger",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Danny Blind",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Frank Rijkaard",
+     "place": "DM",
+     "number": 4
+    },
+    {
+     "name": "Frank de Boer",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "Clarence Seedorf",
+     "place": "RM",
+     "number": 6,
+     "legend": "seedorf"
+    },
+    {
+     "name": "Finidi George",
+     "place": "RF",
+     "number": 7
+    },
+    {
+     "name": "Edgar Davids",
+     "place": "LM",
+     "number": 8
+    },
+    {
+     "name": "Ronald de Boer",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Jari Litmanen",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Marc Overmars",
+     "place": "LF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "milan-1995",
+   "name": "Milan",
+   "year": 1995,
+   "source": "https://en.wikipedia.org/wiki/1995_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Sebastiano Rossi",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Christian Panucci",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Alessandro Costacurta",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Franco Baresi",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "LB",
+     "number": 3,
+     "legend": "maldini"
+    },
+    {
+     "name": "Demetrio Albertini",
+     "place": "DM",
+     "number": 4
+    },
+    {
+     "name": "Marcel Desailly",
+     "place": "DM",
+     "number": 8
+    },
+    {
+     "name": "Roberto Donadoni",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Zvonimir Boban",
+     "place": "LM",
+     "number": 10
+    },
+    {
+     "name": "Marco Simone",
+     "place": "SS",
+     "number": 11
+    },
+    {
+     "name": "Daniele Massaro",
+     "place": "CF",
+     "number": 9
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png"
+  },
+  {
+   "id": "ajax-1996",
+   "name": "Ajax",
+   "year": 1996,
+   "source": "https://en.wikipedia.org/wiki/1996_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/139.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Edwin van der Sar",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Sonny Silooy",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Danny Blind",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Frank de Boer",
+     "place": "DM",
+     "number": 4
+    },
+    {
+     "name": "Winston Bogarde",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "Ronald de Boer",
+     "place": "RM",
+     "number": 6
+    },
+    {
+     "name": "Finidi George",
+     "place": "RW",
+     "number": 7
+    },
+    {
+     "name": "Edgar Davids",
+     "place": "LM",
+     "number": 8
+    },
+    {
+     "name": "Nwankwo Kanu",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Jari Litmanen",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Kiki Musampa",
+     "place": "LW",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "juventus-1996",
+   "name": "Juventus",
+   "year": 1996,
+   "source": "https://en.wikipedia.org/wiki/1996_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Angelo Peruzzi",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Moreno Torricelli",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Ciro Ferrara",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Pietro Vierchowod",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Gianluca Pessotto",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Didier Deschamps",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Paulo Sousa",
+     "place": "DM",
+     "number": 6
+    },
+    {
+     "name": "Antonio Conte",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Fabrizio Ravanelli",
+     "place": "RW",
+     "number": 11
+    },
+    {
+     "name": "Gianluca Vialli",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Alessandro Del Piero",
+     "place": "LW",
+     "number": 10,
+     "legend": "delpiero"
+    }
+   ]
+  },
+  {
+   "id": "borussia-dortmund-1997",
+   "name": "Borussia Dortmund",
+   "year": 1997,
+   "source": "https://en.wikipedia.org/wiki/1997_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Stefan Klos",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Matthias Sammer",
+     "place": "SW",
+     "number": 6
+    },
+    {
+     "name": "Jürgen Kohler",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Martin Kree",
+     "place": "CB",
+     "number": 16
+    },
+    {
+     "name": "Stefan Reuter",
+     "place": "RWB",
+     "number": 7
+    },
+    {
+     "name": "Jörg Heinrich",
+     "place": "LWB",
+     "number": 17
+    },
+    {
+     "name": "Paul Lambert",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Paulo Sousa",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Andreas Möller",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Karl-Heinz Riedle",
+     "place": "CF",
+     "number": 13
+    },
+    {
+     "name": "Stéphane Chapuisat",
+     "place": "CF",
+     "number": 9
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"
+  },
+  {
+   "id": "juventus-1997",
+   "name": "Juventus",
+   "year": 1997,
+   "source": "https://en.wikipedia.org/wiki/1997_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Angelo Peruzzi",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Sergio Porrini",
+     "place": "RB",
+     "number": 5
+    },
+    {
+     "name": "Ciro Ferrara",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Paolo Montero",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Mark Iuliano",
+     "place": "LB",
+     "number": 13
+    },
+    {
+     "name": "Didier Deschamps",
+     "place": "DM",
+     "number": 14
+    },
+    {
+     "name": "Angelo Di Livio",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Vladimir Jugović",
+     "place": "LM",
+     "number": 18
+    },
+    {
+     "name": "Zinedine Zidane",
+     "place": "AM",
+     "number": 21,
+     "legend": "zidane"
+    },
+    {
+     "name": "Christian Vieri",
+     "place": "CF",
+     "number": 15
+    },
+    {
+     "name": "Alen Bokšić",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "juventus-1998",
+   "name": "Juventus",
+   "year": 1998,
+   "source": "https://en.wikipedia.org/wiki/1998_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Angelo Peruzzi",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Moreno Torricelli",
+     "place": "RB",
+     "number": 3
+    },
+    {
+     "name": "Mark Iuliano",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Paolo Montero",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Gianluca Pessotto",
+     "place": "LB",
+     "number": 22
+    },
+    {
+     "name": "Angelo Di Livio",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Didier Deschamps",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Edgar Davids",
+     "place": "CM",
+     "number": 26
+    },
+    {
+     "name": "Alessandro Del Piero",
+     "place": "LM",
+     "number": 10,
+     "legend": "delpiero"
+    },
+    {
+     "name": "Zinedine Zidane",
+     "place": "AM",
+     "number": 21,
+     "legend": "zidane"
+    },
+    {
+     "name": "Filippo Inzaghi",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "real-madrid-1998",
+   "name": "Real Madrid",
+   "year": 1998,
+   "source": "https://en.wikipedia.org/wiki/1998_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Bodo Illgner",
+     "place": "GK",
+     "number": 25
+    },
+    {
+     "name": "Christian Panucci",
+     "place": "RB",
+     "number": 17
+    },
+    {
+     "name": "Manolo Sanchís",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Fernando Hierro",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Roberto Carlos",
+     "place": "LB",
+     "number": 3,
+     "legend": "robertocarlos"
+    },
+    {
+     "name": "Christian Karembeu",
+     "place": "DM",
+     "number": 27
+    },
+    {
+     "name": "Fernando Redondo",
+     "place": "DM",
+     "number": 6
+    },
+    {
+     "name": "Clarence Seedorf",
+     "place": "CM",
+     "number": 10,
+     "legend": "seedorf"
+    },
+    {
+     "name": "Fernando Morientes",
+     "place": "AM",
+     "number": 15
+    },
+    {
+     "name": "Predrag Mijatović",
+     "place": "AM",
+     "number": 8
+    },
+    {
+     "name": "Raúl",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "bayern-munich-1999",
+   "name": "Bayern Munich",
+   "year": 1999,
+   "source": "https://en.wikipedia.org/wiki/1999_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Oliver Kahn",
+     "place": "GK",
+     "number": 1,
+     "legend": "kahn"
+    },
+    {
+     "name": "Lothar Matthäus",
+     "place": "SW",
+     "number": 10
+    },
+    {
+     "name": "Markus Babbel",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Thomas Linke",
+     "place": "CB",
+     "number": 25
+    },
+    {
+     "name": "Samuel Kuffour",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Michael Tarnat",
+     "place": "LB",
+     "number": 18
+    },
+    {
+     "name": "Stefan Effenberg",
+     "place": "CM",
+     "number": 11
+    },
+    {
+     "name": "Jens Jeremies",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Mario Basler",
+     "place": "RF",
+     "number": 14
+    },
+    {
+     "name": "Carsten Jancker",
+     "place": "CF",
+     "number": 19
+    },
+    {
+     "name": "Alexander Zickler",
+     "place": "LF",
+     "number": 21
+    }
+   ]
+  },
+  {
+   "id": "real-madrid-2000",
+   "name": "Real Madrid",
+   "year": 2000,
+   "source": "https://en.wikipedia.org/wiki/2000_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Iker Casillas",
+     "place": "GK",
+     "number": 27,
+     "legend": "casillas"
+    },
+    {
+     "name": "Míchel Salgado",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Aitor Karanka",
+     "place": "CB",
+     "number": 18
+    },
+    {
+     "name": "Iván Helguera",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Roberto Carlos",
+     "place": "LB",
+     "number": 3,
+     "legend": "robertocarlos"
+    },
+    {
+     "name": "Steve McManaman",
+     "place": "RM",
+     "number": 8
+    },
+    {
+     "name": "Fernando Redondo",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Iván Campo",
+     "place": "CM",
+     "number": 12
+    },
+    {
+     "name": "Raúl",
+     "place": "LM",
+     "number": 7
+    },
+    {
+     "name": "Fernando Morientes",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Nicolas Anelka",
+     "place": "CF",
+     "number": 19
+    }
+   ]
+  },
+  {
+   "id": "valencia-2000",
+   "name": "Valencia",
+   "year": 2000,
+   "source": "https://en.wikipedia.org/wiki/2000_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Santiago Cañizares",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Jocelyn Angloma",
+     "place": "RB",
+     "number": 20
+    },
+    {
+     "name": "Miroslav Đukić",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Mauricio Pellegrino",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Gerardo",
+     "place": "LB",
+     "number": 31
+    },
+    {
+     "name": "Javier Farinós",
+     "place": "DM",
+     "number": 8
+    },
+    {
+     "name": "Gaizka Mendieta",
+     "place": "RM",
+     "number": 6
+    },
+    {
+     "name": "Gerard López",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Kily González",
+     "place": "LM",
+     "number": 18
+    },
+    {
+     "name": "Miguel Ángel Angulo",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Claudio López",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "bayern-munich-2001",
+   "name": "Bayern Munich",
+   "year": 2001,
+   "source": "https://en.wikipedia.org/wiki/2001_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Oliver Kahn",
+     "place": "GK",
+     "number": 1,
+     "legend": "kahn"
+    },
+    {
+     "name": "Samuel Kuffour",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Patrik Andersson",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Thomas Linke",
+     "place": "CB",
+     "number": 25
+    },
+    {
+     "name": "Owen Hargreaves",
+     "place": "DM",
+     "number": 23
+    },
+    {
+     "name": "Willy Sagnol",
+     "place": "RM",
+     "number": 2
+    },
+    {
+     "name": "Mehmet Scholl",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Stefan Effenberg",
+     "place": "CM",
+     "number": 11
+    },
+    {
+     "name": "Bixente Lizarazu",
+     "place": "LM",
+     "number": 3
+    },
+    {
+     "name": "Hasan Salihamidžić",
+     "place": "SS",
+     "number": 20
+    },
+    {
+     "name": "Giovane Élber",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "valencia-2001",
+   "name": "Valencia",
+   "year": 2001,
+   "source": "https://en.wikipedia.org/wiki/2001_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Santiago Cañizares",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Jocelyn Angloma",
+     "place": "RB",
+     "number": 20
+    },
+    {
+     "name": "Roberto Ayala",
+     "place": "CB",
+     "number": 12
+    },
+    {
+     "name": "Mauricio Pellegrino",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Amedeo Carboni",
+     "place": "LB",
+     "number": 15
+    },
+    {
+     "name": "Gaizka Mendieta",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Rubén Baraja",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Kily González",
+     "place": "CM",
+     "number": 18
+    },
+    {
+     "name": "Pablo Aimar",
+     "place": "AM",
+     "number": 35
+    },
+    {
+     "name": "Juan Ginés Sánchez",
+     "place": "CF",
+     "number": 17
+    },
+    {
+     "name": "John Carew",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "bayer-leverkusen-2002",
+   "name": "Bayer Leverkusen",
+   "year": 2002,
+   "source": "https://en.wikipedia.org/wiki/2002_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Hans-Jörg Butt",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Zoltán Sebescen",
+     "place": "RB",
+     "number": 26
+    },
+    {
+     "name": "Boris Živković",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Lúcio",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Diego Placente",
+     "place": "LB",
+     "number": 35
+    },
+    {
+     "name": "Carsten Ramelow",
+     "place": "DM",
+     "number": 28
+    },
+    {
+     "name": "Bernd Schneider",
+     "place": "RM",
+     "number": 25
+    },
+    {
+     "name": "Michael Ballack",
+     "place": "CM",
+     "number": 13
+    },
+    {
+     "name": "Thomas Brdarić",
+     "place": "LM",
+     "number": 23
+    },
+    {
+     "name": "Yıldıray Baştürk",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Oliver Neuville",
+     "place": "CF",
+     "number": 27
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/131.png"
+  },
+  {
+   "id": "real-madrid-2002",
+   "name": "Real Madrid",
+   "year": 2002,
+   "source": "https://en.wikipedia.org/wiki/2002_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "César",
+     "place": "GK",
+     "number": 13
+    },
+    {
+     "name": "Míchel Salgado",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Fernando Hierro",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Iván Helguera",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Roberto Carlos",
+     "place": "LB",
+     "number": 3,
+     "legend": "robertocarlos"
+    },
+    {
+     "name": "Claude Makélélé",
+     "place": "DM",
+     "number": 24
+    },
+    {
+     "name": "Luís Figo",
+     "place": "RM",
+     "number": 10,
+     "legend": "figo"
+    },
+    {
+     "name": "Santiago Solari",
+     "place": "LM",
+     "number": 21
+    },
+    {
+     "name": "Zinedine Zidane",
+     "place": "AM",
+     "number": 5,
+     "legend": "zidane"
+    },
+    {
+     "name": "Raúl",
+     "place": "CF",
+     "number": 7
+    },
+    {
+     "name": "Fernando Morientes",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "juventus-2003",
+   "name": "Juventus",
+   "year": 2003,
+   "source": "https://en.wikipedia.org/wiki/2003_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Gianluigi Buffon",
+     "place": "GK",
+     "number": 1,
+     "legend": "buffon"
+    },
+    {
+     "name": "Lilian Thuram",
+     "place": "RB",
+     "number": 21
+    },
+    {
+     "name": "Ciro Ferrara",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Igor Tudor",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Paolo Montero",
+     "place": "LB",
+     "number": 4
+    },
+    {
+     "name": "Mauro Camoranesi",
+     "place": "RM",
+     "number": 16
+    },
+    {
+     "name": "Alessio Tacchinardi",
+     "place": "CM",
+     "number": 3
+    },
+    {
+     "name": "Edgar Davids",
+     "place": "CM",
+     "number": 26
+    },
+    {
+     "name": "Gianluca Zambrotta",
+     "place": "LM",
+     "number": 19
+    },
+    {
+     "name": "David Trezeguet",
+     "place": "CF",
+     "number": 17
+    },
+    {
+     "name": "Alessandro Del Piero",
+     "place": "CF",
+     "number": 10,
+     "legend": "delpiero"
+    }
+   ]
+  },
+  {
+   "id": "milan-2003",
+   "name": "Milan",
+   "year": 2003,
+   "source": "https://en.wikipedia.org/wiki/2003_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Dida",
+     "place": "GK",
+     "number": 12
+    },
+    {
+     "name": "Alessandro Costacurta",
+     "place": "RB",
+     "number": 19
+    },
+    {
+     "name": "Alessandro Nesta",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "CB",
+     "number": 3,
+     "legend": "maldini"
+    },
+    {
+     "name": "Kakha Kaladze",
+     "place": "LB",
+     "number": 4
+    },
+    {
+     "name": "Gennaro Gattuso",
+     "place": "RM",
+     "number": 8
+    },
+    {
+     "name": "Andrea Pirlo",
+     "place": "CM",
+     "number": 21,
+     "legend": "pirlo"
+    },
+    {
+     "name": "Clarence Seedorf",
+     "place": "LM",
+     "number": 20,
+     "legend": "seedorf"
+    },
+    {
+     "name": "Rui Costa",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Andriy Shevchenko",
+     "place": "CF",
+     "number": 7
+    },
+    {
+     "name": "Filippo Inzaghi",
+     "place": "CF",
+     "number": 9
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png"
+  },
+  {
+   "id": "monaco-2004",
+   "name": "Monaco",
+   "year": 2004,
+   "source": "https://en.wikipedia.org/wiki/2004_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/174.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Flavio Roma",
+     "place": "GK",
+     "number": 30
+    },
+    {
+     "name": "Hugo Ibarra",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Julien Rodriguez",
+     "place": "CB",
+     "number": 27
+    },
+    {
+     "name": "Gaël Givet",
+     "place": "CB",
+     "number": 32
+    },
+    {
+     "name": "Patrice Evra",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Édouard Cissé",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Lucas Bernardi",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Akis Zikos",
+     "place": "CM",
+     "number": 15
+    },
+    {
+     "name": "Ludovic Giuly",
+     "place": "RW",
+     "number": 8
+    },
+    {
+     "name": "Jérôme Rothen",
+     "place": "LW",
+     "number": 25
+    },
+    {
+     "name": "Fernando Morientes",
+     "place": "CF",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "porto-2004",
+   "name": "Porto",
+   "year": 2004,
+   "source": "https://en.wikipedia.org/wiki/2004_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/437.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Vítor Baía",
+     "place": "GK",
+     "number": 99
+    },
+    {
+     "name": "Paulo Ferreira",
+     "place": "RB",
+     "number": 22
+    },
+    {
+     "name": "Jorge Costa",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Ricardo Carvalho",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Nuno Valente",
+     "place": "LB",
+     "number": 8
+    },
+    {
+     "name": "Costinha",
+     "place": "DM",
+     "number": 6
+    },
+    {
+     "name": "Pedro Mendes",
+     "place": "CM",
+     "number": 23
+    },
+    {
+     "name": "Maniche",
+     "place": "CM",
+     "number": 18
+    },
+    {
+     "name": "Deco",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Carlos Alberto",
+     "place": "CF",
+     "number": 19
+    },
+    {
+     "name": "Derlei",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "milan-2005",
+   "name": "Milan",
+   "year": 2005,
+   "source": "https://en.wikipedia.org/wiki/2005_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Dida",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Cafu",
+     "place": "RB",
+     "number": 2,
+     "legend": "cafu"
+    },
+    {
+     "name": "Jaap Stam",
+     "place": "CB",
+     "number": 31
+    },
+    {
+     "name": "Alessandro Nesta",
+     "place": "CB",
+     "number": 13
+    },
+    {
+     "name": "Paolo Maldini",
+     "place": "LB",
+     "number": 3,
+     "legend": "maldini"
+    },
+    {
+     "name": "Andrea Pirlo",
+     "place": "DM",
+     "number": 21,
+     "legend": "pirlo"
+    },
+    {
+     "name": "Gennaro Gattuso",
+     "place": "RM",
+     "number": 8
+    },
+    {
+     "name": "Clarence Seedorf",
+     "place": "LM",
+     "number": 20,
+     "legend": "seedorf"
+    },
+    {
+     "name": "Kaká",
+     "place": "AM",
+     "number": 22,
+     "legend": "kaka"
+    },
+    {
+     "name": "Andriy Shevchenko",
+     "place": "CF",
+     "number": 7
+    },
+    {
+     "name": "Hernán Crespo",
+     "place": "CF",
+     "number": 11
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png"
+  },
+  {
+   "id": "liverpool-2005",
+   "name": "Liverpool",
+   "year": 2005,
+   "source": "https://en.wikipedia.org/wiki/2005_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Jerzy Dudek",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Steve Finnan",
+     "place": "RB",
+     "number": 3
+    },
+    {
+     "name": "Jamie Carragher",
+     "place": "CB",
+     "number": 23
+    },
+    {
+     "name": "Sami Hyypiä",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Djimi Traoré",
+     "place": "LB",
+     "number": 21
+    },
+    {
+     "name": "Xabi Alonso",
+     "place": "DM",
+     "number": 14
+    },
+    {
+     "name": "Luis García",
+     "place": "RM",
+     "number": 10
+    },
+    {
+     "name": "Steven Gerrard",
+     "place": "CM",
+     "number": 8,
+     "legend": "gerrard"
+    },
+    {
+     "name": "John Arne Riise",
+     "place": "LM",
+     "number": 6
+    },
+    {
+     "name": "Harry Kewell",
+     "place": "SS",
+     "number": 7
+    },
+    {
+     "name": "Milan Baroš",
+     "place": "CF",
+     "number": 5
+    }
+   ]
+  },
+  {
+   "id": "barcelona-2006",
+   "name": "Barcelona",
+   "year": 2006,
+   "source": "https://en.wikipedia.org/wiki/2006_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Víctor Valdés",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Oleguer",
+     "place": "RB",
+     "number": 23
+    },
+    {
+     "name": "Rafael Márquez",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Carles Puyol",
+     "place": "CB",
+     "number": 5,
+     "legend": "puyol"
+    },
+    {
+     "name": "Giovanni van Bronckhorst",
+     "place": "LB",
+     "number": 12
+    },
+    {
+     "name": "Edmílson",
+     "place": "DM",
+     "number": 15
+    },
+    {
+     "name": "Deco",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Mark van Bommel",
+     "place": "CM",
+     "number": 17
+    },
+    {
+     "name": "Ludovic Giuly",
+     "place": "RW",
+     "number": 8
+    },
+    {
+     "name": "Ronaldinho",
+     "place": "LW",
+     "number": 10,
+     "legend": "ronaldinho"
+    },
+    {
+     "name": "Samuel Eto'o",
+     "place": "CF",
+     "number": 9,
+     "legend": "etoo"
+    }
+   ]
+  },
+  {
+   "id": "arsenal-2006",
+   "name": "Arsenal",
+   "year": 2006,
+   "source": "https://en.wikipedia.org/wiki/2006_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Jens Lehmann",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Emmanuel Eboué",
+     "place": "RB",
+     "number": 27
+    },
+    {
+     "name": "Kolo Touré",
+     "place": "CB",
+     "number": 28
+    },
+    {
+     "name": "Sol Campbell",
+     "place": "CB",
+     "number": 23
+    },
+    {
+     "name": "Ashley Cole",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Robert Pires",
+     "place": "RM",
+     "number": 7
+    },
+    {
+     "name": "Gilberto Silva",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Cesc Fàbregas",
+     "place": "CM",
+     "number": 15
+    },
+    {
+     "name": "Alexander Hleb",
+     "place": "LM",
+     "number": 13
+    },
+    {
+     "name": "Freddie Ljungberg",
+     "place": "SS",
+     "number": 8
+    },
+    {
+     "name": "Thierry Henry",
+     "place": "CF",
+     "number": 14,
+     "legend": "henry"
+    }
+   ]
+  },
+  {
+   "id": "liverpool-2007",
+   "name": "Liverpool",
+   "year": 2007,
+   "source": "https://en.wikipedia.org/wiki/2007_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Pepe Reina",
+     "place": "GK",
+     "number": 25
+    },
+    {
+     "name": "Steve Finnan",
+     "place": "RB",
+     "number": 3
+    },
+    {
+     "name": "Jamie Carragher",
+     "place": "CB",
+     "number": 23
+    },
+    {
+     "name": "Daniel Agger",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "John Arne Riise",
+     "place": "LB",
+     "number": 6
+    },
+    {
+     "name": "Xabi Alonso",
+     "place": "DM",
+     "number": 14
+    },
+    {
+     "name": "Javier Mascherano",
+     "place": "DM",
+     "number": 20
+    },
+    {
+     "name": "Jermaine Pennant",
+     "place": "RM",
+     "number": 16
+    },
+    {
+     "name": "Boudewijn Zenden",
+     "place": "LM",
+     "number": 32
+    },
+    {
+     "name": "Steven Gerrard",
+     "place": "AM",
+     "number": 8,
+     "legend": "gerrard"
+    },
+    {
+     "name": "Dirk Kuyt",
+     "place": "CF",
+     "number": 18
+    }
+   ]
+  },
+  {
+   "id": "manchester-united-2008",
+   "name": "Manchester United",
+   "year": 2008,
+   "source": "https://en.wikipedia.org/wiki/2008_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Edwin van der Sar",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Wes Brown",
+     "place": "RB",
+     "number": 6
+    },
+    {
+     "name": "Rio Ferdinand",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Nemanja Vidić",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Patrice Evra",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Owen Hargreaves",
+     "place": "RM",
+     "number": 4
+    },
+    {
+     "name": "Paul Scholes",
+     "place": "CM",
+     "number": 18
+    },
+    {
+     "name": "Michael Carrick",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "place": "LM",
+     "number": 7,
+     "legend": "cristiano"
+    },
+    {
+     "name": "Wayne Rooney",
+     "place": "CF",
+     "number": 10,
+     "legend": "rooney"
+    },
+    {
+     "name": "Carlos Tevez",
+     "place": "CF",
+     "number": 32
+    }
+   ]
+  },
+  {
+   "id": "chelsea-2008",
+   "name": "Chelsea",
+   "year": 2008,
+   "source": "https://en.wikipedia.org/wiki/2008_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Petr Čech",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Michael Essien",
+     "place": "RB",
+     "number": 5
+    },
+    {
+     "name": "Ricardo Carvalho",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "John Terry",
+     "place": "CB",
+     "number": 26
+    },
+    {
+     "name": "Ashley Cole",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Claude Makélélé",
+     "place": "DM",
+     "number": 4
+    },
+    {
+     "name": "Michael Ballack",
+     "place": "CM",
+     "number": 13
+    },
+    {
+     "name": "Frank Lampard",
+     "place": "CM",
+     "number": 8,
+     "legend": "lampard"
+    },
+    {
+     "name": "Joe Cole",
+     "place": "RW",
+     "number": 10
+    },
+    {
+     "name": "Florent Malouda",
+     "place": "LW",
+     "number": 15
+    },
+    {
+     "name": "Didier Drogba",
+     "place": "CF",
+     "number": 11,
+     "legend": "drogba"
+    }
+   ]
+  },
+  {
+   "id": "manchester-united-2009",
+   "name": "Manchester United",
+   "year": 2009,
+   "source": "https://en.wikipedia.org/wiki/2009_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Edwin van der Sar",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "John O'Shea",
+     "place": "RB",
+     "number": 22
+    },
+    {
+     "name": "Rio Ferdinand",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Nemanja Vidić",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Patrice Evra",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Anderson",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Michael Carrick",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Ryan Giggs",
+     "place": "CM",
+     "number": 11
+    },
+    {
+     "name": "Park Ji-sung",
+     "place": "RW",
+     "number": 13
+    },
+    {
+     "name": "Wayne Rooney",
+     "place": "LW",
+     "number": 10,
+     "legend": "rooney"
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "place": "CF",
+     "number": 7,
+     "legend": "cristiano"
+    }
+   ]
+  },
+  {
+   "id": "bayern-munich-2010",
+   "name": "Bayern Munich",
+   "year": 2010,
+   "source": "https://en.wikipedia.org/wiki/2010_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Hans-Jörg Butt",
+     "place": "GK",
+     "number": 22
+    },
+    {
+     "name": "Philipp Lahm",
+     "place": "RB",
+     "number": 21
+    },
+    {
+     "name": "Daniel Van Buyten",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Martín Demichelis",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Holger Badstuber",
+     "place": "LB",
+     "number": 28
+    },
+    {
+     "name": "Mark van Bommel",
+     "place": "CM",
+     "number": 17
+    },
+    {
+     "name": "Bastian Schweinsteiger",
+     "place": "CM",
+     "number": 31
+    },
+    {
+     "name": "Arjen Robben",
+     "place": "RW",
+     "number": 10,
+     "legend": "robben"
+    },
+    {
+     "name": "Hamit Altıntop",
+     "place": "LW",
+     "number": 8
+    },
+    {
+     "name": "Thomas Müller",
+     "place": "CF",
+     "number": 25
+    },
+    {
+     "name": "Ivica Olić",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "inter-milan-2010",
+   "name": "Inter Milan",
+   "year": 2010,
+   "source": "https://en.wikipedia.org/wiki/2010_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Júlio César",
+     "place": "GK",
+     "number": 12
+    },
+    {
+     "name": "Maicon",
+     "place": "RB",
+     "number": 13
+    },
+    {
+     "name": "Lúcio",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Walter Samuel",
+     "place": "CB",
+     "number": 25
+    },
+    {
+     "name": "Cristian Chivu",
+     "place": "LB",
+     "number": 26
+    },
+    {
+     "name": "Javier Zanetti",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Esteban Cambiasso",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Wesley Sneijder",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Samuel Eto'o",
+     "place": "RF",
+     "number": 9,
+     "legend": "etoo"
+    },
+    {
+     "name": "Diego Milito",
+     "place": "CF",
+     "number": 22
+    },
+    {
+     "name": "Goran Pandev",
+     "place": "LF",
+     "number": 27
+    }
+   ]
+  },
+  {
+   "id": "barcelona-2011",
+   "name": "Barcelona",
+   "year": 2011,
+   "source": "https://en.wikipedia.org/wiki/2011_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Víctor Valdés",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dani Alves",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Javier Mascherano",
+     "place": "CB",
+     "number": 14
+    },
+    {
+     "name": "Gerard Piqué",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Eric Abidal",
+     "place": "LB",
+     "number": 22
+    },
+    {
+     "name": "Sergio Busquets",
+     "place": "DM",
+     "number": 16
+    },
+    {
+     "name": "Xavi",
+     "place": "CM",
+     "number": 6,
+     "legend": "xavi"
+    },
+    {
+     "name": "Andrés Iniesta",
+     "place": "CM",
+     "number": 8,
+     "legend": "iniesta"
+    },
+    {
+     "name": "David Villa",
+     "place": "RF",
+     "number": 7,
+     "legend": "villa"
+    },
+    {
+     "name": "Lionel Messi",
+     "place": "CF",
+     "number": 10,
+     "legend": "messi"
+    },
+    {
+     "name": "Pedro",
+     "place": "LF",
+     "number": 17
+    }
+   ]
+  },
+  {
+   "id": "manchester-united-2011",
+   "name": "Manchester United",
+   "year": 2011,
+   "source": "https://en.wikipedia.org/wiki/2011_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Edwin van der Sar",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Fábio",
+     "place": "RB",
+     "number": 20
+    },
+    {
+     "name": "Rio Ferdinand",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Nemanja Vidić",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Patrice Evra",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Antonio Valencia",
+     "place": "RM",
+     "number": 25
+    },
+    {
+     "name": "Michael Carrick",
+     "place": "CM",
+     "number": 16
+    },
+    {
+     "name": "Ryan Giggs",
+     "place": "CM",
+     "number": 11
+    },
+    {
+     "name": "Park Ji-sung",
+     "place": "LM",
+     "number": 13
+    },
+    {
+     "name": "Wayne Rooney",
+     "place": "SS",
+     "number": 10,
+     "legend": "rooney"
+    },
+    {
+     "name": "Javier Hernández",
+     "place": "CF",
+     "number": 14
+    }
+   ]
+  },
+  {
+   "id": "bayern-munich-2012",
+   "name": "Bayern Munich",
+   "year": 2012,
+   "source": "https://en.wikipedia.org/wiki/2012_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Manuel Neuer",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Philipp Lahm",
+     "place": "RB",
+     "number": 21
+    },
+    {
+     "name": "Jérôme Boateng",
+     "place": "CB",
+     "number": 17
+    },
+    {
+     "name": "Anatoliy Tymoshchuk",
+     "place": "CB",
+     "number": 44
+    },
+    {
+     "name": "Diego Contento",
+     "place": "LB",
+     "number": 26
+    },
+    {
+     "name": "Bastian Schweinsteiger",
+     "place": "DM",
+     "number": 31
+    },
+    {
+     "name": "Toni Kroos",
+     "place": "DM",
+     "number": 39
+    },
+    {
+     "name": "Arjen Robben",
+     "place": "RW",
+     "number": 10,
+     "legend": "robben"
+    },
+    {
+     "name": "Thomas Müller",
+     "place": "AM",
+     "number": 25
+    },
+    {
+     "name": "Franck Ribéry",
+     "place": "LW",
+     "number": 7
+    },
+    {
+     "name": "Mario Gómez",
+     "place": "CF",
+     "number": 33
+    }
+   ]
+  },
+  {
+   "id": "chelsea-2012",
+   "name": "Chelsea",
+   "year": 2012,
+   "source": "https://en.wikipedia.org/wiki/2012_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Petr Čech",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "José Bosingwa",
+     "place": "RB",
+     "number": 17
+    },
+    {
+     "name": "David Luiz",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Gary Cahill",
+     "place": "CB",
+     "number": 24
+    },
+    {
+     "name": "Ashley Cole",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Mikel John Obi",
+     "place": "DM",
+     "number": 12
+    },
+    {
+     "name": "Frank Lampard",
+     "place": "CM",
+     "number": 8,
+     "legend": "lampard"
+    },
+    {
+     "name": "Salomon Kalou",
+     "place": "RW",
+     "number": 21
+    },
+    {
+     "name": "Juan Mata",
+     "place": "AM",
+     "number": 10
+    },
+    {
+     "name": "Ryan Bertrand",
+     "place": "LW",
+     "number": 34
+    },
+    {
+     "name": "Didier Drogba",
+     "place": "CF",
+     "number": 11,
+     "legend": "drogba"
+    }
+   ]
+  },
+  {
+   "id": "borussia-dortmund-2013",
+   "name": "Borussia Dortmund",
+   "year": 2013,
+   "source": "https://en.wikipedia.org/wiki/2013_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Roman Weidenfeller",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Łukasz Piszczek",
+     "place": "RB",
+     "number": 26
+    },
+    {
+     "name": "Neven Subotić",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Mats Hummels",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Marcel Schmelzer",
+     "place": "LB",
+     "number": 29
+    },
+    {
+     "name": "Sven Bender",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "İlkay Gündoğan",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Jakub Błaszczykowski",
+     "place": "RW",
+     "number": 16
+    },
+    {
+     "name": "Marco Reus",
+     "place": "AM",
+     "number": 11
+    },
+    {
+     "name": "Kevin Großkreutz",
+     "place": "LW",
+     "number": 19
+    },
+    {
+     "name": "Robert Lewandowski",
+     "place": "CF",
+     "number": 9
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"
+  },
+  {
+   "id": "bayern-munich-2013",
+   "name": "Bayern Munich",
+   "year": 2013,
+   "source": "https://en.wikipedia.org/wiki/2013_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Manuel Neuer",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Philipp Lahm",
+     "place": "RB",
+     "number": 21
+    },
+    {
+     "name": "Jérôme Boateng",
+     "place": "CB",
+     "number": 17
+    },
+    {
+     "name": "Dante",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "David Alaba",
+     "place": "LB",
+     "number": 27
+    },
+    {
+     "name": "Javi Martínez",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Bastian Schweinsteiger",
+     "place": "CM",
+     "number": 31
+    },
+    {
+     "name": "Arjen Robben",
+     "place": "RW",
+     "number": 10,
+     "legend": "robben"
+    },
+    {
+     "name": "Thomas Müller",
+     "place": "AM",
+     "number": 25
+    },
+    {
+     "name": "Franck Ribéry",
+     "place": "LW",
+     "number": 7
+    },
+    {
+     "name": "Mario Mandžukić",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "real-madrid-2014",
+   "name": "Real Madrid",
+   "year": 2014,
+   "source": "https://en.wikipedia.org/wiki/2014_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Iker Casillas",
+     "place": "GK",
+     "number": 1,
+     "legend": "casillas"
+    },
+    {
+     "name": "Dani Carvajal",
+     "place": "RB",
+     "number": 15
+    },
+    {
+     "name": "Raphaël Varane",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Sergio Ramos",
+     "place": "CB",
+     "number": 4,
+     "legend": "ramos"
+    },
+    {
+     "name": "Fábio Coentrão",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "Luka Modrić",
+     "place": "RM",
+     "number": 19
+    },
+    {
+     "name": "Sami Khedira",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Ángel Di María",
+     "place": "LM",
+     "number": 22
+    },
+    {
+     "name": "Gareth Bale",
+     "place": "RF",
+     "number": 11
+    },
+    {
+     "name": "Karim Benzema",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "place": "LF",
+     "number": 7,
+     "legend": "cristiano"
+    }
+   ]
+  },
+  {
+   "id": "atl-tico-madrid-2014",
+   "name": "Atlético Madrid",
+   "year": 2014,
+   "source": "https://en.wikipedia.org/wiki/2014_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Thibaut Courtois",
+     "place": "GK",
+     "number": 13
+    },
+    {
+     "name": "Juanfran",
+     "place": "RB",
+     "number": 20
+    },
+    {
+     "name": "Miranda",
+     "place": "CB",
+     "number": 23
+    },
+    {
+     "name": "Diego Godín",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Filipe Luís",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Raúl García",
+     "place": "RM",
+     "number": 8
+    },
+    {
+     "name": "Tiago",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Gabi",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Koke",
+     "place": "LM",
+     "number": 6
+    },
+    {
+     "name": "Diego Costa",
+     "place": "CF",
+     "number": 19
+    },
+    {
+     "name": "David Villa",
+     "place": "CF",
+     "number": 9,
+     "legend": "villa"
+    }
+   ]
+  },
+  {
+   "id": "juventus-2015",
+   "name": "Juventus",
+   "year": 2015,
+   "source": "https://en.wikipedia.org/wiki/2015_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Gianluigi Buffon",
+     "place": "GK",
+     "number": 1,
+     "legend": "buffon"
+    },
+    {
+     "name": "Stephan Lichtsteiner",
+     "place": "RB",
+     "number": 26
+    },
+    {
+     "name": "Andrea Barzagli",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Leonardo Bonucci",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Patrice Evra",
+     "place": "LB",
+     "number": 33
+    },
+    {
+     "name": "Andrea Pirlo",
+     "place": "DM",
+     "number": 21,
+     "legend": "pirlo"
+    },
+    {
+     "name": "Claudio Marchisio",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Paul Pogba",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Arturo Vidal",
+     "place": "AM",
+     "number": 23
+    },
+    {
+     "name": "Carlos Tevez",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Álvaro Morata",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "barcelona-2015",
+   "name": "Barcelona",
+   "year": 2015,
+   "source": "https://en.wikipedia.org/wiki/2015_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Marc-André ter Stegen",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dani Alves",
+     "place": "RB",
+     "number": 22
+    },
+    {
+     "name": "Gerard Piqué",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Javier Mascherano",
+     "place": "CB",
+     "number": 14
+    },
+    {
+     "name": "Jordi Alba",
+     "place": "LB",
+     "number": 18
+    },
+    {
+     "name": "Ivan Rakitić",
+     "place": "CM",
+     "number": 4
+    },
+    {
+     "name": "Sergio Busquets",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Andrés Iniesta",
+     "place": "CM",
+     "number": 8,
+     "legend": "iniesta"
+    },
+    {
+     "name": "Lionel Messi",
+     "place": "RF",
+     "number": 10,
+     "legend": "messi"
+    },
+    {
+     "name": "Luis Suárez",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Neymar",
+     "place": "LF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "real-madrid-2016",
+   "name": "Real Madrid",
+   "year": 2016,
+   "source": "https://en.wikipedia.org/wiki/2016_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Keylor Navas",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dani Carvajal",
+     "place": "RB",
+     "number": 15
+    },
+    {
+     "name": "Sergio Ramos",
+     "place": "CB",
+     "number": 4,
+     "legend": "ramos"
+    },
+    {
+     "name": "Pepe",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Marcelo",
+     "place": "LB",
+     "number": 12
+    },
+    {
+     "name": "Casemiro",
+     "place": "DM",
+     "number": 14
+    },
+    {
+     "name": "Luka Modrić",
+     "place": "CM",
+     "number": 19
+    },
+    {
+     "name": "Toni Kroos",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Gareth Bale",
+     "place": "RF",
+     "number": 11
+    },
+    {
+     "name": "Karim Benzema",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "place": "LF",
+     "number": 7,
+     "legend": "cristiano"
+    }
+   ]
+  },
+  {
+   "id": "atl-tico-madrid-2016",
+   "name": "Atlético Madrid",
+   "year": 2016,
+   "source": "https://en.wikipedia.org/wiki/2016_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Jan Oblak",
+     "place": "GK",
+     "number": 13
+    },
+    {
+     "name": "Juanfran",
+     "place": "RB",
+     "number": 20
+    },
+    {
+     "name": "Stefan Savić",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Diego Godín",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Filipe Luís",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Saúl",
+     "place": "RM",
+     "number": 17
+    },
+    {
+     "name": "Gabi",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Augusto Fernández",
+     "place": "CM",
+     "number": 12
+    },
+    {
+     "name": "Koke",
+     "place": "LM",
+     "number": 6
+    },
+    {
+     "name": "Antoine Griezmann",
+     "place": "SS",
+     "number": 7
+    },
+    {
+     "name": "Fernando Torres",
+     "place": "CF",
+     "number": 9,
+     "legend": "torres"
+    }
+   ]
+  },
+  {
+   "id": "juventus-2017",
+   "name": "Juventus",
+   "year": 2017,
+   "source": "https://en.wikipedia.org/wiki/2017_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Gianluigi Buffon",
+     "place": "GK",
+     "number": 1,
+     "legend": "buffon"
+    },
+    {
+     "name": "Andrea Barzagli",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Leonardo Bonucci",
+     "place": "CB",
+     "number": 19
+    },
+    {
+     "name": "Giorgio Chiellini",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Dani Alves",
+     "place": "RM",
+     "number": 23
+    },
+    {
+     "name": "Miralem Pjanić",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Sami Khedira",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Alex Sandro",
+     "place": "LM",
+     "number": 12
+    },
+    {
+     "name": "Paulo Dybala",
+     "place": "AM",
+     "number": 21
+    },
+    {
+     "name": "Gonzalo Higuaín",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Mario Mandžukić",
+     "place": "CF",
+     "number": 17
+    }
+   ]
+  },
+  {
+   "id": "real-madrid-2018",
+   "name": "Real Madrid",
+   "year": 2018,
+   "source": "https://en.wikipedia.org/wiki/2018_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Keylor Navas",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dani Carvajal",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Raphaël Varane",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Sergio Ramos",
+     "place": "CB",
+     "number": 4,
+     "legend": "ramos"
+    },
+    {
+     "name": "Marcelo",
+     "place": "LB",
+     "number": 12
+    },
+    {
+     "name": "Casemiro",
+     "place": "DM",
+     "number": 14
+    },
+    {
+     "name": "Luka Modrić",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Toni Kroos",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Isco",
+     "place": "AM",
+     "number": 22
+    },
+    {
+     "name": "Karim Benzema",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "place": "CF",
+     "number": 7,
+     "legend": "cristiano"
+    }
+   ]
+  },
+  {
+   "id": "liverpool-2018",
+   "name": "Liverpool",
+   "year": 2018,
+   "source": "https://en.wikipedia.org/wiki/2018_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Loris Karius",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Trent Alexander-Arnold",
+     "place": "RB",
+     "number": 66
+    },
+    {
+     "name": "Dejan Lovren",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Virgil van Dijk",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Andy Robertson",
+     "place": "LB",
+     "number": 26
+    },
+    {
+     "name": "James Milner",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Jordan Henderson",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Georginio Wijnaldum",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Mohamed Salah",
+     "place": "RF",
+     "number": 11
+    },
+    {
+     "name": "Roberto Firmino",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Sadio Mané",
+     "place": "LF",
+     "number": 19
+    }
+   ]
+  },
+  {
+   "id": "tottenham-hotspur-2019",
+   "name": "Tottenham Hotspur",
+   "year": 2019,
+   "source": "https://en.wikipedia.org/wiki/2019_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Hugo Lloris",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Kieran Trippier",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Toby Alderweireld",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Jan Vertonghen",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Danny Rose",
+     "place": "LB",
+     "number": 3
+    },
+    {
+     "name": "Moussa Sissoko",
+     "place": "CM",
+     "number": 17
+    },
+    {
+     "name": "Harry Winks",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Dele Alli",
+     "place": "RW",
+     "number": 20
+    },
+    {
+     "name": "Christian Eriksen",
+     "place": "AM",
+     "number": 23
+    },
+    {
+     "name": "Son Heung-min",
+     "place": "LW",
+     "number": 7
+    },
+    {
+     "name": "Harry Kane",
+     "place": "CF",
+     "number": 10
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png"
+  },
+  {
+   "id": "liverpool-2019",
+   "name": "Liverpool",
+   "year": 2019,
+   "source": "https://en.wikipedia.org/wiki/2019_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Alisson",
+     "place": "GK",
+     "number": 13
+    },
+    {
+     "name": "Trent Alexander-Arnold",
+     "place": "RB",
+     "number": 66
+    },
+    {
+     "name": "Joël Matip",
+     "place": "CB",
+     "number": 32
+    },
+    {
+     "name": "Virgil van Dijk",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Andy Robertson",
+     "place": "LB",
+     "number": 26
+    },
+    {
+     "name": "Jordan Henderson",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Fabinho",
+     "place": "CM",
+     "number": 3
+    },
+    {
+     "name": "Georginio Wijnaldum",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Mohamed Salah",
+     "place": "RW",
+     "number": 11
+    },
+    {
+     "name": "Roberto Firmino",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Sadio Mané",
+     "place": "LW",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "paris-saint-germain-2020",
+   "name": "Paris Saint-Germain",
+   "year": 2020,
+   "source": "https://en.wikipedia.org/wiki/2020_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Keylor Navas",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Thilo Kehrer",
+     "place": "RB",
+     "number": 4
+    },
+    {
+     "name": "Thiago Silva",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Presnel Kimpembe",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Juan Bernat",
+     "place": "LB",
+     "number": 14
+    },
+    {
+     "name": "Ander Herrera",
+     "place": "CM",
+     "number": 21
+    },
+    {
+     "name": "Marquinhos",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "Leandro Paredes",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Ángel Di María",
+     "place": "RF",
+     "number": 11
+    },
+    {
+     "name": "Kylian Mbappé",
+     "place": "CF",
+     "number": 7
+    },
+    {
+     "name": "Neymar",
+     "place": "LF",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "bayern-munich-2020",
+   "name": "Bayern Munich",
+   "year": 2020,
+   "source": "https://en.wikipedia.org/wiki/2020_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Manuel Neuer",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Joshua Kimmich",
+     "place": "RB",
+     "number": 32
+    },
+    {
+     "name": "Jérôme Boateng",
+     "place": "CB",
+     "number": 17
+    },
+    {
+     "name": "David Alaba",
+     "place": "CB",
+     "number": 27
+    },
+    {
+     "name": "Alphonso Davies",
+     "place": "LB",
+     "number": 19
+    },
+    {
+     "name": "Thiago",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Leon Goretzka",
+     "place": "CM",
+     "number": 18
+    },
+    {
+     "name": "Serge Gnabry",
+     "place": "RW",
+     "number": 22
+    },
+    {
+     "name": "Thomas Müller",
+     "place": "AM",
+     "number": 25
+    },
+    {
+     "name": "Kingsley Coman",
+     "place": "LW",
+     "number": 29
+    },
+    {
+     "name": "Robert Lewandowski",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "manchester-city-2021",
+   "name": "Manchester City",
+   "year": 2021,
+   "source": "https://en.wikipedia.org/wiki/2021_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Ederson",
+     "place": "GK",
+     "number": 31
+    },
+    {
+     "name": "Kyle Walker",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "John Stones",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Rúben Dias",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Oleksandr Zinchenko",
+     "place": "LB",
+     "number": 11
+    },
+    {
+     "name": "Bernardo Silva",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "İlkay Gündoğan",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Phil Foden",
+     "place": "CM",
+     "number": 47
+    },
+    {
+     "name": "Kevin De Bruyne",
+     "place": "AM",
+     "number": 17
+    },
+    {
+     "name": "Riyad Mahrez",
+     "place": "CF",
+     "number": 26
+    },
+    {
+     "name": "Raheem Sterling",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "chelsea-2021",
+   "name": "Chelsea",
+   "year": 2021,
+   "source": "https://en.wikipedia.org/wiki/2021_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Édouard Mendy",
+     "place": "GK",
+     "number": 16
+    },
+    {
+     "name": "César Azpilicueta",
+     "place": "CB",
+     "number": 28
+    },
+    {
+     "name": "Thiago Silva",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Antonio Rüdiger",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Reece James",
+     "place": "RWB",
+     "number": 24
+    },
+    {
+     "name": "Ben Chilwell",
+     "place": "LWB",
+     "number": 21
+    },
+    {
+     "name": "Jorginho",
+     "place": "CM",
+     "number": 5
+    },
+    {
+     "name": "N'Golo Kanté",
+     "place": "CM",
+     "number": 7
+    },
+    {
+     "name": "Kai Havertz",
+     "place": "AM",
+     "number": 29
+    },
+    {
+     "name": "Mason Mount",
+     "place": "AM",
+     "number": 19
+    },
+    {
+     "name": "Timo Werner",
+     "place": "CF",
+     "number": 11
+    }
+   ]
+  },
+  {
+   "id": "liverpool-2022",
+   "name": "Liverpool",
+   "year": 2022,
+   "source": "https://en.wikipedia.org/wiki/2022_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Alisson",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Trent Alexander-Arnold",
+     "place": "RB",
+     "number": 66
+    },
+    {
+     "name": "Ibrahima Konaté",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Virgil van Dijk",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Andrew Robertson",
+     "place": "LB",
+     "number": 26
+    },
+    {
+     "name": "Jordan Henderson",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Fabinho",
+     "place": "CM",
+     "number": 3
+    },
+    {
+     "name": "Thiago Alcântara",
+     "place": "CM",
+     "number": 6
+    },
+    {
+     "name": "Mohamed Salah",
+     "place": "RF",
+     "number": 11
+    },
+    {
+     "name": "Sadio Mané",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Luis Díaz",
+     "place": "LF",
+     "number": 23
+    }
+   ]
+  },
+  {
+   "id": "real-madrid-2022",
+   "name": "Real Madrid",
+   "year": 2022,
+   "source": "https://en.wikipedia.org/wiki/2022_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Thibaut Courtois",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dani Carvajal",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Éder Militão",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "David Alaba",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Ferland Mendy",
+     "place": "LB",
+     "number": 23
+    },
+    {
+     "name": "Luka Modrić",
+     "place": "CM",
+     "number": 10
+    },
+    {
+     "name": "Casemiro",
+     "place": "CM",
+     "number": 14
+    },
+    {
+     "name": "Toni Kroos",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Federico Valverde",
+     "place": "RF",
+     "number": 15
+    },
+    {
+     "name": "Karim Benzema",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Vinícius Júnior",
+     "place": "LF",
+     "number": 20
+    }
+   ]
+  },
+  {
+   "id": "manchester-city-2023",
+   "name": "Manchester City",
+   "year": 2023,
+   "source": "https://en.wikipedia.org/wiki/2023_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Ederson",
+     "place": "GK",
+     "number": 31
+    },
+    {
+     "name": "Manuel Akanji",
+     "place": "CB",
+     "number": 25
+    },
+    {
+     "name": "Rúben Dias",
+     "place": "CB",
+     "number": 3
+    },
+    {
+     "name": "Nathan Aké",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "John Stones",
+     "place": "DM",
+     "number": 5
+    },
+    {
+     "name": "Rodri",
+     "place": "DM",
+     "number": 16
+    },
+    {
+     "name": "Bernardo Silva",
+     "place": "RW",
+     "number": 20
+    },
+    {
+     "name": "Kevin De Bruyne",
+     "place": "AM",
+     "number": 17
+    },
+    {
+     "name": "İlkay Gündoğan",
+     "place": "AM",
+     "number": 8
+    },
+    {
+     "name": "Jack Grealish",
+     "place": "LW",
+     "number": 10
+    },
+    {
+     "name": "Erling Haaland",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "inter-milan-2023",
+   "name": "Inter Milan",
+   "year": 2023,
+   "source": "https://en.wikipedia.org/wiki/2023_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "André Onana",
+     "place": "GK",
+     "number": 24
+    },
+    {
+     "name": "Matteo Darmian",
+     "place": "CB",
+     "number": 36
+    },
+    {
+     "name": "Francesco Acerbi",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Alessandro Bastoni",
+     "place": "CB",
+     "number": 95
+    },
+    {
+     "name": "Denzel Dumfries",
+     "place": "RM",
+     "number": 2
+    },
+    {
+     "name": "Nicolò Barella",
+     "place": "CM",
+     "number": 23
+    },
+    {
+     "name": "Marcelo Brozović",
+     "place": "CM",
+     "number": 77
+    },
+    {
+     "name": "Hakan Çalhanoğlu",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Federico Dimarco",
+     "place": "LM",
+     "number": 32
+    },
+    {
+     "name": "Lautaro Martínez",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Edin Džeko",
+     "place": "CF",
+     "number": 9
+    }
+   ]
+  },
+  {
+   "id": "borussia-dortmund-2024",
+   "name": "Borussia Dortmund",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/2024_UEFA_Champions_League_final",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Gregor Kobel",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Julian Ryerson",
+     "place": "RB",
+     "number": 26
+    },
+    {
+     "name": "Mats Hummels",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Nico Schlotterbeck",
+     "place": "CB",
+     "number": 4
+    },
+    {
+     "name": "Ian Maatsen",
+     "place": "LB",
+     "number": 22
+    },
+    {
+     "name": "Emre Can",
+     "place": "CM",
+     "number": 23
+    },
+    {
+     "name": "Marcel Sabitzer",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Jadon Sancho",
+     "place": "RW",
+     "number": 10
+    },
+    {
+     "name": "Julian Brandt",
+     "place": "AM",
+     "number": 19
+    },
+    {
+     "name": "Karim Adeyemi",
+     "place": "LW",
+     "number": 27
+    },
+    {
+     "name": "Niclas Füllkrug",
+     "place": "CF",
+     "number": 14
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"
+  },
+  {
+   "id": "real-madrid-2024",
+   "name": "Real Madrid",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/2024_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Thibaut Courtois",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Dani Carvajal",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Antonio Rüdiger",
+     "place": "CB",
+     "number": 22
+    },
+    {
+     "name": "Nacho",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Ferland Mendy",
+     "place": "LB",
+     "number": 23
+    },
+    {
+     "name": "Eduardo Camavinga",
+     "place": "DM",
+     "number": 12
+    },
+    {
+     "name": "Federico Valverde",
+     "place": "CM",
+     "number": 15
+    },
+    {
+     "name": "Toni Kroos",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Jude Bellingham",
+     "place": "AM",
+     "number": 5
+    },
+    {
+     "name": "Rodrygo",
+     "place": "CF",
+     "number": 11
+    },
+    {
+     "name": "Vinícius Júnior",
+     "place": "CF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "paris-saint-germain-2025",
+   "name": "Paris Saint-Germain",
+   "year": 2025,
+   "source": "https://en.wikipedia.org/wiki/2025_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Gianluigi Donnarumma",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Achraf Hakimi",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Marquinhos",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Willian Pacho",
+     "place": "CB",
+     "number": 51
+    },
+    {
+     "name": "Nuno Mendes",
+     "place": "LB",
+     "number": 25
+    },
+    {
+     "name": "João Neves",
+     "place": "CM",
+     "number": 87
+    },
+    {
+     "name": "Vitinha",
+     "place": "CM",
+     "number": 17
+    },
+    {
+     "name": "Fabián Ruiz",
+     "place": "CM",
+     "number": 8
+    },
+    {
+     "name": "Désiré Doué",
+     "place": "RF",
+     "number": 14
+    },
+    {
+     "name": "Ousmane Dembélé",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Khvicha Kvaratskhelia",
+     "place": "LF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "inter-milan-2025",
+   "name": "Inter Milan",
+   "year": 2025,
+   "source": "https://en.wikipedia.org/wiki/2025_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Yann Sommer",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Benjamin Pavard",
+     "place": "CB",
+     "number": 28
+    },
+    {
+     "name": "Francesco Acerbi",
+     "place": "CB",
+     "number": 15
+    },
+    {
+     "name": "Alessandro Bastoni",
+     "place": "CB",
+     "number": 95
+    },
+    {
+     "name": "Denzel Dumfries",
+     "place": "RM",
+     "number": 2
+    },
+    {
+     "name": "Nicolò Barella",
+     "place": "CM",
+     "number": 23
+    },
+    {
+     "name": "Hakan Çalhanoğlu",
+     "place": "CM",
+     "number": 20
+    },
+    {
+     "name": "Henrikh Mkhitaryan",
+     "place": "CM",
+     "number": 22
+    },
+    {
+     "name": "Federico Dimarco",
+     "place": "LM",
+     "number": 32
+    },
+    {
+     "name": "Marcus Thuram",
+     "place": "CF",
+     "number": 9
+    },
+    {
+     "name": "Lautaro Martínez",
+     "place": "CF",
+     "number": 10
+    }
+   ]
+  },
+  {
+   "id": "paris-saint-germain-2026",
+   "name": "Paris Saint-Germain",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/2026_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "Matvey Safonov",
+     "place": "GK",
+     "number": 39
+    },
+    {
+     "name": "Achraf Hakimi",
+     "place": "RB",
+     "number": 2
+    },
+    {
+     "name": "Marquinhos",
+     "place": "CB",
+     "number": 5
+    },
+    {
+     "name": "Willian Pacho",
+     "place": "CB",
+     "number": 51
+    },
+    {
+     "name": "Nuno Mendes",
+     "place": "LB",
+     "number": 25
+    },
+    {
+     "name": "João Neves",
+     "place": "RM",
+     "number": 87
+    },
+    {
+     "name": "Vitinha",
+     "place": "CM",
+     "number": 17
+    },
+    {
+     "name": "Fabián Ruiz",
+     "place": "LM",
+     "number": 8
+    },
+    {
+     "name": "Désiré Doué",
+     "place": "RF",
+     "number": 14
+    },
+    {
+     "name": "Ousmane Dembélé",
+     "place": "CF",
+     "number": 10
+    },
+    {
+     "name": "Khvicha Kvaratskhelia",
+     "place": "LF",
+     "number": 7
+    }
+   ]
+  },
+  {
+   "id": "arsenal-2026",
+   "name": "Arsenal",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/2026_UEFA_Champions_League_final",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+   "colors": [
+    "#e2e8f0",
+    "#334155"
+   ],
+   "players": [
+    {
+     "name": "David Raya",
+     "place": "GK",
+     "number": 1
+    },
+    {
+     "name": "Cristhian Mosquera",
+     "place": "RB",
+     "number": 3
+    },
+    {
+     "name": "William Saliba",
+     "place": "CB",
+     "number": 2
+    },
+    {
+     "name": "Gabriel Magalhães",
+     "place": "CB",
+     "number": 6
+    },
+    {
+     "name": "Piero Hincapié",
+     "place": "LB",
+     "number": 5
+    },
+    {
+     "name": "Declan Rice",
+     "place": "CM",
+     "number": 41
+    },
+    {
+     "name": "Myles Lewis-Skelly",
+     "place": "CM",
+     "number": 49
+    },
+    {
+     "name": "Bukayo Saka",
+     "place": "RW",
+     "number": 7
+    },
+    {
+     "name": "Martin Ødegaard",
+     "place": "AM",
+     "number": 8
+    },
+    {
+     "name": "Leandro Trossard",
+     "place": "LW",
+     "number": 19
+    },
+    {
+     "name": "Kai Havertz",
+     "place": "CF",
+     "number": 29
     }
    ]
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../lib/core';
-import { inCategory, makeConnections, makeImpostor, markGuess, surnameOf, topScorers, topSlot, type QuizPlayer } from './quiz';
+import { inCategory, makeBingo, makeConnections, makeImpostor, markGuess, surnameOf, topScorers, topSlot, type QuizPlayer } from './quiz';
 
 /** 8 clubes por 8 países, un jugador en cada cruce. */
 const players: QuizPlayer[] = Array.from({ length: 64 }, (_, i) => ({
@@ -42,6 +42,15 @@ describe('impostor', () => {
       const round = makeImpostor(players, seeded(`i${n}`))!;
       expect(round.players.filter((p) => !inCategory(p, round.category)).map((p) => p.id)).toEqual([round.impostor]);
     }
+  });
+});
+
+describe('bingo', () => {
+  it('todas las casillas tienen quien las llene', () => {
+    const board = makeBingo(players, seeded('b'))!;
+    expect(board.categories).toHaveLength(16);
+    for (const c of board.categories) expect(board.players.some((p) => inCategory(p, c))).toBe(true);
+    expect(new Set(board.players.map((p) => p.id)).size).toBe(board.players.length);
   });
 });
 

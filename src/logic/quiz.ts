@@ -121,6 +121,22 @@ export function makeImpostor<P extends QuizPlayer>(players: P[], rng: Rng = Math
   return undefined;
 }
 
+/** Dieciséis categorías con respuesta y una cola de jugadores en la que todas se pueden llenar. */
+export function makeBingo<P extends QuizPlayer>(players: P[], rng: Rng = Math.random): { categories: Category[]; players: P[] } | undefined {
+  const pool = unique(players);
+  const all = categories(pool, 3);
+  if (all.length < 16) return undefined;
+  const clubs = shuffle(all.filter((c) => c.kind === 'club'), rng);
+  const nations = shuffle(all.filter((c) => c.kind === 'nation'), rng);
+  const picked = [...clubs.slice(0, 16 - Math.min(6, nations.length)), ...nations.slice(0, 6)];
+  const board = shuffle([...picked, ...nations.slice(6), ...clubs.slice(16 - Math.min(6, nations.length))].slice(0, 16), rng);
+  const queue = new Map<string, P>();
+  // Dos que encajen en cada casilla, y relleno hasta cuarenta
+  for (const c of board) for (const p of shuffle(pool.filter((x) => inCategory(x, c) && !queue.has(x.id)), rng).slice(0, 2)) queue.set(p.id, p);
+  for (const p of shuffle(pool.filter((x) => board.some((c) => inCategory(x, c))), rng)) if (queue.size < 40) queue.set(p.id, p);
+  return { categories: board, players: shuffle([...queue.values()], rng) };
+}
+
 /* ---------------------------------------------------------------- Top 10 */
 
 export const TOP_LIVES = 5;

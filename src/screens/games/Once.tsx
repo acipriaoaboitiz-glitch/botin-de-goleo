@@ -38,7 +38,8 @@ const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
 /** De dónde sale el once: 'leyendas' (historia) o el código de una liga. */
 function Pick({ data }: { data: Data }) {
-  const roll = () => (data.mode === 'todo' ? any(['leyendas', 'esp.1', ...OTHER_LEAGUES]) : data.mode);
+  // La mitad, de la historia (finales de selecciones y clubes); la otra mitad, de esta temporada
+  const roll = () => (data.mode !== 'todo' ? data.mode : Math.random() < 0.5 ? 'leyendas' : any(['esp.1', ...OTHER_LEAGUES]));
   const [turn, setTurn] = useState(() => ({ source: roll(), n: 0 }));
   /** En "Todo", cada partida puede venir de un sitio distinto */
   const reroll = data.mode === 'todo' ? () => setTurn({ source: roll(), n: turn.n + 1 }) : undefined;

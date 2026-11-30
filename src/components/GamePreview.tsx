@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 export type PreviewKind =
   | 'misterio' | 'apellido' | 'once' | 'impostor' | 'grid' | 'conexiones' | 'top10' | 'mayor'
-  | 'penaltis' | 'falta' | 'siete' | 'naciones';
+  | 'penaltis' | 'falta' | 'siete' | 'naciones' | 'carrera' | 'bingo' | 'trayectoria';
 
 const DIM = 'rgb(255 255 255 / 0.14)';
 
@@ -27,6 +27,28 @@ const ball = (x: number, y: number) => <circle cx={x} cy={y} r="6" fill="#f8fafc
 
 function art(kind: PreviewKind, tint: string): ReactNode {
   switch (kind) {
+    case 'carrera':
+      return (
+        <>
+          <path d="M14 62L38 50 58 54 80 30 106 12" fill="none" stroke={tint} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          {[[14, 62], [38, 50], [58, 54], [80, 30]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="5" fill="#f8fafc" />)}
+          <path d="M106 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill={tint} />
+        </>
+      );
+    case 'bingo':
+      return (
+        <>
+          {[0, 1, 2, 3].flatMap((c) => [0, 1, 2, 3].map((r) => <circle key={`${c}${r}`} cx={36 + c * 16} cy={13 + r * 16} r="6.5" fill={c === r || (r === 1 && c === 3) ? tint : DIM} />))}
+        </>
+      );
+    case 'trayectoria':
+      return (
+        <>
+          <path d="M22 54C40 10 52 62 66 40S92 22 100 20" fill="none" stroke={DIM} strokeWidth="3" strokeDasharray="5 4" />
+          {[[22, 54], [46, 34], [70, 36]].map(([x, y]) => <path key={x} d={`M${x - 9} ${y - 10}h18v10q-2 8-9 11-7-3-9-11z`} fill={tint} />)}
+          <Word x={100} y={30} size={26}>?</Word>
+        </>
+      );
     case 'misterio':
       return (
         <>

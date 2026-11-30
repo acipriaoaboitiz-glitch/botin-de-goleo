@@ -22,7 +22,8 @@ export type Route =
   | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club'
   | 'juegos/misterio' | 'juegos/mayor-menor' | 'juegos/grid' | 'juegos/penaltis' | 'juegos/falta' | 'juegos/once'
   | 'juegos/siete' | 'juegos/naciones'
-  | 'juegos/apellido' | 'juegos/impostor' | 'juegos/conexiones' | 'juegos/top10';
+  | 'juegos/apellido' | 'juegos/impostor' | 'juegos/conexiones' | 'juegos/top10'
+  | 'juegos/carrera' | 'juegos/trayectoria' | 'juegos/bingo';
 
 export interface ScreenProps {
   go: (r: Route) => void;
@@ -51,6 +52,9 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
   'juegos/impostor': game(() => import('./screens/games/Impostor'), 'Impostor'),
   'juegos/conexiones': game(() => import('./screens/games/Conexiones'), 'Conexiones'),
   'juegos/top10': game(() => import('./screens/games/Top10'), 'Top10'),
+  'juegos/carrera': game(() => import('./screens/games/Carrera'), 'Carrera'),
+  'juegos/trayectoria': game(() => import('./screens/games/Trayectoria'), 'Trayectoria'),
+  'juegos/bingo': game(() => import('./screens/games/Bingo'), 'Bingo'),
 };
 
 export const TABS: { id: Route; label: string; icon: LucideIcon }[] = [
@@ -69,7 +73,7 @@ const fromHash = (): Route => {
 /** Cuánto ancho aprovecha cada pantalla en el ordenador. */
 const widthOf = (route: Route) =>
   route === 'liga' || route === 'juegos' ? 'pc:max-w-[80rem]'
-  : route === 'juegos/siete' || route === 'juegos/naciones' ? 'pc:max-w-[64rem]'
+  : route === 'juegos/siete' || route === 'juegos/naciones' || route === 'juegos/carrera' ? 'pc:max-w-[64rem]'
   : route.startsWith('juegos/') ? 'pc:max-w-[44rem]'
   : 'pc:max-w-[64rem]';
 
@@ -110,7 +114,7 @@ export default function App() {
         <div key={settings.lang} className="app-shell contents pc:grid">
           <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} />
           {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" ni "Leyendas" */}
-          {(section === 'liga' || section === 'porra' || section === 'juegos') && (
+          {(section === 'liga' || section === 'porra') && (
             <div className="app-leagues min-w-0 shrink-0 border-b border-white/[0.06] bg-night/50">
               <LeagueCarousel
                 key={section}

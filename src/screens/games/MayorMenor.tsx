@@ -46,9 +46,10 @@ export function MayorMenor({ go }: ScreenProps) {
 }
 
 function Pick({ data }: { data: ReturnType<typeof useGamePlayers> }) {
-  const metrics = metricsOf(data.mode);
-  const [chosen, setMetric] = useState<Metric>(metrics[0]);
-  const metric = metrics.includes(chosen) ? chosen : metrics[0];
+  // Solo lo que tiene con quién comparar; se empieza por una al azar
+  const metrics = metricsOf(data.mode).filter((id) => poolFor(data, id).length >= 2);
+  const [chosen, setMetric] = useState<Metric | undefined>(() => metrics[Math.floor(Math.random() * metrics.length)]);
+  const metric = chosen && metrics.includes(chosen) ? chosen : metrics[0] ?? 'goals';
   return (
     <>
       {metrics.length > 1 && (

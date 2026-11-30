@@ -91,6 +91,71 @@ const legendOf = new Map(legends.players.map((p) => [decodeURIComponent(p.source
 const crests = Object.values(legends.clubs);
 const crestOf = (key) => legends.clubs[key] ?? crests.find((c) => c.name.toLowerCase() === key.replace(/-/g, ' '));
 
+
+/**
+ * Finales de muchas épocas: se leen las dos alineaciones. El primer equipo de la
+ * ficha es el de la primera tabla.
+ */
+const YEARS = {
+  '%y FIFA World Cup final': [1966, 1970, 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022],
+  'UEFA Euro %y final': [1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024],
+  '%y Copa América final': [2015, 2019, 2021, 2024],
+  '%y European Cup final': [1968, 1972, 1977, 1980, 1985, 1989, 1991, 1992],
+  '%y UEFA Champions League final': [1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+};
+const NATIONS = {
+  ENG: ['England', '#f5f5f5', '#c8102e'], FRG: ['West Germany', '#f5f5f5', '#111111'], GER: ['Germany', '#f5f5f5', '#111111'], BRA: ['Brazil', '#ffdf00', '#009c3b'],
+  ITA: ['Italy', '#0066b2', '#ffffff'], NED: ['Netherlands', '#ff6c00', '#ffffff'], ARG: ['Argentina', '#75aadb', '#ffffff'], FRA: ['France', '#002654', '#ffffff'],
+  ESP: ['Spain', '#c60b1e', '#ffc400'], CRO: ['Croatia', '#e8112d', '#ffffff'], POR: ['Portugal', '#a50021', '#006600'], DEN: ['Denmark', '#c60c30', '#ffffff'],
+  GRE: ['Greece', '#0d5eaf', '#ffffff'], CZE: ['Czech Republic', '#d7141a', '#11457e'], TCH: ['Czechoslovakia', '#d7141a', '#11457e'], BEL: ['Belgium', '#e30613', '#111111'],
+  URS: ['Soviet Union', '#cc0000', '#ffffff'], CHI: ['Chile', '#d52b1e', '#0039a6'], PER: ['Peru', '#d91023', '#ffffff'], COL: ['Colombia', '#fcd116', '#003893'],
+};
+
+const clean = (value) => value.replace(/<!--[\s\S]*?-->|<ref[\s\S]*?(<\/ref>|\/>)/g, '').trim();
+/** El equipo número n de la ficha: selección (por su código) o club (por su enlace). */
+function side(text, n) {
+  const line = new RegExp(`^\\s*\\|\\s*team${n}\\s*=(.*)$`, 'm').exec(text)?.[1] ?? '';
+  const value = clean(line);
+  const code = /\{\{\s*(?:fb|fb-rt|fbm|fb big|nft)[^|}]*\|\s*([A-Z]{3})/i.exec(value)?.[1]?.toUpperCase();
+  if (code && NATIONS[code]) return { nation: NATIONS[code][0], name: NATIONS[code][0], colors: NATIONS[code].slice(1) };
+  const nation = Object.values(NATIONS).find((x) => value.includes(`${x[0]} national`));
+  if (nation) return { nation: nation[0], name: nation[0], colors: nation.slice(1) };
+  const link = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/.exec(value);
+  if (!link || /^(File|Image):/i.test(link[1])) return undefined;
+  return { name: (link[2] ?? link[1]).replace(/\s*\(.*\)$/, '').replace(/ F\.?C\.?$|^FC /g, '').trim(), colors: ['#e2e8f0', '#334155'] };
+}
+
+async function finals(taken) {
+  const wanted = Object.entries(YEARS).flatMap(([title, years]) => years.map((year) => ({ article: title.replace('%y', year), year })));
+  const out = [];
+  for (let i = 0; i < wanted.length; i += 15) {
+    const group = wanted.slice(i, i + 15);
+    const texts = await wikitexts(group.map((x) => x.article));
+    await sleep(2000);
+    for (const { article, year } of group) {
+      const text = texts[article];
+      if (!text) {
+        console.log(`SIN PÁGINA: ${article}`);
+        continue;
+      }
+      const tables = lineups(text);
+      for (const n of [1, 2]) {
+        const team = side(text, n);
+        const lineup = tables.length >= 2 ? tables[n - 1] : undefined;
+        const label = team && `${team.name}-${year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        if (!team || !lineup || taken.has(label) || out.some((x) => x.id === label)) continue;
+        const crest = team.nation ? undefined : crestOf(team.name.toLowerCase().replace(/\s+/g, '-'));
+        out.push({
+          id: label, name: team.nation ? undefined : team.name, nation: team.nation, year, source: `https://en.wikipedia.org/wiki/${encodeURIComponent(article.replace(/ /g, '_'))}`,
+          logo: crest?.logo, colors: team.colors,
+          players: lineup.map((p) => ({ name: p.name, place: p.place, number: p.number, legend: legendOf.get(p.article) })),
+        });
+      }
+    }
+  }
+  return out;
+}
+
 const pages = await wikitexts([...MATCHES, ...SEASONS].map((m) => m.article));
 const teams = [];
 for (const match of [...MATCHES, ...SEASONS]) {
@@ -116,5 +181,10 @@ for (const match of [...MATCHES, ...SEASONS]) {
   });
 }
 
+teams.push(...(await finals(new Set(teams.map((x) => `${x.nation ?? x.name}-${x.year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'))))));
+
+for (const x of teams) if (x.nation === 'Germany' && x.year < 1991) x.nation = 'West Germany';
+
 await writeFile(OUT, `${JSON.stringify({ generated: new Date().toISOString().slice(0, 10), teams }, null, 1)}\n`);
-for (const team of teams) console.log(`${team.id.padEnd(16)} ${team.players.map((p) => `${p.place} ${p.name}${p.legend ? '*' : ''}`).join(', ')}`);
+for (const team of teams) console.log(`${team.id.padEnd(24)} ${team.players.slice(0, 3).map((p) => p.name).join(', ')}`);
+console.log(`Onces: ${teams.length}`);

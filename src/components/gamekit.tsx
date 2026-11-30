@@ -7,6 +7,9 @@ import { m, t } from '../i18n';
 import { Button, ICON, Sheet } from './ui';
 
 const HELP: Record<string, string[]> = {
+  carrera: [m('Crea tu futbolista y elige club en cada etapa.'), m('Algunos momentos son una apuesta: puedes ganar o perder nivel.')],
+  bingo: [m('Salen jugadores de uno en uno: toca la casilla de su club o país.'), m('Si fallas, pierdes dos turnos.')],
+  trayectoria: [m('Mira los clubes y adivina de quién son.'), m('Tienes tres intentos. Cada fallo abre una pista.')],
   misterio: [m('Adivina al jugador de la foto en 5 intentos.'), m('Con cada fallo la foto se aclara y se abre otra pista.')],
   apellido: [m('Escribe un apellido con el número de letras que se pide.'), m('Verde: en su sitio. Amarillo: está en otro sitio. A partir del tercer intento sale su club.')],
   impostor: [m('Cinco jugadores comparten club o país y uno no.'), m('Cada acierto alarga la racha; al fallar vuelve a cero.')],

@@ -1,5 +1,6 @@
 /** Los países llegan en inglés desde ESPN: aquí su nombre en español. */
 const ES: Record<string, string> = {
+  'West Germany': 'Alemania Federal', 'Soviet Union': 'URSS', Czechoslovakia: 'Checoslovaquia', 'Czech Republic': 'Chequia',
   Spain: 'España', Argentina: 'Argentina', France: 'Francia', Morocco: 'Marruecos', Brazil: 'Brasil', Uruguay: 'Uruguay',
   Portugal: 'Portugal', Netherlands: 'Países Bajos', Senegal: 'Senegal', Canada: 'Canadá', Sweden: 'Suecia', Georgia: 'Georgia',
   Belgium: 'Bélgica', England: 'Inglaterra', Ukraine: 'Ucrania', Nigeria: 'Nigeria', Italy: 'Italia', Germany: 'Alemania',

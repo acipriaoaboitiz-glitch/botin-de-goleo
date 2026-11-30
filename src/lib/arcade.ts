@@ -64,9 +64,10 @@ export function useGamePlayers(chosen?: Mode) {
   const server = spain ? list.data : undefined;
   const all = useMemo<GamePlayer[]>(() => {
     // Hasta que llega todo no se da nada: los juegos reparten una sola vez
-    if (!ready?.players || (spain && !server)) return [];
+    // Si LaLiga no llega, se juega con el resto
+    if (!ready?.players || (spain && !server && !list.error)) return [];
     return [...(server ?? []).filter((p) => p.active), ...ready.players];
-  }, [ready, server, spain]);
+  }, [ready, server, spain, list.error]);
   const faces = useMemo(() => all.filter((p) => !!photoOf(p.id)), [all]);
 
   return {
