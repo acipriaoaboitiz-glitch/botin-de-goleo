@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Shirt, Trophy as Cup } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
+import { actionOf, KeyMatch, OvrChart, SeasonReel, tierOfOvr } from '../../components/career';
 import { HelpButton, ResultCard } from '../../components/gamekit';
 import { Button, CountUp, ICON, PageHeader, Segmented } from '../../components/ui';
 import { REAL_ART } from '../../config';
@@ -10,11 +11,11 @@ import { CLUBS, clubById, COUNTRY_CODES, countryLabel, flagOf, MAIN_COUNT, regio
 import { useBest, useRewards } from '../../lib/arcade';
 import { play } from '../../lib/audio';
 import { normalize, spring } from '../../lib/core';
-import { celebrate } from '../../lib/fx';
+
 import { money } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
 import {
-  advance, decide, legacy, marketValue, MOMENTS, newCareer, offers, retired, totals,
+  advance, decide, keyTrophy, legacy, marketValue, MOMENTS, newCareer, offers, playKeyMatch, retired, totals,
   type Career, type Club, type Moment, type Offer, type Pace, type Position, type Trophy,
 } from '../../logic/career';
 import { currentLang, m, t } from '../../i18n';
@@ -108,7 +109,7 @@ function Create({ onStart }: { onStart: (c: Career) => void }) {
   return (
     <div className="space-y-3">
       <Segmented<Pace> label={t('Ritmo')} value={pace} onChange={setPace} options={[{ id: 'intensa', label: t('Intensa') }, { id: 'normal', label: t('Normal') }, { id: 'expres', label: t('Exprés') }]} />
-      <p className="text-center text-xs text-muted">{t(pace === 'intensa' ? 'Decides cada temporada.' : pace === 'normal' ? 'Decides cada dos temporadas.' : 'Decides cada cuatro temporadas.')}</p>
+      <p className="text-center text-xs text-muted">{t(pace === 'intensa' ? 'Decides cada temporada.' : pace === 'normal' ? 'Decides cada dos temporadas.' : 'Decides cada tres temporadas.')}</p>
       <div className="grid gap-3 grande:grid-cols-[minmax(0,0.9fr)_minmax(0,1.7fr)_minmax(0,1fr)]">
         <section className="card flex flex-col items-center gap-3 p-4">
           <span className="relative grid size-32 place-items-center">
@@ -156,9 +157,13 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
     age: c.age,
     offers: offers(c, clubs, Math.random),
     moment: c.seasons.length && Math.random() < 0.4 ? MOMENTS[Math.floor(Math.random() * MOMENTS.length)] : undefined,
+    // Casi una de cada dos etapas trae una jugada decisiva
+    final: c.seasons.length && Math.random() < 0.45 && clubs.some((x) => x.id === c.club) ? keyTrophy(c, clubs.find((x) => x.id === c.club)!, Math.random) : undefined as Trophy | undefined,
   });
   const [stage, setStage] = useStored<ReturnType<typeof draw> | null>('carrera2-etapa', null);
   const [news, setNews] = useState('');
+  // Las temporadas que se están enseñando; ya están guardadas
+  const [reel, setReel] = useState<number>();
   const over = retired(career);
   const [, offerBest] = useBest('carrera');
   const { award } = useRewards();
@@ -185,8 +190,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
     const mine = next.seasons.at(-1)!.club;
     setStage(null);
     setNews(won.length ? `${t('¡Has ganado!')} ${won.map((w) => `${CUPS[w].icon} ${cupName(w, mine)}`).join(' · ')}` : '');
-    if (won.length) celebrate('goal', won.includes('champions') || won.includes('mundial') || won.includes('balon'));
-    else play('card');
+    setReel(career.seasons.length);
     onChange(next);
     if (retired(next)) {
       offerBest(legacy(next));
@@ -201,7 +205,14 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
     play(result.good === false ? 'wrong' : 'correct');
     onChange(result.career);
   };
+  const finishKey = (won: boolean) => {
+    const trophy = current!.final!;
+    setStage({ ...current!, final: undefined });
+    setNews(won ? `${t('¡Has ganado!')} ${CUPS[trophy].icon} ${cupName(trophy)}` : '');
+    onChange(playKeyMatch(career, trophy, won));
+  };
   const reset = () => {
+    setReel(undefined);
     setStage(null);
     setNews('');
     onChange(null);
@@ -216,11 +227,21 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
 
   return (
     <div className="space-y-3">
-      <section className="card p-4" style={{ backgroundImage: 'linear-gradient(135deg, rgb(245 183 59 / 0.2), transparent 60%)' }}>
+      {reel !== undefined && career.seasons.length > reel && (
+        <SeasonReel
+          seasons={career.seasons.slice(reel)}
+          after={career.ovr}
+          badge={(id) => <Badge id={id} size={56} />}
+          clubName={(id) => clubById(id)?.name ?? ''}
+          cupName={(trophy, club) => `${CUPS[trophy].icon} ${cupName(trophy, club)}`}
+          onClose={() => setReel(undefined)}
+        />
+      )}
+      <motion.section key={tierOfOvr(career.ovr).name} initial={{ scale: 0.96 }} animate={{ scale: 1 }} transition={spring} className="card p-4" style={{ borderColor: tierOfOvr(career.ovr).color, backgroundImage: `linear-gradient(135deg, ${tierOfOvr(career.ovr).color}38, transparent 60%)` }}>
         <div className="flex items-center gap-3">
           <div className="text-center">
-            <p className="display text-5xl text-gold"><CountUp value={career.ovr} /></p>
-            <p className="text-[10px] font-extrabold text-muted">{t('MEDIA')}</p>
+            <p className="display text-5xl" style={{ color: tierOfOvr(career.ovr).color }}><CountUp value={career.ovr} /></p>
+            <p className="text-[10px] font-extrabold uppercase text-muted">{t(tierOfOvr(career.ovr).name)}</p>
           </div>
           <div className="min-w-0 flex-1">
             <p className="display truncate text-3xl uppercase">{career.name} <span className="text-muted">{career.number}</span></p>
@@ -245,15 +266,16 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
             return n ? <span key={key} className="rounded-full bg-black/35 px-2.5 py-1 text-xs font-extrabold">{CUPS[key].icon} {n} {t(CUPS[key].name)}</span> : null;
           })}
         </div>
-      </section>
+        {career.seasons.length > 0 && <div className="mt-2"><OvrChart seasons={career.seasons} now={career.ovr} /></div>}
+      </motion.section>
 
       {news && <p role="status" className="rounded-2xl border border-gold/40 bg-gold/10 p-3 text-center text-sm font-extrabold text-gold">{news}</p>}
 
       {over ? (
         <ResultCard
-          title={score >= 1500 ? t('Leyenda mundial') : score >= 900 ? t('Estrella') : score >= 450 ? t('Gran profesional') : t('Futbolista de club')}
-          good={score >= 450}
-          stars={score >= 1500 ? 3 : score >= 900 ? 2 : score >= 450 ? 1 : 0}
+          title={score >= 2000 ? t('Leyenda mundial') : score >= 1200 ? t('Estrella') : score >= 600 ? t('Gran profesional') : t('Futbolista de club')}
+          good={score >= 600}
+          stars={score >= 2000 ? 3 : score >= 1200 ? 2 : score >= 600 ? 1 : 0}
           share={`${t('Tu carrera')}: ${career.name} · ${x.goals} ⚽ ${x.assists} 🅰️ · ${x.trophies.map((w) => CUPS[w].icon).join('') || '—'} · ${score}`}
           again={reset}
           againLabel={t('Nueva carrera')}
@@ -261,6 +283,8 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           <p className="display text-5xl text-gold"><CountUp value={score} /></p>
           <p className="text-xs text-muted">{t('Puntos de leyenda · media máxima {n} · {c} clubes', { n: x.peak, c: x.clubs })}</p>
         </ResultCard>
+      ) : reel !== undefined ? null : current?.final ? (
+        <KeyMatch key={`${career.age}-${current.final}`} action={actionOf(career.position)} title={`${t('Final')} · ${cupName(current.final)}`} onDone={finishKey} />
       ) : current?.moment ? (
         <motion.section initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="card !border-gold/50 p-4 text-center">
           <p className="display text-2xl uppercase">{t(MOMENT[current.moment.id].text)}</p>

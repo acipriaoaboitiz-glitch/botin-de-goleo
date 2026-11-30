@@ -191,6 +191,27 @@ export function decide(career: Career, moment: Moment, risky: boolean, rng: Rng)
   return { career: { ...career, ovr: improve(career.ovr, delta, rng) }, good };
 }
 
+/* ---------------------------------------------------------------- Partido clave */
+
+/** Qué título se juega: el continental si tu club está arriba; si no, la copa o el de selecciones. */
+export function keyTrophy(career: Career, club: Club, rng: Rng): Trophy {
+  if (career.ovr >= 78 && rng() < 0.25) return 'continente';
+  return club.tier === 1 && club.level >= 82 && rng() < 0.5 ? 'champions' : 'copa';
+}
+
+/**
+ * Lo que decides en la jugada: ganarla pone el título en la última temporada y
+ * te deja en buena forma para el tramo siguiente; perderla, al revés. No sube
+ * la media directamente: eso solo lo hacen las temporadas.
+ */
+export function playKeyMatch(career: Career, trophy: Trophy, won: boolean): Career {
+  const last = career.seasons.at(-1);
+  const seasons = won && last && !last.trophies.includes(trophy)
+    ? [...career.seasons.slice(0, -1), { ...last, trophies: [...last.trophies, trophy] }]
+    : career.seasons;
+  return { ...career, seasons, form: won ? 3 : -3 };
+}
+
 /* ---------------------------------------------------------------- Resumen */
 
 export function totals(career: Career) {

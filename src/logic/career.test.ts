@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../lib/core';
-import { advance, END_AGE, newCareer, offers, retired, totals, type Club } from './career';
+import { advance, END_AGE, newCareer, playKeyMatch, offers, retired, totals, type Club } from './career';
 
 const clubs: Club[] = Array.from({ length: 80 }, (_, i) => ({ id: `c${i}`, level: 55 + (i % 36), league: 'x', country: i % 2 ? 'ES' : 'AR', tier: 1 + (i % 2) }));
 const who = { name: 'Prueba', number: 10, foot: 'derecha', nation: 'ES', position: 'DC', pace: 'normal' } as const;
@@ -38,6 +38,15 @@ describe('carrera', () => {
     const peaks = Array.from({ length: 300 }, (_, n) => totals(play(`p${n}`)).peak);
     expect(Math.max(...peaks)).toBeLessThanOrEqual(99);
     expect(peaks.filter((p) => p >= 95).length).toBeLessThan(15);
+  });
+
+  it('ganar el partido clave da el título una vez y no sube la media', () => {
+    const career = play('k');
+    const once = playKeyMatch({ ...career, seasons: career.seasons.map((s) => ({ ...s, trophies: [] })) }, 'copa', true);
+    const twice = playKeyMatch(once, 'copa', true);
+    expect(twice.seasons.at(-1)!.trophies).toEqual(['copa']);
+    expect(twice.ovr).toBe(career.ovr);
+    expect(playKeyMatch(career, 'copa', false).form).toBe(-3);
   });
 
   it('la misma semilla da la misma carrera', () => {
