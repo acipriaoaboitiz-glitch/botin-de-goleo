@@ -3,7 +3,9 @@ import { ChevronLeft, ChevronRight, CircleHelp, Flame, Target, WifiOff } from 'l
 import { useState, type ReactNode } from 'react';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
 import { MatchSheet } from '../components/MatchSheet';
+import { Podium } from '../components/Podium';
 import { PredictionCard } from '../components/PredictionCard';
+import { RoundSummary } from '../components/RoundSummary';
 import {
   Avatar, Button, CountUp, EmptyState, ICON, Item, PageHeader, Segmented, Sheet, SkeletonCard, SkeletonRows, Stagger,
 } from '../components/ui';
@@ -18,6 +20,7 @@ import { closed, usePorra, usePorraData, type RankingRow } from '../lib/porra';
 import { useSession } from '../lib/session';
 import { useMode } from '../lib/arcade';
 import { useNow } from '../lib/useRemote';
+import { recentForm } from '../logic/play';
 import { MatchDetail } from './OtherLeague';
 import { t } from '../i18n';
 
@@ -98,6 +101,7 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
   const [tab, setTab] = useState<Tab>('partidos');
   const [chosen, setRound] = useState<number>();
   const [detail, setDetail] = useState<string>();
+  const [onlyMissing, setOnlyMissing] = useState(false);
   const now = useNow(15_000);
 
   const rounds = roundsOf(fixtures);
@@ -113,6 +117,8 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
   const mine = data?.predictions.filter((p) => p.user === me) ?? [];
   const jokerMatch = matches.find((f) => mine.some((p) => p.joker && p.match === matchKey(f)));
   const done = matches.filter((f) => mine.some((p) => p.match === matchKey(f))).length;
+  const missing = matches.filter((f) => !closed(f, now) && !mine.some((p) => p.match === matchKey(f)));
+  const shown = onlyMissing && missing.length ? missing : matches;
 
   return (
     <>
@@ -166,12 +172,21 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
             </p>
           )}
 
+          {tab === 'partidos' && data && (
+            <RoundSummary key={round} matches={matches} season={fixtures} mine={mine} token={session!.token} now={now} title={roundTitle(competition, round)} />
+          )}
+          {tab === 'partidos' && data && missing.length > 0 && missing.length < matches.length && (
+            <button type="button" aria-pressed={onlyMissing} onClick={() => setOnlyMissing(!onlyMissing)} className={`mx-auto mt-2 block rounded-full border px-4 text-xs font-extrabold ${onlyMissing ? 'border-gold bg-gold text-night' : 'border-gold/40 text-gold'}`}>
+              {t('Solo los que faltan ({n})', { n: missing.length })}
+            </button>
+          )}
+
           {tab === 'partidos' ? (
             !data && !error ? (
               <div className="mt-4 grid gap-3 grande:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
             ) : (
               <Stagger key={`${round}-${leagueId}`} className="mt-4 grid gap-3 grande:grid-cols-2">
-                {matches.map((f) => (
+                {shown.map((f) => (
                   <PredictionCard
                     key={f.id}
                     fixture={f}
@@ -183,6 +198,7 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
                     now={now}
                     jokerBusy={!!jokerMatch && closed(jokerMatch, now)}
                     goalAt={goalAt(f)}
+                    form={[recentForm(fixtures, f.home), recentForm(fixtures, f.away)]}
                     onDetail={!hasDetail || hasDetail(f) ? () => setDetail(f.id) : undefined}
                   />
                 ))}
@@ -202,10 +218,20 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
 }
 
 function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: string }) {
+  const [by, setBy] = useState<'total' | 'round'>('total');
+  const value = (r: RankingRow) => (by === 'total' ? r.total : r.round_points);
+  const sorted = by === 'total' ? rows : [...rows].sort((a, b) => b.round_points - a.round_points);
+  const best = sorted[0] ? value(sorted[0]) : 0;
   return (
+    <div className="mx-auto max-w-3xl">
+      <div className="mt-3">
+        <Segmented<'total' | 'round'> label={t('Clasificación')} value={by} onChange={setBy} options={[{ id: 'total', label: t('General') }, { id: 'round', label: round }]} />
+      </div>
+      {best > 0 && <Podium me={me} entries={sorted.map((r) => ({ id: r.id, name: r.name, points: value(r) }))} />}
     <Stagger className="mt-4 space-y-2">
-      {rows.map((r, i) => {
-        const leader = i === 0 && r.total > 0;
+      {sorted.map((r, i) => {
+        const leader = i === 0 && value(r) > 0;
+        const gap = best - value(r);
         return (
           <Item key={r.id}>
             <motion.div layout transition={spring} className={`card flex items-center gap-3 p-3 ${r.id === me ? '!border-volt/40' : ''}`}>
@@ -220,7 +246,8 @@ function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: s
                 </p>
               </div>
               <div className="text-right">
-                <p className="display text-3xl"><CountUp value={r.total} /></p>
+                <p className="display text-3xl"><CountUp value={value(r)} /></p>
+                {gap > 0 && <p className="text-[10px] font-bold text-crimson">−{gap}</p>}
                 {r.live_points > 0
                   ? <p className="display whitespace-nowrap rounded-full bg-volt px-2 text-[13px] text-night">+{r.live_points} {t('en vivo')}</p>
                   : <p className="text-[10px] text-muted">{t('puntos')}</p>}
@@ -230,6 +257,7 @@ function Ranking({ rows, me, round }: { rows: RankingRow[]; me: string; round: s
         );
       })}
     </Stagger>
+    </div>
   );
 }
 

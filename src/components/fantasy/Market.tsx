@@ -1,12 +1,14 @@
 /* Mercado del día con pujas secretas, clausulazos a rivales y clasificación. */
 import { Clock, Lock } from 'lucide-react';
 import { useState } from 'react';
+import { filterMarket, type MarketSort } from '../../logic/play';
 import { average, countdown, money, useArt, type FantasyState, type MarketPlayer } from '../../lib/fantasy';
 import { rpc } from '../../lib/server';
 import type { League } from '../../lib/session';
 import { invalidate, useNow } from '../../lib/useRemote';
 import { ErrorNote, inputClass, InviteCard, useAction } from '../Account';
 import { FutCard, tierOf } from '../FutCard';
+import { Podium } from '../Podium';
 import { Avatar, Button, CountUp, ICON, Item, Segmented, Stagger } from '../ui';
 import { Confirm, PlayerRow, PlayerSheet, StatusBadge } from './PlayerSheet';
 import { locale, m, rich, t } from '../../i18n';
@@ -38,6 +40,10 @@ function Daily({ data, leagueId, token, me }: Props) {
   const now = useNow(1000);
   const art = useArt();
   const [open, setOpen] = useState<MarketPlayer>();
+  const [position, setPosition] = useState('todos');
+  const [sort, setSort] = useState<MarketSort>('media');
+  const [affordable, setAffordable] = useState(false);
+  const list = filterMarket(data.market, { position, sort, upTo: affordable ? data.balance : undefined });
   const left = new Date(data.closesAt).getTime() - now;
   const bids = data.market.reduce((a, p) => a + (p.myBid ?? 0), 0);
 
@@ -55,9 +61,28 @@ function Daily({ data, leagueId, token, me }: Props) {
           {t('Tus pujas suman {bids} y tienes {balance}: si ganas varias puedes quedarte en negativo.', { bids: money(bids), balance: money(data.balance) })}
         </p>
       )}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex gap-1" role="group" aria-label={t('Posición')}>
+          {['todos', 'POR', 'DEF', 'MED', 'DEL'].map((id) => (
+            <button key={id} type="button" aria-pressed={position === id} onClick={() => setPosition(id)} className={`rounded-full border px-3 text-xs font-extrabold ${position === id ? 'border-volt bg-volt text-night' : 'border-white/10 text-muted'}`}>
+              {id === 'todos' ? t('Todas') : t(id)}
+            </button>
+          ))}
+        </div>
+        <select aria-label={t('Ordenar')} value={sort} onChange={(e) => setSort(e.target.value as MarketSort)} className="min-w-40 flex-1 rounded-2xl border border-white/10 bg-surface px-3 text-sm font-bold">
+          <option value="media">{t('Mejor media')}</option>
+          <option value="puntos">{t('Más puntos')}</option>
+          <option value="barato">{t('Más baratos')}</option>
+          <option value="caro">{t('Más caros')}</option>
+        </select>
+        <button type="button" aria-pressed={affordable} onClick={() => setAffordable(!affordable)} className={`rounded-full border px-3 text-xs font-extrabold ${affordable ? 'border-gold bg-gold text-night' : 'border-gold/40 text-gold'}`}>
+          {t('Puedo pagarlo')}
+        </button>
+      </div>
       {!data.market.length && <p className="card p-5 text-center text-sm text-muted">{t('Hoy ya no queda nadie en el mercado.')}</p>}
+      {data.market.length > 0 && !list.length && <p className="card p-5 text-center text-sm text-muted">{t('Nadie encaja con ese filtro.')}</p>}
       <Stagger className="grid gap-3 grande:grid-cols-2">
-        {data.market.map((p) => (
+        {list.map((p) => (
           <Item key={p.id} className="card p-3">
             <div className="flex gap-3">
               <button type="button" onClick={() => setOpen(p)} aria-label={t('Ficha de {name}', { name: p.name })} className="shrink-0">
@@ -177,6 +202,7 @@ export function Standings({ data, league, round, me }: { data: FantasyState; lea
   return (
     <div className="mt-4 space-y-3">
       <InviteCard league={league} />
+      {(data.standings[0]?.total ?? 0) > 0 && <Podium me={me} entries={data.standings.map((s) => ({ id: s.id, name: s.name, points: s.total }))} />}
       <Stagger className="space-y-2">
         {data.standings.map((s, i) => (
           <Item key={s.id} className={`card flex items-center gap-3 p-3 ${s.id === me ? '!border-volt/40' : ''}`}>

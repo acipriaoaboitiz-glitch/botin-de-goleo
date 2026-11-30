@@ -10,6 +10,7 @@ import { closesAt, formatWhen, scoreOf, shares, timeLeft, type PorraRound, type 
 import { rpc } from '../lib/server';
 import { invalidate } from '../lib/useRemote';
 import { pointsFor } from '../logic/game';
+import { QUICK_SCORES, type Form } from '../logic/play';
 import { MatchCard } from './MatchCard';
 import { Avatar, ICON, Stepper } from './ui';
 import { t } from '../i18n';
@@ -41,8 +42,10 @@ export function PointsBadge({ pick, fixture }: { pick: Prediction | undefined; f
 }
 
 export function PredictionCard({
-  fixture, data, me, members, token, locked, now, jokerBusy, goalAt, onDetail,
+  fixture, data, me, members, token, locked, now, jokerBusy, goalAt, onDetail, form,
 }: {
+  /** Últimos resultados de cada uno, para decidir */
+  form?: [Form, Form];
   fixture: Fixture;
   data: PorraRound | undefined;
   me: string;
@@ -69,6 +72,9 @@ export function PredictionCard({
   const change = (side: 0 | 1, goals: number) => {
     const next: Score = [...(shown ?? [0, 0])];
     next[side] = goals;
+    save(next);
+  };
+  const save = (next: Score) => {
     setDraft(next);
     setStatus('saving');
     setError('');
@@ -135,10 +141,32 @@ export function PredictionCard({
             </div>
           ) : (
             <>
+              {form && (form[0].length > 0 || form[1].length > 0) && (
+                <div className="flex items-center justify-between gap-2">
+                  <FormDots form={form[0]} name={home.name} />
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-faint">{t('Racha')}</span>
+                  <FormDots form={form[1]} name={away.name} />
+                </div>
+              )}
               <div className="flex items-center justify-between gap-2">
                 <Stepper label={home.name} value={shown?.[0]} onChange={(v) => change(0, v)} />
                 <Stepper label={away.name} value={shown?.[1]} onChange={(v) => change(1, v)} />
               </div>
+              <div className="flex gap-1" role="group" aria-label={t('Marcadores rápidos')}>
+                {QUICK_SCORES.map(([h, a]) => {
+                  const on = shown?.[0] === h && shown[1] === a;
+                  return (
+                    <button key={`${h}-${a}`} type="button" aria-pressed={on} onClick={() => save([h, a])} className={`display min-w-0 flex-1 rounded-xl border text-base ${on ? 'border-volt bg-volt text-night' : 'border-white/10 bg-white/[0.04]'}`}>
+                      {h}-{a}
+                    </button>
+                  );
+                })}
+              </div>
+              {shown && (
+                <p className="text-center text-[11px] text-muted">
+                  {t('Si clavas el {score}', { score: `${shown[0]}-${shown[1]}` })}: <b className="display text-base text-gold">+{joker ? 20 : 10}</b>
+                </p>
+              )}
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-muted" role="status">
                   {status === 'saving' ? t('Guardando…') : shown ? t('Guardado ✓') : t('Sin pronóstico')}
@@ -168,6 +196,15 @@ export function PredictionCard({
         </div>
       }
     />
+  );
+}
+
+function FormDots({ form, name }: { form: Form; name: string }) {
+  const tone = { G: 'bg-volt', E: 'bg-white/30', P: 'bg-crimson' };
+  return (
+    <span className="flex gap-1" role="img" aria-label={`${name}: ${form.map((r) => t(r)).join(' ')}`}>
+      {form.map((r, i) => <span key={i} className={`size-2.5 rounded-full ${tone[r]}`} />)}
+    </span>
   );
 }
 

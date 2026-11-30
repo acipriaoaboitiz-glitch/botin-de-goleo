@@ -1,4 +1,5 @@
 /* Mi equipo: el campo de la jornada que se juega y el once para la siguiente. */
+import { captainPick, lineupAlerts, type Alert } from '../../logic/play';
 import { Crown, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Fixture } from '../../data/fixtures';
@@ -152,9 +153,21 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
   }
 
   const player = selected ? byId.get(selected) : undefined;
+  const eleven = data.squad.filter((p) => starters.has(p.id));
+  const alerts = lineupAlerts(eleven, lineup.captain, data.balance);
+  const best = captainPick(eleven);
+  const crown = (id: string) => save({ ...lineup, players: Object.values(placed), captain: id });
+  const warn: Record<Alert['kind'], (a: Alert) => string> = {
+    red: () => t('Saldo en negativo: vende antes del cierre'),
+    missing: (a) => t('Te faltan {n} titulares', { n: (a as { count: number }).count }),
+    captain: () => t('Sin capitán: no doblas puntos'),
+    out: (a) => t('{n} titulares no pueden jugar', { n: (a as { count: number }).count }),
+    weakCaptain: () => t('Tienes un capitán mejor: {name}', { name: best?.name ?? '' }),
+  };
 
   return (
-    <>
+    <div className="space-y-3 grande:grid grande:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] grande:items-start grande:gap-6 grande:space-y-0">
+      <div className="space-y-3">
       <Segmented
         label={t('Formación')}
         value={lineup.formation}
@@ -172,6 +185,25 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
       <ErrorNote>{error}</ErrorNote>
       <TacticalPitch formation={lineup.formation} nodes={nodes} onSlot={(s) => (placed[s.id] ? setSelected(placed[s.id]) : setSlot(s))} />
       <p className="text-center text-xs text-muted">{t('El número es su media de puntos; el escudo, su próximo rival.')}</p>
+      </div>
+      <div className="space-y-3">
+      <section className="card p-3">
+        <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Antes del cierre')}</h3>
+        {!alerts.length && <p className="mt-1 text-sm font-bold text-volt">✓ {t('Todo listo para la jornada')}</p>}
+        <ul className="mt-1 space-y-1.5">
+          {alerts.map((a) => (
+            <li key={a.kind} className="flex items-center justify-between gap-2 rounded-xl bg-gold/10 px-3 py-1.5 text-xs font-bold text-gold">
+              <span className="min-w-0">{warn[a.kind](a)}</span>
+              {(a.kind === 'captain' || a.kind === 'weakCaptain') && best && (
+                <Button variant="ghost" className="shrink-0 !px-3" onClick={() => crown(best.id)}><Crown {...ICON} size={14} /> {t('Poner')}</Button>
+              )}
+              {(a.kind === 'missing' || a.kind === 'out') && (
+                <Button variant="ghost" className="shrink-0 !px-3" onClick={() => save(autoLineup(lineup.formation, data.squad))}><Wand2 {...ICON} size={14} /> {t('Arreglar')}</Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <h3 className="pt-2 text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')} ({bench.length})</h3>
       <ul className="space-y-2">
@@ -221,7 +253,8 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
           />
         )}
       />
-    </>
+      </div>
+    </div>
   );
 }
 

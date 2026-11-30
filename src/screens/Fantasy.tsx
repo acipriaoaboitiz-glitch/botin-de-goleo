@@ -108,7 +108,15 @@ function Squad({ league, competition, calendar }: { league: League; competition:
         </div>
       ) : (
         <>
-          <div className="card mt-3 grid grid-cols-3 gap-2 p-3 text-center">
+          <div className="card mt-3 grid grid-cols-3 gap-2 p-3 text-center pc:grid-cols-5" style={{ backgroundImage: 'linear-gradient(135deg, rgb(0 245 140 / 0.16), transparent 55%, rgb(245 183 59 / 0.14))' }}>
+            <div className="order-4">
+              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Puesto')}</p>
+              <p className="display text-2xl">{mine ? `${data.standings.indexOf(mine) + 1}º / ${data.standings.length}` : '–'}</p>
+            </div>
+            <div className="order-5 col-span-2 pc:col-span-1">
+              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Valor de plantilla')}</p>
+              <p className="display text-2xl text-gold">{money(data.squad.reduce((a, p) => a + p.value, 0))}</p>
+            </div>
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Saldo')}</p>
               <p className={`display text-2xl ${data.balance < 0 ? 'text-crimson' : 'text-volt'}`}>{money(data.balance)}</p>
@@ -151,7 +159,7 @@ function Squad({ league, competition, calendar }: { league: League; competition:
             />
           )}
 
-          <div className={`mx-auto max-w-xl ${tab === 'mercado' ? 'pc:max-w-none' : ''}`}>
+          <div className={`mx-auto max-w-xl ${tab === 'clasificacion' ? 'pc:max-w-3xl' : 'grande:max-w-none'}`}>
             {tab === 'equipo' && <Team data={data} competition={competition} fixtures={fixtures} round={round} nextRound={nextRound} playing={playing} leagueId={league.id} token={session!.token} />}
             {tab === 'equipo' && data.squad.length > 0 && (
               <button type="button" onClick={() => setReplay(true)} className="mx-auto mt-2 block min-h-11 px-4 text-xs font-bold text-muted underline underline-offset-4">
