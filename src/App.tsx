@@ -1,8 +1,11 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Alerts, Toasts } from './components/Alerts';
-import { GlassDock } from './components/GlassDock';
+import { Dock, QuickPanel } from './components/hud/Dock';
+import { Rail } from './components/hud/Rail';
+import { TelemetryProvider } from './components/hud/telemetry';
+import { KitsSheet, type KitChoice } from './components/kits';
 import { LeagueCarousel } from './components/LeagueCarousel';
 import { SettingsSheet } from './components/SettingsSheet';
 import { TopBar } from './components/TopBar';
@@ -11,6 +14,7 @@ import { useMode } from './lib/arcade';
 import { spring } from './lib/core';
 import { useTapFeedback } from './lib/fx';
 import { useSettings } from './lib/settings';
+import { useStored } from './lib/storage';
 import { Club } from './screens/Club';
 import { Fantasy } from './screens/Fantasy';
 import { Games } from './screens/Games';
@@ -74,6 +78,25 @@ const fromHash = (): Route => {
   return hash in SCREENS ? (hash as Route) : 'liga';
 };
 
+/** El buscador y sus ficheros se descargan la primera vez que se abre. */
+const Search = lazy(() => import('./components/hud/Search'));
+
+/** Ctrl+K o «/» abren el buscador, salvo escribiendo o con otra ventana encima. */
+function useSearchKeys(open: () => void) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const shortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+      const slash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey
+        && !(e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable="true"]');
+      if ((!shortcut && !slash) || document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      open();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+}
+
 /** Cuánto ancho aprovecha cada pantalla en el ordenador. */
 const widthOf = (route: Route) =>
   route === 'liga' || route === 'juegos' ? 'pc:max-w-[80rem]'
@@ -87,13 +110,29 @@ export default function App() {
   const [settings] = useSettings();
   const scroller = useRef<HTMLElement>(null);
   const [mode, setMode] = useMode();
+  const [pinned, setPinned] = useStored('menu-fijo', false);
+  const [quick, setQuick] = useState(false);
+  const [search, setSearch] = useState({ asked: false, open: false });
+  const [kit, setKit] = useState<KitChoice>();
+  /** En el móvil, la cabecera se encoge al bajar */
+  const [compact, setCompact] = useState(false);
+  const openSearch = useCallback(() => setSearch({ asked: true, open: true }), []);
+  useSearchKeys(openSearch);
   useTapFeedback();
+
+  // Con margen entre encoger y estirar, y solo si hay recorrido: si no, parpadea
+  const onScroll = () => {
+    const box = scroller.current!;
+    const room = box.scrollHeight - box.clientHeight;
+    setCompact((on) => (on ? box.scrollTop > 16 : box.scrollTop > 64 && room > 240));
+  };
 
   // La URL manda: así funciona el botón "atrás" del móvil.
   useEffect(() => {
     const onHash = () => {
       setRoute(fromHash());
       scroller.current?.scrollTo(0, 0);
+      setCompact(false);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -115,38 +154,62 @@ export default function App() {
       {/* Armazón de app nativa: solo se desplaza el contenido */}
       <div id="app-frame">
         {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos */}
-        <div key={settings.lang} className="app-shell contents pc:grid">
-          <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} />
-          {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" ni "Leyendas" */}
-          {(section === 'liga' || section === 'porra') && (
-            <div className="app-leagues min-w-0 shrink-0 border-b border-white/[0.06] bg-night/50">
-              <LeagueCarousel
-                key={section}
-                value={section === 'porra' && (mode === 'todo' || mode === 'leyendas') ? 'esp.1' : mode}
-                onChange={setMode}
-                modes={section !== 'porra'}
-                allLabel={t('Todas')}
+        <div key={settings.lang} className="app-shell contents" data-pinned={pinned}>
+          <TelemetryProvider>
+            <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} onSearch={openSearch} compact={compact} />
+            {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" ni "Leyendas" */}
+            {(section === 'liga' || section === 'porra') && (
+              <div className={`app-leagues grid min-w-0 shrink-0 border-b border-white/[0.06] bg-night/50 transition-[grid-template-rows,opacity] ${compact ? 'invisible grid-rows-[0fr] opacity-0 lg:visible lg:grid-rows-[1fr] lg:opacity-100' : 'grid-rows-[1fr]'}`}>
+                <div className="min-h-0 min-w-0 overflow-hidden">
+                  <LeagueCarousel
+                    key={section}
+                    value={section === 'porra' && (mode === 'todo' || mode === 'leyendas') ? 'esp.1' : mode}
+                    onChange={setMode}
+                    modes={section !== 'porra'}
+                    allLabel={t('Todas')}
+                  />
+                </div>
+              </div>
+            )}
+            <motion.main layoutScroll ref={scroller} onScroll={onScroll} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+              <div className={`mx-auto w-full px-4 pb-[calc(env(safe-area-inset-bottom)+7rem)] pt-4 pc:px-8 pc:pt-7 lg:pb-8 ${widthOf(route)}`}>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={route}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
+                    transition={spring}
+                  >
+                    <Suspense fallback={<SkeletonCard />}>
+                      <Screen go={go} openSettings={() => setSettingsOpen(true)} />
+                    </Suspense>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </motion.main>
+            <Rail active={section as Route} onSelect={go} pinned={pinned} onPin={() => setPinned(!pinned)} onKit={() => setKit({})} />
+            <Dock active={section as Route} onSelect={go} onOrb={() => setQuick(true)} />
+            <QuickPanel
+              open={quick}
+              onClose={() => setQuick(false)}
+              go={go}
+              onSearch={openSearch}
+              onKit={() => setKit({})}
+              onSettings={() => setSettingsOpen(true)}
+            />
+          </TelemetryProvider>
+          {search.asked && (
+            <Suspense fallback={null}>
+              <Search
+                open={search.open}
+                onClose={() => setSearch({ asked: true, open: false })}
+                go={go}
+                onKit={(league, team) => setKit({ league, team })}
               />
-            </div>
+            </Suspense>
           )}
-          <motion.main layoutScroll ref={scroller} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-            <div className={`mx-auto w-full px-4 pb-8 pt-4 pc:px-8 pc:pt-7 ${widthOf(route)}`}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={route}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
-                  transition={spring}
-                >
-                  <Suspense fallback={<SkeletonCard />}>
-                    <Screen go={go} openSettings={() => setSettingsOpen(true)} />
-                  </Suspense>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </motion.main>
-          <GlassDock active={route.split('/')[0] as Route} onSelect={go} />
+          <KitsSheet open={!!kit} onClose={() => setKit(undefined)} initial={kit} />
           <Alerts />
         </div>
         <Toasts />

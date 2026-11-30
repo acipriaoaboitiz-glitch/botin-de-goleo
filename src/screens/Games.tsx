@@ -72,13 +72,16 @@ const SECTIONS: { title: string; games: Game[] }[] = [
   },
 ];
 
+/** Todos los juegos en una lista: la usan el buscador y el acceso rápido. */
+export const GAMES = SECTIONS.flatMap((s) => s.games);
+
 export function Games({ go }: ScreenProps) {
   const { playedToday, streak } = useRewards();
   const [mode, setMode] = useGameMode();
 
   return (
     <>
-      <PageHeader title={t('Minijuegos')} kicker={t('{n} juegos', { n: SECTIONS.flatMap((s) => s.games).length })} right={<Streak />} />
+      <PageHeader title={t('Minijuegos')} kicker={t('{n} juegos', { n: GAMES.length })} right={<Streak />} />
       <p className="mb-1 rounded-2xl border border-white/[0.08] bg-surface/80 px-4 py-2.5 text-xs text-muted">
         {playedToday
           ? t('Racha asegurada: {n} {unit}. Vuelve mañana para sumar otro.', { n: streak, unit: streak === 1 ? t('día') : t('días') })

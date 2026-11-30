@@ -16,8 +16,10 @@
   --font-display: 'Barlow Condensed', 'Oswald', system-ui, sans-serif;
 }
 
-/* `pc`: hay menú lateral. `grande` y `ancho`: caben más columnas */
+/* `pc`: pantalla ancha. `grande` y `ancho`: caben más columnas */
 @custom-variant pc (@media (min-width: 700px));
+/* `lg`: solo para el armazón (barra lateral flotante en vez de dock) */
+@custom-variant lg (@media (min-width: 1024px));
 @custom-variant grande (@media (min-width: 1100px));
 @custom-variant ancho (@media (min-width: 1440px));
 
@@ -58,30 +60,33 @@ body {
   overflow: hidden;
   transform: translateZ(0);
 }
-/* Desde tableta: menú a la izquierda y el contenido a su lado. Más estrecho, la barra va abajo */
-@media (min-width: 700px) {
-  .app-shell {
-    display: grid;
-    grid-template-columns: 12.5rem minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
-    height: 100%;
-  }
-  .app-shell > header {
-    grid-area: 1 / 2;
-  }
-  .app-shell > .app-leagues {
-    grid-area: 2 / 2;
-  }
+/* Desde `lg` el menú flota a la izquierda: cabecera y contenido le dejan sitio (más si está fijado abierto).
+   Por debajo, el dock flota abajo y es el contenido el que deja el hueco */
+@media (min-width: 1024px) {
+  .app-shell > header,
+  .app-shell > .app-leagues,
   .app-shell > main {
-    grid-area: 3 / 2;
+    padding-left: 7rem;
+    transition:
+      padding-left 0.25s ease,
+      grid-template-rows 0.25s ease,
+      opacity 0.2s ease;
   }
-  .app-shell > nav {
-    grid-area: 1 / 1 / -1 / 2;
+  .app-shell[data-pinned='true'] > header,
+  .app-shell[data-pinned='true'] > .app-leagues,
+  .app-shell[data-pinned='true'] > main {
+    padding-left: 17.625rem;
   }
 }
-@media (min-width: 1100px) {
-  .app-shell {
-    grid-template-columns: 15.5rem minmax(0, 1fr);
+
+/* El anillo que gira alrededor del orbe */
+.orb-ring {
+  background: conic-gradient(var(--tint), transparent 35%, var(--color-gold) 55%, transparent 80%, var(--tint));
+  animation: orbit 3.5s linear infinite;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(1turn);
   }
 }
 
@@ -258,7 +263,9 @@ body::after {
 [data-saver] .skeleton::after,
 [data-saver] .goal-tag,
 [data-saver] .gold-flash,
-[data-saver] .animate-ping {
+[data-saver] .orb-ring,
+[data-saver] .animate-ping,
+[data-saver] .animate-pulse {
   animation: none;
 }
 [data-saver] body::after {
@@ -278,6 +285,7 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::before,
   .gold-flash,
+  .orb-ring,
   .skeleton::after,
   .goal-tag {
     animation: none;

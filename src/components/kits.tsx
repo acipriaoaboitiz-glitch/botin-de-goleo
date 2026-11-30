@@ -53,19 +53,25 @@ function ClubKit({ league, team, size }: { league: string; team: string; size: n
   return <TeamShirt team={team} size={size} />;
 }
 
-export function KitsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Con qué club se abre el escaparate. */
+export interface KitChoice {
+  league?: string;
+  team?: string;
+}
+
+export function KitsSheet({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: KitChoice }) {
   return (
     <Sheet open={open} onClose={onClose} title={t('Equipaciones')}>
-      {open && <Gallery />}
+      {open && <Gallery initial={initial} />}
     </Sheet>
   );
 }
 
 /** Escaparate: arriba el club que miras, con su camiseta; debajo, todos los de la liga. */
-function Gallery() {
+function Gallery({ initial }: { initial?: KitChoice }) {
   const [mine, setMine] = useMyKit();
-  const [league, setLeague] = useState(mine.kind === 'club' ? mine.league : LALIGA.code);
-  const [picked, setPicked] = useState(mine.kind === 'club' ? mine.team : '');
+  const [league, setLeague] = useState(initial?.league ?? (mine.kind === 'club' ? mine.league : LALIGA.code));
+  const [picked, setPicked] = useState(initial?.team ?? (mine.kind === 'club' ? mine.team : ''));
   const teams = useLeagueTeams(league);
   const team = teams?.includes(picked) ? picked : teams?.[0];
   const color = team ? teamById(team).colors[0] : competitionByCode(league).color;
