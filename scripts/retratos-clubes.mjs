@@ -2,8 +2,9 @@
  * Retratos de esta temporada tomados de la web oficial de algunos clubes de
  * LaLiga. Genera src/data/faces-club.json: número de ESPN → dirección de la foto
  * (no descarga imágenes). Solo se usan clubes que publican la foto sin fondo, y
- * solo se acepta si el nombre señala a un único jugador de ese club: ante la duda,
- * se queda la foto que ya había. Va despacio: una página cada tres segundos.
+ * solo se acepta si señala a un único jugador de ese club (por el nombre o, donde
+ * la web lo dice, por el dorsal y parte del nombre): ante la duda, se queda la
+ * foto que ya había. Va despacio: una página cada tres segundos.
  * Uso: npm run retratos-clubes
  */
 import { readFile, writeFile } from 'node:fs/promises';
@@ -58,6 +59,43 @@ function find(squad, label) {
   return undefined;
 }
 
+/**
+ * Para las webs que dan dorsal y nombre completo: el dorsal y parte del nombre, o
+ * el nombre entero. Solo vale si señala a un único jugador.
+ */
+function findWorn(squad, { names, number }) {
+  const theirs = names.map(words);
+  const part = new Set(theirs.flat().filter((w) => w.length > 1));
+  const full = new Set(theirs.map((w) => w.join('')));
+  const tries = [
+    squad.filter((p) => number != null && p.number === number && words(p.name).some((w) => part.has(w))),
+    squad.filter((p) => full.has(words(p.name).join(''))),
+  ];
+  const found = tries.find((list) => list.length);
+  return found?.length === 1 ? found[0] : undefined;
+}
+
+/**
+ * Elche y Levante comparten la plataforma de webs de LaLiga: los datos van en la
+ * propia página y hay una copia pequeña de cada foto.
+ */
+async function platform(address) {
+  const html = await page(address);
+  const data = JSON.parse(html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  const out = [];
+  const walk = (v) => {
+    if (!v || typeof v !== 'object') return;
+    if (!v.player?.nickname) return Object.values(v).forEach(walk);
+    const url = v.image?.thumbnails?.xsmall;
+    // Solo las subidas esta temporada y sin fondo
+    if (url && /\/images\/2026\/(?:0[7-9]|1\d)\/.+\.png$/.test(url)) {
+      out.push({ label: v.player.nickname, names: [v.player.name ?? '', v.player.nickname], number: v.shirtNumber, url });
+    }
+  };
+  walk(data);
+  return out;
+}
+
 const unique = (list) => [...new Map(list.map((x) => [x.url, x])).values()];
 
 /** Cada web a su manera: devuelve parejas de nombre y foto de esta temporada. */
@@ -94,6 +132,18 @@ const CLUBS = {
     return [...html.matchAll(/https:\/\/cdn\.realsociedad\.eus\/\/Uploads\/jugadores\/([^"']+?)\.png/g)]
       .map((m) => ({ label: m[1].replace(/_\d+_|-/g, ' ').trim(), url: m[0] }));
   },
+  elc: () => platform('https://www.elchecf.es/plantilla'),
+  lev: () => platform('https://www.levanteud.com/plantilla'),
+  async cel() {
+    const html = await page('https://rccelta.es/equipos/primer-equipo/');
+    return html.split('<article class="card-player').slice(1).flatMap((card) => {
+      const number = card.match(/card-player__number">\s*(\d+)/)?.[1];
+      const name = card.match(/card-player__name">([^<]+)/)?.[1];
+      // Muchas fichas siguen con fotos de hace años: solo las subidas este verano
+      const url = card.match(/src="(https:\/\/rccelta\.es\/app\/uploads\/2026\/(?:0[6-9]|1\d)\/[^"]+\.png)"/)?.[1];
+      return name && url ? [{ label: name, names: [name], number: Number(number), url }] : [];
+    });
+  },
 };
 
 const players = await squads();
@@ -103,7 +153,8 @@ for (const [team, read] of Object.entries(CLUBS)) {
   const found = new Map();
   const seen = unique(await read());
   for (const photo of seen) {
-    const player = find(squad, photo.label);
+    const player = photo.names ? findWorn(squad, photo) : find(squad, photo.label);
+    if (photo.names) console.log(`   ${photo.number} ${photo.label} -> ${player ? `${player.number} ${player.name}` : '(sin pareja)'}`);
     if (player) found.set(player.id, [...(found.get(player.id) ?? []), photo.url]);
   }
   let count = 0;

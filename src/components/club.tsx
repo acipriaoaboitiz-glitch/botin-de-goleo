@@ -133,6 +133,9 @@ const frame = (url: string) => {
   if (url.includes('valenciacf')) return 'left-[-7%] top-[2%] w-[114%]';
   if (url.includes('osasuna')) return 'left-[-17%] top-[4%] w-[134%]';
   if (url.includes('realsociedad')) return 'left-[-25%] top-[7%] w-[150%]';
+  if (url.includes('/elc/images/')) return 'left-[-44%] top-[2%] w-[180%]';
+  if (url.includes('/lev/images/')) return 'left-[0%] top-[5%] w-[100%]';
+  if (url.includes('rccelta')) return 'left-[8%] top-[3%] w-[84%]';
   return 'inset-0 size-full object-bottom';
 };
 
