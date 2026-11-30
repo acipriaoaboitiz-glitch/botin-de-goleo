@@ -4,21 +4,22 @@ import { useMemo, useState } from 'react';
 import { LeagueBar, ProfileGate } from '../components/Account';
 import { Market, Standings } from '../components/fantasy/Market';
 import { SquadIntro } from '../components/fantasy/SquadIntro';
+import { Hub, SectionBar, type Section } from '../components/fantasy/Hub';
 import { StarsContext } from '../components/fantasy/stars';
 import { clubStars } from '../logic/stars';
 import { Team } from '../components/fantasy/Team';
-import { Button, CountUp, EmptyState, ICON, PageHeader, Segmented, Sheet, SkeletonPitch } from '../components/ui';
+import { Button, EmptyState, ICON, PageHeader, Sheet, SkeletonPitch } from '../components/ui';
 import { LALIGA } from '../data/competitions';
 import { currentRound } from '../data/fixtures';
 import { competitionName, roundShort, roundsOf, useServerFixtures, WORLD, type Calendar } from '../lib/competition';
-import { countdown, money, roundStart, useFantasy, usePlayerList } from '../lib/fantasy';
+import { roundStart, useFantasy, usePlayerList } from '../lib/fantasy';
 import { useIntroQueue } from '../lib/intro';
 import { usePorraData } from '../lib/porra';
 import { useSession, type League } from '../lib/session';
 import { useNow } from '../lib/useRemote';
 import { t } from '../i18n';
 
-type Tab = 'equipo' | 'mercado' | 'clasificacion';
+type Tab = 'menu' | Section;
 
 export function Fantasy() {
   const [rules, setRules] = useState(false);
@@ -84,7 +85,7 @@ function Abroad({ league, competition }: { league: League; competition: string }
 function Squad({ league, competition, calendar }: { league: League; competition: string; calendar: Calendar }) {
   const { fixtures } = calendar;
   const { session } = useSession();
-  const [tab, setTab] = useState<Tab>('equipo');
+  const [tab, setTab] = useState<Tab>('menu');
   const intro = useIntroQueue();
   const [replay, setReplay] = useState(false);
   const now = useNow(1000);
@@ -100,7 +101,7 @@ function Squad({ league, competition, calendar }: { league: League; competition:
   const start = data?.startsAt ? new Date(data.startsAt).getTime() : roundStart(fixtures, round, whole);
   const playing = !!start && start <= now;
   const nextStart = playing ? roundStart(fixtures, nextRound, whole) : start;
-  const mine = data?.standings.find((s) => s.id === session!.id);
+  const titles: Record<Section, string> = { equipo: t('Mi Equipo'), mercado: t('Mercado'), clasificacion: t('Clasificación') };
 
   return (
     <StarsContext.Provider value={stars}>
@@ -112,42 +113,11 @@ function Squad({ league, competition, calendar }: { league: League; competition:
         </div>
       ) : (
         <>
-          <div className="card mt-3 grid grid-cols-3 gap-2 p-3 text-center pc:grid-cols-5" style={{ backgroundImage: 'linear-gradient(135deg, rgb(0 245 140 / 0.16), transparent 55%, rgb(245 183 59 / 0.14))' }}>
-            <div className="order-4">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Puesto')}</p>
-              <p className="display text-2xl">{mine ? `${data.standings.indexOf(mine) + 1}º / ${data.standings.length}` : '–'}</p>
-            </div>
-            <div className="order-5 col-span-2 pc:col-span-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Valor de plantilla')}</p>
-              <p className="display text-2xl text-gold">{money(data.squad.reduce((a, p) => a + p.value, 0))}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Saldo')}</p>
-              <p className={`display text-2xl ${data.balance < 0 ? 'text-crimson' : 'text-volt'}`}>{money(data.balance)}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Puntos')}</p>
-              <p className="display text-2xl text-gold"><CountUp value={mine?.total ?? 0} /></p>
-            </div>
-            <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{nextStart ? t('Cierre {round}', { round: roundShort(competition, playing ? nextRound : round) }) : t('Temporada')}</p>
-              <p className="display whitespace-nowrap text-xl">{nextStart ? countdown(nextStart - now) : t('Fin')}</p>
-            </div>
-          </div>
           {data.balance < 0 && (
             <p role="alert" className="mt-2 rounded-2xl border border-crimson bg-crimson/20 p-3 text-center text-sm font-extrabold text-crimson">
               {t('Saldo en negativo. Si la jornada empieza así, puntúas 0: vende antes del cierre.')}
             </p>
           )}
-
-          <div className="mt-3">
-            <Segmented<Tab>
-              label={t('Vista')}
-              value={tab}
-              onChange={setTab}
-              options={[{ id: 'equipo', label: t('Mi Equipo') }, { id: 'mercado', label: t('Mercado') }, { id: 'clasificacion', label: t('Clasificación') }]}
-            />
-          </div>
 
           {data.squad.length > 0 && (intro.pending(league.id) || replay) && (
             <SquadIntro
@@ -163,16 +133,25 @@ function Squad({ league, competition, calendar }: { league: League; competition:
             />
           )}
 
-          <div className={`mx-auto max-w-xl ${tab === 'clasificacion' ? 'pc:max-w-3xl' : 'grande:max-w-none'}`}>
-            {tab === 'equipo' && <Team data={data} competition={competition} fixtures={fixtures} round={round} nextRound={nextRound} playing={playing} leagueId={league.id} token={session!.token} />}
-            {tab === 'equipo' && data.squad.length > 0 && (
-              <button type="button" onClick={() => setReplay(true)} className="mx-auto mt-2 block min-h-11 px-4 text-xs font-bold text-muted underline underline-offset-4">
-                {t('Ver la presentación de mi plantilla')}
-              </button>
-            )}
-            {tab === 'mercado' && <Market data={data} leagueId={league.id} token={session!.token} me={session!.id} />}
-            {tab === 'clasificacion' && <Standings data={data} league={league} round={roundShort(competition, round)} me={session!.id} />}
-          </div>
+          {tab === 'menu' ? (
+            <div className="mx-auto max-w-xl grande:max-w-4xl">
+              <Hub
+                data={data}
+                me={session!.id}
+                closing={t('Cierre {round}', { round: roundShort(competition, playing ? nextRound : round) })}
+                left={nextStart ? nextStart - now : undefined}
+                onOpen={setTab}
+                onReplay={() => setReplay(true)}
+              />
+            </div>
+          ) : (
+            <div className={`mx-auto max-w-xl ${tab === 'clasificacion' ? 'pc:max-w-3xl' : 'grande:max-w-none'}`}>
+              <SectionBar title={titles[tab]} balance={data.balance} onBack={() => setTab('menu')} />
+              {tab === 'equipo' && <Team data={data} competition={competition} fixtures={fixtures} round={round} nextRound={nextRound} playing={playing} leagueId={league.id} token={session!.token} />}
+              {tab === 'mercado' && <Market data={data} leagueId={league.id} token={session!.token} me={session!.id} />}
+              {tab === 'clasificacion' && <Standings data={data} league={league} round={roundShort(competition, round)} me={session!.id} />}
+            </div>
+          )}
         </>
       )}
     </StarsContext.Provider>

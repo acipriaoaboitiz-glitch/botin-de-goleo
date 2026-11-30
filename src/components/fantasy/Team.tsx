@@ -64,7 +64,7 @@ export function Team(props: Props) {
 /** La casilla del rival: contra quién juega. */
 function rivalCell(fixtures: Fixture[], team: string, round: number) {
   const rival = nextRival(fixtures, team, round);
-  return { value: rival ? <TeamCrest team={rival} size={12} /> : '–', label: 'vs' };
+  return { value: rival ? <TeamCrest team={rival} size={11} /> : '–', label: 'vs', labelFirst: true };
 }
 
 /** Jornada en juego: alineación congelada y puntos al momento. */
@@ -186,7 +186,10 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
     red: () => t('Saldo en negativo: vende antes del cierre'),
     missing: (a) => t('Te faltan {n} titulares', { n: (a as { count: number }).count }),
     captain: () => t('Sin capitán: no doblas puntos'),
-    out: (a) => t('{n} titulares no pueden jugar', { n: (a as { count: number }).count }),
+    out: (a) => {
+      const n = (a as { count: number }).count;
+      return n === 1 ? t('1 titular no puede jugar') : t('{n} titulares no pueden jugar', { n });
+    },
     weakCaptain: () => t('Tienes un capitán mejor: {name}', { name: best?.name ?? '' }),
   };
 

@@ -683,6 +683,7 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Saldo en negativo: vende antes del cierre": ["Negative balance: sell before the deadline", "Saldo negatiboa: saldu itxi aurretik", "Solde négatif : vends avant la clôture", "Kontostand negativ: vor Schluss verkaufen", "Saldo negativo: vendi prima della chiusura"],
   "Te faltan {n} titulares": ["You're {n} starters short", "{n} titular falta zaizkizu", "Il te manque {n} titulaires", "Dir fehlen {n} Stammspieler", "Ti mancano {n} titolari"],
   "Sin capitán: no doblas puntos": ["No captain: no double points", "Kapitainik gabe: ez duzu punturik bikoizten", "Sans capitaine : pas de points doublés", "Ohne Kapitän: keine doppelten Punkte", "Senza capitano: niente punti doppi"],
+  "1 titular no puede jugar": ["1 starter can't play", "Titular batek ezin du jokatu", "1 titulaire ne peut pas jouer", "1 Stammspieler kann nicht spielen", "1 titolare non può giocare"],
   "{n} titulares no pueden jugar": ["{n} starters can't play", "{n} titularrek ezin dute jokatu", "{n} titulaires ne peuvent pas jouer", "{n} Stammspieler können nicht spielen", "{n} titolari non possono giocare"],
   "Tienes un capitán mejor: {name}": ["There's a better captain: {name}", "Kapitain hobea duzu: {name}", "Tu as un meilleur capitaine : {name}", "Besserer Kapitän möglich: {name}", "Hai un capitano migliore: {name}"],
   "Poner": ["Set", "Jarri", "Choisir", "Setzen", "Imposta"],

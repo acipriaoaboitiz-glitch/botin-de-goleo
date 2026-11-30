@@ -55,6 +55,10 @@ export function Stage() {
           <span className="absolute bottom-0 left-1/4 h-[14%] w-1/2 border border-b-0 border-white/20" />
         </div>
       </div>
+      {['left-[5%]', 'right-[5%]'].map((side) => (
+        <span key={side} className={`absolute top-[1.5%] h-[3.5%] w-[17%] ${side} bg-[radial-gradient(circle,#fff_0_1.4px,rgb(190_220_255/0.35)_2.6px,transparent_4px)] [background-size:25%_50%]`} />
+      ))}
+      <span className="absolute inset-x-[18%] -top-6 h-1/2 bg-[radial-gradient(ellipse_at_top,rgb(190_220_255/0.22),transparent_70%)]" />
       <span className="absolute -top-10 left-[8%] h-2/3 w-16 rotate-[18deg] bg-gradient-to-b from-white/10 to-transparent blur-xl" />
       <span className="absolute -top-10 right-[8%] h-2/3 w-16 -rotate-[18deg] bg-gradient-to-b from-white/10 to-transparent blur-xl" />
     </div>
