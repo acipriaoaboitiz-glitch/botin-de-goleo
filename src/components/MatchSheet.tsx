@@ -230,7 +230,7 @@ function Lineups({ fixture, lineups, raw }: { fixture: Fixture; lineups: Lineup[
         options={[fixture.home, fixture.away].map((id) => ({ id, label: `${teamById(id).name} ${lineups.find((l) => l.team === id)?.formation ?? ''}` }))}
       />
       <TacticalPitch key={team} slots={placed.map((p, i) => ({ id: `${team}-${i}`, role: p.player.role, x: p.x, y: p.y }))} nodes={nodes} />
-      {points.size > 0 && <p className="text-center text-[11px] text-muted">{fixture.live ? t('El número de color son puntos fantasy, en directo (no hay notas oficiales gratuitas).') : t('El número de color son puntos fantasy (no hay notas oficiales gratuitas).')}</p>}
+      {points.size > 0 && <p className="text-center text-[11px] text-muted">{t('El número de color son puntos fantasy aproximados: sin regates, pases clave, recuperaciones, despejes ni pérdidas, que sí cuentan en tu fantasy.')}</p>}
       <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')}</h3>
       <ul className="grid grid-cols-2 gap-1.5">
         {bench.map((p) => {

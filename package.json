@@ -19,7 +19,8 @@
     "equipaciones": "node scripts/equipaciones.mjs",
     "retratos-premier": "node scripts/retratos-premier.mjs",
     "ligas": "node scripts/ligas.mjs",
-    "sincronizar": "node scripts/sincronizar.mjs"
+    "sincronizar": "node scripts/sincronizar.mjs",
+    "recalcular": "node scripts/sincronizar.mjs --recalcular"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",

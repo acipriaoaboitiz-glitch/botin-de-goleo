@@ -141,7 +141,7 @@ function Card({ node, player }: { node: PitchNode; player: PortraitPlayer }) {
           </span>
         </span>
       </span>
-      <Flash score={node.score} />
+      <Flash score={node.score} pill={node.scoreKind === 'points'} />
       <Marks node={node} />
     </motion.span>
   );
@@ -179,27 +179,41 @@ function Chip({ node, slot, empty, highlight }: { node?: PitchNode; slot: Slot; 
   );
 }
 
-/** Destello verde o rojo cuando cambian los puntos de un jugador. */
-function Flash({ score }: { score: number | undefined }) {
+/** Destello verde o rojo cuando cambian los puntos de un jugador, con lo que ha sumado o restado. */
+function Flash({ score, pill }: { score: number | undefined; pill: boolean }) {
   const previous = useRef(score);
-  const [flash, setFlash] = useState<{ at: number; up: boolean }>();
+  const [flash, setFlash] = useState<{ at: number; delta: number }>();
   useEffect(() => {
     const before = previous.current;
     previous.current = score;
     if (score === undefined || before === score) return;
-    setFlash({ at: Date.now(), up: score > (before ?? 0) });
+    setFlash({ at: Date.now(), delta: score - (before ?? 0) });
   }, [score]);
   if (!flash) return null;
+  const color = flash.delta > 0 ? '#00F58C' : '#FF2E4C';
   return (
-    <motion.span
-      key={flash.at}
-      aria-hidden
-      className="pointer-events-none absolute -inset-2 rounded-2xl"
-      style={{ background: `radial-gradient(circle, ${flash.up ? '#00F58C' : '#FF2E4C'}, transparent 68%)` }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: [0, 0.85, 0.2, 0.7, 0] }}
-      transition={{ duration: 2.2 }}
-    />
+    <span key={flash.at} className="pointer-events-none absolute -inset-2 z-20">
+      <motion.span
+        aria-hidden
+        className="absolute inset-0 rounded-2xl"
+        style={{ background: `radial-gradient(circle, ${color}, transparent 68%)` }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.85, 0.2, 0.7, 0] }}
+        transition={{ duration: 2.2 }}
+      />
+      {pill && flash.delta !== 0 && (
+        <motion.span
+          role="status"
+          className="display absolute left-1/2 top-1/3 rounded-full px-2 text-[17px] tabular-nums text-night shadow-lg"
+          style={{ background: color, x: '-50%' }}
+          initial={{ opacity: 0, y: 12, scale: 0.6 }}
+          animate={{ opacity: [0, 1, 1, 0], y: -34, scale: 1 }}
+          transition={{ duration: 2.8, times: [0, 0.12, 0.75, 1] }}
+        >
+          {flash.delta > 0 ? `+${flash.delta}` : `−${-flash.delta}`}
+        </motion.span>
+      )}
+    </span>
   );
 }
 

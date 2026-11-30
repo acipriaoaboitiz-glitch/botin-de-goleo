@@ -177,9 +177,14 @@ function Squad({ league, competition, calendar }: { league: League; competition:
 
 export function FantasyRules({ open, onClose }: { open: boolean; onClose: () => void }) {
   const points: [string, string][] = [
-    [t('Jugar hasta 60 minutos'), '+1'], [t('Jugar más de 60 (en vez del +1)'), '+2'], [t('Gol de portero o defensa'), '+6'], [t('Gol de centrocampista'), '+5'],
-    [t('Gol de delantero'), '+4'], [t('Asistencia'), '+3'], [t('Portería a cero (POR y DEF)'), '+4'], [t('Portería a cero (MED)'), '+1'],
-    [t('Penalti parado'), '+5'], [t('Penalti fallado'), '−2'], [t('Tarjeta amarilla'), '−1'], [t('Doble amarilla o roja'), '−3'],
+    [t('Jugar al menos 1 minuto'), '+1'], [t('Llegar a 60 minutos (se suma al anterior)'), '+2'],
+    [t('Gol de portero'), '+6'], [t('Gol de defensa'), '+5'], [t('Gol de centrocampista'), '+4'], [t('Gol de delantero'), '+3'],
+    [t('Gol de penalti (cualquier puesto)'), '+3'], [t('Asistencia'), '+3'], [t('Pase clave que no acaba en gol'), '+1'],
+    [t('Cada 2 tiros a puerta'), '+1'], [t('Cada 2 regates completados'), '+1'],
+    [t('Portería a cero con 60 minutos (POR)'), '+4'], [t('Portería a cero con 60 minutos (DEF)'), '+3'], [t('Portería a cero con 60 minutos (MED)'), '+1'],
+    [t('Cada 2 paradas'), '+1'], [t('Penalti parado'), '+5'], [t('Cada 5 recuperaciones o intercepciones'), '+1'], [t('Cada 3 despejes (POR y DEF)'), '+1'],
+    [t('Cada 2 goles encajados (POR y DEF)'), '−1'], [t('Cada 8 pérdidas (MED y DEL) o 10 (DEF)'), '−1'],
+    [t('Penalti fallado'), '−2'], [t('Penalti cometido'), '−2'], [t('Tarjeta amarilla'), '−1'], [t('Doble amarilla o roja'), '−3'],
     [t('Gol en propia'), '−2'], [t('Extra por rendimiento'), t('+1 a +4')],
   ];
   return (
@@ -197,6 +202,7 @@ export function FantasyRules({ open, onClose }: { open: boolean; onClose: () => 
         <p><b className="text-ink">{t('Capitán:')}</b> {t('puntúa doble.')}</p>
         <p><b className="text-ink">{t('Cierre:')}</b> {t('al empezar el primer partido de la jornada el once se congela. Si ese momento te pilla con saldo negativo, puntúas 0.')}</p>
         <p><b className="text-ink">{t('Mercado')}:</b> {t('cada día salen jugadores libres; las pujas se resuelven a medianoche (hora de Madrid). En Mercado → Clausulazos fichas a los de tus rivales pagando su cláusula.')}</p>
+        <p><b className="text-ink">{t('De dónde salen los datos:')}</b> {t('de ESPN. Las pérdidas son pases fallados más balones perdidos. No hay dato de penalti provocado y en algunas ligas faltan regates o intercepciones. En directo se actualiza cada minuto; regates, pases, despejes y pérdidas, cada cinco.')}</p>
         <p><b className="text-ink">{t('Lo que no es oficial:')}</b> {t('el valor de los jugadores y el extra por rendimiento los calcula la app. De disponibilidad solo se sabe la sanción: no hay datos de lesiones ni dudas.')}</p>
       </div>
     </Sheet>

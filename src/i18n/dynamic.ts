@@ -21,6 +21,8 @@ export const DYNAMIC = [
   m('Más de 60 minutos'), m('Ha jugado'), m('Gol'), m('Asistencia'), m('Portería a cero'), m('Penalti parado'),
   m('Penalti fallado'), m('Doble amarilla'), m('Tarjeta roja'), m('Tarjeta amarilla'), m('Gol en propia'),
   m('Rendimiento (calculado por la app)'),
+  m('60 minutos o más'), m('Gol de penalti'), m('Pase clave'), m('Tiros a puerta'), m('Regates'), m('Paradas'),
+  m('Recuperaciones'), m('Despejes'), m('Goles encajados'), m('Pérdidas'), m('Penalti cometido'),
   // Directo
   m('Descanso'), m('Posesión'), m('Tiros'), m('A puerta'), m('Córners'), m('Faltas'), m('Fueras de juego'),
   m('Paradas'), m('Amarillas'), m('Rojas'),

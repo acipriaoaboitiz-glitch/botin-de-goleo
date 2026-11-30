@@ -26,21 +26,37 @@ export interface Performance {
   position: Position;
   /** 0 si no llegó a jugar */
   minutes: number;
+  /** Todos sus goles, incluidos los de penalti */
   goals: number;
+  penaltyGoals: number;
   assists: number;
+  /** Pases que acabaron en tiro pero no en gol */
+  keyPasses: number;
   ownGoals: number;
   yellow: number;
   red: number;
   penaltiesSaved: number;
   penaltiesMissed: number;
+  penaltiesConceded: number;
   /** Goles encajados por su equipo mientras estaba en el campo */
   conceded: number;
   saves: number;
   shotsOnTarget: number;
+  dribbles: number;
+  /** Balones recuperados más intercepciones */
+  recoveries: number;
+  clearances: number;
+  /** Pases fallados más balones perdidos */
+  turnovers: number;
 }
 
-const GOAL: Record<Position, number> = { POR: 6, DEF: 6, MED: 5, DEL: 4 };
-const CLEAN: Record<Position, number> = { POR: 4, DEF: 4, MED: 1, DEL: 0 };
+/** Estadísticas de ESPN de un jugador en un partido, por nombre. */
+export type PlayerDetail = Readonly<Record<string, number>>;
+
+const GOAL: Record<Position, number> = { POR: 6, DEF: 5, MED: 4, DEL: 3 };
+const CLEAN: Record<Position, number> = { POR: 4, DEF: 3, MED: 1, DEL: 0 };
+/** Cada cuántas pérdidas se resta un punto; al portero no se le cuentan. */
+const LOSSES: Record<Position, number> = { POR: 0, DEF: 10, MED: 8, DEL: 8 };
 
 /** Extra por rendimiento. Lo calcula la app con las estadísticas: no es una nota oficial. */
 export function bonusFor(p: Performance): number {
@@ -51,19 +67,38 @@ export function bonusFor(p: Performance): number {
   return score >= 8 ? 4 : score >= 5.5 ? 3 : score >= 3.5 ? 2 : score >= 2 ? 1 : 0;
 }
 
+/** El baremo del fantasy, línea a línea. */
 export function breakdownFor(p: Performance): PointLine[] {
   if (p.minutes <= 0) return [];
-  const lines: PointLine[] = [
-    p.minutes > 60 ? { label: `Más de 60 minutos (${p.minutes}')`, points: 2 } : { label: `Ha jugado (${p.minutes}')`, points: 1 },
-  ];
+  const lines: PointLine[] = [{ label: `Ha jugado (${p.minutes}')`, points: 1 }];
   const add = (count: number, each: number, label: string) => {
     if (count > 0 && each) lines.push({ label: count > 1 ? `${label} ×${count}` : label, points: count * each });
   };
-  add(p.goals, GOAL[p.position], 'Gol');
+  /** Un punto por cada `size`; entre paréntesis, cuántas hubo. */
+  const every = (count: number, size: number, each: number, label: string) => {
+    const times = size ? Math.floor(count / size) : 0;
+    if (times > 0) lines.push({ label: `${label} (${count})`, points: times * each });
+  };
+  const back = p.position === 'POR' || p.position === 'DEF';
+  const long = p.minutes >= 60;
+  const fromSpot = Math.min(p.penaltyGoals, p.goals);
+
+  add(long ? 1 : 0, 2, '60 minutos o más');
+  add(p.goals - fromSpot, GOAL[p.position], 'Gol');
+  add(fromSpot, 3, 'Gol de penalti');
   add(p.assists, 3, 'Asistencia');
-  add(p.minutes > 60 && p.conceded === 0 ? 1 : 0, CLEAN[p.position], 'Portería a cero');
+  add(p.keyPasses, 1, 'Pase clave');
+  every(p.shotsOnTarget, 2, 1, 'Tiros a puerta');
+  every(p.dribbles, 2, 1, 'Regates');
+  add(long && p.conceded === 0 ? 1 : 0, CLEAN[p.position], 'Portería a cero');
+  every(p.saves, 2, 1, 'Paradas');
   add(p.penaltiesSaved, 5, 'Penalti parado');
+  every(p.recoveries, 5, 1, 'Recuperaciones');
+  if (back) every(p.clearances, 3, 1, 'Despejes');
+  if (back) every(p.conceded, 2, -1, 'Goles encajados');
+  every(p.turnovers, LOSSES[p.position], -1, 'Pérdidas');
   add(p.penaltiesMissed, -2, 'Penalti fallado');
+  add(p.penaltiesConceded, -2, 'Penalti cometido');
   // Una expulsión cuenta sola, sin sumar además las amarillas
   if (p.red > 0) lines.push({ label: p.yellow > 1 ? 'Doble amarilla' : 'Tarjeta roja', points: -3 });
   else add(p.yellow > 0 ? 1 : 0, -1, 'Tarjeta amarilla');
@@ -112,7 +147,25 @@ export interface MatchSheet {
   rows: PlayerRow[];
 }
 
-export function readSummary(data: unknown, positionOf: (id: string, onPitch: string) => Position): MatchSheet {
+/** Quién ha pisado el campo y con qué equipo: hace falta para pedir sus estadísticas. */
+export function lineupOf(data: unknown): { id: string; team: string }[] {
+  return (((data ?? {}) as RawSummary).rosters ?? []).flatMap((r) =>
+    (r.roster ?? []).flatMap((entry) => {
+      const id = entry.athlete?.id;
+      return id && (entry.starter || flag(entry.subbedIn)) ? [{ id, team: r.team?.id ?? '' }] : [];
+    }),
+  );
+}
+
+/**
+ * Puntos de un partido. Sin `details` (la ficha del partido en la app) faltan
+ * regates, pases clave, recuperaciones, despejes, pérdidas y penaltis cometidos.
+ */
+export function readSummary(
+  data: unknown,
+  positionOf: (id: string, onPitch: string) => Position,
+  details?: ReadonlyMap<string, PlayerDetail>,
+): MatchSheet {
   const raw = (data ?? {}) as RawSummary;
   const status = raw.header?.competitions?.[0]?.status;
   const completed = !!status?.type?.completed;
@@ -144,6 +197,12 @@ export function readSummary(data: unknown, positionOf: (id: string, onPitch: str
     }),
   );
 
+  const fromSpot = new Map<string, number>();
+  for (const e of events) {
+    const id = e.participants?.[0]?.athlete?.id;
+    if (id && isType(e, /^penalty - scored/i)) fromSpot.set(id, (fromSpot.get(id) ?? 0) + 1);
+  }
+
   // Penaltis: el que falla es quien lanza; el que para, el portero rival que está en el campo
   const missed = new Map<string, number>();
   const saved = new Map<string, number>();
@@ -163,11 +222,14 @@ export function readSummary(data: unknown, positionOf: (id: string, onPitch: str
 
   const rows = players.map((p): PlayerRow => {
     const stat = (name: string) => p.entry.stats?.find((s) => s.name === name)?.value ?? 0;
+    const fine = (name: string) => details?.get(p.id)?.[name] ?? 0;
     const performance: Performance = {
       position: positionOf(p.id, p.entry.position?.abbreviation ?? ''),
       minutes: p.minutes,
       goals: stat('totalGoals'),
+      penaltyGoals: fromSpot.get(p.id) ?? 0,
       assists: stat('goalAssists'),
+      keyPasses: Math.max(0, fine('shotAssists') - stat('goalAssists')),
       ownGoals: stat('ownGoals'),
       yellow: stat('yellowCards'),
       red: stat('redCards'),
@@ -176,6 +238,11 @@ export function readSummary(data: unknown, positionOf: (id: string, onPitch: str
       conceded: goals.filter((g) => g.team !== p.team && g.minute >= p.from && g.minute <= p.to).length,
       saves: stat('saves'),
       shotsOnTarget: stat('shotsOnTarget'),
+      penaltiesConceded: fine('penaltyKickConceded'),
+      dribbles: fine('wonContest'),
+      recoveries: fine('ballRecovery') + fine('interceptions'),
+      clearances: fine('totalClearance'),
+      turnovers: fine('inaccuratePasses') + fine('turnover'),
     };
     const breakdown = breakdownFor(performance);
     return {

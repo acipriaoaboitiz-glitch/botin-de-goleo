@@ -80,8 +80,9 @@ export function Confirm({
 function breakdownLabel(label: string): string {
   const played = /^(Más de 60 minutos|Ha jugado) \((\d+)'\)$/.exec(label);
   if (played) return `${t(played[1])} (${played[2]}')`;
-  const [, name, times = ''] = /^(.*?)( ×\d+)?$/.exec(label)!;
-  return t(name) + times;
+  // «Gol ×2» son dos goles; «Paradas (5)», cuántas hubo
+  const [, name, count = ''] = /^(.*?)( ×\d+| \(\d+\))?$/.exec(label)!;
+  return t(name) + count;
 }
 
 export function PlayerSheet({ player, onClose, actions }: { player: FPlayer | undefined; onClose: () => void; actions?: ReactNode }) {

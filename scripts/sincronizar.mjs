@@ -6,14 +6,18 @@
  *
  *   npm run sincronizar              una pasada completa
  *   npm run sincronizar -- --watch   sigue mirando (cada minuto si hay partido)
+ *   npm run recalcular               vuelve a puntuar todos los partidos terminados
  *
  * Con `npm run dev` abierto ya se queda mirando solo.
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { readSummary } from '../src/logic/stats.ts';
+import { lineupOf, readSummary } from '../src/logic/stats.ts';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
+const CORE = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues';
+/** En directo, las estadísticas finas se vuelven a pedir como mucho cada tanto: son una petición por jugador. */
+const DETAIL_EVERY = 4.5 * 60_000;
 /** Las otras ligas del juego. Sus equipos se llaman "eng.1:359" y sus partidos "eng.1:704123". */
 const ABROAD = ['eng.1', 'ita.1', 'ger.1', 'fra.1', 'tur.1', 'ksa.1'];
 const TEAMS = {
@@ -44,6 +48,48 @@ async function espn(path, code = 'esp.1') {
   if (!response.ok) throw new Error(`ESPN ${response.status} en ${code}/${path}`);
   await wait(120);
   return response.json();
+}
+
+/** Estadísticas finas de un jugador en un partido. Vacías si ESPN no las publica. */
+async function detailOf(code, event, team, athlete) {
+  const url = `${CORE}/${code}/events/${event}/competitions/${event}/competitors/${team}/roster/${athlete}/statistics/0`;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      if (response.status === 404) return {};
+      if (!response.ok) throw new Error(`ESPN ${response.status}`);
+      const data = await response.json();
+      return Object.fromEntries((data.splits?.categories ?? []).flatMap((c) => c.stats ?? []).map((s) => [s.name, s.value]));
+    } catch (error) {
+      if (attempt >= 2) throw error;
+      await wait(700 * (attempt + 1));
+    }
+  }
+}
+
+/**
+ * Las de todos los que han jugado, de seis en seis. `missing`: a cuántos no se les han podido pedir;
+ * `empty`: de cuántos no ha contestado nada. Las vacías no se guardan, para no pisar las que ya había.
+ */
+export async function fetchDetails(code, event, players) {
+  const details = new Map();
+  let missing = 0;
+  let empty = 0;
+  for (const group of chunks(players, 6)) {
+    await Promise.all(
+      group.map(async ({ id, team }) => {
+        try {
+          const detail = await detailOf(code, event, team, id);
+          if (Object.keys(detail).length) details.set(id, detail);
+          else empty++;
+        } catch {
+          missing++;
+        }
+      }),
+    );
+    await wait(120);
+  }
+  return { details, missing, empty };
 }
 
 function server(env) {
@@ -177,6 +223,29 @@ export function createSync(env = readEnv(), log = console.log) {
   const known = new Set();
   /** Plantillas de LaLiga: quien sigue en ellas no se mueve aunque otra liga también lo liste */
   const spain = new Set();
+  /** Estadísticas finas ya pedidas, por partido */
+  const cache = new Map();
+  /** Partidos terminados a los que aún les falta alguna: cuántas veces se ha intentado */
+  const tries = new Map();
+
+  /** El acta puntuada de un partido. */
+  async function sheetOf({ key, espn: id, competition = 'esp.1' }) {
+    const data = await espn(`summary?event=${id}`, competition);
+    const completed = !!data.header?.competitions?.[0]?.status?.type?.completed;
+    const old = cache.get(key);
+    let details = old?.details;
+    let missing = 0;
+    // Al terminar se piden siempre de nuevo: las guardadas son de antes del final
+    if (completed || !old || Date.now() - old.at >= DETAIL_EVERY) {
+      const got = await fetchDetails(competition, id, lineupOf(data));
+      details = new Map([...(old?.details ?? []), ...got.details]);
+      // Con el partido acabado, una respuesta vacía también es un dato que falta
+      missing = got.missing + (completed ? got.empty : 0);
+      cache.set(key, { at: Date.now(), details });
+    }
+    const positionOf = (player, onPitch) => positions.get(player) ?? guess(onPitch);
+    return { sheet: readSummary(data, positionOf, details), missing };
+  }
 
   /** Calendario y plantillas de una competición. */
   async function push(code, { full, rosters }) {
@@ -199,20 +268,26 @@ export function createSync(env = readEnv(), log = console.log) {
     return matches;
   }
 
-  return async function sync({ full = false, rosters = false, abroad = true } = {}) {
+  return async function sync({ full = false, rosters = false, abroad = true, recompute = false } = {}) {
     // LaLiga va primero y por su cuenta: si algo falla fuera, no se entera
     const all = await push('esp.1', { full, rosters });
+    const lost = [];
     if (abroad) {
       for (const code of ABROAD) {
         try {
           all.push(...(await push(code, { full, rosters })));
         } catch (error) {
           log(`No se pudo actualizar ${code}: ${error.message}`);
+          lost.push(code);
         }
       }
     }
 
-    const { pending } = await rpc('botin_admin_state', { p_all: abroad });
+    // Recalcular: todo lo terminado según ESPN, aunque el servidor ya lo diera por cerrado
+    const pending = recompute
+      ? all.filter((m) => m.completed && m.espn)
+      : (await rpc('botin_admin_state', { p_all: abroad })).pending;
+    const skipped = [];
     let batch = [];
     let done = 0;
     let failed = 0;
@@ -220,24 +295,50 @@ export function createSync(env = readEnv(), log = console.log) {
       if (!batch.length) return;
       const sending = batch;
       batch = [];
-      await rpc('botin_admin_apply', { p_payload: { stats: sending } });
+      try {
+        await rpc('botin_admin_apply', { p_payload: { stats: sending } });
+      } catch (error) {
+        if (!recompute) throw error;
+        // Uno que falle no se lleva por delante a los demás de la tanda
+        for (const one of sending) {
+          await rpc('botin_admin_apply', { p_payload: { stats: [one] } }).catch((e) => skipped.push(`${one.key}: ${e.message}`));
+        }
+      }
       done += sending.length;
       if (pending.length > 20 && done % 20 < sending.length) log(`Actas: ${done}/${pending.length}`);
     };
-    for (const { key, espn: id, competition } of pending) {
+    for (const match of pending) {
+      const { key } = match;
       try {
-        const data = await espn(`summary?event=${id}`, competition);
-        const sheet = readSummary(data, (player, onPitch) => positions.get(player) ?? guess(onPitch));
-        if (sheet.rows.length) batch.push({ key, final: sheet.completed, rows: sheet.rows });
+        const { sheet, missing } = await sheetOf(match);
+        if (recompute) {
+          // Con datos a medias es mejor dejar los puntos que ya había
+          if (missing) skipped.push(`${key}: faltan estadísticas de ${missing} jugadores`);
+          else if (sheet.rows.length) batch.push({ key, final: sheet.completed, rows: sheet.rows });
+          cache.delete(key);
+        } else if (sheet.rows.length) {
+          // Un partido no se cierra con datos a medias, salvo que ESPN no los suelte tras varios intentos
+          if (sheet.completed && missing) tries.set(key, (tries.get(key) ?? 0) + 1);
+          const final = sheet.completed && (!missing || tries.get(key) >= 5);
+          batch.push({ key, final, rows: sheet.rows });
+          if (final) cache.delete(key);
+        }
       } catch (error) {
         failed++;
-        log(`Sin acta de ${key}: ${error.message}`);
+        if (recompute) skipped.push(`${key}: ${error.message}`);
+        else log(`Sin acta de ${key}: ${error.message}`);
       }
       if (batch.length >= 4) await flush();
     }
     await flush();
     if (failed && failed === pending.length) throw new Error('No ha llegado ninguna acta');
 
+    if (recompute) {
+      for (const line of skipped) log(`Sin recalcular ${line}`);
+      log(`Recalculados ${pending.length - skipped.length} de ${pending.length} partidos terminados`);
+      if (lost.length) log(`Ligas enteras sin recalcular: ${lost.join(', ')}`);
+      if (skipped.length || lost.length) log('Vuelve a ejecutar npm run recalcular para intentarlo con lo que falta.');
+    }
     return { busy: busyNow(all) };
   };
 }
@@ -283,7 +384,15 @@ export function watch(env = readEnv(), log = console.log) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.includes('--watch')) {
+  if (process.argv.includes('--recalcular')) {
+    console.log('Volviendo a puntuar toda la temporada. Puede tardar bastante: no cierres la ventana.');
+    createSync()({ full: true, recompute: true })
+      .then(() => console.log('Listo.'))
+      .catch((error) => {
+        console.error(error.message);
+        process.exit(1);
+      });
+  } else if (process.argv.includes('--watch')) {
     console.log('Mirando resultados. Ctrl+C para parar.');
     watch();
   } else {
