@@ -1,8 +1,9 @@
 /* Identidad de los clubes: escudo, camiseta, retrato de jugador y bandera. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { REAL_ART } from '../config';
 import ownShirts from '../data/camisetas-propias.json';
 import { primeOf, teamArt, useCutout } from '../data/live/portraits';
+import { useCutPhoto } from '../lib/cutout';
 import { headCrop } from '../logic/crop';
 import { useClubs } from '../data/live/store';
 import { teamById } from '../data/teams';
@@ -124,6 +125,8 @@ export interface PortraitPlayer {
 /** Cada fuente encuadra distinto: aquí se deja en cabeza y hombros. */
 const frame = (url: string) => {
   if (url.includes('thesportsdb')) return 'left-[-30%] top-[-1%] w-[160%]';
+  // Las de la UEFA son de cabeza y hombros
+  if (url.includes('img.uefa.com')) return 'left-[3%] top-0 w-[94%]';
   if (url.includes('premierleague')) return 'left-[-22%] top-0 w-[144%]';
   // Las webs de los clubes: medidas para que la cara salga igual de grande que en las demás
   if (url.includes('fcbarcelona')) return 'left-[-27%] top-[4%] w-[154%]';
@@ -145,6 +148,8 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
   const cutout = useCutout(player.id || player.espn ? player : undefined);
   const [failed, setFailed] = useState<string>();
   const url = REAL_ART && cutout !== failed ? cutout : undefined;
+  const frameRef = useRef<HTMLSpanElement>(null);
+  const src = useCutPhoto(url, () => setFailed(url), frameRef);
   // Las de época son fotos enteras, no recortes: se encuadran por la cabeza
   const shot = url ? primeOf(player.id) : undefined;
   const box = shot && headCrop(shot);
@@ -153,12 +158,12 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
   const color = teamById(player.team).colors[0];
 
   return (
-    <span aria-hidden className="relative block shrink-0" style={{ width: size, height: size }}>
+    <span ref={frameRef} aria-hidden className="relative block shrink-0" style={{ width: size, height: size }}>
       <span
         className="absolute inset-0 rounded-full"
         style={{ background: `radial-gradient(circle at 50% 38%, ${color}73, ${color}1f 48%, transparent 70%)` }}
       />
-      {url && (
+      {url && src && (
         <span
           className={`absolute inset-0 overflow-hidden ${shot
             ? '[mask-image:radial-gradient(ellipse_56%_62%_at_50%_42%,black_72%,transparent_100%)]'
@@ -166,7 +171,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
         >
           <img
             // TheSportsDB sirve tamaños; otras fuentes, solo el original
-            src={url.includes('thesportsdb') ? `${url}/${size > 90 ? 'medium' : 'small'}` : url}
+            src={url.includes('thesportsdb') ? `${url}/${size > 90 ? 'medium' : 'small'}` : src}
             alt=""
             loading="lazy"
             decoding="async"

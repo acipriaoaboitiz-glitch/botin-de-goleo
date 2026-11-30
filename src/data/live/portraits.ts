@@ -5,6 +5,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import clubFaces from '../faces-club.json';
 import premier from '../faces-eng.json';
+import uefaFaces from '../faces-uefa.json';
 import prime from '../legends-prime.json';
 import bundled from '../portraits.json';
 import { pickCutout, SPORTSDB, type SportsDbPlayer } from './sportsdb';
@@ -18,15 +19,19 @@ export const teamArt = (team: string) => index.teams[team];
 
 /** Retrato ya localizado de un jugador por su número de ESPN (el del fantasy y los juegos). */
 export const faceOf = (espn: string): string | undefined => {
-  // Primero la de la web de su club, que es la de esta temporada (`npm run retratos-clubes`)
-  const own = club[espn];
+  // Primero las de esta temporada: la de la UEFA y, si no juega en Europa, la de la web de su club
+  const own = current(espn);
   if (own) return own;
   const code = (premier as Record<string, number>)[espn];
   return code ? `${PREMIER}/${code}.png` : index.players[`espn:${espn}`];
 };
+const UEFA = 'https://img.uefa.com/imgml/TP/players/1/2027/324x324';
+const uefa = uefaFaces as Record<string, number>;
 const club = clubFaces as Record<string, string>;
+/** La foto 2026-27, si la hay (`npm run retratos-uefa` y `retratos-clubes`). */
+const current = (espn: string): string | undefined => (uefa[espn] ? `${UEFA}/${uefa[espn]}.jpg` : club[espn]);
 /** Las plantillas de Wikipedia no llevan número de ESPN: se reconocen por la foto que tenían. */
-const renewed = new Map(Object.entries(club).map(([espn, url]) => [index.players[`espn:${espn}`], url]));
+const renewed = new Map(Object.keys({ ...club, ...uefa }).map((espn) => [index.players[`espn:${espn}`], current(espn)!]));
 renewed.delete(undefined as unknown as string);
 const stored = (id: string) => renewed.get(index.players[id]) ?? index.players[id];
 const PREMIER = 'https://resources.premierleague.com/premierleague25/photos/players/110x140';

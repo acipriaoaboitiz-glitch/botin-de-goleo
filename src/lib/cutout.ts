@@ -1,0 +1,74 @@
+/*
+ * Los retratos de la UEFA llegan sobre fondo blanco: se les quita al enseñarlos,
+ * para que queden como los demás. No se guarda ninguna imagen.
+ */
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { removeBackdrop } from '../logic/matte';
+
+const hasBackdrop = (url: string) => url.startsWith('https://img.uefa.com/');
+
+const ready = new Map<string, string>();
+const jobs = new Map<string, Promise<void>>();
+
+async function cut(url: string): Promise<void> {
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  image.referrerPolicy = 'no-referrer';
+  image.src = url;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  removeBackdrop(pixels.data, canvas.width, canvas.height);
+  context.putImageData(pixels, 0, 0);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+  if (!blob) throw new Error('sin imagen');
+  ready.set(url, URL.createObjectURL(blob));
+}
+
+/**
+ * La dirección que hay que pintar: la misma, o la copia ya recortada (undefined
+ * mientras se prepara). Con `near`, no se descarga hasta que ese hueco se acerca
+ * a la pantalla.
+ */
+export function useCutPhoto(url: string | undefined, onError: () => void, near?: RefObject<Element | null>): string | undefined {
+  const [, redraw] = useState(0);
+  const fail = useRef(onError);
+  fail.current = onError;
+  const pending = !!url && hasBackdrop(url) && !ready.has(url);
+
+  useEffect(() => {
+    if (!pending) return;
+    let alive = true;
+    const start = () => {
+      let job = jobs.get(url);
+      if (!job) {
+        job = cut(url).finally(() => jobs.delete(url));
+        jobs.set(url, job);
+      }
+      job.then(() => alive && redraw((n) => n + 1), () => alive && fail.current());
+    };
+    const element = near?.current;
+    if (!element || !('IntersectionObserver' in window)) {
+      start();
+      return () => {
+        alive = false;
+      };
+    }
+    const watch = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      watch.disconnect();
+      start();
+    }, { rootMargin: '200px' });
+    watch.observe(element);
+    return () => {
+      alive = false;
+      watch.disconnect();
+    };
+  }, [url, pending]);
+
+  return url && hasBackdrop(url) ? ready.get(url) : url;
+}

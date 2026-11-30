@@ -10,6 +10,7 @@ import { ICON, Segmented } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import { countryName } from '../../i18n/countries';
 import { photoOf, primeOf } from '../../data/live/portraits';
+import { useCutPhoto } from '../../lib/cutout';
 import { headCrop } from '../../logic/crop';
 import { competitionByCode } from '../../data/competitions';
 import { famous, groupOf, type GamePlayer } from '../../data/pools';
@@ -168,19 +169,22 @@ function Pixelated({ url, id, cells, dark, onError }: { url: string; id: string;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<HTMLImageElement>();
   const sportsdb = url.includes('thesportsdb');
+  const src = useCutPhoto(url || undefined, onError);
 
   useEffect(() => {
     setImage(undefined);
+    // Mientras se le quita el fondo no hay nada que pintar
+    if (url && !src) return;
     const next = new Image();
     next.referrerPolicy = 'no-referrer';
     next.onload = () => setImage(next);
     next.onerror = onError;
-    next.src = sportsdb ? `${url}/medium` : url;
+    next.src = sportsdb ? `${url}/medium` : (src ?? '');
     return () => {
       next.onload = null;
       next.onerror = null;
     };
-  }, [url]);
+  }, [url, src]);
 
   useEffect(() => {
     const context = canvas.current?.getContext('2d');
