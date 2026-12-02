@@ -71,7 +71,7 @@ export function FutMini({ player, captain, score, side, label, metal, legend }: 
   /** Casilla derecha; sin ella, el precio */
   side?: Cell;
   /** Lo que significa la cifra de la izquierda; sin él, «PTS» */
-  label?: ReactNode;
+  label?: ReactNode | false;
   /** Color de la carta según su nivel (el draft); sin él, normal o dorada si es estrella */
   metal?: Metal;
   /** Una leyenda: lleva su estrella */
@@ -103,7 +103,7 @@ export function FutMini({ player, captain, score, side, label, metal, legend }: 
               </span>
               <span className="absolute inset-y-0 left-0 z-10 flex w-[20px] flex-col items-center bg-gradient-to-r from-black/55 to-transparent pt-[5px] leading-none">
                 <b className={`display flex h-[13px] items-center text-[13.5px] leading-none ${look.num}`}>{score ?? player.points}</b>
-                <span className="text-[5.5px] font-extrabold uppercase tracking-wide text-muted">{label ?? t('PTS')}</span>
+                {label !== false && <span className="text-[5.5px] font-extrabold uppercase tracking-wide text-muted">{label ?? t('PTS')}</span>}
                 <span aria-hidden className="my-[3px] h-px w-[10px] bg-white/30" />
                 <b className="display text-[9px] uppercase leading-none">{t(player.position)}</b>
                 <span className="mt-[3px] grid h-[13px] place-items-center"><TeamCrest team={player.team} size={12} /></span>

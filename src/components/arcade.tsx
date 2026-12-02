@@ -18,8 +18,10 @@ import { t } from '../i18n';
 
 /** Marco común: título, volver y espera de los jugadores. */
 export function GameShell({
-  title, kicker, go, children, only,
+  title, kicker, go, children, only, wide,
 }: {
+  /** Más ancho en el ordenador (el draft) */
+  wide?: boolean;
   /** Hay juegos que solo tienen sentido con unos jugadores */
   only?: 'actual' | 'leyendas' | 'todo';
   title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
@@ -34,7 +36,7 @@ export function GameShell({
       <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<span className="flex gap-2">{only !== 'leyendas' && only !== 'todo' && <ModePicker hideLegends={only === 'actual'} />}<HelpButton /></span>} />
       {data.all.length ? (
         // Al cambiar de liga la partida empieza de cero
-        <div key={data.mode} className="mx-auto max-w-xl">{children(data)}</div>
+        <div key={data.mode} className={`mx-auto ${wide ? "max-w-4xl" : "max-w-xl"}`}>{children(data)}</div>
       ) : data.error ? (
         <EmptyState art="red" title={t('Sin jugadores')} text={t('No se pudo descargar la lista de jugadores. Revisa tu conexión.')} action={<Button onClick={data.reload}>{t('Reintentar')}</Button>} />
       ) : (

@@ -1,34 +1,36 @@
 /*
- * Draft estilo FIFA: eliges una de cinco formaciones, luego a tu capitán y después el juego te va
- * dando un sobre por puesto (once titulares, banquillo y reserva). Cada sobre son cinco cartas en una
- * sola fila, sin tiradas de repuesto: lo que sale es lo que hay.
+ * Draft estilo FIFA: eliges una de cinco formaciones, luego a tu capitán y después tocas el hueco
+ * que quieras (un titular, el banquillo o la reserva) para abrir su sobre de cinco cartas en una fila.
+ * Cada hueco tiene un solo sobre: sin tiradas de repuesto. Todo el plantel cuenta para el nivel final.
  */
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
-import { Hud, ResultCard } from '../../components/gamekit';
-import { Flag } from '../../components/club';
+import { Hud } from '../../components/gamekit';
+import { DraftCard } from '../../components/DraftCard';
+import { DraftTournament, type Rival } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
-import { FutMini, type Metal } from '../../components/fantasy/FutMini';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
-import { Segmented } from '../../components/ui';
-import { countryEs } from '../../data/countries';
-import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, type DraftShape, type Role, type Slot } from '../../data/formations';
-import { isLegend, type GamePlayer } from '../../data/pools';
-import { teamById } from '../../data/teams';
+import { ICON } from '../../components/ui';
+import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, type DraftShape, type Role } from '../../data/formations';
+import { groupOf, isLegend, type GamePlayer } from '../../data/pools';
 import { m, t } from '../../i18n';
 import { castFrom, useBest, useRarity, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { useStored } from '../../lib/storage';
 import { shuffle, spring } from '../../lib/core';
 import { useArt } from '../../lib/fantasy';
-import { celebrate, confetti, vibrate } from '../../lib/fx';
+import { celebrate, vibrate } from '../../lib/fx';
 import { play } from '../../lib/audio';
-import { draftRating, packFor, teamStrength } from '../../logic/modes';
-import { levelOf } from '../../logic/tiers';
+import { packFor } from '../../logic/modes';
+import { ratingOf, squadLevel } from '../../logic/tiers';
+import { CONSOLATION, ROUND_COINS, type Round } from '../../logic/tournament';
 
 export function Draft({ go }: ScreenProps) {
   return (
-    <GameShell title={t('Draft')} kicker={t('Monta tu once con sobres')} go={go} only="todo">
+    <GameShell title={t('Draft')} kicker={t('Monta tu once con sobres')} go={go} only="todo" wide>
       {(data) => <Play data={data} go={go} />}
     </GameShell>
   );
@@ -39,7 +41,6 @@ const PACK = 5;
 const BENCH: Role[] = ['POR', 'DEF', 'MED', 'DEL'];
 const RESERVE = 3;
 const OFFERED = 5;
-const ORDER: Role[] = ['POR', 'DEF', 'MED', 'DEL'];
 /** El capitán sale de un sobre con de todo un poco, sin porteros */
 const MIX_CAPTAIN: Role[] = ['DEF', 'MED', 'MED', 'DEL', 'DEL'];
 const MIX_ANY: Role[] = ['POR', 'DEF', 'MED', 'DEL', 'DEL'];
@@ -52,98 +53,188 @@ const PICK: Record<Role, string> = {
   DEL: m('Elige un delantero'),
 };
 
-type Step = { kind: 'captain' } | { kind: 'start'; slot: Slot } | { kind: 'bench'; role: Role } | { kind: 'reserve' };
+/** Cada hueco se llama de una forma: 'captain', el id de su puesto en el campo, 'bench-0'… o 'reserve-0'… */
+const benchKey = (i: number) => `bench-${i}`;
+const reserveKey = (i: number) => `reserve-${i}`;
 
-const tierOf = (rating: number): Metal => levelOf(rating);
-
-/** El reverso de una carta sin abrir; dorado y latiendo cuando lo que viene es una leyenda. */
-function Back({ hot }: { hot?: boolean }) {
+/** El reverso de una carta sin abrir. */
+function Back() {
   return (
-    <motion.div
-      className="relative grid w-full place-items-center overflow-hidden rounded-[9px] border"
-      animate={hot ? { scale: [1, 1.1, 1], boxShadow: ['0 0 0 0 rgb(245 183 59 / 0.9)', '0 0 28px 6px rgb(245 183 59 / 0.9)', '0 0 0 0 rgb(245 183 59 / 0)'] } : { scale: 1 }}
-      transition={hot ? { duration: 0.7, repeat: Infinity } : undefined}
-      style={{
-        aspectRatio: '64 / 90',
-        borderColor: hot ? '#7df3ff' : 'rgb(255 255 255 / 0.2)',
-        background: hot ? 'linear-gradient(160deg, #4a2aa8, #120a33 55%, #4a2aa8)' : 'linear-gradient(160deg, #1b2a4a, #0b1020 55%, #1b2a4a)',
-      }}
+    <div
+      className="relative grid w-full place-items-center overflow-hidden rounded-[9px] border border-white/20"
+      style={{ aspectRatio: '64 / 90', background: 'linear-gradient(160deg, #1b2a4a, #0b1020 55%, #1b2a4a)' }}
     >
       <span aria-hidden className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #ffffff22 0 5px, transparent 5px 11px)' }} />
       <img src="./icon.svg" alt="" className="relative w-[55%] rounded-lg opacity-90" />
       <span aria-hidden className="shine absolute inset-0" />
-    </motion.div>
+    </div>
   );
 }
 
-/** Rayos dorados que giran detrás de una leyenda recién destapada. */
-function Burst() {
-  return (
-    <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-0 size-[260%] -translate-x-1/2 -translate-y-1/2">
-      <motion.span
-        className="absolute inset-0 rounded-full"
-        style={{ background: 'conic-gradient(from 0deg, transparent 0 8deg, rgb(245 183 59 / 0.55) 12deg, transparent 20deg 40deg, rgb(255 241 204 / 0.5) 44deg, transparent 52deg 80deg, rgb(245 183 59 / 0.55) 84deg, transparent 92deg 120deg, rgb(255 241 204 / 0.5) 124deg, transparent 132deg 160deg, rgb(245 183 59 / 0.55) 164deg, transparent 172deg 200deg, rgb(255 241 204 / 0.5) 204deg, transparent 212deg 240deg, rgb(245 183 59 / 0.55) 244deg, transparent 252deg 280deg, rgb(255 241 204 / 0.5) 284deg, transparent 292deg 320deg, rgb(245 183 59 / 0.55) 324deg, transparent 332deg 360deg)', maskImage: 'radial-gradient(circle, black 15%, transparent 62%)' }}
-        initial={{ opacity: 0, scale: 0.3, rotate: 0 }}
-        animate={{ opacity: [0, 1, 0.7], scale: 1, rotate: 180 }}
-        transition={{ duration: 6, ease: 'easeOut' }}
-      />
-      <motion.span className="absolute inset-[34%] rounded-full bg-gold blur-2xl" initial={{ opacity: 0.9, scale: 0.4 }} animate={{ opacity: 0.18, scale: 1.2 }} transition={{ duration: 1.6 }} />
-    </span>
+/** El sobre abierto sobre el campo: cinco cartas en una fila que se destapan de una en una. */
+function PackOverlay({ kicker, title, count, total, pack, revealed, taken, rating, onPick, onSkip, onClose }: {
+  kicker: string;
+  title: string;
+  count: number;
+  total: number;
+  pack: GamePlayer[];
+  revealed: number;
+  taken?: GamePlayer;
+  rating: (p: GamePlayer) => number;
+  onPick: (p: GamePlayer) => void;
+  onSkip: () => void;
+  /** Sin él, el sobre no se puede cerrar sin elegir (el del capitán) */
+  onClose?: () => void;
+}) {
+  useEffect(() => {
+    if (!onClose) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const opening = revealed < pack.length;
+  return createPortal(
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#04060a]/95 px-2"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      onClick={onClose}
+    >
+      {/* Un foco de luz sobre las cartas */}
+      <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgb(0 245 140 / 0.14), transparent 62%)' }} />
+      {onClose && (
+        <button type="button" onClick={onClose} aria-label={t('Cerrar')} className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] grid size-11 place-items-center rounded-full border border-white/15 bg-white/[0.06]">
+          <X {...ICON} size={20} />
+        </button>
+      )}
+      <div className="relative w-full max-w-[48rem]" onClick={(e) => e.stopPropagation()}>
+        <motion.div className="text-center" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.1 }}>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-gold">{kicker} · {count}/{total}</p>
+          <h2 className="display mt-1 text-3xl uppercase italic leading-tight pc:text-5xl">{title}</h2>
+        </motion.div>
+
+        {/* Las cinco cartas en una sola fila: entran de una en una desde el centro y se dan la vuelta */}
+        <ul className="mt-6 grid grid-cols-5 gap-1 pc:mt-10 pc:gap-5" onClick={onSkip}>
+          {pack.map((p, i) => {
+            const r = rating(p);
+            const mark = taken ? (taken.id === p.id ? 'z-10 scale-125' : 'opacity-0 scale-90') : '';
+            return (
+              <motion.li
+                key={p.id}
+                className={`relative transition-[transform,opacity] duration-500 ${mark}`}
+                initial={{ opacity: 0, y: 50, scale: 0.6 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ ...spring, delay: 0.12 + i * 0.07 }}
+              >
+                {revealed > i ? (
+                  <motion.button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onPick(p); }}
+                    initial={{ rotateY: 90, scale: 0.85 }}
+                    animate={{ rotateY: 0, scale: 1 }}
+                    transition={spring}
+                    whileHover={{ y: -6 }}
+                    whileTap={{ scale: 0.94 }}
+                    disabled={opening || !!taken}
+                    aria-label={`${p.name}, ${r}`}
+                    className="relative block w-full disabled:cursor-wait"
+                  >
+                    <DraftCard player={p} rating={r} />
+                  </motion.button>
+                ) : (
+                  <Back />
+                )}
+              </motion.li>
+            );
+          })}
+        </ul>
+        <p className={`mt-6 text-center text-[11px] font-extrabold uppercase tracking-widest ${opening ? 'animate-pulse text-gold motion-reduce:animate-none' : 'text-muted'}`}>
+          {opening ? t('Abriendo el sobre…') : t('Toca una carta para ficharla')}
+        </p>
+      </div>
+    </motion.div>,
+    document.getElementById('app-frame') ?? document.body,
   );
 }
 
 function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: ScreenProps['go'] }) {
   const pool = useMemo(() => castFrom(data), [data.all, data.faces]);
   const rarity = useRarity(data.all);
-  // Las leyendas son iconos: siempre por encima de 92
-  const rating = (p: GamePlayer) => (isLegend(p.id) ? 92 + Math.round(7 * (1 - (rarity.get(p.id) ?? 0.5))) : draftRating(rarity.get(p.id) ?? 0.5));
-  const [spotlight, setSpotlight] = useState<string>();
+  const rating = (p: GamePlayer) => ratingOf(rarity.get(p.id) ?? 0.5, groupOf(p), isLegend(p.id));
   const [offered, setOffered] = useState<DraftShape[]>(() => shuffle([...DRAFT_SHAPE_NAMES]).slice(0, OFFERED));
   const [shape, setShape] = useState<DraftShape>(() => offered[0]);
   const [started, setStarted] = useState(false);
   const [captain, setCaptain] = useState<string>();
   const [picks, setPicks] = useState<Record<string, GamePlayer>>({});
-  const [extras, setExtras] = useState<GamePlayer[]>([]);
-  const [rival, setRival] = useState<Record<string, GamePlayer>>({});
-  const [step, setStep] = useState(0);
-  const [pack, setPack] = useState<GamePlayer[]>([]);
+  /** Banquillo y reserva, por hueco */
+  const [extras, setExtras] = useState<Record<string, GamePlayer>>({});
+  /** Los tres rivales del torneo, cada uno más fuerte que el anterior */
+  const [rivals, setRivals] = useState<(Rival & { players: GamePlayer[] })[]>([]);
+  const [wins, setWins] = useState(0);
+  const [out, setOut] = useState(false);
+  const [cups, setCups] = useStored<number>('draft-cups', 0);
+  /** El hueco abierto y los sobres ya repartidos: al cerrar y volver a abrir salen las mismas cartas */
+  const [target, setTarget] = useState<string>();
+  const [packs, setPacks] = useState<Record<string, GamePlayer[]>>({});
   const [revealed, setRevealed] = useState(0);
-  /** La carta recién elegida: se queda marcada un momento antes del siguiente sobre */
+  /** La carta recién elegida: se queda marcada un momento antes de cerrar el sobre */
   const [taken, setTaken] = useState<GamePlayer>();
-  const [view, setView] = useState<'mine' | 'rival'>('mine');
   const [, offerBest] = useBest('draft');
   const { award } = useRewards();
   const art = useArt();
-  const advance = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const close = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const result = useRef<HTMLDivElement>(null);
 
   const slots = DRAFT_SHAPES[shape];
   const total = slots.length + BENCH.length + RESERVE;
-  // El capitán ocupa un hueco de su puesto y ya no hace falta darle sobre; con él elegido salen los demás
-  const steps: Step[] = [{ kind: 'captain' }];
-  if (captain) {
-    for (const slot of slots.filter((s) => s.id !== captain).sort((a, b) => ORDER.indexOf(a.role) - ORDER.indexOf(b.role) || a.x - b.x)) steps.push({ kind: 'start', slot });
-    for (const role of BENCH) steps.push({ kind: 'bench', role });
-    for (let i = 0; i < RESERVE; i++) steps.push({ kind: 'reserve' });
-  }
-  const current = steps[step] as Step | undefined;
-  const done = started && !!captain && step >= total;
-  const bench = extras.slice(0, BENCH.length);
-  const reserve = extras.slice(BENCH.length);
-  const used = new Set([...Object.values(picks), ...extras, ...Object.values(rival)].map((p) => p.id));
+  const filled = Object.keys(picks).length + Object.keys(extras).length;
+  const done = started && !!captain && filled === total;
+  const pack = target ? packs[target] ?? [] : [];
+  const used = new Set([...Object.values(picks), ...Object.values(extras), ...rivals.flatMap((r) => r.players), ...Object.values(packs).flat()].map((p) => p.id));
 
-  const result = useRef<HTMLDivElement>(null);
-
-  useEffect(() => () => clearTimeout(advance.current), []);
-  // Al fichar al último, el marcador se asoma solo: en el móvil queda debajo del campo
+  useEffect(() => () => clearTimeout(close.current), []);
+  // Al ficharse el último, el marcador se asoma solo: en el móvil queda debajo del campo
   useEffect(() => {
     if (!done) return;
     const timer = setTimeout(() => result.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 900);
     return () => clearTimeout(timer);
   }, [done]);
 
-  /** Cinco cartas para este paso, de peor a mejor para que lo mejor salga al final; a veces cuela una leyenda. */
-  const dealPack = (s: Step) => {
-    const roles = s.kind === 'captain' ? MIX_CAPTAIN : s.kind === 'reserve' ? MIX_ANY : Array<Role>(PACK).fill(s.kind === 'start' ? s.slot.role : s.role);
+  // El primer sobre es el del capitán: se abre solo
+  useEffect(() => {
+    if (started && !captain && !packs.captain) open('captain');
+  }, [started, captain]);
+
+  // Las cartas se dan la vuelta de una en una
+  useEffect(() => {
+    if (!pack.length || revealed >= pack.length) return;
+    const card = pack[revealed];
+    const timer = setTimeout(() => {
+      setRevealed((n) => n + 1);
+      // Las cartas de nivel top y las leyendas suenan un poco más
+      const big = isLegend(card.id) || rating(card) >= 90;
+      play(big ? 'goal' : 'card');
+      if (big) vibrate([30, 40, 60]);
+    }, revealed === 0 ? 350 : 300);
+    return () => clearTimeout(timer);
+  }, [target, pack, revealed]);
+
+  if (pool.length < 60) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores para este juego.')}</p>;
+
+  const rolesFor = (key: string): Role[] => {
+    if (key === 'captain') return MIX_CAPTAIN;
+    if (key.startsWith('reserve-')) return MIX_ANY;
+    const role = key.startsWith('bench-') ? BENCH[Number(key.slice(6))] : slots.find((s) => s.id === key)!.role;
+    return Array<Role>(PACK).fill(role);
+  };
+
+  /** Cinco cartas para ese hueco, de peor a mejor para que lo mejor salga al final; a veces cuela una leyenda. */
+  const dealPack = (key: string) => {
+    const roles = rolesFor(key);
     const skip = new Set(used);
     const cards: GamePlayer[] = [];
     for (const role of new Set(roles)) {
@@ -155,74 +246,71 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       const icon = packFor(pool.filter((p) => isLegend(p.id)), roles[Math.floor(Math.random() * roles.length)], skip, 1)[0];
       if (icon) cards[Math.floor(Math.random() * cards.length)] = icon;
     }
-    // La leyenda se deja siempre para el final: es el golpe de efecto
-    return shuffle(cards).sort((a, b) => Number(isLegend(a.id)) - Number(isLegend(b.id)) || rating(a) - rating(b));
+    return shuffle(cards).sort((a, b) => rating(a) - rating(b));
   };
 
-  // Al llegar a cada paso se reparte su sobre, una sola vez
-  useEffect(() => {
-    if (!started || !current) return;
-    setPack(dealPack(current));
-    setRevealed(0);
-    setSpotlight(undefined);
-    setTaken(undefined);
-  }, [started, step, captain]);
+  /** Abrir el sobre de un hueco: la primera vez se reparte, y las siguientes salen las mismas cartas. */
+  function open(key: string) {
+    if (taken) return;
+    const dealt = packs[key];
+    if (!dealt) setPacks({ ...packs, [key]: dealPack(key) });
+    setRevealed(dealt ? dealt.length : 0);
+    setTarget(key);
+  }
 
-  // Las cartas se dan la vuelta de una en una
-  useEffect(() => {
-    if (!pack.length || revealed >= pack.length) return;
-    const card = pack[revealed];
-    // Antes de destapar una leyenda se hace un silencio
-    const timer = setTimeout(() => {
-      setRevealed((n) => n + 1);
-      if (isLegend(card.id)) {
-        // Una leyenda: estallido dorado, confeti, sonido y vibración
-        setSpotlight(card.id);
-        play('goal');
-        vibrate([60, 50, 60, 50, 140]);
-        confetti(['#f5b73b', '#fff1cc', '#ffffff']);
-        setTimeout(() => setSpotlight((id) => (id === card.id ? undefined : id)), 3200);
-      } else {
-        play(rating(card) >= 90 ? 'goal' : 'card');
-        if (rating(card) >= 90) vibrate([30, 40, 60]);
-      }
-    }, isLegend(card.id) ? 1500 : revealed === 0 ? 350 : 300);
-    return () => clearTimeout(timer);
-  }, [pack, revealed]);
-
-  if (pool.length < 60) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores para este juego.')}</p>;
-
-  /** El once del rival: el mejor de un sobre de tres para cada puesto. */
-  const rivalXI = (lineup: Slot[]) => {
-    const skip = new Set<string>();
+  /** Un rival: el mejor de un sobre de `pick` cartas para cada puesto, y su banquillo y su reserva. */
+  const rivalSquad = (pick: number, skip: Set<string>) => {
+    const best = (role: string) => {
+      const top = [...packFor(pool, role, skip, pick)].sort((a, b) => rating(b) - rating(a))[0];
+      if (top) skip.add(top.id);
+      return top;
+    };
     const xi: Record<string, GamePlayer> = {};
-    for (const slot of lineup) {
-      const best = [...packFor(pool, slot.role, skip, 3)].sort((a, b) => rating(b) - rating(a))[0];
-      if (best) {
-        skip.add(best.id);
-        xi[slot.id] = best;
-      }
+    for (const slot of slots) {
+      const p = best(slot.role);
+      if (p) xi[slot.id] = p;
     }
-    return xi;
+    return {
+      xi,
+      bench: BENCH.map(best).filter(Boolean),
+      reserve: MIX_ANY.slice(1, 1 + RESERVE).map(best).filter(Boolean),
+    };
   };
 
-  /** Nivel de un once; el capitán cuenta el doble. */
-  const strength = (lineup: Record<string, GamePlayer>, lead?: string) => {
-    const ratings = slots.filter((s) => lineup[s.id]).map((s) => rating(lineup[s.id]));
-    if (lead && lineup[lead]) ratings.push(rating(lineup[lead]));
-    return teamStrength(ratings);
+  /** Los tres rivales del torneo: de cada vez, un sobre más grande para escoger. */
+  const buildRivals = () => {
+    const skip = new Set<string>();
+    return [2, 3, 5].map((pick): Rival & { players: GamePlayer[] } => {
+      const squad = rivalSquad(pick, skip);
+      const starSlot = slots.filter((s) => squad.xi[s.id]).sort((a, b) => rating(squad.xi[b.id]) - rating(squad.xi[a.id]))[0]?.id;
+      const star = squad.xi[starSlot!];
+      return {
+        name: t('XI de {name}', { name: star.name.split(' ').slice(-1)[0] }),
+        level: level(squad.xi, starSlot, [...squad.bench, ...squad.reserve]),
+        star,
+        starRating: rating(star),
+        players: [...Object.values(squad.xi), ...squad.bench, ...squad.reserve],
+      };
+    });
   };
-  /** El capitán del rival: su mejor jugador */
-  const rivalLead = slots.filter((s) => rival[s.id]).sort((a, b) => rating(rival[b.id]) - rating(rival[a.id]))[0]?.id;
 
+  /** Nivel de una plantilla: los titulares cuentan entero (el capitán doble) y el banquillo y la reserva, a medias. */
+  const level = (xi: Record<string, GamePlayer>, lead: string | undefined, subs: GamePlayer[]) =>
+    squadLevel([
+      ...slots.filter((s) => xi[s.id]).map((s) => ({ rating: rating(xi[s.id]), weight: s.id === lead ? 2 : 1 })),
+      ...subs.map((p) => ({ rating: rating(p), weight: 0.5 })),
+    ]);
+  const subsOf = (list: Record<string, GamePlayer>) => [...BENCH.map((_, i) => list[benchKey(i)]), ...Array.from({ length: RESERVE }, (_, i) => list[reserveKey(i)])].filter(Boolean);
   const begin = () => {
-    setRival(rivalXI(slots));
+    setRivals(buildRivals());
+    setWins(0);
+    setOut(false);
     setPicks({});
-    setExtras([]);
+    setExtras({});
+    setPacks({});
     setCaptain(undefined);
-    setStep(0);
-    setPack([]);
-    setView('mine');
+    setTarget(undefined);
+    setTaken(undefined);
     setStarted(true);
   };
 
@@ -230,58 +318,65 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const seatOf = (p: GamePlayer) => [...slots].filter((s) => s.role === p.position).sort((a, b) => Math.abs(a.x - 50) - Math.abs(b.x - 50) || a.y - b.y)[0]?.id;
 
   const choose = (p: GamePlayer) => {
-    if (!current || taken || revealed < pack.length) return;
+    if (!target || taken || revealed < pack.length) return;
     let nextPicks = picks;
+    let nextExtras = extras;
     let lead = captain;
-    if (current.kind === 'captain') {
+    if (target === 'captain') {
       lead = seatOf(p);
       if (!lead) return;
       nextPicks = { ...picks, [lead]: p };
-    } else if (current.kind === 'start') {
-      nextPicks = { ...picks, [current.slot.id]: p };
+    } else if (slots.some((s) => s.id === target)) {
+      nextPicks = { ...picks, [target]: p };
+    } else {
+      nextExtras = { ...extras, [target]: p };
     }
     setTaken(p);
-    if (current.kind === 'bench' || current.kind === 'reserve') setExtras([...extras, p]);
-    else setPicks(nextPicks);
+    setPicks(nextPicks);
+    setExtras(nextExtras);
+    if (target === 'captain') setCaptain(lead);
     const big = rating(p) >= 90;
     celebrate(big ? 'goal' : 'correct', big);
 
-    if (step === total - 1) {
-      const mine = strength(nextPicks, lead);
-      const theirs = strength(rival, rivalLead);
-      offerBest(mine);
-      award(mine > theirs ? 40 + (mine - theirs) * 10 : 10);
-      if (mine > theirs) setTimeout(() => celebrate('goal', true), 900);
+    if (Object.keys(nextPicks).length + Object.keys(nextExtras).length === total) {
+      offerBest(level(nextPicks, lead, subsOf(nextExtras)));
     }
-    // Un momento para ver a quién has fichado y sale el siguiente sobre
-    advance.current = setTimeout(() => {
-      if (current.kind === 'captain') setCaptain(lead);
-      setStep(step + 1);
-    }, isLegend(p.id) ? 1100 : 700);
+    // Un momento para ver a quién has fichado y se cierra el sobre
+    close.current = setTimeout(() => {
+      setTarget(undefined);
+      setTaken(undefined);
+    }, 700);
   };
 
-  /** Abrir de golpe las cartas que faltan, salvo que venga una leyenda: esa se merece su momento */
-  const skip = () => {
-    if (revealed < pack.length && !pack.slice(revealed).some((c) => isLegend(c.id))) setRevealed(pack.length);
+  /** Una ronda del torneo terminada: ganar da monedas y la final, la copa; perder deja fuera. */
+  const onResult = (round: Round, won: boolean) => {
+    if (won) {
+      setWins((w) => w + 1);
+      award(ROUND_COINS[round]);
+      if (round === 'final') setCups((n) => n + 1);
+    } else {
+      setOut(true);
+      award(CONSOLATION);
+    }
   };
 
   const again = () => {
-    clearTimeout(advance.current);
+    clearTimeout(close.current);
     const next = shuffle([...DRAFT_SHAPE_NAMES]).slice(0, OFFERED);
     setOffered(next);
     setShape(next[0]);
     setStarted(false);
     setPicks({});
-    setExtras([]);
+    setExtras({});
+    setPacks({});
     setCaptain(undefined);
-    setStep(0);
-    setPack([]);
+    setTarget(undefined);
     setTaken(undefined);
+    setWins(0);
+    setOut(false);
   };
 
-  const mine = strength(picks, captain);
-  const theirs = strength(rival, rivalLead);
-  const won = done && mine > theirs;
+  const mine = level(picks, captain, subsOf(extras));
 
   const nodesOf = (lineup: Record<string, GamePlayer>, lead?: string) => {
     const nodes: Record<string, PitchNode> = {};
@@ -296,165 +391,112 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     return <DraftIntro value={shape} options={offered} onChange={setShape} onConfirm={begin} onExit={() => go('juegos')} />;
   }
 
-  const title = !current ? '' : current.kind === 'captain' ? t('Elige a tu capitán')
-    : current.kind === 'reserve' ? t('Elige a quien quieras de reserva')
-    : t(PICK[current.kind === 'start' ? current.slot.role : current.role]);
-  const group = !current ? '' : current.kind === 'captain' ? t('Capitán') : current.kind === 'start' ? t('Titulares') : current.kind === 'bench' ? t('Banquillo') : t('Reserva');
+  const slotOpen = target ? slots.find((s) => s.id === target) : undefined;
+  const title = !target ? '' : target === 'captain' ? t('Elige a tu capitán')
+    : target.startsWith('reserve-') ? t('Elige a quien quieras de reserva')
+    : t(PICK[slotOpen ? slotOpen.role : BENCH[Number(target.slice(6))]]);
+  const kicker = !target ? '' : target === 'captain' ? t('Capitán') : target.startsWith('bench-') ? t('Banquillo') : target.startsWith('reserve-') ? t('Reserva') : t('Titulares');
 
   return (
-    <div className="space-y-3">
-      <Hud items={[{ label: t('Tu nivel'), value: mine, tone: 'volt' }, { label: t('Fichajes'), value: Math.min(step, total), of: total, tone: 'muted' }, { label: t('Rival'), value: done ? theirs : '?', tone: 'crimson' }]} />
+    <div className="space-y-3 pc:grid pc:grid-cols-[22rem_minmax(0,1fr)] pc:items-start pc:gap-x-8 pc:gap-y-3 pc:space-y-0">
+      <div className="pc:col-start-2 pc:row-start-1">
+        <Hud items={[{ label: t('Tu nivel'), value: mine, tone: 'volt' }, { label: t('Fichajes'), value: filled, of: total, tone: 'muted' }, { label: t('Ronda'), value: done ? Math.min(wins + (out ? 0 : 1), 3) : '–', of: done ? 3 : undefined, tone: 'crimson' }]} />
+        {!done && !!captain && <p className="mt-3 text-center text-sm font-bold text-volt pc:text-left">{t('Toca un hueco para abrir su sobre.')}</p>}
+      </div>
 
-      {!done && current && (
-        <section className="card relative overflow-hidden px-2 pb-3 pt-2.5">
-          <div className="flex items-end justify-between gap-2 px-1">
-            <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-gold">{group}</p>
-              <h2 className="display pr-1 text-xl uppercase italic leading-tight">{title}</h2>
-            </div>
-            <p className="display shrink-0 text-xl leading-none">{Math.min(step + 1, total)}<span className="text-base text-faint">/{total}</span></p>
-          </div>
-          <div className="mx-1 mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-            <motion.div className="h-full rounded-full bg-volt" animate={{ width: `${(step / total) * 100}%` }} transition={spring} />
-          </div>
-
-          <div className="relative mt-3">
-            <AnimatePresence>
-              {revealed < pack.length && (
-                <motion.p exit={{ opacity: 0 }} className="mb-1.5 animate-pulse text-center text-[11px] font-extrabold uppercase tracking-widest text-gold motion-reduce:animate-none">{t('Abriendo el sobre…')}</motion.p>
-              )}
-            </AnimatePresence>
-            {/* Cartel de leyenda sobre el sobre */}
-            <AnimatePresence>
-              {spotlight && (
-                <motion.p
-                  key="leyenda"
-                  initial={{ opacity: 0, y: -18, scale: 0.6 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={spring}
-                  className="display pointer-events-none absolute inset-x-0 -top-2 z-20 text-center text-4xl uppercase text-gold drop-shadow-[0_0_24px_rgb(245_183_59/0.9)]"
-                >
-                  ★ {t('¡Leyenda!')} ★
-                </motion.p>
-              )}
-            </AnimatePresence>
-            {/* Las cinco cartas en una sola fila */}
-            <ul className="grid grid-cols-5 gap-1.5 pc:gap-3" onClick={skip}>
-              {pack.map((p, i) => {
-                const r = rating(p);
-                const open = revealed > i;
-                const icon = isLegend(p.id);
-                const mark = taken ? (taken.id === p.id ? 'z-10 scale-110' : 'opacity-35 saturate-50') : '';
-                return (
-                  <li key={p.id} className={`relative transition-[transform,opacity] duration-300 ${mark}`}>
-                    {open && icon && <Burst />}
-                    {open && !icon && r >= 90 && (
-                      <motion.span aria-hidden className="pointer-events-none absolute -inset-1 rounded-xl bg-gold blur-lg" initial={{ opacity: 0.9 }} animate={{ opacity: 0.12 }} transition={{ duration: 1.4 }} />
-                    )}
-                    {open ? (
-                      <motion.button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); choose(p); }}
-                        initial={icon ? { rotateY: 540, scale: 0.4, y: 30 } : { rotateY: 90, scale: 0.85 }}
-                        animate={icon ? { rotateY: 0, scale: [0.4, 1.28, 1], y: 0 } : { rotateY: 0, scale: 1 }}
-                        transition={icon ? { duration: 1.1, ease: 'easeOut' } : spring}
-                        whileTap={{ scale: 0.94 }}
-                        disabled={revealed < pack.length || !!taken}
-                        aria-label={`${p.name}, ${r}`}
-                        className="relative block w-full disabled:cursor-wait"
-                      >
-                        <FutMini
-                          player={p}
-                          score={r}
-                          label={t('Nivel')}
-                          metal={icon ? 'legend' : tierOf(r)}
-                          legend={icon}
-                          side={{ value: p.nation ? <Flag nation={countryEs(p.nation)} size={12} /> : null, label: teamById(p.team).code }}
-                        />
-                      </motion.button>
-                    ) : (
-                      <Back hot={i === revealed && icon} />
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-      )}
-
-      {done && (
-        <Segmented<'mine' | 'rival'> label={t('Once')} value={view} onChange={setView} options={[{ id: 'mine', label: t('Tu once') }, { id: 'rival', label: t('Once del rival') }]} />
-      )}
-      <div className="mx-auto w-[min(100%,24rem)]">
+      <div className="space-y-3 pc:col-start-1 pc:row-span-5 pc:row-start-1">
         <TacticalPitch
-          key={view}
           slots={slots}
-          nodes={nodesOf(view === 'mine' ? picks : rival, view === 'mine' ? captain : rivalLead)}
-          active={current?.kind === 'start' ? current.slot.id : undefined}
+          nodes={nodesOf(picks, captain)}
+          onSlot={captain && !done ? (slot) => !picks[slot.id] && open(slot.id) : undefined}
+          active={slotOpen?.id}
+          pulse={!!captain && !target && !done}
         />
       </div>
 
-      {(view === 'mine' || !done) && (
-        <div className="mx-auto max-w-sm space-y-2.5">
-          <Depth label={t('Banquillo')} cards={BENCH.map((_, i) => bench[i])} blanks={BENCH.map((role) => t(role))} next={current?.kind === 'bench' ? bench.length : undefined} rating={rating} />
-          <Depth label={t('Reserva')} cards={Array.from({ length: RESERVE }, (_, i) => reserve[i])} blanks={Array.from({ length: RESERVE }, () => '+')} next={current?.kind === 'reserve' ? reserve.length : undefined} rating={rating} />
+      <div className="pc:col-start-2">
+        <Depth
+          label={t('Banquillo')}
+          cards={BENCH.map((_, i) => extras[benchKey(i)])}
+          blanks={BENCH.map((role) => t(role))}
+          target={target}
+          keys={BENCH.map((_, i) => benchKey(i))}
+          onOpen={captain && !done ? open : undefined}
+          rating={rating}
+          count={BENCH.length}
+        />
+      </div>
+      <div className="pc:col-start-2">
+        <Depth
+          label={t('Reserva')}
+          cards={Array.from({ length: RESERVE }, (_, i) => extras[reserveKey(i)])}
+          blanks={Array.from({ length: RESERVE }, () => '+')}
+          target={target}
+          keys={Array.from({ length: RESERVE }, (_, i) => reserveKey(i))}
+          onOpen={captain && !done ? open : undefined}
+          rating={rating}
+          count={RESERVE}
+        />
+      </div>
+
+      {done && (
+        <div ref={result} className="pc:col-start-2">
+          <DraftTournament mine={mine} shape={shape} rivals={rivals} wins={wins} out={out} cups={cups} onResult={onResult} onAgain={again} />
         </div>
       )}
 
-      {done && (
-        <div ref={result}>
-        <ResultCard
-          title={won ? t('¡Tu once gana!') : mine === theirs ? t('Tablas') : t('Gana el rival')}
-          good={won}
-          stars={won ? (mine - theirs >= 3 ? 3 : 2) : mine === theirs ? 1 : 0}
-          coins={won ? 40 + (mine - theirs) * 10 : 10}
-          share={`${t('Draft')} ${shape}: ${mine} - ${theirs}`}
-          again={again}
-          againLabel={t('Nuevo draft')}
-        >
-          <p className="mt-1 text-sm text-muted">{t('Tu nivel {mine} · rival {theirs}', { mine, theirs })}</p>
-        </ResultCard>
-        </div>
+      {target && pack.length > 0 && (
+        <PackOverlay
+          kicker={kicker}
+          title={title}
+          count={Math.min(filled + (taken ? 0 : 1), total)}
+          total={total}
+          pack={pack}
+          revealed={revealed}
+          taken={taken}
+          rating={rating}
+          onPick={choose}
+          onSkip={() => revealed < pack.length && setRevealed(pack.length)}
+          onClose={target === 'captain' ? undefined : () => !taken && setTarget(undefined)}
+        />
       )}
     </div>
   );
 }
 
-/** Una fila de suplentes: cada hueco espera su carta y el que toca se marca. */
-function Depth({ label, cards, blanks, next, rating }: {
+/** Una fila de suplentes: cada hueco vacío se toca para abrir su sobre y el abierto se marca. */
+function Depth({ label, cards, blanks, keys, target, onOpen, rating, count }: {
   label: string;
   cards: (GamePlayer | undefined)[];
   blanks: string[];
-  /** Posición del hueco que se está rellenando */
-  next?: number;
+  keys: string[];
+  target?: string;
+  /** Sin él, los huecos no se pueden tocar */
+  onOpen?: (key: string) => void;
   rating: (p: GamePlayer) => number;
+  count: number;
 }) {
   return (
     <div>
       <p className="px-1 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-muted">{label}</p>
       <ul className="grid grid-cols-4 gap-1.5">
-        {cards.map((p, i) => (
-          <li key={i}>
+        {Array.from({ length: count }, (_, i) => cards[i]).map((p, i) => (
+          <li key={keys[i]}>
             {p ? (
               <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring}>
-                <FutMini
-                  player={p}
-                  score={rating(p)}
-                  label={t('Nivel')}
-                  metal={isLegend(p.id) ? 'legend' : tierOf(rating(p))}
-                  legend={isLegend(p.id)}
-                  side={{ value: p.nation ? <Flag nation={countryEs(p.nation)} size={12} /> : null, label: teamById(p.team).code }}
-                />
+                <DraftCard player={p} rating={rating(p)} />
               </motion.div>
             ) : (
-              <span
-                className={`display grid place-items-center rounded-lg border border-dashed text-sm ${next === i ? 'animate-pulse border-volt bg-volt/10 text-volt motion-reduce:animate-none' : 'border-white/20 bg-black/20 text-white/40'}`}
+              <button
+                type="button"
+                onClick={() => onOpen?.(keys[i])}
+                disabled={!onOpen}
+                aria-label={`${label}: ${blanks[i]}`}
+                className={`display grid w-full place-items-center rounded-lg border border-dashed text-sm ${target === keys[i] ? 'border-volt bg-volt/15 text-volt' : onOpen ? 'animate-pulse border-volt/60 bg-volt/10 text-volt motion-reduce:animate-none' : 'border-white/20 bg-black/20 text-white/40'}`}
                 style={{ aspectRatio: '64 / 90' }}
               >
                 {blanks[i]}
-              </span>
+              </button>
             )}
           </li>
         ))}

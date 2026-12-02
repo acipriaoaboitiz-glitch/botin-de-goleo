@@ -120,9 +120,11 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
         </button>
       </div>
 
+      {/* En el ordenador, el campo a un lado y las formaciones al otro */}
+      <div className="flex min-h-0 flex-1 flex-col pc:flex-row pc:items-center pc:justify-center pc:gap-14">
       {/* El campo se recoloca al cambiar: los puntos se deslizan a su sitio */}
       <motion.div
-        className="relative mx-auto mt-3 w-[min(86%,calc((100dvh-24rem)/1.4))] flex-1"
+        className="relative mx-auto mt-3 w-[min(86%,calc((100dvh-24rem)/1.4))] flex-1 pc:mx-0 pc:mt-0 pc:w-[min(42vw,calc((100dvh-9rem)/1.4))] pc:flex-none"
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.35}
@@ -136,7 +138,7 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
         <TacticalPitch slots={DRAFT_SHAPES[value]} nodes={{}} pulse />
       </motion.div>
 
-      <div className="relative px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 text-center">
+      <div className="relative px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 text-center pc:w-[30rem] pc:flex-none pc:px-0 pc:pb-4">
         <div className="min-h-[3.25rem]">
           <AnimatePresence mode="wait">
             <motion.div key={value} initial={{ opacity: 0, y: 12, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
@@ -161,6 +163,7 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
           {t('Confirmar formación')}
         </motion.button>
         <p className="mt-2 text-[11px] text-faint">{t('Toca una formación o desliza para cambiar.')}</p>
+      </div>
       </div>
 
       <AnimatePresence>
