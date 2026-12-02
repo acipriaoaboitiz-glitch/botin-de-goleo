@@ -1,7 +1,7 @@
 /* Ficha de un partido: marcador, goles, alineaciones, estadísticas y pronósticos. */
 import { motion } from 'framer-motion';
 import { useState } from 'react';
-import type { Fixture } from '../data/fixtures';
+import { kickoffOf, type Fixture } from '../data/fixtures';
 import { layoutLineup, matchKey, type EventKind, type Lineup, type LineupPlayer, type TeamStat } from '../data/live/espn';
 import { resolvePlayer, type Player } from '../data/live/league';
 import { useClubs } from '../data/live/store';
@@ -15,6 +15,7 @@ import { useSession } from '../lib/session';
 import { useNow } from '../lib/useRemote';
 import { readSummary, type Position } from '../logic/stats';
 import { PlayerPortrait, TeamCrest } from './club';
+import { useClub } from './ClubSheet';
 import { useJustScored } from './MatchCard';
 import { PointsBadge, Rivals } from './PredictionCard';
 import { TacticalPitch, type PitchNode } from './TacticalPitch';
@@ -34,7 +35,9 @@ export function MatchSheet({ fixtureId, onClose }: { fixtureId?: string; onClose
 }
 
 function Match({ fixture }: { fixture: Fixture }) {
-  const [tab, setTab] = useState<Tab>('resumen');
+  // El día del partido se abre directamente en los onces
+  const [tab, setTab] = useState<Tab>(() => (fixture.live || fixture.score || kickoffOf(fixture).toDateString() === new Date().toDateString() ? 'onces' : 'resumen'));
+  const openClub = useClub();
   const { live } = useOfficial();
   const match = live.matches[matchKey(fixture)];
   const summary = useMatchSummary(match);
@@ -46,7 +49,7 @@ function Match({ fixture }: { fixture: Fixture }) {
     <div className="space-y-4">
       <div className="relative">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <span className="flex justify-center"><TeamCrest team={fixture.home} size={64} /></span>
+          <button type="button" onClick={() => openClub(fixture.home)} aria-label={t('Ficha de {name}', { name: teamById(fixture.home).name })} className="flex flex-col items-center justify-center"><TeamCrest team={fixture.home} size={64} /></button>
           <p className="display flex items-center gap-2 text-6xl">
             {score ? (
               <><CountUp value={score[0]} /><span className="text-faint">:</span><CountUp value={score[1]} /></>
@@ -54,7 +57,7 @@ function Match({ fixture }: { fixture: Fixture }) {
               <span className="text-3xl text-muted">VS</span>
             )}
           </p>
-          <span className="flex justify-center"><TeamCrest team={fixture.away} size={64} /></span>
+          <button type="button" onClick={() => openClub(fixture.away)} aria-label={t('Ficha de {name}', { name: teamById(fixture.away).name })} className="flex flex-col items-center justify-center"><TeamCrest team={fixture.away} size={64} /></button>
         </div>
         <div className="mt-2 flex items-center justify-center gap-2">
           {fixture.live && <LiveBadge minute={fixture.live.minute} />}
@@ -185,7 +188,6 @@ function Timeline({ fixture }: { fixture: Fixture }) {
 }
 
 function Lineups({ fixture, lineups, raw }: { fixture: Fixture; lineups: Lineup[]; raw?: unknown }) {
-  const [team, setTeam] = useState(fixture.home);
   const { players } = usePlayers();
   // Mismos puntos que en el fantasy: el puesto es el del servidor y, si no está, el que ocupa
   const list = usePlayerList().data;
@@ -197,55 +199,66 @@ function Lineups({ fixture, lineups, raw }: { fixture: Fixture; lineups: Lineup[
       ? readSummary(raw, (id, onPitch) => positions.get(id) ?? guess(onPitch)).rows.map((r) => [r.id, r.points])
       : [],
   );
-  const lineup = lineups.find((l) => l.team === team);
 
   if (!lineups.some((l) => l.players.some((p) => p.starter))) {
     return <Nothing text={t('Las alineaciones se confirman aproximadamente una hora antes del partido.')} />;
   }
 
-  const squad = players.filter((p) => p.team === team);
-  const match = (p: LineupPlayer) =>
-    resolvePlayer({ label: p.name, team, goals: 0, ownGoals: 0, yellow: 0, red: 0 }, squad);
-  const placed = lineup ? layoutLineup(lineup) : [];
-  const nodes: Record<string, PitchNode> = {};
-  for (const [i, { player }] of placed.entries()) {
-    const own = match(player);
-    nodes[`${team}-${i}`] = {
-      name: own?.name ?? player.name,
-      player: { id: own?.id ?? '', espn: player.id, name: own?.name ?? player.name, team, no: player.number },
-      score: points.get(player.id),
-      scoreKind: 'points',
-      goals: player.goals || undefined,
-      card: player.red ? 'roja' : player.yellow ? 'amarilla' : undefined,
-    };
-  }
-  const bench = lineup?.players.filter((p) => !p.starter) ?? [];
+  /** Un equipo: su once sobre el campo y su banquillo. */
+  const side = (team: string) => {
+    const lineup = lineups.find((l) => l.team === team);
+    const squad = players.filter((p) => p.team === team);
+    const match = (p: LineupPlayer) =>
+      resolvePlayer({ label: p.name, team, goals: 0, ownGoals: 0, yellow: 0, red: 0 }, squad);
+    const placed = lineup ? layoutLineup(lineup) : [];
+    const nodes: Record<string, PitchNode> = {};
+    for (const [i, { player }] of placed.entries()) {
+      const own = match(player);
+      nodes[`${team}-${i}`] = {
+        name: own?.name ?? player.name,
+        player: { id: own?.id ?? '', espn: player.id, name: own?.name ?? player.name, team, no: player.number },
+        score: points.get(player.id),
+        scoreKind: 'points',
+        goals: player.goals || undefined,
+        card: player.red ? 'roja' : player.yellow ? 'amarilla' : undefined,
+      };
+    }
+    const bench = lineup?.players.filter((p) => !p.starter) ?? [];
+    return (
+      <section key={team} className="space-y-3">
+        <h3 className="flex items-center gap-2">
+          <TeamCrest team={team} size={30} />
+          <span className="display min-w-0 flex-1 truncate text-xl uppercase">{teamById(team).name}</span>
+          <span className="display text-lg text-volt">{lineup?.formation}</span>
+        </h3>
+        <TacticalPitch slots={placed.map((p, i) => ({ id: `${team}-${i}`, role: p.player.role, x: p.x, y: p.y }))} nodes={nodes} />
+        {bench.length > 0 && (
+          <>
+            <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')}</h4>
+            <ul className="grid grid-cols-2 gap-1.5">
+              {bench.map((p) => {
+                const own = match(p);
+                return (
+                  <li key={p.name} className="flex items-center gap-2 rounded-2xl bg-white/[0.04] p-1.5">
+                    <PlayerPortrait player={{ id: own?.id ?? '', name: p.name, team, no: p.number }} size={36} />
+                    <span className="min-w-0">
+                      <span className="display block truncate text-[15px]">{own?.name ?? p.name}</span>
+                      <span className="block text-[10px] text-muted">{p.subbedIn ? t('Ha entrado') : `${t('Dorsal')} ${p.number ?? '–'}`}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </section>
+    );
+  };
 
   return (
-    <div className="space-y-3">
-      <Segmented
-        label={t('Equipo')}
-        value={team}
-        onChange={setTeam}
-        options={[fixture.home, fixture.away].map((id) => ({ id, label: `${teamById(id).name} ${lineups.find((l) => l.team === id)?.formation ?? ''}` }))}
-      />
-      <TacticalPitch key={team} slots={placed.map((p, i) => ({ id: `${team}-${i}`, role: p.player.role, x: p.x, y: p.y }))} nodes={nodes} />
+    <div className="space-y-6">
+      {[fixture.home, fixture.away].map(side)}
       {points.size > 0 && <p className="text-center text-[11px] text-muted">{t('El número de color son puntos fantasy aproximados: sin regates, pases clave, recuperaciones, despejes ni pérdidas, que sí cuentan en tu fantasy.')}</p>}
-      <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')}</h3>
-      <ul className="grid grid-cols-2 gap-1.5">
-        {bench.map((p) => {
-          const own = match(p);
-          return (
-            <li key={p.name} className="flex items-center gap-2 rounded-2xl bg-white/[0.04] p-1.5">
-              <PlayerPortrait player={{ id: own?.id ?? '', name: p.name, team, no: p.number }} size={36} />
-              <span className="min-w-0">
-                <span className="display block truncate text-[15px]">{own?.name ?? p.name}</span>
-                <span className="block text-[10px] text-muted">{p.subbedIn ? t('Ha entrado') : `${t('Dorsal')} ${p.number ?? '–'}`}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
     </div>
   );
 }

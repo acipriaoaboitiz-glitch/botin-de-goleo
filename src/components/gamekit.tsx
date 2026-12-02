@@ -4,7 +4,8 @@ import { CircleHelp, Share2, Star } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { spring } from '../lib/core';
 import { m, t } from '../i18n';
-import { Button, ICON, Sheet } from './ui';
+import { currentGame } from '../data/gameTints';
+import { Button, CountUp, ICON, Sheet } from './ui';
 
 const HELP: Record<string, string[]> = {
   contrarreloj: [m('Club o país: responde todo lo que puedas en 60 segundos. Encadenar multiplica los puntos y fallar quita tiempo.'), m('Cada cinco aciertos seguidos ganas tres segundos.')],
@@ -25,9 +26,17 @@ const HELP: Record<string, string[]> = {
   falta: [m('Salva la barrera y al portero en cinco disparos.'), m('El viento sopla más fuerte en cada disparo.')],
   siete: [m('El dado elige una selección de un Mundial. Fichas a uno y vuelves a tirar.'), m('Con el once completo, intenta ganar los 7 partidos.')],
   naciones: [m('Saldrán 11 países uno a uno. Escribe un jugador de cada uno hasta completar un 4-3-3.')],
+  'tres-en-raya': [m('Toca una casilla y escribe un jugador que cumpla las dos condiciones: así la marcas.'), m('Si fallas, pierdes el turno. Haz una línea de tres antes que el rival.')],
+  buscaminas: [m('Hay 16 jugadores y solo algunos cumplen lo que se pide. Toca uno: si vale, sumas; si no, es una mina.'), m('Puedes cobrar cuando quieras. Cada acierto seguido vale más.')],
+  'menos-famoso': [m('Escribe un jugador que cumpla lo que se pide. Cuanto menos conocido, más puntos.'), m('Cinco rondas. Si no cumple, no puntúa.')],
+  cartas: [m('Cada uno tiene ocho cartas. Cuando eliges, comparáis el dato: gana el más alto.'), m('Ganas la partida con más rondas ganadas que el rival.')],
+  pistas: [m('Escribe un jugador: verde si acierta ese rasgo, flecha si el secreto tiene más o menos.'), m('Tienes ocho intentos para dar con el jugador secreto.')],
+  cadena: [m('Escribe un jugador que comparta club o país con el último de la cadena. No se repite ninguno.'), m('Un fallo resta tiempo. El club vale más que el país.')],
+  escudo: [m('El escudo se va aclarando con cada fallo: adivina el club.'), m('Tienes cinco intentos y cada vez sale una pista más.')],
+  draft: [m('Para cada puesto salen cuatro jugadores: elige uno. Así hasta completar un 4-3-3.'), m('Tienes dos cambios de sobre. Gana el once con más nivel que el rival.')],
 };
 
-const gameId = () => window.location.hash.split('?')[0].split('/')[2] ?? '';
+const gameId = currentGame;
 
 export function HelpButton() {
   const [open, setOpen] = useState(false);
@@ -116,5 +125,24 @@ export function Crowd({ x, y, width, height }: { x: number; y: number; width: nu
         </g>
       ))}
     </g>
+  );
+}
+
+const TONES = { volt: 'text-volt', gold: 'text-gold', crimson: 'text-crimson', muted: 'text-ink' };
+
+/** Marcador de la partida: pastillas con cifras que cambian con animación. */
+export function Hud({ items }: { items: { label: string; value: number | string; tone?: keyof typeof TONES; of?: number }[] }) {
+  return (
+    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      {items.map((item) => (
+        <div key={item.label} className="card !rounded-2xl px-3 py-1.5 text-center">
+          <p className="truncate text-[10px] font-extrabold uppercase tracking-widest text-muted">{item.label}</p>
+          <p className={`display text-3xl ${TONES[item.tone ?? 'muted']}`}>
+            {typeof item.value === 'number' ? <CountUp value={item.value} /> : item.value}
+            {item.of !== undefined && <span className="text-lg text-faint">/{item.of}</span>}
+          </p>
+        </div>
+      ))}
+    </div>
   );
 }

@@ -12,6 +12,7 @@ import { normalize, spring } from '../../lib/core';
 import { useArt } from '../../lib/fantasy';
 import { GAMES } from '../../screens/Games';
 import { PlayerPortrait, TeamCrest, TeamShirt } from '../club';
+import { useClub } from '../ClubSheet';
 import { FutCard } from '../FutCard';
 import { LegendSheet } from '../LegendSheet';
 import { Button, ICON, Sheet, SkeletonRows } from '../ui';
@@ -82,15 +83,15 @@ function useIndex(): Entry[] | undefined {
   }, [loaded, clubs.data]);
 }
 
-export default function Search({ open, onClose, go, onKit }: {
+export default function Search({ open, onClose, go }: {
   open: boolean;
   onClose: () => void;
   go: (r: Route) => void;
-  onKit: (league: string, team: string) => void;
 }) {
   const [player, setPlayer] = useState<Person>();
   const [legend, setLegend] = useState<GamePlayer>();
   const art = useArt();
+  const openClub = useClub();
 
   // Los de LaLiga ya llevan su ficha; a los de fuera se les busca el retrato por número
   const face = (p: Person) => (p.team.includes(':') ? art({ id: p.id, name: p.name, team: p.team, number: p.no }) : p);
@@ -98,7 +99,7 @@ export default function Search({ open, onClose, go, onKit }: {
   const pick = (e: Entry) => {
     onClose();
     if (e.kind === 'game') go(e.to);
-    else if (e.kind === 'club') onKit(e.league, e.team);
+    else if (e.kind === 'club') openClub(e.team);
     else if (e.kind === 'legend') setLegend(e.legend);
     else setPlayer(e.person);
   };
@@ -119,10 +120,10 @@ export default function Search({ open, onClose, go, onKit }: {
               variant="ghost"
               onClick={() => {
                 setPlayer(undefined);
-                onKit(player.team.includes(':') ? player.team.split(':')[0] : 'esp.1', player.team);
+                openClub(player.team);
               }}
             >
-              {t('Ver la camiseta de su club')}
+              {t('Ver su club')}
             </Button>
           </div>
         )}

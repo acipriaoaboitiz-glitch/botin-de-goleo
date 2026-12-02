@@ -2,7 +2,8 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Info, Shirt, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import type { ScreenProps } from '../App';
-import { KitPair, PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
+import { PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
+import { useClub } from '../components/ClubSheet';
 import { MatchCard } from '../components/MatchCard';
 import { MatchSheet } from '../components/MatchSheet';
 import { Button, CountUp, EmptyState, ICON, Item, PageHeader, PressCard, Segmented, Sheet, SkeletonCard, SkeletonRows, Stagger } from '../components/ui';
@@ -14,7 +15,6 @@ import { AllLeagues, Legends } from './AllLeagues';
 import { OtherLeague } from './OtherLeague';
 import { currentRound, kickoffOf, type Fixture } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
-import type { Role } from '../data/formations';
 import { resolvePlayer, type Player, type Row, type Scorer } from '../data/live/league';
 import { useClubs } from '../data/live/store';
 import { useOfficial, usePlayers } from '../data/live/useLeague';
@@ -23,7 +23,7 @@ import { spring } from '../lib/core';
 import { money, useFantasy } from '../lib/fantasy';
 import { formatWhen, shares, usePorra } from '../lib/porra';
 import { useSession } from '../lib/session';
-import { m, rich, t } from '../i18n';
+import { rich, t } from '../i18n';
 
 type Tab = 'directo' | 'tabla' | 'goles' | 'equipos';
 
@@ -146,7 +146,7 @@ export function Liga({ go }: ScreenProps) {
 /** LaLiga: calendario y resultados oficiales, que son los de la porra y el fantasy. */
 function Spain() {
   const [tab, setTab] = useState<Tab>('directo');
-  const [club, setClub] = useState<string>();
+  const openClub = useClub();
   const { calendar, season, table } = useOfficial();
   const loading = calendar.status === 'loading' || (!season.data && season.loading);
 
@@ -168,7 +168,7 @@ function Spain() {
           calendar.status === 'error' ? (
             <EmptyState art="red" title={t('Sin datos')} text={t('No se pudo descargar la Liga. Revisa tu conexión.')} action={<Button onClick={calendar.retry}>{t('Reintentar')}</Button>} />
           ) : (
-            <LeagueTable rows={table} onClub={setClub} />
+            <LeagueTable rows={table} onClub={openClub} />
           )
         ) : tab === 'goles' ? (
           <Scorers />
@@ -176,7 +176,7 @@ function Spain() {
           <Stagger className="grid grid-cols-2 gap-3 grande:grid-cols-4">
             {table.map((r) => (
               <Item key={r.id}>
-                <ClubTile team={r.id} onClick={() => setClub(r.id)} />
+                <ClubTile team={r.id} onClick={() => openClub(r.id)} />
               </Item>
             ))}
           </Stagger>
@@ -186,7 +186,6 @@ function Spain() {
       {season.data?.updated && <p className="mt-4 text-center text-xs text-muted">{t('Wikipedia actualizó los resultados el {date}.', { date: season.data.updated })}</p>}
       {season.error && <p className="mt-2 text-center text-xs text-gold">{t('No se pudo actualizar: se muestra lo último guardado.')}</p>}
 
-      <ClubSheet team={club} onClose={() => setClub(undefined)} />
     </>
   );
 }
@@ -308,58 +307,6 @@ function ClubTile({ team, onClick }: { team: string; onClick: () => void }) {
         <span className="truncate text-sm font-bold">{info.name}</span>
       </span>
     </motion.button>
-  );
-}
-
-const GROUPS: [Role, string][] = [['POR', m('Porteros')], ['DEF', m('Defensas')], ['MED', m('Centrocampistas')], ['DEL', m('Delanteros')]];
-
-function ClubSheet({ team, onClose }: { team?: string; onClose: () => void }) {
-  const clubs = useClubs();
-  const { goals } = usePlayers();
-  const club = team ? clubs.data?.[team] : undefined;
-
-  return (
-    <Sheet open={!!team} onClose={onClose} title={team ? teamById(team).name : ''}>
-      {team && !club && (
-        clubs.loading ? <SkeletonRows rows={6} />
-          : <EmptyState art="red" title={t('Sin plantilla')} text={t('No se pudo descargar la plantilla.')} action={<Button onClick={clubs.retry}>{t('Reintentar')}</Button>} />
-      )}
-      {team && club && (
-        <>
-          <div className="flex flex-col items-center gap-3 rounded-2xl p-4" style={{ background: `linear-gradient(135deg, ${teamById(team).colors[0]}40, transparent 70%)` }}>
-            <TeamCrest team={team} size={64} />
-            <div className="w-full">
-              <KitPair team={team} />
-            </div>
-          </div>
-          <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-            {[[t('Estadio'), club.stadium], [t('Entrenador'), club.coach]].map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-white/[0.04] p-3">
-                <dt className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{label}</dt>
-                <dd className="font-bold">{value ?? '—'}</dd>
-              </div>
-            ))}
-          </dl>
-          {GROUPS.map(([role, label]) => (
-            <section key={role} className="mt-4">
-              <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-volt">{t(label)}</h3>
-              <ul className="space-y-1.5">
-                {club.squad.filter((p) => p.role === role).map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.04] p-2">
-                    <span className="display w-7 text-center text-xl text-muted">{p.no ?? '–'}</span>
-                    <PlayerPortrait player={p} size={50} />
-                    <span className="display min-w-0 flex-1 truncate text-lg">{p.name}</span>
-                    {!!goals.get(p.id) && (
-                      <span className="text-xs font-bold text-gold">{goals.get(p.id)} {goals.get(p.id) === 1 ? t('gol') : t('goles')}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </>
-      )}
-    </Sheet>
   );
 }
 

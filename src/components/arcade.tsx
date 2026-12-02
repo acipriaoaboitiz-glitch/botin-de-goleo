@@ -9,7 +9,10 @@ import { normalize } from '../lib/core';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { inputClass } from './Account';
 import { PlayerPortrait, TeamCrest } from './club';
+import { currentGame, TINTS } from '../data/gameTints';
+import { useStadiumTint } from '../lib/fx';
 import { HelpButton } from './gamekit';
+import { ModePicker } from './ModeChips';
 import { Button, EmptyState, PageHeader, SkeletonCard } from './ui';
 import { t } from '../i18n';
 
@@ -20,12 +23,15 @@ export function GameShell({
   /** Hay juegos que solo tienen sentido con unos jugadores */
   only?: 'actual' | 'leyendas';
   title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
-  // Globales y al azar: o todos los de hoy o las leyendas, según se elija en el menú
-  const [mode] = useGameMode();
-  const data = useGamePlayers(only ?? mode);
+  // Con quién se juega lo elige el jugador (menú o botón de aquí); algunos juegos solo valen con unos jugadores
+  const [chosen] = useGameMode();
+  const mode = only === 'leyendas' ? 'leyendas' : only === 'actual' && chosen === 'leyendas' ? 'actual' : chosen;
+  const data = useGamePlayers(mode);
+  // Las luces del estadio toman el color del juego
+  useStadiumTint(TINTS[currentGame()]);
   return (
     <>
-      <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<HelpButton />} />
+      <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<span className="flex gap-2">{only !== 'leyendas' && <ModePicker hideLegends={only === 'actual'} />}<HelpButton /></span>} />
       {data.all.length ? (
         // Al cambiar de liga la partida empieza de cero
         <div key={data.mode} className="mx-auto max-w-xl">{children(data)}</div>

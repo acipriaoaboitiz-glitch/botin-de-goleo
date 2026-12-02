@@ -5,6 +5,7 @@ import type { Score } from '../data/fixtures';
 import type { Team } from '../data/teams';
 import { itemVariants, spring } from '../lib/core';
 import { TeamCrest } from './club';
+import { useClub } from './ClubSheet';
 import { CountUp, ICON, LiveBadge, StatBar } from './ui';
 import { t } from '../i18n';
 
@@ -43,16 +44,26 @@ export function MatchCard({
   footer?: ReactNode;
 }) {
   const scored = useJustScored(goalAt);
+  const openClub = useClub();
 
+  // Pulsar el equipo abre su ficha; pulsar el resto de la tarjeta, el partido
   const side = (team: Team) => (
-    <div className="flex min-w-0 flex-col items-center gap-1.5">
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        openClub(team.id);
+      }}
+      aria-label={t('Ficha de {name}', { name: team.name })}
+      className="relative z-10 flex min-h-11 min-w-0 flex-col items-center gap-1.5"
+    >
       <TeamCrest team={team.id} size={46} />
       <span className="display w-full truncate text-center text-[15px] uppercase">{team.name}</span>
-    </div>
+    </button>
   );
 
   return (
-    <motion.article variants={itemVariants} className={`card shine ${minute !== undefined ? '!border-crimson/40' : ''}`}>
+    <motion.article variants={itemVariants} onClick={onDetail} className={`card shine ${onDetail ? 'cursor-pointer' : ''} ${minute !== undefined ? '!border-crimson/40' : ''}`}>
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -76,7 +87,7 @@ export function MatchCard({
           {scored && <span role="status" className="goal-tag display rounded-full bg-volt px-2.5 py-0.5 text-sm text-night">{t('¡GOL!')}</span>}
         </span>
         {onDetail && (
-          <motion.button type="button" transition={spring} onClick={onDetail} aria-label={t('Detalle de {home} contra {away}', { home: home.name, away: away.name })} className="relative z-10 -my-1 -mr-2 flex min-h-11 items-center gap-0.5 rounded-full px-2 text-volt">
+          <motion.button type="button" transition={spring} onClick={(e) => { e.stopPropagation(); onDetail(); }} aria-label={t('Detalle de {home} contra {away}', { home: home.name, away: away.name })} className="relative z-10 -my-1 -mr-2 flex min-h-11 items-center gap-0.5 rounded-full px-2 text-volt">
             {t('Detalle')} <ChevronRight {...ICON} size={14} />
           </motion.button>
         )}

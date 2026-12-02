@@ -380,7 +380,7 @@ export function PageHeader({
   title, kicker, onBack, right,
 }: { title: string; kicker: string; onBack?: () => void; right?: ReactNode }) {
   return (
-    <header className="mb-5 flex items-end justify-between gap-3">
+    <header className="mb-3 flex items-end justify-between gap-3 pc:mb-5">
       <div className="flex min-w-0 items-center gap-3">
         {onBack && (
           <motion.button type="button" onClick={onBack} aria-label={t('Volver')} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
@@ -389,7 +389,7 @@ export function PageHeader({
         )}
         <div className="min-w-0">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-volt">{kicker}</p>
-          <h1 className="display text-[2.6rem] uppercase">{title}</h1>
+          <h1 className="display text-[2.2rem] uppercase pc:text-[2.6rem]">{title}</h1>
         </div>
       </div>
       {right}

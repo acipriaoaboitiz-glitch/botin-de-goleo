@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { COMPETITIONS, competitionByCode } from '../data/competitions';
 import { photoOf } from '../data/live/portraits';
-import { loadLegends, loadSquads, OTHER_LEAGUES, type GamePlayer } from '../data/pools';
+import { fame, groupOf, loadLegends, loadSquads, OTHER_LEAGUES, type GamePlayer } from '../data/pools';
+import { rarity } from '../logic/modes';
 import { currentStreak, NO_REWARDS, reward, type Rewards } from '../logic/arcade';
 import { useCollection } from './collection';
 import { usePlayerList } from './fantasy';
@@ -97,10 +98,14 @@ export function useRewards() {
   return { coins: rewards.coins - spent, earned: rewards.coins, streak: currentStreak(rewards, today()), playedToday: rewards.day === today(), award };
 }
 
-/** Con quién se juega a los minijuegos: los jugadores de hoy o las leyendas. */
+/** Con quién se juega: 'actual' (las siete ligas juntas), una de las cinco grandes o 'leyendas'. */
+export type GameMode = string;
+export const GAME_LEAGUES: GameMode[] = ['esp.1', 'eng.1', 'ita.1', 'ger.1', 'fra.1'];
+
 export function useGameMode() {
-  const [saved, setMode] = useStored<'actual' | 'leyendas'>('juegos-modo', 'actual');
-  return [saved === 'leyendas' ? saved : 'actual', setMode] as const;
+  const [saved, setMode] = useStored<GameMode>('juegos-modo', 'actual');
+  const valid = saved === 'leyendas' || GAME_LEAGUES.includes(saved);
+  return [valid ? saved : 'actual', setMode] as const;
 }
 
 /** De una lista, los que no han salido hace poco en ningún juego. */
@@ -115,4 +120,13 @@ export function useBest(game: string) {
   const [best, setBest] = useStored<number>(`best-${game}`, 0);
   const offer = useCallback((value: number) => setBest((b) => Math.max(b, value)), [setBest]);
   return [best, offer] as const;
+}
+
+/** De 0 (muy conocido) a 1 (casi nadie) dentro de su liga o de las leyendas: así LaLiga, con valor de mercado, no tapa a las demás. */
+export function useRarity(players: GamePlayer[]): Map<string, number> {
+  return useMemo(() => {
+    const groups = new Map<string, GamePlayer[]>();
+    for (const p of players) groups.set(groupOf(p), [...(groups.get(groupOf(p)) ?? []), p]);
+    return new Map([...groups.values()].flatMap((list) => [...rarity(list, fame, (p) => p.id)]));
+  }, [players]);
 }

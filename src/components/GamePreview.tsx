@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 
 export type PreviewKind =
   | 'misterio' | 'apellido' | 'once' | 'impostor' | 'grid' | 'conexiones' | 'top10' | 'mayor'
-  | 'penaltis' | 'falta' | 'siete' | 'naciones' | 'carrera' | 'bingo' | 'trayectoria' | 'contrarreloj' | 'quesito' | 'piramide';
+  | 'penaltis' | 'falta' | 'siete' | 'naciones' | 'carrera' | 'bingo' | 'trayectoria' | 'contrarreloj' | 'quesito' | 'piramide'
+  | 'tres' | 'buscaminas' | 'raro' | 'cartas' | 'pistas' | 'cadena' | 'escudo' | 'draft';
 
 const DIM = 'rgb(255 255 255 / 0.14)';
 
@@ -164,6 +165,73 @@ function art(kind: PreviewKind, tint: string): ReactNode {
         <>
           <Box x={36} y={13} w={48} h={48} r={10} fill={tint} />
           <Word x={60} y={50} size={38} fill="#05070b">7</Word>
+        </>
+      );
+    case 'tres':
+      return (
+        <>
+          <path d="M47 8V66M73 8V66M26 27H94M26 47H94" stroke={DIM} strokeWidth="3" strokeLinecap="round" />
+          <path d="M31 12l11 11M42 12 31 23M78 32l11 11M89 32 78 43" stroke={tint} strokeWidth="4" strokeLinecap="round" />
+          <circle cx="60" cy="38" r="6" fill="none" stroke="#f8fafc" strokeWidth="3.5" />
+          <circle cx="36" cy="57" r="6" fill="none" stroke="#f8fafc" strokeWidth="3.5" />
+          <path d="M31 62 41 52" stroke="#f8fafc" strokeWidth="0" />
+        </>
+      );
+    case 'buscaminas':
+      return (
+        <>
+          {[0, 1, 2, 3].flatMap((c) => [0, 1, 2, 3].map((r) => <Box key={`${c}${r}`} x={32 + c * 15} y={5 + r * 17} w={13} h={15} r={3} fill={(c * 4 + r) % 5 === 0 ? tint : DIM} />))}
+          <circle cx="86" cy="23" r="6" fill="#05070b" />
+          <path d="M86 15v-3M92 17l2-2M80 17l-2-2" stroke="#ff2e4c" strokeWidth="2" strokeLinecap="round" />
+        </>
+      );
+    case 'raro':
+      return (
+        <>
+          {[0, 1, 2, 3].map((i) => <Box key={i} x={20 + i * 22} y={62 - (4 - i) * 12} w={18} h={(4 - i) * 12} fill={i === 3 ? tint : DIM} />)}
+          <path d="M101 15l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" fill="#f8fafc" />
+        </>
+      );
+    case 'cartas':
+      return (
+        <>
+          <g transform="rotate(-12 44 40)"><Box x={26} y={10} w={36} h={52} r={5} fill={DIM} /></g>
+          <g transform="rotate(10 78 40)"><Box x={60} y={10} w={36} h={52} r={5} fill={tint} /></g>
+          <circle cx="78" cy="30" r="7" fill="#05070b80" />
+          <Box x={68} y={44} w={22} h={4} r={2} fill="#05070b" />
+          <Box x={68} y={51} w={16} h={4} r={2} fill="#05070b" />
+        </>
+      );
+    case 'pistas':
+      return (
+        <>
+          {[0, 1].flatMap((row) => [0, 1, 2, 3, 4, 5].map((c) => <Box key={`${row}${c}`} x={14 + c * 16} y={12 + row * 22} w={14} h={18} r={3} fill={row === 1 && c < 3 ? tint : row === 1 && c === 4 ? '#f5b73b' : DIM} />))}
+          <path d="M94 52v-8M90 48l4-5 4 5" fill="none" stroke="#05070b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      );
+    case 'cadena':
+      return (
+        <>
+          <path d="M34 37H86" stroke={DIM} strokeWidth="3" strokeDasharray="4 3" />
+          {[26, 60, 94].map((x, i) => <Head key={x} x={x} y={28} fill={i === 1 ? tint : '#f8fafc'} />)}
+          <circle cx="43" cy="37" r="5" fill={tint} />
+          <circle cx="77" cy="37" r="5" fill="#38bdf8" />
+        </>
+      );
+    case 'escudo':
+      return (
+        <>
+          <defs><filter id="blur-escudo"><feGaussianBlur stdDeviation="2.4" /></filter></defs>
+          <path d="M60 6 92 17v22c0 17-12 27-32 33C40 66 28 56 28 39V17z" fill={tint} filter="url(#blur-escudo)" />
+          <Word x={60} y={46} size={34} fill="#05070b">?</Word>
+        </>
+      );
+    case 'draft':
+      return (
+        <>
+          {[0, 1, 2].map((i) => <Box key={i} x={12 + i * 38} y={14} w={32} h={46} r={5} fill={i === 1 ? tint : DIM} />)}
+          {[0, 1, 2].map((i) => <circle key={`c${i}`} cx={28 + i * 38} cy="30" r="8" fill={i === 1 ? '#05070b' : '#f8fafc'} opacity="0.55" />)}
+          {[0, 1, 2].map((i) => <Box key={`b${i}`} x={18 + i * 38} y={46} w={20} h={4} r={2} fill="#05070b80" />)}
         </>
       );
     case 'naciones':

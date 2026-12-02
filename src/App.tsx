@@ -2,6 +2,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Alerts, Toasts } from './components/Alerts';
+import { ClubProvider } from './components/ClubSheet';
 import { Dock, QuickPanel } from './components/hud/Dock';
 import { Rail } from './components/hud/Rail';
 import { TelemetryProvider } from './components/hud/telemetry';
@@ -29,7 +30,9 @@ export type Route =
   | 'juegos/siete' | 'juegos/naciones'
   | 'juegos/apellido' | 'juegos/impostor' | 'juegos/conexiones' | 'juegos/top10'
   | 'juegos/carrera' | 'juegos/trayectoria' | 'juegos/bingo'
-  | 'juegos/contrarreloj' | 'juegos/quesito' | 'juegos/piramide';
+  | 'juegos/contrarreloj' | 'juegos/quesito' | 'juegos/piramide'
+  | 'juegos/tres-en-raya' | 'juegos/buscaminas' | 'juegos/menos-famoso' | 'juegos/cartas'
+  | 'juegos/pistas' | 'juegos/cadena' | 'juegos/escudo' | 'juegos/draft';
 
 export interface ScreenProps {
   go: (r: Route) => void;
@@ -64,6 +67,14 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
   'juegos/contrarreloj': game(() => import('./screens/games/Contrarreloj'), 'Contrarreloj'),
   'juegos/quesito': game(() => import('./screens/games/Quesito'), 'Quesito'),
   'juegos/piramide': game(() => import('./screens/games/Piramide'), 'Piramide'),
+  'juegos/tres-en-raya': game(() => import('./screens/games/TresEnRaya'), 'TresEnRaya'),
+  'juegos/buscaminas': game(() => import('./screens/games/Buscaminas'), 'Buscaminas'),
+  'juegos/menos-famoso': game(() => import('./screens/games/MenosFamoso'), 'MenosFamoso'),
+  'juegos/cartas': game(() => import('./screens/games/Cartas'), 'Cartas'),
+  'juegos/pistas': game(() => import('./screens/games/Pistas'), 'Pistas'),
+  'juegos/cadena': game(() => import('./screens/games/Cadena'), 'Cadena'),
+  'juegos/escudo': game(() => import('./screens/games/Escudo'), 'Escudo'),
+  'juegos/draft': game(() => import('./screens/games/Draft'), 'Draft'),
 };
 
 export const TABS: { id: Route; label: string; icon: LucideIcon }[] = [
@@ -156,6 +167,7 @@ export default function App() {
       <div id="app-frame">
         {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos */}
         <div key={settings.lang} className="app-shell contents" data-pinned={pinned}>
+          <ClubProvider>
           <TelemetryProvider>
             <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} onSearch={openSearch} compact={compact} />
             {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" ni "Leyendas" */}
@@ -206,12 +218,12 @@ export default function App() {
                 open={search.open}
                 onClose={() => setSearch({ asked: true, open: false })}
                 go={go}
-                onKit={(league, team) => setKit({ league, team })}
               />
             </Suspense>
           )}
           <KitsSheet open={!!kit} onClose={() => setKit(undefined)} initial={kit} />
           <Alerts />
+          </ClubProvider>
         </div>
         <Welcome key={`entrada-${settings.lang}`} />
         <Toasts />

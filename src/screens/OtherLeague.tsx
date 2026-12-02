@@ -2,7 +2,8 @@
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { KitPair, PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
+import { PlayerPortrait, TeamCrest, TeamShirt } from '../components/club';
+import { useClub } from '../components/ClubSheet';
 import { bestMatch, Hero } from '../components/Hero';
 import { MatchCard, useJustScored } from '../components/MatchCard';
 import { EventIcon, MatchStats, NOTE, Nothing } from '../components/MatchSheet';
@@ -10,13 +11,12 @@ import { TacticalPitch, type PitchNode } from '../components/TacticalPitch';
 import { Button, CountUp, EmptyState, ICON, Item, LiveBadge, Segmented, Sheet, SkeletonCard, SkeletonPitch, SkeletonRows, Stagger } from '../components/ui';
 import type { Competition } from '../data/competitions';
 import type { Fixture } from '../data/fixtures';
-import type { Role } from '../data/formations';
 import { layoutLineup, type Lineup } from '../data/live/espn';
-import { useLeagueData, useLeagueScorers, useRoster } from '../data/live/espnLeague';
+import { useLeagueData, useLeagueScorers } from '../data/live/espnLeague';
 import { teamIdOf, weekOf, type LeagueMatch, type LeagueRow } from '../data/live/leagueParse';
 import { useMatchSummary } from '../data/live/useLiveFootballData';
 import { teamById } from '../data/teams';
-import { formatDay, m, t } from '../i18n';
+import { formatDay, t } from '../i18n';
 import { spring } from '../lib/core';
 import { formatWhen } from '../lib/porra';
 
@@ -43,7 +43,7 @@ export function OtherLeague({ competition }: { competition: Competition }) {
   const league = useLeagueData(code);
   const [tab, setTab] = useState<Tab>('directo');
   const [open, setOpen] = useState<string>();
-  const [club, setClub] = useState<string>();
+  const openClub = useClub();
 
   if (!league.data) {
     return league.error ? (
@@ -69,7 +69,7 @@ export function OtherLeague({ competition }: { competition: Competition }) {
         {tab === 'directo' ? (
           <Weeks matches={league.matches} order={order} goalAt={league.goalAt} onOpen={setOpen} />
         ) : tab === 'tabla' ? (
-          table.length ? <Table rows={table} onClub={setClub} /> : <EmptyState art="red" title={t('Sin datos')} text={t('No se pudo descargar la Liga. Revisa tu conexión.')} />
+          table.length ? <Table rows={table} onClub={openClub} /> : <EmptyState art="red" title={t('Sin datos')} text={t('No se pudo descargar la Liga. Revisa tu conexión.')} />
         ) : tab === 'goles' ? (
           <Scorers code={code} />
         ) : (
@@ -79,7 +79,7 @@ export function OtherLeague({ competition }: { competition: Competition }) {
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.94 }}
-                  onClick={() => setClub(id)}
+                  onClick={() => openClub(id)}
                   className="card shine flex w-full flex-col items-center gap-2 p-4"
                   style={{ backgroundImage: `radial-gradient(90% 60% at 50% 0%, ${teamById(id).colors[0]}33, transparent)` }}
                 >
@@ -96,7 +96,6 @@ export function OtherLeague({ competition }: { competition: Competition }) {
       </div>
       {league.error && <p className="mt-3 text-center text-xs text-gold">{t('No se pudo actualizar: se muestra lo último guardado.')}</p>}
       <MatchDetail code={code} match={league.matches.find((x) => x.id === open)} goalAt={open ? league.goalAt[open] : undefined} onClose={() => setOpen(undefined)} />
-      <Club code={code} team={club} matches={league.matches} onClose={() => setClub(undefined)} />
     </>
   );
 }
@@ -236,7 +235,9 @@ export function MatchDetail({ code, match, goalAt, onClose }: { code: string; ma
 }
 
 function Detail({ code, match, goalAt }: { code: string; match: LeagueMatch; goalAt?: number }) {
-  const [tab, setTab] = useState<DetailTab>('resumen');
+  // El día del partido se abre directamente en los onces
+  const [tab, setTab] = useState<DetailTab>(() => (match.state !== 'pre' || new Date(match.kickoff).toDateString() === new Date().toDateString() ? 'onces' : 'resumen'));
+  const openClub = useClub();
   const [other] = useState(() => ({ code, idOf: teamIdOf(code) }));
   const summary = useMatchSummary(match, other);
   const scored = useJustScored(goalAt);
@@ -247,7 +248,7 @@ function Detail({ code, match, goalAt }: { code: string; match: LeagueMatch; goa
     <div className="space-y-4">
       <div>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <span className="flex justify-center"><TeamCrest team={match.home} size={64} /></span>
+          <button type="button" onClick={() => openClub(match.home)} aria-label={t('Ficha de {name}', { name: teamById(match.home).name })} className="flex flex-col items-center justify-center"><TeamCrest team={match.home} size={64} /></button>
           <p className="display flex items-center gap-2 text-6xl">
             {score ? (
               <><CountUp value={score[0]} /><span className="text-faint">:</span><CountUp value={score[1]} /></>
@@ -255,7 +256,7 @@ function Detail({ code, match, goalAt }: { code: string; match: LeagueMatch; goa
               <span className="text-3xl text-muted">VS</span>
             )}
           </p>
-          <span className="flex justify-center"><TeamCrest team={match.away} size={64} /></span>
+          <button type="button" onClick={() => openClub(match.away)} aria-label={t('Ficha de {name}', { name: teamById(match.away).name })} className="flex flex-col items-center justify-center"><TeamCrest team={match.away} size={64} /></button>
         </div>
         <div className="mt-2 flex items-center justify-center gap-2">
           {match.state === 'in' && <LiveBadge minute={match.minute} />}
@@ -315,89 +316,51 @@ function Timeline({ match }: { match: LeagueMatch }) {
 }
 
 function Lineups({ match, lineups }: { match: LeagueMatch; lineups: Lineup[] }) {
-  const [team, setTeam] = useState(match.home);
   if (!lineups.some((l) => l.players.some((p) => p.starter))) {
     return <Nothing text={t('Las alineaciones se confirman aproximadamente una hora antes del partido.')} />;
   }
-  const lineup = lineups.find((l) => l.team === team);
-  const placed = lineup ? layoutLineup(lineup) : [];
-  const nodes: Record<string, PitchNode> = {};
-  for (const [i, { player }] of placed.entries()) {
-    nodes[`${team}-${i}`] = {
-      name: player.name,
-      player: { id: '', espn: player.id, name: player.name, team, no: player.number },
-      goals: player.goals || undefined,
-      card: player.red ? 'roja' : player.yellow ? 'amarilla' : undefined,
-    };
-  }
 
-  return (
-    <div className="space-y-3">
-      <Segmented
-        label={t('Equipo')}
-        value={team}
-        onChange={setTeam}
-        options={[match.home, match.away].map((id) => ({ id, label: `${teamById(id).name} ${lineups.find((l) => l.team === id)?.formation ?? ''}` }))}
-      />
-      <TacticalPitch key={team} slots={placed.map((p, i) => ({ id: `${team}-${i}`, role: p.player.role, x: p.x, y: p.y }))} nodes={nodes} />
-      <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')}</h3>
-      <ul className="grid grid-cols-2 gap-1.5">
-        {lineup?.players.filter((p) => !p.starter).map((p) => (
-          <li key={p.id} className="flex items-center gap-2 rounded-2xl bg-white/[0.04] p-1.5">
-            <PlayerPortrait player={{ id: '', espn: p.id, name: p.name, team, no: p.number }} size={36} />
-            <span className="min-w-0">
-              <span className="display block truncate text-[15px]">{p.name}</span>
-              <span className="block text-[10px] text-muted">{p.subbedIn ? t('Ha entrado') : `${t('Dorsal')} ${p.number ?? '–'}`}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+  /** Un equipo: su once sobre el campo y su banquillo. */
+  const side = (team: string) => {
+    const lineup = lineups.find((l) => l.team === team);
+    const placed = lineup ? layoutLineup(lineup) : [];
+    const nodes: Record<string, PitchNode> = {};
+    for (const [i, { player }] of placed.entries()) {
+      nodes[`${team}-${i}`] = {
+        name: player.name,
+        player: { id: '', espn: player.id, name: player.name, team, no: player.number },
+        goals: player.goals || undefined,
+        card: player.red ? 'roja' : player.yellow ? 'amarilla' : undefined,
+      };
+    }
+    const bench = lineup?.players.filter((p) => !p.starter) ?? [];
+    return (
+      <section key={team} className="space-y-3">
+        <h3 className="flex items-center gap-2">
+          <TeamCrest team={team} size={30} />
+          <span className="display min-w-0 flex-1 truncate text-xl uppercase">{teamById(team).name}</span>
+          <span className="display text-lg text-volt">{lineup?.formation}</span>
+        </h3>
+        <TacticalPitch slots={placed.map((p, i) => ({ id: `${team}-${i}`, role: p.player.role, x: p.x, y: p.y }))} nodes={nodes} />
+        {bench.length > 0 && (
+          <>
+            <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Banquillo')}</h4>
+            <ul className="grid grid-cols-2 gap-1.5">
+              {bench.map((p) => (
+                <li key={p.id} className="flex items-center gap-2 rounded-2xl bg-white/[0.04] p-1.5">
+                  <PlayerPortrait player={{ id: '', espn: p.id, name: p.name, team, no: p.number }} size={36} />
+                  <span className="min-w-0">
+                    <span className="display block truncate text-[15px]">{p.name}</span>
+                    <span className="block text-[10px] text-muted">{p.subbedIn ? t('Ha entrado') : `${t('Dorsal')} ${p.number ?? '–'}`}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    );
+  };
 
-const GROUPS: [Role, string][] = [['POR', m('Porteros')], ['DEF', m('Defensas')], ['MED', m('Centrocampistas')], ['DEL', m('Delanteros')]];
-
-function Club({ code, team, matches, onClose }: { code: string; team?: string; matches: LeagueMatch[]; onClose: () => void }) {
-  const roster = useRoster(code, team);
-  // El estadio sale de sus partidos en casa
-  const stadium = matches.find((x) => x.home === team && x.venue)?.venue;
-  return (
-    <Sheet open={!!team} onClose={onClose} title={team ? teamById(team).name : ''}>
-      {team && (
-        <>
-          <div className="flex flex-col items-center gap-3 rounded-2xl p-4" style={{ background: `linear-gradient(135deg, ${teamById(team).colors[0]}40, transparent 70%)` }}>
-            <TeamCrest team={team} size={64} />
-            <div className="w-full">
-              <KitPair team={team} />
-            </div>
-          </div>
-          {stadium && (
-            <dl className="mt-3 rounded-2xl bg-white/[0.04] p-3 text-sm">
-              <dt className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Estadio')}</dt>
-              <dd className="font-bold">{stadium}</dd>
-            </dl>
-          )}
-          {roster.loading && <div className="mt-4"><SkeletonRows rows={6} /></div>}
-          {(roster.error || (roster.players && !roster.players.length)) && (
-            <EmptyState art="red" title={t('Sin plantilla')} text={t('No se pudo descargar la plantilla.')} action={<Button onClick={roster.retry}>{t('Reintentar')}</Button>} />
-          )}
-          {roster.players && GROUPS.map(([role, label]) => (
-            <section key={role} className="mt-4">
-              <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-volt">{t(label)}</h3>
-              <ul className="space-y-1.5">
-                {roster.players!.filter((p) => p.role === role).map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.04] p-2">
-                    <span className="display w-7 text-center text-xl text-muted">{p.no ?? '–'}</span>
-                    <PlayerPortrait player={{ id: '', espn: p.id, name: p.name, team, no: p.no }} size={50} />
-                    <span className="display min-w-0 flex-1 truncate text-lg">{p.name}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </>
-      )}
-    </Sheet>
-  );
+  return <div className="space-y-6">{[match.home, match.away].map(side)}</div>;
 }
