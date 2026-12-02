@@ -24,6 +24,7 @@ import { useArt } from '../../lib/fantasy';
 import { celebrate, confetti, vibrate } from '../../lib/fx';
 import { play } from '../../lib/audio';
 import { draftRating, packFor, teamStrength } from '../../logic/modes';
+import { levelOf } from '../../logic/tiers';
 
 export function Draft({ go }: ScreenProps) {
   return (
@@ -53,7 +54,7 @@ const PICK: Record<Role, string> = {
 
 type Step = { kind: 'captain' } | { kind: 'start'; slot: Slot } | { kind: 'bench'; role: Role } | { kind: 'reserve' };
 
-const tierOf = (rating: number): Metal => (rating >= 90 ? 'gold' : rating >= 80 ? 'silver' : rating >= 70 ? 'bronze' : 'plain');
+const tierOf = (rating: number): Metal => levelOf(rating);
 
 /** El reverso de una carta sin abrir; dorado y latiendo cuando lo que viene es una leyenda. */
 function Back({ hot }: { hot?: boolean }) {

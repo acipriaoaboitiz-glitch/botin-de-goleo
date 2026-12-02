@@ -12,15 +12,21 @@ import { penalty, type Zone } from '../logic/arcade';
 import { END_AGE, marketValue, START_AGE, type Position, type Season, type Trophy } from '../logic/career';
 import { rivalShot } from '../logic/shootout';
 import { m, t } from '../i18n';
+import { levelOf } from '../logic/tiers';
 import { PowerMeter } from './arcade';
 import { Ball, Button, CountUp } from './ui';
 
-/** Metal de la carta según la media. */
+const TIERS = {
+  top: { name: m('Top'), color: '#ff4d6a' },
+  gold: { name: m('Oro'), color: '#f5b73b' },
+  platinum: { name: m('Platino'), color: '#34e0a1' },
+  silver: { name: m('Plata'), color: '#cbd5e1' },
+  bronze: { name: m('Bronce'), color: '#d08a52' },
+};
+
+/** Metal de la carta según la media: las mismas franjas que el Draft. */
 export const tierOfOvr = (ovr: number) =>
-  ovr >= 93 ? { name: m('Icono'), color: '#f0abfc' }
-  : ovr >= 84 ? { name: m('Oro'), color: '#f5b73b' }
-  : ovr >= 72 ? { name: m('Plata'), color: '#cbd5e1' }
-  : { name: m('Bronce'), color: '#d08a52' };
+  TIERS[levelOf(ovr)];
 
 /** La media año a año, de los 16 a los 38. La línea se dibuja sola. */
 export function OvrChart({ seasons, now }: { seasons: Season[]; now: number }) {

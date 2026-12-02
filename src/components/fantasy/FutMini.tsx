@@ -20,10 +20,12 @@ export interface Cell {
 /** El precio en millones, sin la coletilla: la pone la etiqueta de la casilla. */
 export const millions = (value: number) => (value / 1e6).toLocaleString(locale(), { maximumFractionDigits: 1 });
 
-export type Metal = 'gold' | 'silver' | 'bronze' | 'plain' | 'legend';
+export type Metal = 'top' | 'gold' | 'platinum' | 'silver' | 'bronze' | 'plain' | 'legend';
 
 /** Los colores de cada categoría; sin categoría, la carta normal (o la dorada si es la estrella de su club). */
 const LOOK: Record<Metal, { rim: string; bg: string; band: string; num: string }> = {
+  top: { rim: 'linear-gradient(150deg, #ffd9de, #ff4d6a 35%, #8a1226 65%, #ff8fa0)', bg: 'linear-gradient(165deg, #7a1228, #3a0a14 55%, #160408)', band: 'bg-[linear-gradient(90deg,#d62a47,#ffb3bd,#d62a47)] text-night', num: 'text-[#ffb3bd]' },
+  platinum: { rim: 'linear-gradient(150deg, #d9fff0, #34e0a1 35%, #127a5a 65%, #8cf5cf)', bg: 'linear-gradient(165deg, #0f5a45, #093025 55%, #04150f)', band: 'bg-[linear-gradient(90deg,#1fb98a,#a0f7d6,#1fb98a)] text-night', num: 'text-[#8cf5cf]' },
   gold: { rim: 'linear-gradient(150deg, #fff3c4, #f5b73b 35%, #9a6a12 65%, #ffe08a)', bg: 'linear-gradient(165deg, #5c4614, #2a200c 55%, #14100a)', band: 'bg-[linear-gradient(90deg,#d9992a,#ffe08a,#d9992a)] text-night', num: 'text-gold' },
   silver: { rim: 'linear-gradient(150deg, #ffffff, #b8c4d6 35%, #5d6b82 65%, #e8eef8)', bg: 'linear-gradient(165deg, #4a5870, #252d3c 55%, #12161f)', band: 'bg-[linear-gradient(90deg,#9aa8bd,#eef3fa,#9aa8bd)] text-night', num: 'text-ink' },
   bronze: { rim: 'linear-gradient(150deg, #f2c9a0, #c97d3c 35%, #6b3d17 65%, #e0a26b)', bg: 'linear-gradient(165deg, #5a3a22, #2b1b10 55%, #140d08)', band: 'bg-[linear-gradient(90deg,#a8683a,#e6b185,#a8683a)] text-night', num: 'text-[#e6b185]' },
@@ -78,7 +80,7 @@ export function FutMini({ player, captain, score, side, label, metal, legend }: 
   const art = useArt();
   const star = useContext(StarsContext).has(player.id);
   const look = LOOK[metal ?? (star ? 'gold' : 'plain')];
-  const shine = star || metal === 'gold' || metal === 'legend' || !!legend;
+  const shine = star || metal === 'gold' || metal === 'top' || metal === 'legend' || !!legend;
   const [ref, scale] = useScale();
   return (
     <span ref={ref} className="relative block w-full select-none [-webkit-touch-callout:none] [&_img]:pointer-events-none" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
