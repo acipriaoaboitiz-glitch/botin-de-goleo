@@ -41,7 +41,7 @@ const SECTIONS: { title: string; games: Game[] }[] = [
     games: [
       { to: 'juegos/tres-en-raya', art: 'tres', title: m('Tres en raya'), text: m('Contra el rival, con jugadores'), tint: TINTS['tres-en-raya'], best: 'best-tres-en-raya', record: (n) => t('{n} victorias', { n }), fresh: true },
       { to: 'juegos/cartas', art: 'cartas', title: m('Cartas'), text: m('Gana en el dato que elijas'), tint: TINTS.cartas, best: 'best-cartas', record: of(8), fresh: true },
-      { to: 'juegos/draft', art: 'draft', title: m('Draft'), text: m('Monta el mejor 4-3-3'), tint: TINTS.draft, best: 'best-draft', record: (n) => t('nivel {n}', { n }), fresh: true },
+      { to: 'juegos/draft', art: 'draft', title: m('Draft'), text: m('Sobres al estilo FUT'), tint: TINTS.draft, best: 'best-draft', record: (n) => t('nivel {n}', { n }), fresh: true },
     ],
   },
   {

@@ -21,17 +21,17 @@ export function GameShell({
   title, kicker, go, children, only,
 }: {
   /** Hay juegos que solo tienen sentido con unos jugadores */
-  only?: 'actual' | 'leyendas';
+  only?: 'actual' | 'leyendas' | 'todo';
   title: string; kicker: string; go: (r: Route) => void; children: (data: ReturnType<typeof useGamePlayers>) => ReactNode }) {
   // Con quién se juega lo elige el jugador (menú o botón de aquí); algunos juegos solo valen con unos jugadores
   const [chosen] = useGameMode();
-  const mode = only === 'leyendas' ? 'leyendas' : only === 'actual' && chosen === 'leyendas' ? 'actual' : chosen;
+  const mode = only === 'leyendas' || only === 'todo' ? only : only === 'actual' && chosen === 'leyendas' ? 'actual' : chosen;
   const data = useGamePlayers(mode);
   // Las luces del estadio toman el color del juego
   useStadiumTint(TINTS[currentGame()]);
   return (
     <>
-      <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<span className="flex gap-2">{only !== 'leyendas' && <ModePicker hideLegends={only === 'actual'} />}<HelpButton /></span>} />
+      <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<span className="flex gap-2">{only !== 'leyendas' && only !== 'todo' && <ModePicker hideLegends={only === 'actual'} />}<HelpButton /></span>} />
       {data.all.length ? (
         // Al cambiar de liga la partida empieza de cero
         <div key={data.mode} className="mx-auto max-w-xl">{children(data)}</div>

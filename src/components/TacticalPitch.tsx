@@ -73,7 +73,7 @@ function Grass() {
 }
 
 export function TacticalPitch({
-  formation, slots, nodes, onSlot, highlight,
+  formation, slots, nodes, onSlot, highlight, active, pulse,
 }: {
   formation?: FormationName;
   /** Posiciones propias (alineaciones reales) en lugar de una formación fija */
@@ -81,6 +81,10 @@ export function TacticalPitch({
   nodes: Record<string, PitchNode | undefined>;
   onSlot?: (slot: Slot) => void;
   highlight?: string;
+  /** Hueco elegido, que se marca grande */
+  active?: string;
+  /** Los huecos vacíos laten: invitan a tocar uno */
+  pulse?: boolean;
 }) {
   return (
     <div className="card relative mx-auto aspect-[10/14] w-full max-w-md">
@@ -103,7 +107,7 @@ export function TacticalPitch({
               aria-label={node ? `${node.name}, ${t(slot.role)}` : t('Hueco de {role}', { role: t(slot.role) })}
               className="flex w-full flex-col items-center disabled:!cursor-default"
             >
-              {node?.player ? <Card key={node.player.id} node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} />}
+              {node?.player ? <Card key={node.player.id} node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} active={active === slot.id} pulse={pulse} />}
             </motion.button>
           </motion.div>
         );
@@ -148,16 +152,20 @@ function Card({ node, player }: { node: PitchNode; player: PortraitPlayer }) {
 }
 
 /** Hueco vacío, o jugador sin foto posible (selecciones históricas). */
-function Chip({ node, slot, empty, highlight }: { node?: PitchNode; slot: Slot; empty: boolean; highlight?: string }) {
+function Chip({ node, slot, empty, highlight, active, pulse }: { node?: PitchNode; slot: Slot; empty: boolean; highlight?: string; active?: boolean; pulse?: boolean }) {
   return (
     <>
       <span
         className={`relative grid size-11 place-items-center rounded-full border-2 backdrop-blur ${
           node
             ? 'border-white/40 bg-raised'
-            : highlight === slot.role
-              ? 'border-volt bg-volt/20 text-volt'
-              : 'border-dashed border-white/25 bg-black/30 text-white/50'
+            : active
+              ? 'scale-125 border-volt bg-volt/30 text-volt shadow-[0_0_22px_rgb(0_245_140/0.7)]'
+              : pulse
+                ? 'animate-pulse border-volt/70 bg-volt/10 text-volt motion-reduce:animate-none'
+                : highlight === slot.role
+                  ? 'border-volt bg-volt/20 text-volt'
+                  : 'border-dashed border-white/25 bg-black/30 text-white/50'
         }`}
       >
         {node?.badge ? (

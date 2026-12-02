@@ -33,7 +33,7 @@ const HELP: Record<string, string[]> = {
   pistas: [m('Escribe un jugador: verde si acierta ese rasgo, flecha si el secreto tiene más o menos.'), m('Tienes ocho intentos para dar con el jugador secreto.')],
   cadena: [m('Escribe un jugador que comparta club o país con el último de la cadena. No se repite ninguno.'), m('Un fallo resta tiempo. El club vale más que el país.')],
   escudo: [m('El escudo se va aclarando con cada fallo: adivina el club.'), m('Tienes cinco intentos y cada vez sale una pista más.')],
-  draft: [m('Para cada puesto salen cuatro jugadores: elige uno. Así hasta completar un 4-3-3.'), m('Tienes dos cambios de sobre. Gana el once con más nivel que el rival.')],
+  draft: [m('Elige una formación y toca una posición vacía: se abre un sobre con cinco cartas y te quedas con una.'), m('Tienes dos cambios de sobre. Gana el once con más nivel que el rival.')],
 };
 
 const gameId = currentGame;
