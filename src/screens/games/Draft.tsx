@@ -64,8 +64,8 @@ function Back({ hot }: { hot?: boolean }) {
       transition={hot ? { duration: 0.7, repeat: Infinity } : undefined}
       style={{
         aspectRatio: '64 / 90',
-        borderColor: hot ? '#f5b73b' : 'rgb(255 255 255 / 0.2)',
-        background: hot ? 'linear-gradient(160deg, #6b4a0e, #1a1206 55%, #6b4a0e)' : 'linear-gradient(160deg, #1b2a4a, #0b1020 55%, #1b2a4a)',
+        borderColor: hot ? '#7df3ff' : 'rgb(255 255 255 / 0.2)',
+        background: hot ? 'linear-gradient(160deg, #4a2aa8, #120a33 55%, #4a2aa8)' : 'linear-gradient(160deg, #1b2a4a, #0b1020 55%, #1b2a4a)',
       }}
     >
       <span aria-hidden className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #ffffff22 0 5px, transparent 5px 11px)' }} />
@@ -367,7 +367,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
                           player={p}
                           score={r}
                           label={t('Nivel')}
-                          metal={tierOf(r)}
+                          metal={icon ? 'legend' : tierOf(r)}
                           legend={icon}
                           side={{ value: p.nation ? <Flag nation={countryEs(p.nation)} size={12} /> : null, label: teamById(p.team).code }}
                         />
@@ -442,7 +442,7 @@ function Depth({ label, cards, blanks, next, rating }: {
                   player={p}
                   score={rating(p)}
                   label={t('Nivel')}
-                  metal={tierOf(rating(p))}
+                  metal={isLegend(p.id) ? 'legend' : tierOf(rating(p))}
                   legend={isLegend(p.id)}
                   side={{ value: p.nation ? <Flag nation={countryEs(p.nation)} size={12} /> : null, label: teamById(p.team).code }}
                 />
