@@ -35,3 +35,15 @@ export const FORMATIONS: Record<FormationName, Slot[]> = {
 };
 
 export const FORMATION_NAMES = Object.keys(FORMATIONS) as FormationName[];
+
+/** Las formaciones del draft: las del fantasy y alguna más para tener de dónde elegir. */
+export type DraftShape = FormationName | '5-3-2' | '3-4-3' | '4-1-4-1';
+
+export const DRAFT_SHAPES: Record<DraftShape, Slot[]> = {
+  ...FORMATIONS,
+  '5-3-2': build([['DEF', 5, 70], ['MED', 3, 46], ['DEL', 2, 19]]),
+  '3-4-3': build([['DEF', 3, 70], ['MED', 4, 45], ['DEL', 3, 19]]),
+  '4-1-4-1': build([['DEF', 4, 73], ['MED', 1, 58], ['MED', 4, 38], ['DEL', 1, 15]]),
+};
+
+export const DRAFT_SHAPE_NAMES = Object.keys(DRAFT_SHAPES) as DraftShape[];

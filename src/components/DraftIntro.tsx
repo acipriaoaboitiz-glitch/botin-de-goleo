@@ -1,9 +1,9 @@
-/* Elegir formación como en FIFA: pantalla completa, focos, el campo que se recoloca y un lanzamiento con golpe de efecto. */
+/* Elegir formación como en FIFA: pantalla completa, focos, cinco alineaciones a la vista, el campo que se recoloca y un lanzamiento con golpe de efecto. */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FORMATION_NAMES, type FormationName } from '../data/formations';
+import { DRAFT_SHAPES, type DraftShape } from '../data/formations';
 import { m, t } from '../i18n';
 import { play } from '../lib/audio';
 import { spring } from '../lib/core';
@@ -11,25 +11,51 @@ import { vibrate } from '../lib/fx';
 import { TacticalPitch } from './TacticalPitch';
 import { ICON } from './ui';
 
-const STYLE: Record<FormationName, string> = {
+const STYLE: Record<DraftShape, string> = {
   '4-3-3': m('Ataque por las bandas'),
   '4-4-2': m('Clásica y equilibrada'),
   '4-2-3-1': m('Control del centro del campo'),
   '3-5-2': m('Dominio del medio y laterales largos'),
+  '5-3-2': m('Muro atrás y dos puntas'),
+  '3-4-3': m('Ataque total con tres arriba'),
+  '4-1-4-1': m('Un ancla delante de la defensa'),
 };
 
-export function DraftIntro({ value, onChange, onConfirm, onExit }: {
-  value: FormationName;
-  onChange: (f: FormationName) => void;
+/** La formación en pequeño: un campo con un punto por jugador. */
+function Mini({ shape, active, onPick }: { shape: DraftShape; active: boolean; onPick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      aria-pressed={active}
+      aria-label={shape}
+      className={`min-w-0 rounded-xl border p-1 text-center transition-colors ${active ? 'border-volt bg-volt/15 shadow-[0_0_18px_rgb(0_245_140/0.35)]' : 'border-white/15 bg-white/[0.05]'}`}
+    >
+      <span className="relative block aspect-[10/14] w-full overflow-hidden rounded-md bg-[#0a1d13]">
+        <span aria-hidden className="absolute inset-x-[8%] top-1/2 h-px bg-white/15" />
+        {DRAFT_SHAPES[shape].map((s) => (
+          <span key={s.id} aria-hidden className={`absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full ${s.role === 'POR' ? 'bg-gold' : active ? 'bg-volt' : 'bg-white/80'}`} style={{ left: `${s.x}%`, top: `${s.y}%` }} />
+        ))}
+      </span>
+      <b className={`display mt-1 block text-[15px] leading-none ${active ? 'text-volt' : 'text-ink'}`}>{shape}</b>
+    </button>
+  );
+}
+
+export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
+  value: DraftShape;
+  /** Las alineaciones a elegir, todas a la vista */
+  options: DraftShape[];
+  onChange: (f: DraftShape) => void;
   onConfirm: () => void;
   onExit: () => void;
 }) {
   const [launching, setLaunching] = useState(false);
   const quiet = useReducedMotion();
-  const index = FORMATION_NAMES.indexOf(value);
+  const index = options.indexOf(value);
 
   const move = (step: number) => {
-    onChange(FORMATION_NAMES[(index + step + FORMATION_NAMES.length) % FORMATION_NAMES.length]);
+    onChange(options[(index + step + options.length) % options.length]);
     play('reveal');
     vibrate(10);
   };
@@ -96,7 +122,7 @@ export function DraftIntro({ value, onChange, onConfirm, onExit }: {
 
       {/* El campo se recoloca al cambiar: los puntos se deslizan a su sitio */}
       <motion.div
-        className="relative mx-auto mt-3 w-[min(92%,calc((100dvh-23rem)/1.4))] flex-1"
+        className="relative mx-auto mt-3 w-[min(86%,calc((100dvh-24rem)/1.4))] flex-1"
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.35}
@@ -107,28 +133,22 @@ export function DraftIntro({ value, onChange, onConfirm, onExit }: {
         style={{ touchAction: 'pan-y' }}
       >
         <div className="absolute -inset-4 -z-0 rounded-[2rem] blur-3xl" style={{ background: 'radial-gradient(circle, rgb(184 255 0 / 0.18), transparent 70%)' }} />
-        <TacticalPitch formation={value} nodes={{}} pulse />
+        <TacticalPitch slots={DRAFT_SHAPES[value]} nodes={{}} pulse />
       </motion.div>
 
       <div className="relative px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 text-center">
-        <div className="flex items-center justify-between gap-2">
-          <button type="button" onClick={() => move(-1)} aria-label={t('Formación anterior')} className="grid size-12 place-items-center rounded-full border border-white/15 bg-white/[0.06]">
-            <ChevronLeft {...ICON} size={24} />
-          </button>
-          <div className="min-w-0 flex-1">
-            <AnimatePresence mode="wait">
-              <motion.div key={value} initial={{ opacity: 0, y: 16, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.18 }}>
-                <p className="display text-6xl leading-none text-volt drop-shadow-[0_0_22px_rgb(184_255_0/0.55)]">{value}</p>
-                <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted">{t(STYLE[value])}</p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <button type="button" onClick={() => move(1)} aria-label={t('Formación siguiente')} className="grid size-12 place-items-center rounded-full border border-white/15 bg-white/[0.06]">
-            <ChevronRight {...ICON} size={24} />
-          </button>
+        <div className="min-h-[3.25rem]">
+          <AnimatePresence mode="wait">
+            <motion.div key={value} initial={{ opacity: 0, y: 12, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
+              <p className="display text-5xl leading-none text-volt drop-shadow-[0_0_22px_rgb(184_255_0/0.55)]">{value}</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted">{t(STYLE[value])}</p>
+            </motion.div>
+          </AnimatePresence>
         </div>
-        <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
-          {FORMATION_NAMES.map((f) => <span key={f} className={`h-1.5 rounded-full transition-all ${f === value ? 'w-6 bg-volt' : 'w-1.5 bg-white/25'}`} />)}
+        <div className="mt-3 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+          {options.map((shape) => (
+            <Mini key={shape} shape={shape} active={shape === value} onPick={() => { if (shape !== value) { onChange(shape); play('reveal'); vibrate(10); } }} />
+          ))}
         </div>
         <motion.button
           type="button"
@@ -140,7 +160,7 @@ export function DraftIntro({ value, onChange, onConfirm, onExit }: {
         >
           {t('Confirmar formación')}
         </motion.button>
-        <p className="mt-2 text-[11px] text-faint">{t('Desliza o usa las flechas para cambiar.')}</p>
+        <p className="mt-2 text-[11px] text-faint">{t('Toca una formación o desliza para cambiar.')}</p>
       </div>
 
       <AnimatePresence>
@@ -162,7 +182,7 @@ export function DraftIntro({ value, onChange, onConfirm, onExit }: {
                 {t('Tu draft')}
               </motion.p>
               <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="display mt-2 text-5xl text-volt">{value}</motion.p>
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05 }} className="mt-3 text-xs font-extrabold uppercase tracking-[0.3em] text-gold">{t('Once cartas, once decisiones')}</motion.p>
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05 }} className="mt-3 text-xs font-extrabold uppercase tracking-[0.3em] text-gold">{t('Un sobre por puesto, sin repetir')}</motion.p>
             </div>
           </motion.div>
         )}

@@ -20,6 +20,16 @@ export interface Cell {
 /** El precio en millones, sin la coletilla: la pone la etiqueta de la casilla. */
 export const millions = (value: number) => (value / 1e6).toLocaleString(locale(), { maximumFractionDigits: 1 });
 
+export type Metal = 'gold' | 'silver' | 'bronze' | 'plain';
+
+/** Los colores de cada categoría; sin categoría, la carta normal (o la dorada si es la estrella de su club). */
+const LOOK: Record<Metal, { rim: string; bg: string; band: string; num: string }> = {
+  gold: { rim: 'linear-gradient(150deg, #fff3c4, #f5b73b 35%, #9a6a12 65%, #ffe08a)', bg: 'linear-gradient(165deg, #5c4614, #2a200c 55%, #14100a)', band: 'bg-[linear-gradient(90deg,#d9992a,#ffe08a,#d9992a)] text-night', num: 'text-gold' },
+  silver: { rim: 'linear-gradient(150deg, #ffffff, #b8c4d6 35%, #5d6b82 65%, #e8eef8)', bg: 'linear-gradient(165deg, #4a5870, #252d3c 55%, #12161f)', band: 'bg-[linear-gradient(90deg,#9aa8bd,#eef3fa,#9aa8bd)] text-night', num: 'text-ink' },
+  bronze: { rim: 'linear-gradient(150deg, #f2c9a0, #c97d3c 35%, #6b3d17 65%, #e0a26b)', bg: 'linear-gradient(165deg, #5a3a22, #2b1b10 55%, #140d08)', band: 'bg-[linear-gradient(90deg,#a8683a,#e6b185,#a8683a)] text-night', num: 'text-[#e6b185]' },
+  plain: { rim: 'linear-gradient(160deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.14) 32%, rgb(255 255 255 / 0.1) 68%, rgb(0 245 140 / 0.6))', bg: 'linear-gradient(165deg, #2a3d6b, #152140 55%, #0b1224)', band: 'border-t border-volt/60 bg-night text-ink', num: 'text-volt' },
+};
+
 const WIDTH = 64;
 const HEIGHT = 90;
 
@@ -49,16 +59,24 @@ function Foot({ value, label, labelFirst }: Cell) {
   );
 }
 
-export function FutMini({ player, captain, score, side }: {
+export function FutMini({ player, captain, score, side, label, metal, legend }: {
   player: FPlayer;
   captain?: boolean;
   /** Puntos de la casilla izquierda; sin ellos, los de toda la temporada */
   score?: ReactNode;
   /** Casilla derecha; sin ella, el precio */
   side?: Cell;
+  /** Lo que significa la cifra de la izquierda; sin él, «PTS» */
+  label?: ReactNode;
+  /** Color de la carta según su nivel (el draft); sin él, normal o dorada si es estrella */
+  metal?: Metal;
+  /** Una leyenda: lleva su estrella */
+  legend?: boolean;
 }) {
   const art = useArt();
   const star = useContext(StarsContext).has(player.id);
+  const look = LOOK[metal ?? (star ? 'gold' : 'plain')];
+  const shine = star || metal === 'gold' || !!legend;
   const [ref, scale] = useScale();
   return (
     <span ref={ref} className="relative block w-full select-none [-webkit-touch-callout:none] [&_img]:pointer-events-none" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
@@ -67,28 +85,26 @@ export function FutMini({ player, captain, score, side }: {
           className="chamfer block size-full p-[1.25px]"
           style={{
             '--cut': '7px',
-            background: star
-              ? 'linear-gradient(150deg, #fff3c4, #f5b73b 35%, #9a6a12 65%, #ffe08a)'
-              : 'linear-gradient(160deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.14) 32%, rgb(255 255 255 / 0.1) 68%, rgb(0 245 140 / 0.6))',
+            background: look.rim,
           } as CSSProperties}
         >
           <span className="chamfer flex size-full flex-col overflow-hidden bg-surface" style={{ '--cut': '6px' } as CSSProperties}>
             <span
               className="relative min-h-0 flex-1 overflow-hidden"
-              style={{ background: star ? 'linear-gradient(165deg, #5c4614, #2a200c 55%, #14100a)' : 'linear-gradient(165deg, #2a3d6b, #152140 55%, #0b1224)' }}
+              style={{ background: look.bg }}
             >
               <span aria-hidden className="absolute inset-0 bg-[linear-gradient(118deg,transparent_44%,rgb(255_255_255/0.09)_45%_58%,transparent_59%)]" />
               <span className="absolute -right-[5px] bottom-0 block">
                 <PlayerPortrait player={art(player)} size={52} bare />
               </span>
               <span className="absolute inset-y-0 left-0 z-10 flex w-[20px] flex-col items-center bg-gradient-to-r from-black/55 to-transparent pt-[5px] leading-none">
-                <b className={`display flex h-[13px] items-center text-[13.5px] leading-none ${star ? 'text-gold' : 'text-volt'}`}>{score ?? player.points}</b>
-                <span className="text-[5.5px] font-extrabold uppercase tracking-wide text-muted">{t('PTS')}</span>
+                <b className={`display flex h-[13px] items-center text-[13.5px] leading-none ${look.num}`}>{score ?? player.points}</b>
+                <span className="text-[5.5px] font-extrabold uppercase tracking-wide text-muted">{label ?? t('PTS')}</span>
                 <span aria-hidden className="my-[3px] h-px w-[10px] bg-white/30" />
                 <b className="display text-[9px] uppercase leading-none">{t(player.position)}</b>
                 <span className="mt-[3px] grid h-[13px] place-items-center"><TeamCrest team={player.team} size={12} /></span>
               </span>
-              {star && (
+              {shine && (
                 <>
                   {/* Un reflejo que pasa de vez en cuando */}
                   <motion.span
@@ -98,11 +114,11 @@ export function FutMini({ player, captain, score, side }: {
                     animate={{ x: '260%' }}
                     transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 3.2, ease: 'easeInOut' }}
                   />
-                  <span aria-label={t('Estrella de su club')} className="absolute bottom-0 right-0 z-10 grid size-[13px] place-items-center rounded-tl-[6px] bg-gold text-[9px] leading-none text-night">★</span>
+                  {(star || legend) && <span aria-label={legend ? t('Leyenda') : t('Estrella de su club')} className="absolute bottom-0 right-0 z-10 grid size-[13px] place-items-center rounded-tl-[6px] bg-gold text-[9px] leading-none text-night">★</span>}
                 </>
               )}
             </span>
-            <span className={`display block h-[16px] shrink-0 truncate px-0.5 text-center text-[11.5px] uppercase italic leading-[16px] ${star ? 'bg-[linear-gradient(90deg,#d9992a,#ffe08a,#d9992a)] text-night' : 'border-t border-volt/60 bg-night text-ink'}`}>
+            <span className={`display block h-[16px] shrink-0 truncate px-0.5 text-center text-[11.5px] uppercase italic leading-[16px] ${look.band}`}>
               {player.name.split(' ').slice(-1)[0]}
             </span>
             <Foot {...(side ?? { value: millions(player.value), label: 'M€' })} />
