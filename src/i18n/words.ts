@@ -563,7 +563,7 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Datos: Wikipedia": ["Data: Wikipedia", "Datuak: Wikipedia", "Données : Wikipédia", "Daten: Wikipedia", "Dati: Wikipedia"],
   "Foto: {author} · {license} · Wikimedia Commons": ["Photo: {author} · {license} · Wikimedia Commons", "Argazkia: {author} · {license} · Wikimedia Commons", "Photo : {author} · {license} · Wikimedia Commons", "Foto: {author} · {license} · Wikimedia Commons", "Foto: {author} · {license} · Wikimedia Commons"],
   "Autores de las fotos": ["Photo credits", "Argazkien egileak", "Auteurs des photos", "Bildnachweise", "Autori delle foto"],
-  "Camiseta de su época (dibujo)": ["Shirt of their era (drawing)", "Bere garaiko elastikoa (marrazkia)", "Maillot de son époque (dessin)", "Trikot seiner Zeit (Zeichnung)", "Maglia della sua epoca (disegno)"],
+  "Su época": ["Their era", "Bere garaia", "Son époque", "Seine Zeit", "La sua epoca"],
   "Equipaciones": ["Kits", "Ekipamenduak", "Maillots", "Trikots", "Divise"],
   "Equipaciones: elige tu camiseta": ["Kits: pick your shirt", "Ekipamenduak: aukeratu zure elastikoa", "Maillots : choisis le tien", "Trikots: wähle deins", "Divise: scegli la tua maglia"],
   "La que elijas sale como tu foto de perfil en este móvil.": ["The one you pick becomes your profile picture on this phone.", "Aukeratzen duzuna zure profil-argazkia izango da mugikor honetan.", "Celui que tu choisis devient ta photo de profil sur ce téléphone.", "Deine Wahl wird dein Profilbild auf diesem Handy.", "Quella che scegli diventa la tua foto profilo su questo telefono."],

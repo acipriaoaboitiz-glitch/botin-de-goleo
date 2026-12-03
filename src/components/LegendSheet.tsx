@@ -5,7 +5,6 @@ import { countryName } from '../i18n/countries';
 import { legendGoals, type GamePlayer } from '../data/pools';
 import { teamById } from '../data/teams';
 import { locale, t } from '../i18n';
-import { PlayerCrest } from './club';
 import { FutCard } from './FutCard';
 import { Sheet } from './ui';
 
@@ -24,13 +23,10 @@ export function LegendSheet({ player, onClose }: { player: GamePlayer | undefine
             <FutCard player={player} width={210} nation={player.nation} />
           </div>
           {retro && (
-            <div className="mt-4 flex items-center gap-4 rounded-2xl bg-white/[0.04] p-3">
-              <PlayerCrest player={player} size={56} />
-              <p className="min-w-0 flex-1">
-                <span className="block text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Camiseta de su época (dibujo)')}</span>
-                <span className="display block truncate text-xl">{COUNTRY_KITS.has(retro.team) ? countryName(retro.team) : retro.team} · {retro.year}</span>
-              </p>
-            </div>
+            <p className="mt-4 rounded-2xl bg-white/[0.04] p-3 text-center">
+              <span className="block text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Su época')}</span>
+              <span className="display block truncate text-xl">{COUNTRY_KITS.has(retro.team) ? countryName(retro.team) : retro.team} · {retro.year}</span>
+            </p>
           )}
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[
