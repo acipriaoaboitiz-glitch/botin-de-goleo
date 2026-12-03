@@ -47,7 +47,7 @@ export function PorraHero({ matches, mine, now }: { matches: Fixture[]; mine: Pr
             </span>
           ) : (
             <span key={i} className="flex flex-col items-center">
-              <b className={`display text-4xl ${urgent ? 'text-gold' : 'text-ink'}`}>{countdown(left)}</b>
+              <b className={`display text-3xl tabular-nums pc:text-4xl ${urgent ? 'text-gold' : 'text-ink'}`}>{countdown(left)}</b>
               <span className="text-[10px] font-bold text-muted">{formatWhen(next)}</span>
             </span>
           ),

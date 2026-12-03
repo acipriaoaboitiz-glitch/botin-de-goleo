@@ -11,7 +11,7 @@ export const DYNAMIC = [
   m('Escribe un nombre'), m('Ese jugador no es de un rival'), m('Ese jugador no es tuyo'), m('Ese jugador ya no está en el mercado'),
   m('Formación no válida'), m('La liga está llena'), m('La puja mínima es el precio de salida'), m('No hay ninguna liga con ese código'),
   m('No perteneces a esa liga'), m('No se admiten más usuarios'), m('No tienes saldo para esa puja'), m('No tienes saldo para eso'),
-  m('No tienes saldo para la cláusula'), m('Ese jugador no es tuyo'), m('Ya tienes un escudo puesto'), m('Ese jugador ha estado protegido hace poco'), m('Ese jugador tiene el escudo puesto'), m('Ya has cobrado el premio de hoy'), m('Partido desconocido'), m('Pon un nombre a la liga'), m('Precio no válido'),
+  m('No tienes saldo para la cláusula'), m('Ese jugador no es tuyo'), m('Ya tienes un escudo puesto'), m('Ese jugador ha estado protegido hace poco'), m('Ese jugador tiene el escudo puesto'), m('Ya has cobrado el premio de hoy'), m('Esta jornada no tiene preguntas'), m('Las preguntas de esta jornada ya están cerradas'), m('Respuesta no válida'), m('Partido desconocido'), m('Pon un nombre a la liga'), m('Precio no válido'),
   m('Sesión no válida'), m('Sobran jugadores en una línea para esa formación'), m('Solo puedes alinear jugadores tuyos'),
   m('Tu comodín de esta jornada ya está jugado'), m('Tu plantilla está llena'), m('Ya estás en 10 ligas'),
   m('Competición desconocida'), m('Esa competición todavía no tiene jugadores'),
