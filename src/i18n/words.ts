@@ -1180,4 +1180,5 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Toca las casillas y escribe con tu teclado.": ["Tap the squares and type with your keyboard.", "Ukitu laukiak eta idatzi zure teklatuarekin.", "Touche les cases et écris avec ton clavier.", "Tippe die Felder an und schreibe mit deiner Tastatur.", "Tocca le caselle e scrivi con la tua tastiera."],
   "Escribe la respuesta": ["Type the answer", "Idatzi erantzuna", "Écris la réponse", "Schreibe die Antwort", "Scrivi la risposta"],
   "Escribe un apellido": ["Type a surname", "Idatzi abizen bat", "Écris un nom", "Schreibe einen Nachnamen", "Scrivi un cognome"],
+  "¡Figura!": ["Superstar!", "Izarra!", "Vedette !", "Superstar!", "Fuoriclasse!"],
 };

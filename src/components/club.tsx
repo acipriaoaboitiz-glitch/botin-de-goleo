@@ -3,8 +3,10 @@ import { useRef, useState } from 'react';
 import { REAL_ART } from '../config';
 import ownShirts from '../data/camisetas-propias.json';
 import { primeOf, teamArt, useCutout } from '../data/live/portraits';
-import { useCutPhoto } from '../lib/cutout';
+import facesFrame from '../data/faces-frame.json';
+import { headOf, useCutPhoto } from '../lib/cutout';
 import { headCrop } from '../logic/crop';
+import { photoKey, placeHead, type HeadBox } from '../logic/head';
 import { useClubs } from '../data/live/store';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
@@ -122,7 +124,10 @@ export interface PortraitPlayer {
   espn?: string;
 }
 
-/** Cada fuente encuadra distinto: aquí se deja en cabeza y hombros. */
+/** Dónde está la cabeza en cada foto (`npm run encuadres`) */
+const FRAMES = facesFrame as unknown as Record<string, HeadBox>;
+
+/** Para las que no están medidas, cada fuente con su ajuste: se deja en cabeza y hombros. */
 const frame = (url: string) => {
   if (url.includes('thesportsdb')) return 'left-[-30%] top-[-1%] w-[160%]';
   // Las de la UEFA son de cabeza y hombros
@@ -156,6 +161,9 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
   // Las de época son fotos enteras, no recortes: se encuadran por la cabeza
   const shot = url ? primeOf(player.id) : undefined;
   const box = shot && headCrop(shot);
+  // La foto medida se coloca con la cabeza centrada y del mismo tamaño que las demás
+  const measured = url && !shot ? FRAMES[photoKey(url)] ?? headOf(url) : undefined;
+  const place = measured && placeHead(measured);
   // Hasta que llega la imagen se ve la camiseta, no un hueco
   const [loaded, setLoaded] = useState<string>();
   const color = teamById(player.team).colors[0];
@@ -182,8 +190,8 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
             onError={() => setFailed(url)}
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
-            className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${frame(url)}`}`}
-            style={box && shot ? {
+            className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${place ? 'h-auto' : frame(url)}`}`}
+            style={place ? { width: `${place.width}%`, left: `${place.left}%`, top: `${place.top}%` } : box && shot ? {
               height: `${100 / box.side}%`,
               width: `${(100 * shot.ratio) / box.side}%`,
               left: `${(-100 * box.x) / box.side}%`,

@@ -1,0 +1,147 @@
+/*
+ * Las medias del draft. Los jugadores conocidos llevan una puesta a mano, aproximada a la de los
+ * juegos de fútbol; los demás se calculan comparándolos con los de su liga y su puesto (lo que
+ * juegan, lo que marcan o lo que valen), con un empujón para los de clubes grandes.
+ */
+import { fame, groupOf, isLegend, type GamePlayer } from '../data/pools';
+import { normalize, shuffle, type Rng } from '../lib/core';
+
+/** «media Nombre, Nombre»; «Nombre|MED» cuando dos se llaman igual y juegan en puestos distintos */
+const STARS = `
+91 Kylian Mbappé, Mohamed Salah
+90 Rodri|MED, Erling Haaland, Jude Bellingham, Ousmane Dembélé, Virgil van Dijk
+89 Lamine Yamal, Vinícius Júnior, Raphinha, Pedri, Harry Kane, Achraf Hakimi, Vitinha|MED, Gianluigi Donnarumma, Alisson, Alisson Becker, Thibaut Courtois, Joshua Kimmich, Florian Wirtz
+88 Bukayo Saka, Jamal Musiala, Lautaro Martínez, Federico Valverde, Jan Oblak, Gabriel Magalhães, Khvicha Kvaratskhelia, Alexander Isak, Robert Lewandowski, Martin Ødegaard, Michael Olise
+87 William Saliba, Declan Rice, Julián Álvarez, Nuno Mendes, João Neves, Rúben Dias, Alessandro Bastoni, Cole Palmer, Mike Maignan, Yann Sommer, Marquinhos|DEF, Frenkie de Jong, Antonio Rüdiger, Trent Alexander-Arnold, Kevin De Bruyne, Bruno Fernandes, Nicolò Barella, Victor Osimhen, Gregor Kobel, David Raya
+86 Phil Foden, Rodrygo, Luis Díaz, Alexis Mac Allister, Désiré Doué, Fabián Ruiz, Bradley Barcola, Dani Olmo, Jules Koundé, Pau Cubarsí, Marc-André ter Stegen, Joško Gvardiol, Ibrahima Konaté, Hakan Çalhanoğlu, Emiliano Martínez, Manuel Neuer, Marcus Thuram, Ryan Gravenberch, Bernardo Silva, Alphonso Davies, Jonathan Tah, Viktor Gyökeres, Omar Marmoush, Serhou Guirassy, Scott McTominay, Dayot Upamecano, Moisés Caicedo, Alejandro Grimaldo
+85 Rafael Leão, Aurélien Tchouaméni, Joan García, Unai Simón, Nico Williams, Martín Zubimendi, Nico Schlotterbeck, Antoine Griezmann, Paulo Dybala, Bruno Guimarães, Son Heung-min, Heung-Min Son, Federico Dimarco, Mile Svilar, Ederson|POR, Diogo Costa, Gleison Bremer, Bremer, Dominik Szoboszlai, Willian Pacho, Luka Modrić, Cristiano Ronaldo, Mikel Oyarzabal
+84 Theo Hernández, Arda Güler, Ronald Araújo, Álex Baena, Enzo Fernández, Granit Xhaka, Christian Pulisic, Ademola Lookman, Sandro Tonali, Ollie Watkins, Bryan Mbeumo, Jordan Pickford, Lucas Chevalier, Marc Cucurella, Cristian Romero, Micky van de Ven, Íñigo Martínez, Éder Militão, Isco, Denzel Dumfries, David de Gea, Tijjani Reijnders, Yassine Bounou, Sergej Milinković-Savić, Neymar
+83 Eduardo Camavinga, Kai Havertz, Mikel Merino, Matheus Cunha, Jeremie Frimpong, Kenan Yildiz, Nico Paz, Reece James, Guglielmo Vicario, James Maddison, Dejan Kulusevski, Andrew Robertson, Andy Robertson, Hugo Ekitike, Jérémy Doku, John Stones, Gabriel Martinelli, Jurriën Timber, Eberechi Eze, Anthony Gordon, Youri Tielemans, Marc Guéhi, Jarrod Bowen, Xavi Simons, Pedro Porro, Alejandro Balde, Fermín López, Dani Carvajal, Marcos Llorente, Oihan Sancet, Dani Vivian, Álex Remiro, Frank Anguissa, Alex Meret, Stanislav Lobotka, Adrien Rabiot, Marco Carnesecchi, Kim Min-jae, Min-Jae Kim, Mason Greenwood, Karim Benzema, N'Golo Kanté, Rúben Neves, João Cancelo, Aymeric Laporte, Kingsley Coman, Leroy Sané, Amir Rrahmani
+82 Savinho, Nathan Aké, Mateo Kovačić, Matthijs de Ligt, Lisandro Martínez, Leandro Trossard, Ben White, Nick Pope, Sven Botman, Antoine Semenyo, Ezri Konsa, Morgan Gibbs-White, Murillo, Nikola Milenković, Dean Henderson, Elliot Anderson, Pedro Neto, João Pedro, Gavi, Ferran Torres, Marcus Rashford, Wojciech Szczęsny, Dean Huijsen, Álvaro Carreras, Pablo Barrios, Robin Le Normand, Dávid Hancko, Alexander Sørloth, Iñaki Williams, Antony, Takefusa Kubo, Yan Diomande, Benjamin Pavard, Romelu Lukaku, Giovanni Di Lorenzo, Michele Di Gregorio, Éderson|MED, Manu Koné, Evan Ndicka, Moise Kean, Riccardo Orsolini, Serge Gnabry, Julian Brandt, Exequiel Palacios, Edmond Tapsoba, Patrik Schick, David Raum, Angelo Stiller, Oliver Baumann, Pierre-Emile Højbjerg, Francisco Trincão, Sadio Mané, Riyad Mahrez, Ivan Toney, Édouard Mendy, Marcelo Brozović, İlkay Gündoğan, Marco Asensio, Milan Škriniar, Dušan Vlahović
+81 Jack Grealish, Amad Diallo, Riccardo Calafiori, Kaoru Mitoma, Morgan Rogers, Pau Torres, Joelinton, Lucas Paquetá, Mohammed Kudus, Bernd Leno, Jarrad Branthwaite, Iliman Ndiaye, Benjamin Šeško, Casemiro, Eric García, Ferland Mendy, Brahim Díaz, Conor Gallagher, Koke, Giuliano Simeone, Giovani Lo Celso, Gerard Moreno, Ante Budimir, David Soria, Jonathan David, Francesco Acerbi, Henrikh Mkhitaryan, Piotr Zieliński, Matteo Politano, Fikayo Tomori, Manuel Locatelli, Andrea Cambiaso, Charles De Ketelaere, Gianluca Mancini, Mattia Zaccagni, Ivan Provedel, Aleksandar Pavlović, Konrad Laimer, Waldemar Anton, Willi Orbán, Péter Gulácsi, Castello Lukeba, Deniz Undav, Alexander Nübel, Jonathan Burkardt, Andrej Kramarić, Nadiem Amiri, Warren Zaïre-Emery, Illia Zabarnyi, Leonardo Balerdi, Corentin Tolisso, Brice Samba, João Félix, Moussa Diaby, Mateo Retegui, Kalidou Koulibaly, Mauro Icardi, Talisca, Lucas Torreira, Orkun Kökçü
+80 Matheus Nunes, Noni Madueke, Chris Wood, James Tarkowski, Yoane Wissa, Caoimhin Kelleher, Bart Verbruggen, Carlos Baleba, Dominic Solanke, Destiny Udogie, Estêvão, Malo Gusto, Wesley Fofana, Levi Colwill, Trevoh Chalobah, Diogo Dalot, André Onana, Marc Casadó, Andreas Christensen, Andriy Lunin, Johnny Cardoso, Nahuel Molina, Thiago Almada, Yuri Berchiche, Álex Berenguer, Pablo Fornals, Álvaro Valles, Brais Méndez, Ayoze Pérez, Nicolas Pépé, Luiz Júnior, Juan Foyth, Dani Parejo, Iago Aspas, Sergio Canales, Lee Kang-In, Gabriel Jesus, Khéphren Thuram, Francisco Conceição, Teun Koopmeiners, Matías Soulé, Donyell Malen, Isak Hien, Karim Adeyemi, Felix Nmecha, Marcel Sabitzer, Mark Flekken, Malik Tillman, Xaver Schlager, Christoph Baumgartner, Maximilian Mittelstädt, Vincenzo Grifo, Matthias Ginter, Frederik Rønnow, Amine Gouiri, Gerónimo Rulli, Denis Zakaria, Maghnes Akliouche, Gonçalo Ramos, Florian Thauvin, Darwin Núñez, Steven Bergwijn, Fabinho, Predrag Rajković, Malcom, Franck Kessié, Roger Ibañez, Galeno, Yannick Carrasco, Fred, Kerem Aktürkoğlu, Davinson Sánchez, Ugurcan Çakir, Gabriel Sara, Wilfred Ndidi, Rafa Silva, Youssef En-Nesyri
+79 Conor Bradley, Leny Yoro, Kobbie Mainoo, Richarlison, Robert Sánchez, Harry Maguire, Luke Shaw, Robin Roefs, David Alaba, Clément Lenglet, Aitor Paredes, Mikel Jauregizar, Sofyan Amrabat, Natan, Alberto Moleiro, Santi Comesaña, Georges Mikautadze, Loïc Badé, Borja Iglesias, Mauro Arambarri, Augusto Batalla, Isi Palazón, Florian Lejeune, Javi Puado, Javier Puado, Rasmus Højlund, Santiago Giménez, Strahinja Pavlović, Giorgio Scalvini, Lorenzo Pellegrini, Josip Stanišić, Nicolas Jackson, Julian Ryerson, Maximilian Beier, Antonio Nusa, Ritsu Doan, Robin Zentner, Lucas Beraldo, Nicolás Tagliafico, Jonathan Clauss, Aleksandr Golovin, Enzo Millot, Merih Demiral, Nacho Fernández, Alexandre Lacazette, Salem Al-Dawsari, Edson Álvarez, Jhon Durán, Nélson Semedo, Wilfried Singo, Baris Alper Yilmaz, Vedat Muriqi
+`;
+
+/** Las leyendas, cada una con la suya: los más grandes arriba del todo */
+const ICONS: Record<string, number> = {
+  pele: 98, maradona: 98, messi: 98, cristiano: 98, cruyff: 96, zidane: 96, ronaldo: 96,
+  beckenbauer: 95, distefano: 95, maldini: 95, ronaldinho: 95, vanbasten: 94, henry: 94, iniesta: 94, xavi: 94,
+  buffon: 93, casillas: 93, gullit: 93, zlatan: 92, rivaldo: 92, robertocarlos: 92, cafu: 92, puyol: 92,
+  pirlo: 92, kaka: 92, figo: 92, ramos: 92, kahn: 92, etoo: 91, totti: 91, delpiero: 91, rooney: 91,
+  gerrard: 91, raul: 91, lampard: 90, seedorf: 90, vieira: 90, drogba: 90, robben: 90, beckham: 90,
+  ozil: 90, torres: 90, villa: 90, cantona: 90,
+};
+
+/** La i turca sin punto no tiene tilde que quitar */
+const plain = (name: string) => normalize(name.replace(/ı/g, 'i'));
+
+const KNOWN = new Map<string, number>();
+for (const line of STARS.trim().split('\n')) {
+  const rating = Number(line.slice(0, 2));
+  for (const entry of line.slice(3).split(', ')) {
+    const [name, position] = entry.split('|');
+    KNOWN.set(position ? `${plain(name)}|${position}` : plain(name), rating);
+  }
+}
+
+/** La media puesta a mano, si el jugador está en la lista. */
+export const knownRating = (name: string, position: string) => KNOWN.get(`${plain(name)}|${position}`) ?? KNOWN.get(plain(name));
+
+/** De dónde parte cada liga */
+const BASE: Record<string, number> = { 'eng.1': 65, 'esp.1': 64, 'ita.1': 63, 'ger.1': 63, 'fra.1': 62, 'tur.1': 60, 'ksa.1': 59 };
+/** Lo que suma jugar en un club grande */
+const CLUBS: [number, string[]][] = [
+  [6, ['real madrid', 'barcelona', 'man city', 'arsenal', 'liverpool', 'psg', 'bayern munich']],
+  [4, ['atletico', 'atletico madrid', 'chelsea', 'man utd', 'internazionale', 'napoli', 'dortmund']],
+  [2, ['athletic', 'athletic club', 'villarreal', 'betis', 'real betis', 'real sociedad', 'spurs', 'newcastle', 'aston villa', 'ac milan', 'juventus', 'as roma', 'atalanta', 'leverkusen', 'rb leipzig', 'marseille', 'as monaco', 'galatasaray', 'fenerbahce', 'al hilal', 'al nassr', 'al ahli', 'al ittihad']],
+];
+export const clubBonus = (club: string) => CLUBS.find(([, names]) => names.includes(normalize(club)))?.[0] ?? 0;
+
+/** Nadie fuera de la lista pasa de aquí */
+export const UNKNOWN_MAX = 83;
+
+/** La media de uno que no está en la lista: `p` va de 0 (el que menos de su liga y puesto) a 1. */
+export const computedRating = (p: number, group: string, club: string) =>
+  Math.min(UNKNOWN_MAX, Math.round((BASE[group] ?? 62) + 9 * p + 3 * p ** 6 + clubBonus(club)));
+
+/** La media de todos, de una vez: hace falta compararlos entre sí. */
+export function ratingsFor(players: GamePlayer[], clubName: (team: string) => string): Map<string, number> {
+  const out = new Map<string, number>();
+  const groups = new Map<string, GamePlayer[]>();
+  for (const p of players) {
+    if (isLegend(p.id)) {
+      out.set(p.id, ICONS[p.id.slice(4)] ?? 90);
+      continue;
+    }
+    const key = `${groupOf(p)}|${p.position}`;
+    groups.set(key, [...(groups.get(key) ?? []), p]);
+  }
+  for (const list of groups.values()) {
+    const most = Math.max(1, ...list.map((p) => p.played));
+    // Porteros y defensas se miden por lo que juegan; los demás, también por lo que marcan. Con valor de mercado, cuenta además
+    const output = (p: GamePlayer) => (p.position === 'POR' || p.position === 'DEF' ? p.played : p.goals * 3 + p.played);
+    const place = (value: (p: GamePlayer) => number) => {
+      const sorted = list.map(value).sort((a, b) => a - b);
+      return (p: GamePlayer) => (sorted.length > 1 ? sorted.indexOf(value(p)) / (sorted.length - 1) : 0.5);
+    };
+    const played = place(output);
+    const worth = list.some((p) => p.value > 0) ? place(fame) : undefined;
+    for (const p of list) {
+      const share = worth ? (worth(p) + played(p) + p.played / most) / 3 : (played(p) + p.played / most) / 2;
+      out.set(p.id, knownRating(p.name, p.position) ?? computedRating(share, groupOf(p), clubName(p.team)));
+    }
+  }
+  return out;
+}
+
+/** Las partículas que forman parte del apellido */
+const PARTICLES = new Set(['de', 'del', 'di', 'da', 'dos', 'das', 'van', 'von', 'der', 'den', 'ter', 'le', 'la', 'el', 'al', 'mac', 'san']);
+
+/** El nombre que va en la carta: el apellido con sus partículas; los «Júnior», por el nombre. */
+export function cardName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2) return words[0] ?? '';
+  if (/^(jr\.?|j[uú]nior)$/i.test(words.at(-1)!)) return `${words[0]} Jr`;
+  let from = words.length - 1;
+  while (from > 0 && PARTICLES.has(words[from - 1].toLowerCase())) from--;
+  return words.slice(from).join(' ');
+}
+
+/* ---------------------------------------------------------------- Sobres */
+
+/** Con qué probabilidad sale cada tramo: [media mínima, peso] de mayor a menor */
+export type Odds = [number, number][];
+export const PACK_ODDS: Odds = [[86, 0.1], [80, 0.28], [74, 0.37], [0, 0.25]];
+/** El sobre del capitán: solo figuras */
+export const CAPTAIN_ODDS: Odds = [[88, 0.45], [85, 0.55]];
+
+/**
+ * Un sobre: una carta por puesto pedido, de un tramo sorteado, sin repetir y sin leyendas;
+ * con `legend` de probabilidad, una de ellas se cambia por una leyenda.
+ */
+export function drawPack<T extends { id: string; position: string }>(
+  pool: T[], rating: (p: T) => number, roles: string[], used: Set<string>, odds: Odds = PACK_ODDS, legend = 0, rng: Rng = Math.random,
+): T[] {
+  const taken = new Set(used);
+  const free = (role: string, icons: boolean) => pool.filter((p) => p.position === role && !taken.has(p.id) && isLegend(p.id) === icons);
+  const cards: T[] = [];
+  for (const role of roles) {
+    const options = free(role, false);
+    if (!options.length) continue;
+    let roll = rng() * odds.reduce((a, [, w]) => a + w, 0);
+    const found = odds.findIndex(([, w]) => (roll -= w) < 0);
+    const at = found < 0 ? odds.length - 1 : found;
+    const within = options.filter((p) => rating(p) >= odds[at][0] && (at === 0 || rating(p) < odds[at - 1][0]));
+    // Si en ese tramo no queda nadie, el mejor puñado de lo que haya
+    const card = shuffle(within.length ? within : [...options].sort((a, b) => rating(b) - rating(a)).slice(0, 15), rng)[0];
+    taken.add(card.id);
+    cards.push(card);
+  }
+  if (cards.length && rng() < legend) {
+    const at = Math.floor(rng() * cards.length);
+    const icon = shuffle(free(cards[at].position, true), rng)[0];
+    if (icon) cards[at] = icon;
+  }
+  return cards;
+}

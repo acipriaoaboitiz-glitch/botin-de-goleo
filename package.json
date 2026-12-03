@@ -20,6 +20,7 @@
     "retratos-premier": "node scripts/retratos-premier.mjs",
     "retratos-clubes": "node scripts/retratos-clubes.mjs",
     "retratos-uefa": "node scripts/retratos-uefa.mjs",
+    "encuadres": "node scripts/encuadres.mjs",
     "ligas": "node scripts/ligas.mjs",
     "sincronizar": "node scripts/sincronizar.mjs",
     "recalcular": "node scripts/sincronizar.mjs --recalcular"

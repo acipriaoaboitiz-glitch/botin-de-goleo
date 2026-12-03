@@ -3,11 +3,15 @@
  * para que queden como los demás. No se guarda ninguna imagen.
  */
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { measureHead, type HeadBox } from '../logic/head';
 import { removeBackdrop } from '../logic/matte';
 
 const hasBackdrop = (url: string) => url.startsWith('https://img.uefa.com/');
 
 const ready = new Map<string, string>();
+const heads = new Map<string, HeadBox>();
+/** Dónde quedó la cabeza en una foto recortada aquí. */
+export const headOf = (url: string) => heads.get(url);
 const jobs = new Map<string, Promise<void>>();
 
 async function cut(url: string): Promise<void> {
@@ -23,6 +27,8 @@ async function cut(url: string): Promise<void> {
   context.drawImage(image, 0, 0);
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
   removeBackdrop(pixels.data, canvas.width, canvas.height);
+  const head = measureHead(pixels.data, canvas.width, canvas.height);
+  if (head) heads.set(url, head);
   context.putImageData(pixels, 0, 0);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
   if (!blob) throw new Error('sin imagen');

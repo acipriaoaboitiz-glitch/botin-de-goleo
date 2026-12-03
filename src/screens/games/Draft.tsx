@@ -21,14 +21,15 @@ import { ICON } from '../../components/ui';
 import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, type DraftShape, type Role } from '../../data/formations';
 import { groupOf, isLegend, type GamePlayer } from '../../data/pools';
 import { m, t } from '../../i18n';
-import { castFrom, useBest, useRarity, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { teamById } from '../../data/teams';
 import { useStored } from '../../lib/storage';
 import { shuffle, spring } from '../../lib/core';
 import { celebrate, vibrate } from '../../lib/fx';
 import { play } from '../../lib/audio';
 import { chemistry, linkBetween, neighbours, type Mate } from '../../logic/chemistry';
-import { packFor } from '../../logic/modes';
-import { ratingOf, squadLevel } from '../../logic/tiers';
+import { CAPTAIN_ODDS, drawPack, PACK_ODDS, ratingsFor } from '../../logic/ratings';
+import { squadLevel } from '../../logic/tiers';
 import { CONSOLATION, ROUND_COINS, type Round } from '../../logic/tournament';
 
 export function Draft({ go }: ScreenProps) {
@@ -64,12 +65,15 @@ const reserveKey = (i: number) => `reserve-${i}`;
 const mate = (p: GamePlayer): Mate => ({ id: p.id, club: p.team, nation: p.nation, league: groupOf(p), legend: isLegend(p.id) });
 const chemistryOf = (xi: Record<string, GamePlayer>) => chemistry(Object.values(xi).map(mate));
 
+/** La silueta de la carta, para el reverso */
+const BACK_SHAPE = 'polygon(50% 1%, 66% 4%, 75% 3%, 83% 7%, 100% 8%, 100% 78%, 86% 88%, 66% 93%, 50% 100%, 34% 93%, 14% 88%, 0 78%, 0 8%, 17% 7%, 25% 3%, 34% 4%)';
+
 /** El reverso de una carta sin abrir. */
 function Back() {
   return (
     <div
-      className="relative grid w-full place-items-center overflow-hidden rounded-[9px] border border-white/20"
-      style={{ aspectRatio: '64 / 90', background: 'linear-gradient(160deg, #1b2a4a, #0b1020 55%, #1b2a4a)' }}
+      className="relative grid w-full place-items-center overflow-hidden"
+      style={{ aspectRatio: '64 / 92', background: 'linear-gradient(160deg, #2b4274, #0b1020 55%, #26406e)', clipPath: BACK_SHAPE }}
     >
       <span aria-hidden className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #ffffff22 0 5px, transparent 5px 11px)' }} />
       <img src="./icon.svg" alt="" className="relative w-[55%] rounded-lg opacity-90" />
@@ -182,8 +186,8 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
 
 function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: ScreenProps['go'] }) {
   const pool = useMemo(() => castFrom(data), [data.all, data.faces]);
-  const rarity = useRarity(data.all);
-  const rating = (p: GamePlayer) => ratingOf(rarity.get(p.id) ?? 0.5, groupOf(p), isLegend(p.id));
+  const ratings = useMemo(() => ratingsFor(data.all, (team) => teamById(team).name), [data.all]);
+  const rating = (p: GamePlayer) => ratings.get(p.id) ?? 62;
   const [offered, setOffered] = useState<DraftShape[]>(() => shuffle([...DRAFT_SHAPE_NAMES]).slice(0, OFFERED));
   const [shape, setShape] = useState<DraftShape>(() => offered[0]);
   const [started, setStarted] = useState(false);
@@ -245,18 +249,21 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     return () => clearTimeout(timer);
   }, [torn, target]);
 
-  // Las cartas se dan la vuelta de una en una; una leyenda sale antes a escena
+  /** Salen a escena las leyendas y, si cierra el sobre, una gran figura */
+  const showpiece = (p: GamePlayer, i: number) => isLegend(p.id) || (i === pack.length - 1 && rating(p) >= 89);
+
+  // Las cartas se dan la vuelta de una en una; las grandes salen antes a escena
   useEffect(() => {
     if (!torn || !pack.length || revealed >= pack.length || walkout) return;
     const card = pack[revealed];
     const timer = setTimeout(() => {
-      if (isLegend(card.id)) return setWalkout(card);
+      if (showpiece(card, revealed)) return setWalkout(card);
       setRevealed((n) => n + 1);
       // Las cartas de nivel top suenan un poco más
       const big = rating(card) >= 90;
       play(big ? 'goal' : 'card');
       if (big) vibrate([30, 40, 60]);
-    }, isLegend(card.id) ? 900 : revealed === 0 ? 550 : 330);
+    }, showpiece(card, revealed) ? 900 : revealed === 0 ? 550 : 330);
     return () => clearTimeout(timer);
   }, [target, pack, revealed, walkout, torn]);
 
@@ -272,25 +279,17 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** Cinco cartas para ese hueco, de peor a mejor para que lo mejor salga al final; a veces cuela una leyenda. */
   const dealPack = (key: string) => {
     const roles = rolesFor(key);
-    const skip = new Set(used);
-    const cards: GamePlayer[] = [];
-    for (const role of new Set(roles)) {
-      const got = packFor(pool, role, skip, roles.filter((r) => r === role).length);
-      got.forEach((c) => skip.add(c.id));
-      cards.push(...got);
-    }
+    const cards = drawPack(pool, rating, roles, used, key === 'captain' ? CAPTAIN_ODDS : PACK_ODDS, 0.22);
     // Casi siempre asoma alguien que enlaza con lo que ya tienes
     const mates = Object.values(picks);
-    if (cards.length && mates.length && slots.some((s) => s.id === key) && Math.random() < 0.55) {
+    const spare = cards.flatMap((c, i) => (isLegend(c.id) ? [] : [i]));
+    if (spare.length && mates.length && slots.some((s) => s.id === key) && Math.random() < 0.55) {
       const linked = pool.filter((p) => mates.some((x) => x.team === p.team || (!!p.nation && x.nation === p.nation) || groupOf(x) === groupOf(p)));
-      const friend = packFor(linked, roles[0], new Set([...skip, ...cards.map((c) => c.id)]), 1)[0];
-      if (friend) cards[Math.floor(Math.random() * cards.length)] = friend;
+      const friend = drawPack(linked, rating, [roles[0]], new Set([...used, ...cards.map((c) => c.id)]))[0];
+      if (friend) cards[spare[Math.floor(Math.random() * spare.length)]] = friend;
     }
-    if (cards.length && Math.random() < 0.25) {
-      const icon = packFor(pool.filter((p) => isLegend(p.id)), roles[Math.floor(Math.random() * roles.length)], skip, 1)[0];
-      if (icon) cards[Math.floor(Math.random() * cards.length)] = icon;
-    }
-    return shuffle(cards).sort((a, b) => rating(a) - rating(b));
+    // La leyenda se deja siempre para el final: es el golpe de efecto
+    return shuffle(cards).sort((a, b) => Number(isLegend(a.id)) - Number(isLegend(b.id)) || rating(a) - rating(b));
   };
 
   /** Abrir el sobre de un hueco: la primera vez se reparte, y las siguientes salen las mismas cartas. */
@@ -306,7 +305,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** Un rival: el mejor de un sobre de `pick` cartas para cada puesto, y su banquillo y su reserva. */
   const rivalSquad = (pick: number, skip: Set<string>) => {
     const best = (role: string) => {
-      const top = [...packFor(pool, role, skip, pick)].sort((a, b) => rating(b) - rating(a))[0];
+      const options = drawPack(pool, rating, Array<string>(pick).fill(role), skip, PACK_ODDS, pick > 2 ? 0.35 : 0);
+      const top = options.sort((a, b) => rating(b) - rating(a))[0];
       if (top) skip.add(top.id);
       return top;
     };
@@ -325,7 +325,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** Los tres rivales del torneo: de cada vez, un sobre más grande para escoger. */
   const buildRivals = () => {
     const skip = new Set<string>();
-    return [2, 3, 5].map((pick): Rival & { players: GamePlayer[] } => {
+    return [1, 2, 3].map((pick): Rival & { players: GamePlayer[] } => {
       const squad = rivalSquad(pick, skip);
       const starSlot = slots.filter((s) => squad.xi[s.id]).sort((a, b) => rating(squad.xi[b.id]) - rating(squad.xi[a.id]))[0]?.id;
       const star = squad.xi[starSlot!];
@@ -568,7 +568,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
           onSkip={() => {
             if (!torn) return setTorn(true);
             if (revealed >= pack.length) return;
-            const icon = pack.findIndex((p, i) => i >= revealed && isLegend(p.id));
+            const icon = pack.findIndex((p, i) => i >= revealed && showpiece(p, i));
             setRevealed(icon < 0 ? pack.length : icon);
           }}
           onClose={target === 'captain' ? undefined : () => { if (taken) return; setWalkout(undefined); setTarget(undefined); }}
@@ -648,7 +648,7 @@ function Depth({ label, cards, blanks, keys, target, onOpen, onTap, selected, ra
                 disabled={!onOpen}
                 aria-label={`${label}: ${blanks[i]}`}
                 className={`display grid w-full place-items-center rounded-lg border border-dashed text-sm ${target === keys[i] ? 'border-volt bg-volt/15 text-volt' : onOpen ? 'animate-pulse border-volt/60 bg-volt/10 text-volt motion-reduce:animate-none' : 'border-white/20 bg-black/20 text-white/40'}`}
-                style={{ aspectRatio: '64 / 90' }}
+                style={{ aspectRatio: '64 / 92' }}
               >
                 {blanks[i]}
               </button>
