@@ -164,12 +164,19 @@ export function PowerMeter({ onStop, label = t('¡Chutar!'), disabled }: { onSto
     if (bar.current) bar.current.style.width = `${value.current}%`;
   });
   return (
-    <div className="space-y-2">
-      <div className="relative h-5 overflow-hidden rounded-full border border-white/[0.1] bg-black/40" aria-hidden>
-        <span ref={bar} className="block h-full bg-gradient-to-r from-volt via-gold to-crimson" style={{ width: 0 }} />
-        <span className="absolute inset-y-0 left-[55%] w-[30%] border-x border-white/50 bg-white/10" />
+    <div className="space-y-2.5">
+      <div className="relative h-9 overflow-hidden rounded-xl border-2 border-white/15 bg-black/60" aria-hidden>
+        {/* El color sube del verde al rojo y la aguja marca dónde estás */}
+        <span ref={bar} className="relative block h-full overflow-visible" style={{ width: 0 }}>
+          <span className="absolute inset-0 bg-[linear-gradient(90deg,#0a8f5a,#00f58c)] opacity-90" />
+          <span className="absolute -right-0.5 inset-y-0 w-1.5 rounded bg-white shadow-[0_0_16px_4px_rgb(255_255_255/0.85)]" />
+        </span>
+        <span className="absolute inset-y-0 left-[55%] w-[30%] border-x-2 border-gold bg-gold/20" />
+        <motion.span className="absolute inset-y-0 left-[55%] w-[30%] bg-gold/25" animate={{ opacity: [0.15, 0.7, 0.15] }} transition={{ duration: 0.9, repeat: Infinity }} />
+        <span className="absolute inset-y-0 right-0 w-[15%] bg-crimson/30" />
+        <span className="absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgb(0 0 0 / 0.45) calc(5% - 2px) 5%)' }} />
       </div>
-      <Button className="w-full" disabled={disabled} onClick={() => onStop(value.current)}>{label}</Button>
+      <Button className="!min-h-16 w-full !text-xl uppercase italic" disabled={disabled} onClick={() => onStop(value.current)}>{label}</Button>
     </div>
   );
 }

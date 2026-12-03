@@ -145,13 +145,15 @@ const frame = (url: string) => {
 };
 
 /** Busto de carta: recorte de frente que se funde por abajo; sin foto, su camiseta oficial. */
-export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
+export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet }: {
   player: PortraitPlayer;
   size?: number;
   /** Sin escudo en la esquina (en las cartas ya va aparte) */
   bare?: boolean;
   /** Donde la camiseta delataría la respuesta: sin foto, solo su inicial */
   faceOnly?: boolean;
+  /** Mientras no llega la foto no se pinta nada: debajo ya hay un dibujo */
+  quiet?: boolean;
 }) {
   const cutout = useCutout(player.id || player.espn ? player : undefined);
   const [failed, setFailed] = useState<string>();
@@ -170,10 +172,12 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
 
   return (
     <span ref={frameRef} aria-hidden className="relative block shrink-0" style={{ width: size, height: size }}>
-      <span
-        className="absolute inset-0 rounded-full"
-        style={{ background: `radial-gradient(circle at 50% 38%, ${color}73, ${color}1f 48%, transparent 70%)` }}
-      />
+      {!quiet && (
+        <span
+          className="absolute inset-0 rounded-full"
+          style={{ background: `radial-gradient(circle at 50% 38%, ${color}73, ${color}1f 48%, transparent 70%)` }}
+        />
+      )}
       {url && src && (
         <span
           className={`absolute inset-0 overflow-hidden ${shot
@@ -200,7 +204,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly }: {
           />
         </span>
       )}
-      {(!url || loaded !== url) && (faceOnly
+      {!quiet && (!url || loaded !== url) && (faceOnly
         ? <span className="display absolute inset-0 grid place-items-center uppercase text-muted" style={{ fontSize: size * 0.42 }}>{(player as { name: string }).name.slice(0, 1)}</span>
         : <NoPhoto player={player} size={size} bare={bare} />)}
     </span>

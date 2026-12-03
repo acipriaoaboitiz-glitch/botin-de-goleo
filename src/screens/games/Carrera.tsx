@@ -1,11 +1,12 @@
 /* Tu carrera: creas un futbolista, eliges camino y ves hasta dónde llega. */
 import { motion } from 'framer-motion';
-import { Shirt, Trophy as Cup } from 'lucide-react';
+import { Trophy as Cup } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
-import { actionOf, KeyMatch, OvrChart, SeasonReel, tierOfOvr } from '../../components/career';
+import { actionOf, KeyMatch, OvrChart, SeasonReel } from '../../components/career';
 import { HelpButton, ResultCard } from '../../components/gamekit';
 import { GameHero } from '../../components/arcade';
+import { CareerCard, RARITY_NAMES, RarityLadder, RarityShelf } from '../../components/CareerCard';
 import { Button, CountUp, ICON, Segmented } from '../../components/ui';
 import { REAL_ART } from '../../config';
 import { realTrophy, TrophyArt } from '../../data/careerTrophies';
@@ -16,6 +17,7 @@ import { normalize, spring } from '../../lib/core';
 
 import { money } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
+import { rarityOf } from '../../logic/rarity';
 import {
   advance, decide, keyTrophy, legacy, marketValue, MOMENTS, newCareer, offers, playKeyMatch, retired, totals,
   type Career, type Club, type Moment, type Offer, type Pace, type Position, type Trophy,
@@ -71,6 +73,10 @@ const Pennant = ({ code, size = 24 }: { code: string; size?: number }) => (
   <img src={flagOf(code)} alt="" referrerPolicy="no-referrer" className="shrink-0 rounded-sm object-cover" style={{ width: size, height: size * 0.66 }} />
 );
 
+/** Los colores que viste: los de tu club, o los de la app antes de tener uno */
+const kitOf = (club: string): [string, string] => [clubById(club)?.color ?? '#00b86b', '#f8fafc'];
+const FOOT: Record<Career['foot'], string> = { derecha: m('Diestro'), izquierda: m('Zurdo') };
+
 /* ---------------------------------------------------------------- Pantalla */
 
 export function Carrera({ go }: ScreenProps) {
@@ -105,13 +111,11 @@ function Create({ onStart }: { onStart: (c: Career) => void }) {
       <p className="text-center text-xs text-muted">{t(pace === 'intensa' ? 'Decides cada temporada.' : pace === 'normal' ? 'Decides cada dos temporadas.' : 'Decides cada tres temporadas.')}</p>
       <div className="grid gap-3 grande:grid-cols-[minmax(0,0.9fr)_minmax(0,1.7fr)_minmax(0,1fr)]">
         <section className="card flex flex-col items-center gap-3 p-4">
-          <span className="relative grid size-32 place-items-center">
-            <Shirt size={128} strokeWidth={0.7} className="absolute text-volt" />
-            <span className="relative mt-2 text-center">
-              <span className="display block max-w-20 truncate text-sm uppercase">{name || t('Apellido')}</span>
-              <b className="display text-4xl">{number}</b>
-            </span>
-          </span>
+          {/* Tu carta, en vivo */}
+          <motion.div key={`${nation}-${position}`} className="w-44 drop-shadow-[0_18px_22px_rgb(0_0_0/0.7)]" initial={{ rotateY: 70, scale: 0.9 }} animate={{ rotateY: 0, scale: 1 }} transition={spring}>
+            <CareerCard name={name} number={number} ovr={50} position={position} flag={<Pennant code={nation} size={12} />} />
+          </motion.div>
+          <RarityShelf />
           <input value={name} maxLength={14} onChange={(e) => setName(e.target.value)} placeholder={t('Apellido')} aria-label={t('Apellido')} className={field} />
           <input type="number" min={1} max={99} value={number} onChange={(e) => setNumber(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} aria-label={t('Dorsal')} className={field} />
           <Segmented<Career['foot']> label={t('Pierna buena')} value={foot} onChange={setFoot} options={[{ id: 'izquierda', label: t('Zurdo') }, { id: 'derecha', label: t('Diestro') }]} />
@@ -161,6 +165,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
   const [, offerBest] = useBest('carrera');
   const { award } = useRewards();
   const x = totals(career);
+  const rarity = rarityOf(career.ovr);
   const score = legacy(career);
   const current = !over && stage?.age === career.age ? stage : undefined;
 
@@ -228,6 +233,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           seasons={career.seasons.slice(reel)}
           after={career.ovr}
           badge={(id) => <Badge id={id} size={56} />}
+          card={(ovr, club) => <CareerCard name={career.name} number={career.number} ovr={ovr} position={career.position} flag={<Pennant code={career.nation} size={12} />} badge={<Badge id={club} size={11} />} />}
           clubName={(id) => clubById(id)?.name ?? ''}
           cupName={(trophy, club) => (
             <span className="flex items-center justify-center gap-2">
@@ -238,21 +244,25 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           onClose={() => setReel(undefined)}
         />
       )}
-      <motion.section key={tierOfOvr(career.ovr).name} initial={{ scale: 0.96 }} animate={{ scale: 1 }} transition={spring} className="card p-4" style={{ borderColor: tierOfOvr(career.ovr).color, backgroundImage: `linear-gradient(135deg, ${tierOfOvr(career.ovr).color}38, transparent 60%)` }}>
-        <div className="flex items-center gap-3">
-          <div className="text-center">
-            <p className="display text-5xl" style={{ color: tierOfOvr(career.ovr).color }}><CountUp value={career.ovr} /></p>
-            <p className="text-[10px] font-extrabold uppercase text-muted">{t(tierOfOvr(career.ovr).name)}</p>
-          </div>
+      <motion.section key={rarity.id} initial={{ scale: 0.96 }} animate={{ scale: 1 }} transition={spring} className="card p-4" style={{ borderColor: rarity.color, backgroundImage: `linear-gradient(135deg, ${rarity.color}38, transparent 60%)` }}>
+        <div className="flex items-center gap-4">
+          <motion.div key={`${career.ovr}-${career.club}`} className="w-36 shrink-0 drop-shadow-[0_16px_20px_rgb(0_0_0/0.7)]" initial={{ rotateY: 90, scale: 0.85 }} animate={{ rotateY: 0, scale: 1 }} transition={spring}>
+            <CareerCard name={career.name} number={career.number} ovr={career.ovr} position={career.position} flag={<Pennant code={career.nation} size={12} />} badge={career.club ? <Badge id={career.club} size={11} /> : undefined} />
+          </motion.div>
           <div className="min-w-0 flex-1">
-            <p className="display truncate text-3xl uppercase">{career.name} <span className="text-muted">{career.number}</span></p>
-            <p className="flex items-center gap-2 text-xs text-muted">
-              <Pennant code={career.nation} size={22} /> {career.position} · {t('{n} años', { n: career.age })}
-            </p>
-            <p className="text-xs font-bold text-volt">{money(marketValue(career.ovr, career.age))}</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em]" style={{ color: rarity.color }}>{t(RARITY_NAMES[rarity.id])}</p>
+            <p className="display truncate text-3xl uppercase italic">{career.name}</p>
+            <p className="text-xs text-muted">{t('{n} años', { n: career.age })} · {t(FOOT[career.foot])}</p>
+            <p className="display mt-1 text-3xl text-volt">{money(marketValue(career.ovr, career.age))}</p>
+            {career.club && (
+              <p className="mt-2 flex items-center gap-2">
+                <Badge id={career.club} size={34} />
+                <span className="display min-w-0 truncate text-lg uppercase">{clubById(career.club)?.name}</span>
+              </p>
+            )}
           </div>
-          {career.club && <Badge id={career.club} size={52} />}
         </div>
+        <div className="mt-3"><RarityLadder ovr={career.ovr} /></div>
         <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
           {stat(t('Partidos'), x.games)}
           {stat(t('Goles'), x.goals)}
@@ -288,7 +298,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           <p className="text-xs text-muted">{t('Puntos de leyenda · media máxima {n} · {c} clubes', { n: x.peak, c: x.clubs })}</p>
         </ResultCard>
       ) : reel !== undefined ? null : current?.final ? (
-        <KeyMatch key={`${career.age}-${current.final}`} action={actionOf(career.position)} title={`${t('Final')} · ${cupName(current.final)}`} onDone={finishKey} />
+        <KeyMatch key={`${career.age}-${current.final}`} action={actionOf(career.position)} title={`${t('Final')} · ${cupName(current.final)}`} onDone={finishKey} colors={kitOf(career.club)} number={career.number} />
       ) : current?.moment ? (
         <motion.section initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="card !border-gold/50 p-4 text-center">
           <p className="display text-2xl uppercase">{t(MOMENT[current.moment.id].text)}</p>
@@ -307,13 +317,20 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
       ) : current ? (
         <section>
           <h3 className="mb-2 text-center text-xs font-extrabold uppercase tracking-widest text-volt">{t(OFFER[current.offers[0].kind].title)}</h3>
-          <div className="grid grid-cols-3 gap-2">
-            {current.offers.map((o) => (
-              <motion.button key={`${o.kind}-${o.club.id}`} type="button" whileTap={{ scale: 0.95 }} onClick={() => choose(o)} className="card shine flex min-w-0 flex-col items-center gap-1.5 p-3 text-center" style={{ backgroundImage: `linear-gradient(170deg, ${clubById(o.club.id)?.color}55, transparent 70%)` }}>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t(OFFER[o.kind].action)}</span>
-                <Badge id={o.club.id} size={54} />
-                <span className="display w-full truncate text-lg uppercase">{clubById(o.club.id)?.name}</span>
-                <span className="w-full truncate text-[10px] text-muted"><span className="inline-flex items-center gap-1"><Pennant code={o.club.country} size={14} /> {clubById(o.club.id)?.leagueName}</span></span>
+          <div className="grid gap-2 grande:grid-cols-3">
+            {current.offers.map((o, i) => (
+              <motion.button key={`${o.kind}-${o.club.id}`} type="button" initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ ...spring, delay: 0.1 + i * 0.12 }} whileTap={{ scale: 0.96 }} onClick={() => choose(o)} className="card shine relative flex min-w-0 items-center gap-3 !p-3 text-left grande:flex-col grande:text-center" style={{ backgroundImage: `linear-gradient(105deg, ${clubById(o.club.id)?.color}99, #0b0f19 72%)` }}>
+                <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-black/45"><Badge id={o.club.id} size={50} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-widest text-gold">{t(OFFER[o.kind].action)}</span>
+                  <span className="display block truncate text-2xl uppercase italic">{clubById(o.club.id)?.name}</span>
+                  <span className="flex items-center gap-1.5 truncate text-[11px] text-muted grande:justify-center"><Pennant code={o.club.country} size={16} /> {clubById(o.club.id)?.leagueName}</span>
+                </span>
+                {/* Lo grande que es el club */}
+                <span className="shrink-0 text-center">
+                  <span className="display block text-3xl italic leading-none">{o.club.level}</span>
+                  <span className="block text-[8px] font-extrabold uppercase tracking-widest text-muted">{t('Nivel')}</span>
+                </span>
               </motion.button>
             ))}
           </div>

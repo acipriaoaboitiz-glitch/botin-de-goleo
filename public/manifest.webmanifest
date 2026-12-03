@@ -4,7 +4,15 @@
   "description": "La Liga al día, porra, fantasy y minijuegos de fútbol",
   "lang": "es",
   "start_url": "./",
+  "id": "./",
   "display": "standalone",
+  "orientation": "portrait",
+  "categories": ["sports", "games"],
+  "shortcuts": [
+    { "name": "Fantasy", "url": "./#/fantasy", "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }] },
+    { "name": "La Porra", "url": "./#/porra", "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }] },
+    { "name": "Minijuegos", "url": "./#/juegos", "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }] }
+  ],
   "background_color": "#05070B",
   "theme_color": "#05070B",
   "icons": [

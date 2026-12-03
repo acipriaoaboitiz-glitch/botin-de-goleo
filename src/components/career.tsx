@@ -12,21 +12,11 @@ import { penalty, type Zone } from '../logic/arcade';
 import { END_AGE, marketValue, START_AGE, type Position, type Season, type Trophy } from '../logic/career';
 import { rivalShot } from '../logic/shootout';
 import { m, t } from '../i18n';
-import { levelOf } from '../logic/tiers';
+import { rarityOf } from '../logic/rarity';
 import { PowerMeter } from './arcade';
-import { Ball, Button, CountUp } from './ui';
-
-const TIERS = {
-  top: { name: m('Top'), color: '#ff4d6a' },
-  gold: { name: m('Oro'), color: '#f5b73b' },
-  platinum: { name: m('Platino'), color: '#34e0a1' },
-  silver: { name: m('Plata'), color: '#cbd5e1' },
-  bronze: { name: m('Bronce'), color: '#d08a52' },
-};
-
-/** Metal de la carta según la media: las mismas franjas que el Draft. */
-export const tierOfOvr = (ovr: number) =>
-  TIERS[levelOf(ovr)];
+import { EvolvingCard } from './CareerCard';
+import { BallArt, Figure, pctX, pctY, place, Stadium, VIEWBOX } from './SetPiece';
+import { Button, CountUp } from './ui';
 
 /** La media año a año, de los 16 a los 38. La línea se dibuja sola. */
 export function OvrChart({ seasons, now }: { seasons: Season[]; now: number }) {
@@ -45,13 +35,15 @@ export function OvrChart({ seasons, now }: { seasons: Season[]; now: number }) {
       ))}
       {[16, 20, 24, 28, 32, 36].map((a) => <text key={a} x={x(a)} y="90" textAnchor="middle" fontSize="6" fill="#64748b">{a}</text>)}
       <motion.polyline key={points.length} points={line} fill="none" stroke="#00f58c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9 }} />
-      <circle cx={x(lastAge)} cy={y(lastOvr)} r="3.5" fill={tierOfOvr(lastOvr).color} />
+      <circle cx={x(lastAge)} cy={y(lastOvr)} r="3.5" fill={rarityOf(lastOvr).color} />
     </svg>
   );
 }
 
 /** Pasa las temporadas recién jugadas de una en una. Solo enseña: ya está todo guardado. */
-export function SeasonReel({ seasons, after, badge, clubName, cupName, onClose }: {
+export function SeasonReel({ seasons, after, badge, card, clubName, cupName, onClose }: {
+  /** Tu carta tal como quedas esa temporada */
+  card: (ovr: number, club: string) => ReactNode;
   seasons: Season[];
   /** Media al terminar el tramo */
   after: number;
@@ -73,7 +65,9 @@ export function SeasonReel({ seasons, after, badge, clubName, cupName, onClose }
     if (season.trophies.length) celebrate('goal', big);
     else play(change > 0 ? 'correct' : 'card');
     if (last || still) return;
-    const timer = setTimeout(() => setAt((n) => n + 1), season.trophies.length ? 2600 : 1800);
+    // Si la carta cambia de rareza se queda un poco más, para disfrutarlo
+    const evolves = rarityOf(next).id !== rarityOf(season.ovr).id;
+    const timer = setTimeout(() => setAt((n) => n + 1), evolves ? 3800 : season.trophies.length ? 2800 : 2200);
     return () => clearTimeout(timer);
   }, [at]);
 
@@ -93,9 +87,9 @@ export function SeasonReel({ seasons, after, badge, clubName, cupName, onClose }
         <div className="mb-3 flex justify-center gap-1.5" aria-hidden>
           {seasons.map((s, i) => <span key={s.age} className={`h-1.5 flex-1 rounded-full ${i <= at ? 'bg-volt' : 'bg-white/10'}`} />)}
         </div>
-        <motion.div key={season.age} initial={still ? false : { rotateY: 90, scale: 0.85, opacity: 0 }} animate={{ rotateY: 0, scale: 1, opacity: 1 }} transition={spring} className="card p-5" style={{ borderColor: tierOfOvr(next).color }}>
+        <motion.div key={season.age} initial={still ? false : { rotateY: 90, scale: 0.85, opacity: 0 }} animate={{ rotateY: 0, scale: 1, opacity: 1 }} transition={spring} className="card p-5" style={{ borderColor: rarityOf(next).color }}>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-muted">{t('{n} años', { n: season.age })}</p>
-          <motion.p initial={still ? false : { y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }} className="display mt-1 text-3xl uppercase" style={{ color: tierOfOvr(next).color }}>
+          <motion.p initial={still ? false : { y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }} className="display mt-1 text-3xl uppercase" style={{ color: rarityOf(next).color }}>
             {headline}
           </motion.p>
           <div className="mt-3 flex items-center justify-center gap-3">
@@ -110,15 +104,17 @@ export function SeasonReel({ seasons, after, badge, clubName, cupName, onClose }
               </div>
             ))}
           </div>
-          <div className="mt-4 flex items-center justify-center gap-3">
-            <p className="display text-5xl"><Counter value={next} from={season.ovr} still={still} big /></p>
+          <div className="mt-4">
+            <EvolvingCard from={season.ovr} to={next} still={still} render={(ovr) => card(ovr, season.club)} />
+          </div>
+          <div className="mt-1 flex items-center justify-center gap-3">
             {change !== 0 && (
               <motion.span initial={still ? false : { y: change > 0 ? 12 : -12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }} className={`display flex items-center rounded-full px-2.5 py-1 text-xl text-night ${change > 0 ? 'bg-volt' : 'bg-crimson'}`}>
                 {change > 0 ? <ArrowUp size={16} /> : <ArrowDown size={16} />}{Math.abs(change)}
               </motion.span>
             )}
+            <p className="display text-2xl text-volt">{money(marketValue(next, season.age + 1))}</p>
           </div>
-          <p className="text-xs font-bold text-volt">{money(marketValue(next, season.age + 1))}</p>
           <ul className="mt-3 space-y-1.5">
             {season.trophies.map((trophy, i) => (
               <motion.li key={trophy} initial={still ? false : { scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...spring, delay: 0.55 + i * 0.25 }} className="display rounded-full border border-gold/60 bg-gold/15 px-3 py-1.5 text-lg uppercase text-gold">
@@ -138,13 +134,13 @@ export function SeasonReel({ seasons, after, badge, clubName, cupName, onClose }
 }
 
 /** Número que sube desde cero (o desde donde estaba) al aparecer. */
-function Counter({ value, from = 0, still, big }: { value: number; from?: number; still: boolean; big?: boolean }) {
-  const [shown, setShown] = useState(still ? value : from);
+function Counter({ value, still }: { value: number; still: boolean }) {
+  const [shown, setShown] = useState(still ? value : 0);
   useEffect(() => {
     const timer = setTimeout(() => setShown(value), still ? 0 : 250);
     return () => clearTimeout(timer);
   }, [value, still]);
-  return <CountUp value={shown} className={big ? undefined : 'display text-2xl'} />;
+  return <CountUp value={shown} className="display text-2xl" />;
 }
 
 /* ---------------------------------------------------------------- Partido clave */
@@ -160,16 +156,18 @@ const TEXT: Record<Action, { ask: string; button: string; win: string; lose: str
   parada: { ask: m('Penalti en contra en el último minuto: ¿adónde te tiras?'), button: '', win: m('¡Paradón! Sois campeones.'), lose: m('Gol. Se escapa el título.') },
 };
 const ZONES: Zone[] = [1, 0].flatMap((row) => [0, 1, 2].map((col) => ({ col, row }) as Zone));
-const spot = (z: Zone) => ({ left: `${[20, 50, 80][z.col]}%`, top: `${z.row === 1 ? 26 : 56}%` });
+const spot = (z: Zone) => ({ x: [-33, 0, 33][z.col], y: z.row === 1 ? -30 : -10 });
+/** El rival de la final viste de oscuro */
+const FOE: [string, string] = ['#b3172f', '#0b0f19'];
 
 /** Una jugada que decides tú. Se resuelve una sola vez y avisa de si salió bien. */
-export function KeyMatch({ action, title, onDone }: { action: Action; title: string; onDone: (won: boolean) => void }) {
+export function KeyMatch({ action, title, onDone, colors, number }: { action: Action; title: string; onDone: (won: boolean) => void; colors: [string, string]; number: number }) {
   const [aim, setAim] = useState<Zone>();
-  const [shot, setShot] = useState<{ won: boolean; ball: { left: string; top: string }; keeper: Zone }>();
+  const [shot, setShot] = useState<{ won: boolean; ball: { x: number; y: number }; keeper: Zone }>();
   const done = useRef(false);
   const meter = action === 'pase' || action === 'entrada';
 
-  const finish = (won: boolean, ball: { left: string; top: string }, keeper: Zone) => {
+  const finish = (won: boolean, ball: { x: number; y: number }, keeper: Zone) => {
     if (done.current) return;
     done.current = true;
     setShot({ won, ball, keeper });
@@ -181,16 +179,16 @@ export function KeyMatch({ action, title, onDone }: { action: Action; title: str
   const shoot = (power: number) => {
     if (!aim) return;
     const result = penalty(aim, power);
-    const ball = result.result === 'fuera' ? { left: spot(aim).left, top: '3%' } : result.result === 'parada' ? spot(result.keeper) : spot(aim);
+    const ball = result.result === 'fuera' ? { x: spot(aim).x, y: -47 } : result.result === 'parada' ? spot(result.keeper) : spot(aim);
     finish(result.result === 'gol', ball, result.keeper);
   };
   const timing = (power: number) => {
     const won = power >= 55 && power <= 85;
-    finish(won, { left: won ? '50%' : '82%', top: won ? '40%' : '70%' }, { col: won ? 1 : 0, row: 0 });
+    finish(won, { x: won ? 6 : 42, y: won ? -22 : 20 }, { col: won ? 1 : 0, row: 0 });
   };
   const dive = (zone: Zone) => {
     const result = rivalShot(zone);
-    finish(result.result !== 'gol', result.result === 'fuera' ? { left: spot(result.aim).left, top: '3%' } : spot(result.aim), zone);
+    finish(result.result !== 'gol', result.result === 'fuera' ? { x: spot(result.aim).x, y: -47 } : spot(result.aim), zone);
   };
 
   return (
@@ -198,30 +196,47 @@ export function KeyMatch({ action, title, onDone }: { action: Action; title: str
       <motion.p animate={{ opacity: [1, 0.5, 1] }} transition={{ repeat: 3, duration: 0.7 }} className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-crimson">● {t('Minuto 90')}</motion.p>
       <h3 className="display text-2xl uppercase text-gold">{title}</h3>
       <p className="text-xs text-muted">{t(TEXT[action].ask)}</p>
-      <div className="relative mx-auto mt-2 aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl" style={{ background: 'linear-gradient(#0a1120 0 66%, #0d2417 66%)' }}>
-        <div aria-hidden className="absolute left-[8%] right-[8%] top-[12%] h-[56%] rounded-t-md border-x-4 border-t-4 border-white" style={{ backgroundImage: 'repeating-linear-gradient(45deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 12px), repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 12px)' }} />
-        {/* el portero */}
-        <motion.span aria-hidden className="display absolute grid size-11 place-items-center rounded-full border-2 border-white bg-crimson text-lg" style={{ x: '-50%', y: '-50%' }} initial={false} animate={shot ? spot(shot.keeper) : { left: '50%', top: '50%' }} transition={{ ...spring, stiffness: 220 }}>
-          1
-        </motion.span>
-        <motion.span aria-hidden className="absolute" style={{ x: '-50%', y: '-50%' }} initial={false} animate={shot ? shot.ball : { left: '50%', top: '88%' }} transition={{ type: 'spring', stiffness: 170, damping: 22 }}>
-          <Ball className="size-7" />
-        </motion.span>
-        {!shot && !meter && (
-          <div className="absolute left-[9%] right-[9%] top-[13%] grid h-[54%] grid-cols-3 grid-rows-2 gap-1">
-            {ZONES.map((z) => {
-              const on = aim?.col === z.col && aim.row === z.row;
-              return (
-                <button key={`${z.col}${z.row}`} type="button" aria-label={`${t('Zona')} ${z.row ? 4 + z.col : 1 + z.col}`} aria-pressed={on} onClick={() => (action === 'parada' ? dive(z) : setAim(z))} className={`z-10 rounded-lg border border-dashed ${on ? 'border-volt bg-volt/30' : 'border-white/30'}`} />
-              );
-            })}
-          </div>
-        )}
-        {shot && (
-          <motion.p role="status" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.35 }} className={`display absolute inset-x-2 bottom-2 text-2xl uppercase [text-shadow:0_3px_12px_#000] ${shot.won ? 'text-volt' : 'text-crimson'}`}>
-            {t(shot.won ? TEXT[action].win : TEXT[action].lose)}
-          </motion.p>
-        )}
+      <div className="mx-auto mt-2 w-full max-w-md">
+        <Stadium
+          colors={[colors[0], FOE[0]]}
+          overlay={shot && (
+            <motion.p role="status" initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.5 }} className={`display absolute inset-x-3 bottom-3 z-40 rounded-2xl border-2 bg-night/90 px-2 py-1.5 text-2xl uppercase italic ${shot.won ? 'border-volt text-volt shadow-[0_0_30px_rgb(0_245_140/0.7)]' : 'border-crimson text-crimson'}`}>
+              {t(shot.won ? TEXT[action].win : TEXT[action].lose)}
+            </motion.p>
+          )}
+        >
+          {/* En una parada, el portero eres tú */}
+          <motion.div className="pointer-events-none absolute" initial={false} animate={place(shot ? [-24, 0, 24][shot.keeper.col] : 0, shot?.keeper.row ? -9 : 1, 19)} transition={{ ...spring, delay: shot ? 0.3 : 0 }}>
+            <motion.span className="block" animate={shot && !meter ? { rotate: [-1, 0, 1][shot.keeper.col] * (shot.keeper.row ? 42 : 72) } : { rotate: 0 }} transition={{ delay: 0.3 }}>
+              <Figure team="final" colors={action === 'parada' ? colors : FOE} number={action === 'parada' ? number : 1} pose={!shot || meter ? 'ready' : shot.keeper.col === 0 ? 'left' : shot.keeper.col === 2 ? 'right' : 'up'} keeper />
+            </motion.span>
+          </motion.div>
+          <motion.div className="pointer-events-none absolute z-10" initial={false} animate={shot ? place(-8, 33, 20) : place(-24, 43, 23)} transition={{ duration: 0.3 }}>
+            <Figure team="final" colors={action === 'parada' ? FOE : colors} number={action === 'parada' ? 9 : number} pose={shot ? 'run' : 'ready'} />
+          </motion.div>
+          {meter && (
+            <motion.div className="pointer-events-none absolute z-10" initial={false} animate={shot ? place(shot.won ? 8 : 36, shot.won ? 8 : 38, 16) : place(26, 18, 15)} transition={{ ...spring, delay: shot ? 0.25 : 0 }}>
+              <Figure team="final" colors={action === 'pase' ? colors : FOE} number={action === 'pase' ? 9 : 10} pose={shot ? 'run' : 'ready'} />
+            </motion.div>
+          )}
+          <svg viewBox={VIEWBOX} aria-hidden className="pointer-events-none absolute inset-0 z-20 size-full overflow-visible">
+            <motion.g initial={false} animate={{ x: shot ? shot.ball.x : 0, y: shot ? shot.ball.y : 24.5, scale: shot ? 0.65 : 1, rotate: shot ? 720 : 0 }} transition={shot ? { delay: 0.3, duration: 0.45, ease: 'easeOut' } : { duration: 0 }}>
+              <BallArt r={5} />
+            </motion.g>
+          </svg>
+          {!shot && !meter && (
+            <div className="absolute z-30 grid grid-cols-3 grid-rows-2 gap-1" style={{ left: `${pctX(-49)}%`, right: `${100 - pctX(49)}%`, top: `${pctY(-39)}%`, bottom: `${100 - pctY(-0.5)}%` }}>
+              {ZONES.map((z) => {
+                const on = aim?.col === z.col && aim.row === z.row;
+                return (
+                  <button key={`${z.col}${z.row}`} type="button" aria-label={`${t('Zona')} ${z.row ? 4 + z.col : 1 + z.col}`} aria-pressed={on} onClick={() => (action === 'parada' ? dive(z) : setAim(z))} className={`grid !min-h-0 !min-w-0 place-items-center rounded-xl border-2 ${on ? 'border-volt bg-volt/25 shadow-[0_0_20px_rgb(0_245_140/0.7)]' : 'border-white/15'}`}>
+                    <span aria-hidden className={`size-2.5 rounded-full ${on ? 'bg-volt' : 'bg-white/70'}`} />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </Stadium>
       </div>
       <div className="mt-2">
         {shot ? (

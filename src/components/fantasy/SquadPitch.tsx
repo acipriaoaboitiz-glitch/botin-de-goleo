@@ -248,7 +248,7 @@ export function SquadPitch({
                       onClick={() => onEmpty?.(slot)}
                       disabled={!onEmpty}
                       aria-label={t('Hueco de {role}', { role: t(slot.role) })}
-                      className="grid aspect-[64/90] w-full place-items-center rounded-[10px] border-2 border-dashed border-white/30 bg-black/40 text-white/60"
+                      className="grid aspect-[64/92] w-full place-items-center rounded-[10px] border-2 border-dashed border-white/30 bg-black/40 text-white/60"
                     >
                       <span className="flex flex-col items-center gap-1">
                         {onEmpty && <Plus {...ICON} size={20} />}

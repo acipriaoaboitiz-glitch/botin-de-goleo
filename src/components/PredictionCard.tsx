@@ -1,10 +1,10 @@
 /* Un partido de la porra: marcador exacto, comodín, comunidad y lo que ha puesto la liga. */
 import { motion } from 'framer-motion';
-import { Clock, Lock, Star } from 'lucide-react';
+import { Clock, Lock, Minus, Plus, Star } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { Fixture, Score } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
-import { teamById } from '../data/teams';
+import { teamById, type Team } from '../data/teams';
 import { spring } from '../lib/core';
 import { closesAt, formatWhen, scoreOf, shares, timeLeft, type PorraRound, type Prediction } from '../lib/porra';
 import { rpc } from '../lib/server';
@@ -13,7 +13,7 @@ import { pointsFor } from '../logic/game';
 import { QUICK_SCORES, type Form } from '../logic/play';
 import { MatchCard } from './MatchCard';
 import { CompareTable } from './PorraExtras';
-import { Avatar, ICON, Stepper } from './ui';
+import { Avatar, ICON } from './ui';
 import { t } from '../i18n';
 
 export interface Member {
@@ -151,9 +151,10 @@ export function PredictionCard({
                   <FormDots form={form[1]} name={away.name} />
                 </div>
               )}
-              <div className="flex items-center justify-between gap-2">
-                <Stepper label={home.name} value={shown?.[0]} onChange={(v) => change(0, v)} />
-                <Stepper label={away.name} value={shown?.[1]} onChange={(v) => change(1, v)} />
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                <Pad team={home} value={shown?.[0]} onChange={(v) => change(0, v)} />
+                <span aria-hidden className="display text-4xl text-faint">:</span>
+                <Pad team={away} value={shown?.[1]} onChange={(v) => change(1, v)} />
               </div>
               <div className="flex gap-1" role="group" aria-label={t('Marcadores rápidos')}>
                 {QUICK_SCORES.map(([h, a]) => {
@@ -201,6 +202,24 @@ export function PredictionCard({
         </div>
       }
     />
+    </div>
+  );
+}
+
+/** Los goles de un equipo: grandes, con su color y un botón a cada lado. */
+function Pad({ team, value, onChange }: { team: Team; value: number | undefined; onChange: (v: number) => void }) {
+  const round = 'grid size-11 shrink-0 place-items-center rounded-xl border text-ink disabled:opacity-25';
+  return (
+    <div className="flex items-center justify-between gap-1 rounded-2xl border border-white/10 p-1" role="group" aria-label={team.name} style={{ background: `linear-gradient(180deg, ${team.colors[0]}55, rgb(0 0 0 / 0.45))` }}>
+      <motion.button type="button" whileTap={{ scale: 0.82 }} className={`${round} border-white/10 bg-black/35`} aria-label={t('Restar gol a {name}', { name: team.name })} disabled={!value} onClick={() => onChange(Math.max(0, (value ?? 0) - 1))}>
+        <Minus {...ICON} size={18} />
+      </motion.button>
+      <motion.output key={value ?? 'x'} initial={{ y: -16, opacity: 0, scale: 1.5 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={spring} className="display text-5xl italic leading-none [text-shadow:0_3px_10px_rgb(0_0_0/0.8)]">
+        {value ?? '–'}
+      </motion.output>
+      <motion.button type="button" whileTap={{ scale: 0.82 }} className={`${round} border-volt/50 bg-volt/20`} aria-label={t('Sumar gol a {name}', { name: team.name })} onClick={() => onChange(value === undefined ? 0 : Math.min(15, value + 1))}>
+        <Plus {...ICON} size={18} />
+      </motion.button>
     </div>
   );
 }

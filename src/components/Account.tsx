@@ -169,10 +169,10 @@ export function LeagueBar({ withGlobal }: { withGlobal?: boolean }) {
             </motion.button>
           );
         })}
-        <motion.button type="button" onClick={() => setOpen(true)} className="flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-dashed border-white/25 px-4 text-sm font-bold">
-          <Plus {...ICON} size={16} /> {t('Liga')}
-        </motion.button>
       </div>
+      <motion.button type="button" onClick={() => setOpen(true)} aria-label={t('Ligas privadas')} className="grid size-11 shrink-0 place-items-center rounded-full border border-dashed border-white/30">
+        <Plus {...ICON} size={18} />
+      </motion.button>
       {current && <LeagueChatButton key={current.id} league={current} />}
       </div>
       <Sheet open={open} onClose={() => setOpen(false)} title={t('Ligas privadas')}>{forms}</Sheet>

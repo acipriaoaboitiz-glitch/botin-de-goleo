@@ -124,9 +124,9 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
   return (
     <>
       <LeagueBar withGlobal />
-      {league && <div className="mt-3"><InviteCard league={league} /></div>}
 
-      <div className="mt-3">
+      {/* Las pestañas se quedan arriba al bajar, como en una app */}
+      <div className="sticky -top-4 z-30 -mx-4 mt-2 border-b border-white/[0.08] bg-night/90 px-4 py-2 backdrop-blur-xl pc:-top-7 pc:mx-0 pc:rounded-2xl pc:border">
         <Segmented<Tab>
           label={t('Vista')}
           value={tab}
@@ -136,7 +136,7 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
       </div>
 
       {calendar.status === 'loading' && (
-        <div className="mt-4 grid gap-3 grande:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
+        <div className="mt-4 grid grid-cols-1 gap-3 grande:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
       )}
       {calendar.status === 'error' && (
         <div className="mt-4">
@@ -187,9 +187,9 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
 
           {tab === 'partidos' ? (
             !data && !error ? (
-              <div className="mt-4 grid gap-3 grande:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
+              <div className="mt-4 grid grid-cols-1 gap-3 grande:grid-cols-2">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
             ) : (
-              <Stagger key={`${round}-${leagueId}`} className="mt-4 grid gap-3 grande:grid-cols-2">
+              <Stagger key={`${round}-${leagueId}`} className="mt-4 grid grid-cols-1 gap-3 grande:grid-cols-2">
                 {shown.map((f) => (
                   <PredictionCard
                     key={f.id}
@@ -209,7 +209,10 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
               </Stagger>
             )
           ) : data ? (
-            <Ranking rows={data.ranking} me={me} round={roundShort(competition, round)} />
+            <>
+              {league && <div className="mt-3"><InviteCard league={league} /></div>}
+              <Ranking rows={data.ranking} me={me} round={roundShort(competition, round)} />
+            </>
           ) : (
             <div className="mt-4"><SkeletonRows rows={5} /></div>
           )}

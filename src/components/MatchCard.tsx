@@ -109,7 +109,8 @@ export function MatchCard({
         )}
         {side(away)}
       </div>
-      {footer && <div className="relative border-t border-white/[0.06] px-4 py-2.5">{footer}</div>}
+      {/* Lo de abajo (pronóstico, botones) no abre la ficha al tocarlo */}
+      {footer && <div onClick={(e) => e.stopPropagation()} className="relative cursor-default border-t border-white/[0.06] px-3 py-2.5">{footer}</div>}
       {split && (
         <StatBar
           label={splitLabel ?? ''}

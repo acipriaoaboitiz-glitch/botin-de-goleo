@@ -1,11 +1,14 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CircleHelp } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LeagueBar, ProfileGate } from '../components/Account';
 import { Market, Standings } from '../components/fantasy/Market';
 import { SquadIntro } from '../components/fantasy/SquadIntro';
-import { Hub, SectionBar, type Section } from '../components/fantasy/Hub';
-import { StarsContext } from '../components/fantasy/stars';
+import { FantasyTabs, Hub, type Section } from '../components/fantasy/Hub';
+import { InstallCard } from '../components/InstallCard';
+import { RatingsContext, StarsContext } from '../components/fantasy/stars';
+import { teamById } from '../data/teams';
+import { ratingsFor } from '../logic/ratings';
 import { clubStars } from '../logic/stars';
 import { Team } from '../components/fantasy/Team';
 import { Button, EmptyState, ICON, PageHeader, Sheet, SkeletonPitch } from '../components/ui';
@@ -13,6 +16,7 @@ import { LALIGA } from '../data/competitions';
 import { currentRound } from '../data/fixtures';
 import { competitionName, roundShort, roundsOf, useServerFixtures, WORLD, type Calendar } from '../lib/competition';
 import { roundStart, useFantasy, usePlayerList } from '../lib/fantasy';
+import { spring } from '../lib/core';
 import { useIntroQueue } from '../lib/intro';
 import { usePorraData } from '../lib/porra';
 import { useSession, type League } from '../lib/session';
@@ -21,21 +25,49 @@ import { t } from '../i18n';
 
 type Tab = 'menu' | Section;
 
+const sectionNow = (): Tab => {
+  const asked = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('ver');
+  return asked === 'equipo' || asked === 'mercado' || asked === 'clasificacion' ? asked : 'menu';
+};
+
+/** La pestaña va en la dirección: así el botón «atrás» del móvil vuelve a la anterior, como en una app. */
+function useSection() {
+  const [tab, setTab] = useState<Tab>(sectionNow);
+  useEffect(() => {
+    const update = () => setTab(sectionNow());
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  const open = (next: Tab) => {
+    window.location.hash = next === 'menu' ? '/fantasy' : `/fantasy?ver=${next}`;
+  };
+  return [tab, open] as const;
+}
+
 export function Fantasy() {
   const [rules, setRules] = useState(false);
   const { league: chosen, leagues } = useSession();
   const league = chosen ?? leagues[0];
   return (
     <>
-      <PageHeader
-        title="Fantasy"
-        kicker={league ? competitionName(league.competition ?? LALIGA.code) : t('Jugadores y puntos reales')}
-        right={
-          <motion.button type="button" onClick={() => setRules(true)} aria-label={t('Reglas del fantasy')} className="grid size-11 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
-            <CircleHelp {...ICON} size={22} />
+      {league ? (
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-[0.18em] text-volt">Fantasy · {competitionName(league.competition ?? LALIGA.code)}</p>
+          <motion.button type="button" onClick={() => setRules(true)} aria-label={t('Reglas del fantasy')} className="grid size-10 shrink-0 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
+            <CircleHelp {...ICON} size={20} />
           </motion.button>
-        }
-      />
+        </div>
+      ) : (
+        <PageHeader
+          title="Fantasy"
+          kicker={t('Jugadores y puntos reales')}
+          right={
+            <motion.button type="button" onClick={() => setRules(true)} aria-label={t('Reglas del fantasy')} className="grid size-11 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
+              <CircleHelp {...ICON} size={22} />
+            </motion.button>
+          }
+        />
+      )}
       <ProfileGate>
         <Manager />
       </ProfileGate>
@@ -85,7 +117,7 @@ function Abroad({ league, competition }: { league: League; competition: string }
 function Squad({ league, competition, calendar }: { league: League; competition: string; calendar: Calendar }) {
   const { fixtures } = calendar;
   const { session } = useSession();
-  const [tab, setTab] = useState<Tab>('menu');
+  const [tab, setTab] = useSection();
   const intro = useIntroQueue();
   const [replay, setReplay] = useState(false);
   const now = useNow(1000);
@@ -96,15 +128,16 @@ function Squad({ league, competition, calendar }: { league: League; competition:
   const { data, error, reload } = useFantasy(league.id, round, live);
   const everyone = usePlayerList(competition);
   const stars = useMemo(() => clubStars(everyone.data ?? []), [everyone.data]);
+  const ratings = useMemo(() => ratingsFor(everyone.data ?? [], (team) => teamById(team).name), [everyone.data]);
 
   const whole = competition === WORLD;
   const start = data?.startsAt ? new Date(data.startsAt).getTime() : roundStart(fixtures, round, whole);
   const playing = !!start && start <= now;
   const nextStart = playing ? roundStart(fixtures, nextRound, whole) : start;
-  const titles: Record<Section, string> = { equipo: t('Mi Equipo'), mercado: t('Mercado'), clasificacion: t('Clasificación') };
 
   return (
     <StarsContext.Provider value={stars}>
+    <RatingsContext.Provider value={ratings}>
       {!data || calendar.status !== 'ready' ? (
         <div className="mt-4">
           {error || calendar.status === 'error'
@@ -133,27 +166,30 @@ function Squad({ league, competition, calendar }: { league: League; competition:
             />
           )}
 
-          {tab === 'menu' ? (
-            <div className="mx-auto max-w-xl grande:max-w-4xl">
-              <Hub
-                data={data}
-                me={session!.id}
-                closing={t('Cierre {round}', { round: roundShort(competition, playing ? nextRound : round) })}
-                left={nextStart ? nextStart - now : undefined}
-                onOpen={setTab}
-                onReplay={() => setReplay(true)}
-              />
-            </div>
-          ) : (
-            <div className={`mx-auto max-w-xl ${tab === 'clasificacion' ? 'pc:max-w-3xl' : 'grande:max-w-none'}`}>
-              <SectionBar title={titles[tab]} balance={data.balance} onBack={() => setTab('menu')} />
+          <FantasyTabs value={tab} onChange={setTab} balance={data.balance} />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={tab} initial={{ opacity: 0, x: 44 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30, transition: { duration: 0.11 } }} transition={spring} className={`mx-auto ${tab === 'menu' ? 'max-w-xl grande:max-w-4xl' : tab === 'clasificacion' ? 'max-w-xl pc:max-w-3xl' : 'max-w-xl grande:max-w-none'}`}>
+              {tab === 'menu' && (
+                <>
+                  <Hub
+                    data={data}
+                    me={session!.id}
+                    closing={t('Cierre {round}', { round: roundShort(competition, playing ? nextRound : round) })}
+                    left={nextStart ? nextStart - now : undefined}
+                    onOpen={setTab}
+                    onReplay={() => setReplay(true)}
+                  />
+                  <div className="mt-2.5"><InstallCard /></div>
+                </>
+              )}
               {tab === 'equipo' && <Team data={data} competition={competition} fixtures={fixtures} round={round} nextRound={nextRound} playing={playing} leagueId={league.id} token={session!.token} />}
               {tab === 'mercado' && <Market data={data} leagueId={league.id} token={session!.token} me={session!.id} />}
               {tab === 'clasificacion' && <Standings data={data} league={league} round={roundShort(competition, round)} me={session!.id} />}
-            </div>
-          )}
+            </motion.div>
+          </AnimatePresence>
         </>
       )}
+    </RatingsContext.Provider>
     </StarsContext.Provider>
   );
 }

@@ -11,6 +11,7 @@ import { AccountCard } from '../components/Welcome';
 import prime from '../data/legends-prime.json';
 import { useCardWidth } from '../lib/cardWidth';
 import { Button, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
+import { InstallCard } from '../components/InstallCard';
 import { currentRound } from '../data/fixtures';
 import { useOfficial } from '../data/live/useLeague';
 import { loadLegends, type GamePlayer } from '../data/pools';
@@ -39,6 +40,7 @@ export function Club({ go, openSettings }: ScreenProps) {
   return (
     <>
       <PageHeader title={t('Menú')} kicker={t('Tu club')} />
+      <div className="mb-3 empty:hidden"><InstallCard /></div>
       <Profile />
 
       <Title>{t('Tu cuenta')}</Title>

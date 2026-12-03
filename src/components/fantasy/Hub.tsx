@@ -3,13 +3,12 @@
  * que hay dentro de cada una, y el marcador del mánager arriba.
  */
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Clapperboard, Trophy } from 'lucide-react';
+import { ArrowLeftRight, ChevronRight, Clapperboard, House, Shirt, Trophy, type LucideIcon } from 'lucide-react';
 import { useContext, type CSSProperties, type ReactNode } from 'react';
-import { countdown, money, useArt, type FantasyState } from '../../lib/fantasy';
+import { countdown, money, type FantasyState } from '../../lib/fantasy';
 import { spring } from '../../lib/core';
 import { lineupAlerts } from '../../logic/play';
-import { t } from '../../i18n';
-import { PlayerPortrait } from '../club';
+import { m, t } from '../../i18n';
 import { CountUp, ICON } from '../ui';
 import { FutMini } from './FutMini';
 import { Stage } from './SquadPitch';
@@ -71,12 +70,10 @@ export function Hub({ data, me, closing, left, onOpen, onReplay }: {
   onOpen: (section: Section) => void;
   onReplay: () => void;
 }) {
-  const art = useArt();
   const stars = useContext(StarsContext);
 
   const rank = data.standings.findIndex((s) => s.id === me);
   const mine = data.standings[rank];
-  const leader = data.standings[0];
 
   const chosen = new Set(data.lineup?.players ?? []);
   const eleven = data.squad.filter((p) => chosen.has(p.id));
@@ -94,7 +91,9 @@ export function Hub({ data, me, closing, left, onOpen, onReplay }: {
     Number(b.id === captain) - Number(a.id === captain) || Number(stars.has(b.id)) - Number(stars.has(a.id)) || b.points - a.points || b.value - a.value);
   const show = [best[1], best[0], best[2]];
 
-  const top = [...data.market].sort((a, b) => b.points - a.points || b.price - a.price)[0];
+  // Las tres mejores cartas libres de hoy, en abanico
+  const free = [...data.market].sort((a, b) => b.points - a.points || b.price - a.price).slice(0, 3);
+  const podium = data.standings.slice(0, 3);
 
   return (
     <div className="mt-3 space-y-2.5">
@@ -129,11 +128,20 @@ export function Hub({ data, me, closing, left, onOpen, onReplay }: {
             <b className="display block text-4xl leading-none text-volt">{data.market.length}</b>
             <span className="block text-[9px] font-extrabold uppercase tracking-widest text-muted">{t('Libres de hoy')}</span>
           </span>
-          {top && (
-            <span aria-hidden className="absolute -right-3 bottom-8">
-              <PlayerPortrait player={art(top)} size={112} bare />
-            </span>
-          )}
+          <span aria-hidden className="absolute inset-x-0 bottom-11 flex items-end justify-end pr-2">
+            {free.map((p, i) => (
+              <motion.span
+                key={p.id}
+                className="-ml-6 block w-[34%] max-w-24 origin-bottom drop-shadow-[0_8px_10px_rgb(0_0_0/0.7)]"
+                initial={{ opacity: 0, y: 30, rotate: 0 }}
+                animate={{ opacity: 1, y: i === 1 ? -8 : 0, rotate: (i - 1) * 11 }}
+                transition={{ ...spring, delay: 0.2 + i * 0.1 }}
+                style={{ zIndex: i === 1 ? 2 : 1 }}
+              >
+                <FutMini player={p} />
+              </motion.span>
+            ))}
+          </span>
           <Title name={t('Mercado')} small>
             <span className="display block truncate text-sm text-muted">{countdown(new Date(data.closesAt).getTime() - Date.now())}</span>
           </Title>
@@ -141,15 +149,26 @@ export function Hub({ data, me, closing, left, onOpen, onReplay }: {
 
         <Tile onClick={() => onOpen('clasificacion')} label={t('Clasificación')} delay={0.16} className="h-44 grande:h-52">
           <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_78%_30%,rgb(255_255_255/0.14),transparent_55%)]" />
-          <Trophy aria-hidden size={92} strokeWidth={1} className="absolute -right-3 top-4 text-white/20" />
-          <span className="absolute left-3 top-2.5">
-            <b className="display block text-5xl leading-none">{mine ? `${rank + 1}º` : '–'}</b>
-            {leader && (
-              <span className="mt-1 block max-w-28 text-[11px] font-bold leading-tight text-muted">
-                <span className="block truncate">1º {leader.name}</span>
-                <span className="display text-base text-ink">{leader.total} {t('PTS')}</span>
+          <Trophy aria-hidden size={64} strokeWidth={1} className="absolute right-2 top-2 text-gold/40" />
+          <span className="absolute left-3 top-2">
+            <b className="display block text-4xl italic leading-none">{mine ? `${rank + 1}º` : '–'}</b>
+          </span>
+          {/* El podio: el primero en el centro y más alto */}
+          <span className="absolute inset-x-2 bottom-10 flex items-end justify-center gap-1">
+            {[podium[1], podium[0], podium[2]].map((s, i) => s && (
+              <span key={s.id} className="flex min-w-0 flex-1 flex-col items-center">
+                <span className={`w-full truncate text-center text-[10px] font-bold ${s.id === me ? 'text-volt' : 'text-muted'}`}>{s.name}</span>
+                <motion.span
+                  className="display grid w-full place-items-start justify-center rounded-t-lg pt-0.5 text-lg italic leading-none text-night"
+                  style={{ background: ['linear-gradient(180deg,#e2e8f0,#64748b)', 'linear-gradient(180deg,#ffe08a,#b9831c)', 'linear-gradient(180deg,#e6b185,#8a5730)'][i] }}
+                  initial={{ height: 0 }}
+                  animate={{ height: [34, 52, 24][i] }}
+                  transition={{ ...spring, delay: 0.25 + [1, 2, 0][i] * 0.14 }}
+                >
+                  {s.total}
+                </motion.span>
               </span>
-            )}
+            ))}
           </span>
           <Title name={t('Clasificación')} small />
         </Tile>
@@ -168,18 +187,33 @@ export function Hub({ data, me, closing, left, onOpen, onReplay }: {
   );
 }
 
-/** Dentro de una sección: volver al menú, dónde estás y lo que te queda. */
-export function SectionBar({ title, balance, onBack }: { title: string; balance: number; onBack: () => void }) {
+const TABS: { id: 'menu' | Section; label: string; icon: LucideIcon }[] = [
+  { id: 'menu', label: m('Inicio'), icon: House },
+  { id: 'equipo', label: m('Equipo'), icon: Shirt },
+  { id: 'mercado', label: m('Mercado'), icon: ArrowLeftRight },
+  { id: 'clasificacion', label: m('Liga'), icon: Trophy },
+];
+
+/** La barra de la app del fantasy: se queda arriba, con tu saldo siempre a la vista. */
+export function FantasyTabs({ value, onChange, balance }: { value: 'menu' | Section; onChange: (tab: 'menu' | Section) => void; balance: number }) {
   return (
-    <div className="mt-3 flex items-center gap-2">
-      <button type="button" onClick={onBack} className="flex shrink-0 items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.05] pl-2 pr-3.5 text-xs font-extrabold uppercase tracking-wide">
-        <ChevronLeft {...ICON} size={18} /> {t('Menú')}
-      </button>
-      <h2 className="display min-w-0 flex-1 truncate text-center text-2xl uppercase italic">{title}</h2>
-      <p className="shrink-0 text-right leading-none">
-        <span className="block text-[9px] font-extrabold uppercase tracking-widest text-muted">{t('Saldo')}</span>
-        <b className={`display text-xl ${balance < 0 ? 'text-crimson' : 'text-gold'}`}>{money(balance)}</b>
-      </p>
-    </div>
+    <nav aria-label={t('Secciones del fantasy')} className="sticky -top-4 z-30 -mx-4 mt-2 border-b border-white/[0.08] bg-night/90 px-3 pb-2 pt-2 backdrop-blur-xl pc:-top-7 pc:mx-0 pc:rounded-2xl pc:border">
+      <div className="flex items-stretch gap-1">
+        {TABS.map(({ id, label, icon: Icon }) => {
+          const on = id === value;
+          return (
+            <motion.button key={id} type="button" aria-current={on ? 'page' : undefined} onClick={() => onChange(id)} whileTap={{ scale: 0.9 }} className={`relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-extrabold ${on ? 'text-night' : 'text-muted'}`}>
+              {on && <motion.span layoutId="fantasy-tab" transition={spring} className="absolute inset-0 rounded-xl bg-volt shadow-[0_0_18px_-4px_rgb(0_245_140/0.8)]" />}
+              <Icon {...ICON} size={19} className="relative" />
+              <span className="relative truncate">{t(label)}</span>
+            </motion.button>
+          );
+        })}
+        <p className="flex shrink-0 flex-col justify-center rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-right leading-none">
+          <span className="text-[8px] font-extrabold uppercase tracking-widest text-muted">{t('Saldo')}</span>
+          <b className={`display text-lg ${balance < 0 ? 'text-crimson' : 'text-gold'}`}>{money(balance)}</b>
+        </p>
+      </div>
+    </nav>
   );
 }

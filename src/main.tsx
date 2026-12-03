@@ -5,6 +5,8 @@ import '@fontsource/barlow-condensed/700.css';
 import '@fontsource/barlow-condensed/800.css';
 import '@fontsource-variable/plus-jakarta-sans';
 import './index.css';
+// Se carga ya: el aviso para instalar la app llega al principio y no se repite
+import './lib/install';
 import App from './App';
 import { redirectTarget } from './lib/redirect';
 

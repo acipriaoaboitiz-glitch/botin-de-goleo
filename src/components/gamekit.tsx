@@ -127,26 +127,6 @@ export function ResultCard({
   );
 }
 
-const SEATS = ['#f5b73b', '#38bdf8', '#f8fafc', '#ff2e4c', '#64748b', '#334155'];
-
-/** Grada y focos detrás de la portería, para penaltis y faltas. */
-export function Crowd({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
-  return (
-    <g aria-hidden>
-      <rect x={x} y={y} width={width} height={height} fill="#0a1120" />
-      {Array.from({ length: 320 }, (_, i) => (
-        <circle key={i} cx={x + ((i * 37) % 101) * (width / 101)} cy={y + height * 0.28 + ((i * 53) % 89) * ((height * 0.7) / 89)} r={width / 150} fill={SEATS[(i * 7) % SEATS.length]} opacity="0.45" />
-      ))}
-      {[0.1, 0.9].map((at) => (
-        <g key={at}>
-          <circle cx={x + width * at} cy={y + height * 0.12} r={width / 14} fill="#cfe0ff" opacity="0.12" />
-          <circle cx={x + width * at} cy={y + height * 0.12} r={width / 50} fill="#f8fafc" />
-        </g>
-      ))}
-    </g>
-  );
-}
-
 const TONES = { volt: 'text-volt', gold: 'text-gold', crimson: 'text-crimson', muted: 'text-ink' };
 
 /** Marcador de la partida: pastillas con cifras que cambian con animación. */

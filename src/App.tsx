@@ -160,6 +160,14 @@ export default function App() {
     window.location.hash = `/${r}`;
   };
   const Screen = SCREENS[route];
+  const before = useRef(route);
+  const slide = useRef(0);
+  if (before.current !== route) {
+    const depth = (r: Route) => r.split('/').length;
+    const order = (r: Route) => TABS.findIndex((x) => x.id === r.split('/')[0]);
+    slide.current = Math.sign(depth(route) - depth(before.current) || order(route) - order(before.current));
+    before.current = route;
+  }
   const section = route.split('/')[0];
 
   return (
@@ -190,9 +198,9 @@ export default function App() {
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={route}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
+                    initial={{ opacity: 0, x: slide.current * 56, y: slide.current ? 0 : 12 }}
+                    animate={{ opacity: 1, x: 0, y: 0 }}
+                    exit={{ opacity: 0, x: slide.current * -28, transition: { duration: 0.12 } }}
                     transition={spring}
                   >
                     <Suspense fallback={<SkeletonCard />}>
