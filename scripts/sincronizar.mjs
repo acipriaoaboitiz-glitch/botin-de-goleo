@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { lineupOf, readSummary } from '../src/logic/stats.ts';
+import { LALIGA_FANTASY_PLAYERS, matchPrices } from '../src/logic/fantasyPrices.ts';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 const CORE = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues';
@@ -247,6 +248,20 @@ export function createSync(env = readEnv(), log = console.log) {
     return { sheet: readSummary(data, positionOf, details), missing };
   }
 
+  /** Los precios reales de LaLiga Fantasy. Si no se pueden leer, se quedan los calculados. */
+  async function pushPrices(players) {
+    try {
+      const response = await fetch(LALIGA_FANTASY_PLAYERS, { signal: AbortSignal.timeout(30_000) });
+      if (!response.ok) throw new Error(`LaLiga Fantasy ${response.status}`);
+      const data = await response.json();
+      const prices = matchPrices(players, Array.isArray(data) ? data : (data.data ?? data.players ?? []));
+      for (const part of chunks(prices, 400)) await rpc('botin_admin_apply', { p_payload: { prices: part } });
+      log(`Precios de LaLiga Fantasy: ${prices.length} de ${players.length} jugadores`);
+    } catch (error) {
+      log(`Sin precios de LaLiga Fantasy (${error.message}): se quedan los calculados`);
+    }
+  }
+
   /** Calendario y plantillas de una competición. */
   async function push(code, { full, rosters }) {
     const matches = await fetchMatches(full ? SEASON : monthsAround(new Date()), code);
@@ -263,6 +278,7 @@ export function createSync(env = readEnv(), log = console.log) {
     for (const part of chunks(matches, 100)) await rpc('botin_admin_apply', { p_payload: { matches: part } });
     if (rosters) {
       for (const part of byTeams(players, 4)) await rpc('botin_admin_apply', { p_payload: { players: part } });
+      if (code === 'esp.1') await pushPrices(players);
     }
     if (full) log(`${code}: ${matches.length} partidos · ${players.length} jugadores`);
     return matches;

@@ -18,7 +18,7 @@ export interface FPlayer {
   name: string;
   position: Role;
   number: number | null;
-  /** Valor de mercado en euros, calculado por la app */
+  /** Valor de mercado en euros: el de LaLiga Fantasy si lo hay; si no, calculado por la app */
   value: number;
   points: number;
   played: number;
