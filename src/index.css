@@ -337,3 +337,12 @@ body::after {
     display: none;
   }
 }
+
+/* iPhone amplía la pantalla al escribir en un campo con letra menor de 16 px: así no lo hace */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}

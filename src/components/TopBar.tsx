@@ -12,6 +12,7 @@ import { money } from '../lib/fantasy';
 import { useNotices } from '../lib/notices';
 import { useSession } from '../lib/session';
 import { useSettings } from '../lib/settings';
+import { InstallButton } from './InstallCard';
 import { levelOf } from '../logic/arcade';
 import { Flag } from './club';
 import { Ticker } from './hud/Ticker';
@@ -44,7 +45,7 @@ export function TopBar({ onProfile, onSettings, onSearch, compact }: {
         <motion.img
           src="./icon.svg"
           alt=""
-          className={`shrink-0 rounded-xl transition-[width,height] lg:hidden ${compact ? 'size-7' : 'size-9'}`}
+          className={`shrink-0 rounded-xl transition-[width,height] max-[400px]:hidden lg:hidden ${compact ? 'size-7' : 'size-9'}`}
           animate={{ rotate: [0, -7, 7, 0] }}
           transition={{ duration: 0.9, repeat: Infinity, repeatDelay: 7 }}
         />
@@ -55,7 +56,7 @@ export function TopBar({ onProfile, onSettings, onSearch, compact }: {
           </span>
           <span className="min-w-0">
             <span className="display block truncate text-lg">{name}</span>
-            <span className={`items-center gap-1 text-[10px] font-bold text-muted lg:flex ${compact ? 'hidden' : 'flex'}`}>
+            <span className={`items-center gap-1 whitespace-nowrap text-[10px] font-bold text-muted lg:flex ${compact ? 'hidden' : 'flex'}`}>
               {t('Nivel {n}', { n: levelOf(earned) })}
               <Flame size={11} className={streak ? 'text-gold' : 'text-faint'} fill="currentColor" />
               {streak}
@@ -90,6 +91,7 @@ export function TopBar({ onProfile, onSettings, onSearch, compact }: {
           {club && <span className={`display text-sm ${club.balance < 0 ? 'text-crimson' : 'text-volt'}`}>{money(club.balance)}</span>}
         </button>
 
+        <InstallButton />
         <button
           type="button"
           onClick={() => {

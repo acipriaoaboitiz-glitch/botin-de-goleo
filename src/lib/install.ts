@@ -25,7 +25,13 @@ if (typeof window !== 'undefined') {
 export const standalone = () =>
   typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true);
 
-const isApple = () => typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+/** iPhone o iPad (los iPad nuevos dicen ser un Mac, pero tienen pantalla táctil). */
+const isApple = () =>
+  typeof navigator !== 'undefined' &&
+  (/iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+const isAndroid = () => typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+/** En iPhone, Safari o Chrome: los dos saben añadirla desde Compartir. */
+const appleBrowser = () => (typeof navigator !== 'undefined' && /crios/i.test(navigator.userAgent) ? 'chrome' : 'safari');
 
 export function useInstall() {
   const ready = useSyncExternalStore(
@@ -43,5 +49,5 @@ export function useInstall() {
     waiting = undefined;
     tell();
   };
-  return { installed: standalone(), ready, apple: isApple(), install };
+  return { installed: standalone(), ready, apple: isApple(), android: isAndroid(), appleBrowser: appleBrowser(), install };
 }
