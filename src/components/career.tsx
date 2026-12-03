@@ -206,13 +206,13 @@ export function KeyMatch({ action, title, onDone, colors, number }: { action: Ac
           )}
         >
           {/* En una parada, el portero eres tú */}
-          <motion.div className="pointer-events-none absolute" initial={false} animate={place(shot ? [-24, 0, 24][shot.keeper.col] : 0, shot?.keeper.row ? -9 : 1, 19)} transition={{ ...spring, delay: shot ? 0.3 : 0 }}>
+          <motion.div className="pointer-events-none absolute" initial={false} animate={place(shot ? [-24, 0, 24][shot.keeper.col] : 0, shot?.keeper.row ? -8 : 0.5, 18)} transition={{ ...spring, delay: shot ? 0.3 : 0 }}>
             <motion.span className="block" animate={shot && !meter ? { rotate: [-1, 0, 1][shot.keeper.col] * (shot.keeper.row ? 42 : 72) } : { rotate: 0 }} transition={{ delay: 0.3 }}>
               <Figure team="final" colors={action === 'parada' ? colors : FOE} number={action === 'parada' ? number : 1} pose={!shot || meter ? 'ready' : shot.keeper.col === 0 ? 'left' : shot.keeper.col === 2 ? 'right' : 'up'} keeper />
             </motion.span>
           </motion.div>
-          <motion.div className="pointer-events-none absolute z-10" initial={false} animate={shot ? place(-8, 33, 20) : place(-24, 43, 23)} transition={{ duration: 0.3 }}>
-            <Figure team="final" colors={action === 'parada' ? FOE : colors} number={action === 'parada' ? 9 : number} pose={shot ? 'run' : 'ready'} />
+          <motion.div className="pointer-events-none absolute z-10" initial={false} animate={shot ? place(-4.5, 31, 19) : place(-13, 39, 22)} transition={{ duration: 0.3 }}>
+            <Figure team="final" colors={action === 'parada' ? FOE : colors} number={action === 'parada' ? 9 : number} pose={shot ? 'run' : 'ready'} back />
           </motion.div>
           {meter && (
             <motion.div className="pointer-events-none absolute z-10" initial={false} animate={shot ? place(shot.won ? 8 : 36, shot.won ? 8 : 38, 16) : place(26, 18, 15)} transition={{ ...spring, delay: shot ? 0.25 : 0 }}>

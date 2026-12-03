@@ -3,9 +3,9 @@ import { animate, motion } from 'framer-motion';
 import { useRef, useState, type PointerEvent } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PowerMeter } from '../../components/arcade';
-import { PlayerPortrait } from '../../components/club';
+import { TeamCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
-import { BallArt, Figure, place, Stadium, VIEW, VIEWBOX, type Pose } from '../../components/SetPiece';
+import { BallArt, Figure, place, ScoreBug, Stadium, VIEW, VIEWBOX, type Pose } from '../../components/SetPiece';
 import { teamById } from '../../data/teams';
 import { Button } from '../../components/ui';
 import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
@@ -14,7 +14,6 @@ import { shuffle } from '../../lib/core';
 import { useStored } from '../../lib/storage';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
-import { useArt } from '../../lib/fantasy';
 import { flight, freeKick, KICK_POINTS, swipeShot, WALL, type KickResult, type Shot } from '../../logic/arcade';
 import { m, t } from '../../i18n';
 
@@ -73,7 +72,6 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const svg = useRef<SVGSVGElement>(null);
   const [, offerBest] = useBest('falta');
   const { award } = useRewards();
-  const art = useArt();
   const { taker, keeper, mates } = players;
 
   if (!taker || !keeper) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores con foto.')}</p>;
@@ -89,7 +87,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     const end = outcome.result === 'barrera' ? WALL.at : 1;
     setFlying(true);
     setTrail([]);
-    play('rumble');
+    play('kick');
     animate(0, end, {
       duration: 0.95 * end,
       ease: 'easeOut',
@@ -108,7 +106,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         if (won) {
           award(won / 10);
           celebrate('goal', outcome.result === 'diana');
-        } else play('wrong');
+        } else play(outcome.result === 'parada' ? 'save' : 'miss');
         if (next.length === SHOTS) offerBest(next.reduce((a, r) => a + KICK_POINTS[r], 0));
       },
     });
@@ -172,59 +170,64 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
 
   return (
     <div className="space-y-3">
-      <div className="card !p-3" style={{ backgroundImage: `linear-gradient(100deg, ${teamById(taker.team).colors[0]}77, #0b0f19 55%)` }}>
-        <div className="flex items-center justify-between gap-3">
-          <span className="flex min-w-0 items-center gap-2">
-            <PlayerPortrait player={art(taker)} size={56} bare />
-            <span className="min-w-0">
-              <span className="display block truncate text-xl uppercase italic">{taker.name}</span>
-              <span className="block text-[10px] font-bold uppercase tracking-widest text-muted">{t('Disparo {n} de {total}', { n: Math.min(taken.length + (result ? 0 : 1), SHOTS), total: SHOTS })}</span>
+      <Stadium
+        colors={[teamById(taker.team).colors[0], teamById(keeper.team).colors[0]]}
+        zoom={result && KICK_POINTS[result] ? { x: ball.x, y: ball.y } : undefined}
+        shake={!!result && KICK_POINTS[result] > 0}
+        hud={
+          <div className="flex items-start justify-between gap-2">
+            <ScoreBug
+              left={<><TeamCrest team={taker.team} size={18} /><span className="max-w-[6.5rem] truncate">{taker.name.split(' ').at(-1)}</span></>}
+              middle={<>{points}</>}
+              right={
+                <span className="flex gap-[3px]">
+                  {Array.from({ length: SHOTS }, (_, i) => {
+                    const r = taken[i];
+                    return <span key={i} className={`size-2 rounded-full ${r === 'diana' ? 'bg-gold shadow-[0_0_6px_rgb(245_183_59/0.9)]' : r === 'gol' ? 'bg-volt' : r ? 'bg-crimson' : i === taken.length ? 'animate-pulse bg-white/70' : 'bg-white/25'}`} />;
+                  })}
+                </span>
+              }
+            />
+            {/* El viento: cuanto más sopla, más flechas */}
+            <span className="flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-[#05070b]/85 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted">
+              {t('Viento')}
+              <b className={`display text-sm ${wind ? 'text-gold' : 'text-ink'}`}>{Math.abs(wind)}</b>
+              {wind !== 0 && (
+                <span aria-label={wind < 0 ? '←' : '→'} className="flex text-gold">
+                  {Array.from({ length: Math.ceil(Math.abs(wind) / 5) }, (_, i) => (
+                    <motion.span key={i} animate={{ x: wind < 0 ? [2, -2] : [-2, 2], opacity: [0.2, 1, 0.2] }} transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.18 }}>{wind < 0 ? '‹' : '›'}</motion.span>
+                  ))}
+                </span>
+              )}
             </span>
-          </span>
-          <span className="display text-5xl italic text-gold drop-shadow-[0_0_14px_rgb(245_183_59/0.6)]">{points}<span className="text-sm not-italic text-muted"> {t('pts')}</span></span>
-        </div>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          {/* Cómo ha ido cada disparo */}
-          <span aria-hidden className="flex gap-1.5">
-            {Array.from({ length: SHOTS }, (_, i) => {
-              const r = taken[i];
-              return <span key={i} className={`grid size-6 place-items-center rounded-full border text-[11px] ${r === 'diana' ? 'border-gold bg-gold/25' : r === 'gol' ? 'border-volt bg-volt/25' : r ? 'border-crimson bg-crimson/25' : i === taken.length ? 'animate-pulse border-white/70' : 'border-white/20'}`}>{r === 'diana' ? '🎯' : r === 'gol' ? '⚽' : r ? '✕' : ''}</span>;
-            })}
-          </span>
-          {/* El viento: cuanto más sopla, más flechas */}
-          <span className="flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-muted">
-            {t('Viento')}
-            <b className={`display text-lg ${wind ? 'text-gold' : 'text-ink'}`}>{wind === 0 ? '0' : Math.abs(wind)}</b>
-            {wind !== 0 && (
-              <span aria-label={wind < 0 ? '←' : '→'} className="flex text-gold">
-                {Array.from({ length: Math.ceil(Math.abs(wind) / 5) }, (_, i) => (
-                  <motion.span key={i} animate={{ x: wind < 0 ? [3, -3] : [-3, 3], opacity: [0.2, 1, 0.2] }} transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.18 }}>{wind < 0 ? '‹' : '›'}</motion.span>
-                ))}
-              </span>
-            )}
-          </span>
-        </div>
-      </div>
-
-      <Stadium colors={[teamById(taker.team).colors[0], teamById(keeper.team).colors[0]]} zoom={result && KICK_POINTS[result] ? { x: ball.x, y: ball.y } : undefined}>
+          </div>
+        }
+        overlay={result && (
+          <motion.div role="status" initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 18, delay: 0.15 }} className="pointer-events-none absolute inset-x-0 bottom-[8%] z-40 flex justify-center px-3">
+            <span className={`display rounded-xl border-2 bg-night/90 px-4 py-0.5 text-center text-[clamp(1.4rem,7vw,2.3rem)] uppercase italic ${KICK_POINTS[result] ? (result === 'diana' ? 'border-gold text-gold shadow-[0_0_30px_rgb(245_183_59/0.6)]' : 'border-volt text-volt shadow-[0_0_30px_rgb(0_245_140/0.55)]') : 'border-crimson text-crimson shadow-[0_0_26px_rgb(255_46_76/0.5)]'}`}>
+              {t(TEXT[result])}{KICK_POINTS[result] ? ` +${KICK_POINTS[result]}` : ''}
+            </span>
+          </motion.div>
+        )}
+      >
         {/* El portero */}
-        <div className="pointer-events-none absolute" style={place(standing, pose === 'ready' ? 1 : -4, 18)}>
+        <div className="pointer-events-none absolute" style={place(standing, pose === 'ready' ? 0.5 : -4, 18)}>
           <motion.span className="block" animate={ready ? { y: [0, -3, 0], x: ['-6%', '6%', '-6%'], rotate: 0 } : { y: 0, x: 0, rotate: lean }} transition={ready ? { y: { duration: 0.5, repeat: Infinity }, x: { duration: 2, repeat: Infinity } } : { duration: 0.15 }}>
             <Figure team={keeper.team} player={keeper} pose={pose} keeper />
           </motion.span>
         </div>
         {/* La barrera salta cuando se golpea */}
         {[0, 1, 2].map((i) => (
-          <div key={i} className="pointer-events-none absolute z-10" style={place(wallX + (i - 1) * 8, SPOT * (1 - WALL.at) + 2.5, 12.5)}>
+          <div key={i} className="pointer-events-none absolute z-10" style={place(wallX + (i - 1) * 7, SPOT * (1 - WALL.at) + 2.5, 11.5)}>
             <motion.span className="block" animate={flying ? { y: ['0%', '-22%', '0%'] } : result === 'barrera' ? { rotate: [0, (i - 1) * 9, 0] } : { y: ['0%', '-1.5%', '0%'] }} transition={flying ? { duration: 0.65, delay: 0.06 + i * 0.03 } : result ? { duration: 0.4 } : { duration: 1.1, repeat: Infinity, delay: i * 0.2 }}>
               <Figure team={keeper.team} player={mates[i]} pose={flying ? 'up' : 'wall'} />
             </motion.span>
           </div>
         ))}
         {/* Quien lanza */}
-        <motion.div className="pointer-events-none absolute z-10" initial={false} animate={ready ? place(-24, 43, 22) : place(-9, 34, 19)} transition={{ duration: 0.24, ease: 'easeIn' }}>
+        <motion.div className="pointer-events-none absolute z-10" initial={false} animate={ready ? place(-14, 39, 22) : place(-6, 32, 19)} transition={{ duration: 0.24, ease: 'easeIn' }}>
           <motion.span className="block" animate={ready ? { y: [0, -4, 0] } : { rotate: [0, -6, 12, 4] }} transition={ready ? { duration: 1.3, repeat: Infinity } : { duration: 0.45 }}>
-            <Figure team={taker.team} player={taker} pose={ready ? 'ready' : 'run'} />
+            <Figure team={taker.team} player={taker} pose={ready ? 'ready' : 'run'} back />
           </motion.span>
         </motion.div>
         <svg ref={svg} viewBox={VIEWBOX} className="absolute inset-0 z-20 size-full touch-none select-none overflow-visible" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="img" aria-label={t('Portería, barrera y balón')}>
@@ -271,12 +274,6 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           </g>
         </svg>
       </Stadium>
-
-      {result && (
-        <motion.p role="status" initial={{ scale: 2.6, opacity: 0, rotate: -8 }} animate={{ scale: 1, opacity: 1, rotate: -2 }} transition={{ type: 'spring', stiffness: 320, damping: 18 }} className={`display mx-auto w-fit rounded-2xl border-[3px] bg-night/90 px-6 py-1 text-center text-4xl uppercase italic ${KICK_POINTS[result] ? (result === 'diana' ? 'border-gold text-gold shadow-[0_0_40px_rgb(245_183_59/0.7)]' : 'border-volt text-volt shadow-[0_0_40px_rgb(0_245_140/0.65)]') : 'border-crimson text-crimson shadow-[0_0_30px_rgb(255_46_76/0.55)]'}`}>
-          {t(TEXT[result])}{KICK_POINTS[result] ? ` +${KICK_POINTS[result]}` : ''}
-        </motion.p>
-      )}
 
       {over ? (
         <ResultCard

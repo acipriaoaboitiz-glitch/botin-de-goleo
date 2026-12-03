@@ -11,7 +11,7 @@ import { useArt } from '../lib/fantasy';
 import type { FPlayer } from '../lib/fantasy';
 import { PlayerPortrait } from './club';
 
-export const VIEW = { x: -60, y: -60, w: 120, h: 104 };
+export const VIEW = { x: -60, y: -54, w: 120, h: 92 };
 export const VIEWBOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
 export const pctX = (x: number) => ((x - VIEW.x) / VIEW.w) * 100;
 export const pctY = (y: number) => ((y - VIEW.y) / VIEW.h) * 100;
@@ -130,23 +130,44 @@ function Backdrop({ colors }: { colors: string[] }) {
   );
 }
 
-/** El escenario. Con `zoom`, la cámara se acerca a ese punto, como en la repetición de un gol. */
-export function Stadium({ children, overlay, colors = [], zoom }: { children: ReactNode; /** Lo que no se amplía: carteles */ overlay?: ReactNode; colors?: string[]; zoom?: { x: number; y: number } }) {
+/**
+ * El escenario. Con `zoom`, la cámara se acerca a ese punto, como en la repetición de un gol;
+ * con `shake`, tiembla (sin salirse nunca del marco). `hud` va encima y no se amplía: el marcador.
+ */
+export function Stadium({ children, overlay, hud, colors = [], zoom, shake }: { children: ReactNode; /** Lo que no se amplía: carteles */ overlay?: ReactNode; hud?: ReactNode; colors?: string[]; zoom?: { x: number; y: number }; shake?: boolean }) {
   return (
-    <div className="card relative mx-auto w-full overflow-hidden !rounded-3xl" style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}>
+    <div className="card relative mx-auto w-full overflow-hidden !rounded-3xl [contain:paint]" style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}>
       <motion.div
         className="absolute inset-0"
         initial={false}
-        animate={{ scale: zoom ? [1, 1.28, 1.22] : 1 }}
-        transition={zoom ? { delay: 0.85, duration: 1.2, times: [0, 0.4, 1] } : { duration: 0.3 }}
+        animate={{ scale: zoom ? [1, 1.28, 1.22] : 1, x: shake ? [0, -6, 5, -3, 2, 0] : 0 }}
+        transition={{
+          scale: zoom ? { delay: 0.85, duration: 1.2, times: [0, 0.4, 1] } : { duration: 0.3 },
+          x: { delay: 0.8, duration: 0.45 },
+        }}
         style={{ transformOrigin: zoom ? `${pctX(zoom.x)}% ${pctY(zoom.y)}%` : '50% 50%' }}
       >
         <Backdrop colors={colors} />
         {children}
       </motion.div>
       {overlay}
+      {hud && <div className="pointer-events-none absolute inset-x-0 top-0 z-[45] p-2">{hud}</div>}
       {/* Viñeta de retransmisión */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 z-50 shadow-[inset_0_0_50px_rgb(0_0_0/0.65)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 z-50 shadow-[inset_0_0_40px_rgb(0_0_0/0.6)]" />
+    </div>
+  );
+}
+
+/** Un lado del marcador de la tele: escudo, nombre y lo que lleva. */
+export function ScoreBug({ left, right, middle, below }: { left: ReactNode; right?: ReactNode; middle: ReactNode; below?: ReactNode }) {
+  return (
+    <div className="mx-auto w-fit max-w-full">
+      <div className="flex items-stretch overflow-hidden rounded-lg border border-white/15 bg-[#05070b]/85 text-[11px] font-extrabold uppercase shadow-[0_6px_18px_rgb(0_0_0/0.5)] backdrop-blur-sm">
+        <div className="flex min-w-0 items-center gap-1.5 px-2 py-1">{left}</div>
+        <div className="display flex items-center bg-white px-2.5 text-lg italic tabular-nums text-night">{middle}</div>
+        {right && <div className="flex min-w-0 items-center gap-1.5 px-2 py-1">{right}</div>}
+      </div>
+      {below && <div className="mt-1 flex justify-center">{below}</div>}
     </div>
   );
 }
@@ -156,14 +177,17 @@ export type Pose = 'ready' | 'left' | 'right' | 'up' | 'wall' | 'run';
 const W = 60;
 const H = 100;
 
-/** Brazos y piernas de cada postura: [brazo izq, brazo der, guante izq, guante der, pierna izq, pierna der] */
+/**
+ * Brazos y piernas de cada postura, con proporciones de futbolista (la cabeza es un octavo del cuerpo).
+ * Hombros en y = 23, cadera en y = 60 y pies en y = 96.
+ */
 const POSES: Record<Pose, { arms: [string, string]; hands: [number, number][]; legs: [string, string] }> = {
-  ready: { arms: ['M19 40Q8 45 6 55', 'M41 40Q52 45 54 55'], hands: [[6, 58], [54, 58]], legs: ['M24 66L17 80L16 95', 'M36 66L43 80L44 95'] },
-  left: { arms: ['M19 40Q9 25 10 9', 'M41 40Q30 22 22 8'], hands: [[10, 6], [22, 5]], legs: ['M25 66L24 81L28 95', 'M36 66L45 79L53 90'] },
-  right: { arms: ['M19 40Q30 22 38 8', 'M41 40Q51 25 50 9'], hands: [[38, 5], [50, 6]], legs: ['M24 66L15 79L7 90', 'M35 66L36 81L32 95'] },
-  up: { arms: ['M19 40Q13 24 17 8', 'M41 40Q47 24 43 8'], hands: [[17, 5], [43, 5]], legs: ['M25 66L22 81L24 95', 'M35 66L38 81L36 95'] },
-  wall: { arms: ['M19 40Q14 55 27 61', 'M41 40Q46 55 33 61'], hands: [[27, 61], [33, 61]], legs: ['M26 66L24 81L24 96', 'M34 66L36 81L36 96'] },
-  run: { arms: ['M19 40Q8 44 7 32', 'M41 40Q53 49 51 61'], hands: [[7, 31], [51, 62]], legs: ['M25 66L12 76L9 90', 'M35 66L45 79L43 96'] },
+  ready: { arms: ['M19 24Q11 34 12 45', 'M41 24Q49 34 48 45'], hands: [[12, 47], [48, 47]], legs: ['M26 60L23 78L22 95', 'M34 60L37 78L38 95'] },
+  left: { arms: ['M19 24Q12 12 8 2', 'M41 24Q31 10 21 2'], hands: [[8, 0], [21, 0]], legs: ['M26 60L26 78L29 95', 'M34 60L43 76L51 88'] },
+  right: { arms: ['M19 24Q29 10 39 2', 'M41 24Q48 12 52 2'], hands: [[39, 0], [52, 0]], legs: ['M26 60L17 76L9 88', 'M34 60L34 78L31 95'] },
+  up: { arms: ['M19 24Q14 10 17 0', 'M41 24Q46 10 43 0'], hands: [[17, -2], [43, -2]], legs: ['M26 60L24 78L25 95', 'M34 60L36 78L35 95'] },
+  wall: { arms: ['M19 24Q15 42 27 53', 'M41 24Q45 42 33 53'], hands: [[27, 54], [33, 54]], legs: ['M27 60L26 78L26 96', 'M33 60L34 78L34 96'] },
+  run: { arms: ['M19 24Q9 28 5 19', 'M41 24Q50 33 52 44'], hands: [[5, 18], [52, 45]], legs: ['M26 60L18 74L13 88', 'M34 60L37 78L35 96'] },
 };
 
 function useScale() {
@@ -180,8 +204,20 @@ function useScale() {
   return [ref, scale] as const;
 }
 
-/** Un futbolista de cuerpo entero con los colores de su club; la cara, la suya si hay foto. */
-export function Figure({ team, player, pose, keeper, colors, number }: { team: string; player?: FPlayer; pose: Pose; keeper?: boolean; colors?: [string, string]; number?: number }) {
+/** Si un color es claro (para escribir encima en oscuro). */
+const light = (hex: string) => {
+  const n = parseInt(hex.replace('#', '').padEnd(6, '0').slice(0, 6), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.62;
+};
+
+/** El apellido, como va a la espalda. */
+const backName = (name?: string) => (name ?? '').trim().split(/\s+/).at(-1)?.toUpperCase().slice(0, 11) ?? '';
+
+/**
+ * Un futbolista de cuerpo entero con los colores de su club. De frente lleva su cara si hay foto;
+ * con `back` se le ve de espaldas, con el apellido y el dorsal, como el que lanza en la tele.
+ */
+export function Figure({ team, player, pose, keeper, colors, number, back }: { team: string; player?: FPlayer; pose: Pose; keeper?: boolean; colors?: [string, string]; number?: number; back?: boolean }) {
   const art = useArt();
   const [ref, scale] = useScale();
   const id = useId().replace(/:/g, '');
@@ -190,62 +226,90 @@ export function Figure({ team, player, pose, keeper, colors, number }: { team: s
   const shirt = main;
   const trim = second.toLowerCase() === main.toLowerCase() ? '#ffffff' : second;
   const look = POSES[pose];
-  const face = !!player && !!photoOf(player.id);
-  const skin = '#d9a47c';
+  /** Letras de la espalda: claras sobre camiseta oscura y al revés */
+  const ink2 = light(shirt) ? '#0b0f19' : '#ffffff';
+  const face = !back && !!player && !!photoOf(player.id);
+  const skin = '#c98f6b';
+  const hair = '#2a1c14';
+  const ink = '#05070b';
   const limb = { fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const glove = keeper ? '#f1f5f9' : skin;
   return (
     <span ref={ref} aria-hidden className="relative block w-full select-none [&_img]:pointer-events-none" style={{ aspectRatio: `${W} / ${H}` }}>
       <span className="absolute left-0 top-0 block origin-top-left" style={{ width: W, height: H, transform: `scale(${scale})` }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full overflow-visible">
           <defs>
-            <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0.4">
-              <stop offset="0" stopColor="#000" stopOpacity="0.35" />
-              <stop offset="0.45" stopColor="#fff" stopOpacity="0.14" />
-              <stop offset="1" stopColor="#000" stopOpacity="0.4" />
+            {/* Luz del foco desde arriba a la izquierda */}
+            <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0.3">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity="0.38" />
+            </linearGradient>
+            <linearGradient id={`${id}l`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#000" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity="0.3" />
             </linearGradient>
           </defs>
-          {/* Piernas: piel, medias y botas */}
+          {/* Sombra en el césped */}
+          {pose !== 'left' && pose !== 'right' && <ellipse cx="30" cy="97" rx="15" ry="2.6" fill="#000" opacity="0.35" />}
+          {/* Piernas: piel, medias con su franja y botas */}
           {look.legs.map((d, i) => (
             <g key={i}>
-              <path d={d} {...limb} stroke="#05070b" strokeWidth="9.4" />
-              <path d={d} {...limb} stroke={skin} strokeWidth="7.4" />
-              <path d={d} {...limb} stroke={trim} strokeWidth="7.6" strokeDasharray="0 15 40" />
-              <path d={`M${d.split('L').at(-1)}h${i ? 4 : -4}`} {...limb} stroke="#0b0f19" strokeWidth="6" />
+              <path d={d} {...limb} stroke={ink} strokeWidth="7.6" />
+              <path d={d} {...limb} stroke={skin} strokeWidth="6" />
+              <path d={d} {...limb} stroke={keeper ? shirt : trim} strokeWidth="6.2" strokeDasharray="0 19 40" />
+              <path d={d} {...limb} stroke={`url(#${id}l)`} strokeWidth="6" />
+              <path d={`M${d.split('L').at(-1)}h${i ? 3.5 : -3.5}`} {...limb} stroke="#0b0f19" strokeWidth="4.6" />
+              <path d={`M${d.split('L').at(-1)}h${i ? 3.5 : -3.5}`} {...limb} stroke={keeper ? '#00f58c' : '#f8fafc'} strokeWidth="1" strokeOpacity="0.8" />
             </g>
           ))}
           {/* Pantalón */}
-          <path d="M19 56h22l3 15-10 1-4-8-4 8-10-1z" fill={trim} stroke="#05070b" strokeWidth="1" />
-          <path d="M19 56h22l3 15-10 1-4-8-4 8-10-1z" fill={`url(#${id}s)`} />
-          {/* Brazos, con manga y guante o mano */}
+          <path d="M22 48H38L40.5 61L31 62.5L30 56L29 62.5L19.5 61Z" fill={keeper ? ink : trim} stroke={ink} strokeWidth="0.9" strokeLinejoin="round" />
+          <path d="M22 48H38L40.5 61L31 62.5L30 56L29 62.5L19.5 61Z" fill={`url(#${id}s)`} />
+          {/* Brazos: manga corta (larga el portero), y mano o guante */}
           {look.arms.map((d, i) => (
             <g key={i}>
-              <path d={d} {...limb} stroke="#05070b" strokeWidth="9" />
-              <path d={d} {...limb} stroke={keeper ? shirt : skin} strokeWidth="7" />
-              <path d={d} {...limb} stroke={shirt} strokeWidth="7.4" strokeDasharray="13 60" />
-              {keeper ? (
-                <g transform={`translate(${look.hands[i][0]} ${look.hands[i][1]})`}>
-                  <circle r="6.2" fill="#f8fafc" stroke="#05070b" strokeWidth="1.1" />
-                  <path d="M-3.4 1.6h6.8" stroke="#00f58c" strokeWidth="2.2" strokeLinecap="round" />
-                </g>
-              ) : (
-                <circle cx={look.hands[i][0]} cy={look.hands[i][1]} r="3.4" fill={skin} stroke="#05070b" strokeWidth="0.8" />
-              )}
+              <path d={d} {...limb} stroke={ink} strokeWidth="6.6" />
+              <path d={d} {...limb} stroke={keeper ? shirt : skin} strokeWidth="5" />
+              {!keeper && <path d={d} {...limb} stroke={shirt} strokeWidth="5.4" strokeDasharray="9 60" />}
+              <circle cx={look.hands[i][0]} cy={look.hands[i][1]} r={keeper ? 4 : 2.7} fill={glove} stroke={ink} strokeWidth="0.8" />
+              {keeper && <path d={`M${look.hands[i][0] - 2.2} ${look.hands[i][1] + 1}h4.4`} stroke="#00f58c" strokeWidth="1.4" strokeLinecap="round" />}
             </g>
           ))}
-          {/* Camiseta */}
-          <path d="M23 33q7 4 14 0l8 4 1 9-5 2-1 10H20l-1-10-5-2 1-9z" fill={shirt} stroke="#05070b" strokeWidth="1.1" />
-          <path d="M23 33q7 4 14 0l8 4 1 9-5 2-1 10H20l-1-10-5-2 1-9z" fill={`url(#${id}s)`} />
-          <path d="M23 33q7 6 14 0" fill="none" stroke={trim} strokeWidth="2.2" />
-          {!!worn && <text x="30" y="52" textAnchor="middle" fontSize="12" fontWeight="800" fontFamily="'Barlow Condensed', sans-serif" fill="#fff" stroke="#05070b" strokeWidth="2.4" paintOrder="stroke">{worn}</text>}
-          {/* Cabeza dibujada: se ve si no hay foto y mientras llega */}
-          <circle cx="30" cy="19" r="13.4" fill={skin} stroke="#05070b" strokeWidth="0.9" />
-          <path d="M17.5 16q2-12 12.500-11.500T42.5 16q-5-5-12.5-4.5T17.5 16z" fill="#3b2a1f" />
-          <path d="M25 21h.2M35 21h.2M26 26q4 2.600 8 0" stroke="#2a1a12" strokeWidth="1.7" strokeLinecap="round" fill="none" />
+          {/* Camiseta, con hombros y cintura */}
+          <path d="M20 21.5Q30 19 40 21.5L44.5 26L42 34.5L38.6 33.4L38.4 49.5H21.6L21.4 33.4L18 34.5L15.5 26Z" fill={shirt} stroke={ink} strokeWidth="0.9" strokeLinejoin="round" />
+          <path d="M20 21.5Q30 19 40 21.5L44.5 26L42 34.5L38.6 33.4L38.4 49.5H21.6L21.4 33.4L18 34.5L15.5 26Z" fill={`url(#${id}s)`} />
+          {/* Ribetes de manga y cuello */}
+          {!keeper && <path d="M15.8 26.6L18.3 33.8M44.2 26.6L41.7 33.8" stroke={trim} strokeWidth="1.2" />}
+          {back ? (
+            <>
+              <path d="M25.5 20.6Q30 22 34.5 20.6" fill="none" stroke={trim} strokeWidth="1.3" />
+              {!!player?.name && <text x="30" y="29.2" textAnchor="middle" fontSize="4.6" fontWeight="800" letterSpacing="0.2" fontFamily="'Barlow Condensed', sans-serif" fill={ink2}>{backName(player.name)}</text>}
+              {!!worn && <text x="30" y="44.5" textAnchor="middle" fontSize="15" fontWeight="800" fontFamily="'Barlow Condensed', sans-serif" fill={ink2} stroke={trim} strokeWidth="0.7" paintOrder="stroke">{worn}</text>}
+            </>
+          ) : (
+            <>
+              <path d="M25.5 20.6Q30 25 34.5 20.6" fill="none" stroke={trim} strokeWidth="1.3" />
+              {!!worn && <text x="33.5" y="31" textAnchor="middle" fontSize="6" fontWeight="800" fontFamily="'Barlow Condensed', sans-serif" fill={trim}>{worn}</text>}
+            </>
+          )}
+          {/* Cuello y cabeza */}
+          <path d="M27.5 16.5V21M32.5 16.5V21" stroke={skin} strokeWidth="3.2" />
+          <rect x="27.3" y="16" width="5.4" height="5" fill={skin} />
+          <ellipse cx="30" cy="10.5" rx="6.4" ry="7.4" fill={skin} stroke={ink} strokeWidth="0.8" />
+          {back ? (
+            <path d="M23.6 11Q23 3 30 3T36.4 11Q36 16.5 30 17Q24 16.5 23.6 11Z" fill={hair} />
+          ) : (
+            <>
+              <path d="M23.7 9.5Q24 3 30 3T36.3 9.5Q33.5 6.4 30 6.4T23.7 9.5Z" fill={hair} />
+              <path d="M24.2 13Q30 18.6 35.8 13" fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="1.6" />
+            </>
+          )}
         </svg>
         {face && (
-          <span className="absolute overflow-hidden rounded-full border border-white/90 has-[img]:bg-[#1b2540] [&:not(:has(img))]:border-0" style={{ left: 16.6, top: 5.6, width: 26.8, height: 26.8 }}>
-            <span className="absolute block" style={{ left: -10.3, top: -4 }}>
-              <PlayerPortrait player={art(player!)} size={46} bare quiet />
+          <span className="absolute overflow-hidden rounded-full border-[0.6px] border-white/80 has-[img]:bg-[#1b2540] [&:not(:has(img))]:border-0" style={{ left: 23.2, top: 2.8, width: 13.6, height: 15 }}>
+            <span className="absolute block" style={{ left: -5.2, top: -1.6 }}>
+              <PlayerPortrait player={art(player!)} size={24} bare quiet />
             </span>
           </span>
         )}
