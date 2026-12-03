@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { CircleHelp, Flame, Share2, Star } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useRewards } from '../lib/arcade';
-import { play } from '../lib/audio';
 import { shuffle, spring } from '../lib/core';
 import { useStored } from '../lib/storage';
 import { GAMES } from '../screens/Games';
@@ -140,10 +139,6 @@ function KeepPlaying() {
   const { streak } = useRewards();
   // Se eligen una vez, para que no bailen mientras miras
   const [others] = useState(() => shuffle(GAMES.filter((g) => g !== mine)).slice(0, 3));
-  const open = (to: string) => {
-    play('tap');
-    window.location.hash = `#/${to}`;
-  };
   return (
     <div className="relative mt-4 border-t border-white/[0.08] pt-3">
       <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-extrabold">
@@ -157,7 +152,7 @@ function KeepPlaying() {
       <p className="mb-2 mt-3 text-[10px] font-extrabold uppercase tracking-widest text-volt">{t('Sigue jugando')}</p>
       <div className="grid grid-cols-3 gap-2">
         {others.map((g) => (
-          <button key={g.to} type="button" onClick={() => open(g.to)} className="flex min-w-0 flex-col items-center gap-1 rounded-2xl border border-white/[0.1] p-2" style={{ background: `linear-gradient(160deg, ${g.tint}33, transparent 75%)` }}>
+          <button key={g.to} type="button" onClick={() => { window.location.hash = `#/${g.to}`; }} className="flex min-w-0 flex-col items-center gap-1 rounded-2xl border border-white/[0.1] p-2" style={{ background: `linear-gradient(160deg, ${g.tint}33, transparent 75%)` }}>
             <span className="block w-full max-w-24"><GamePreview kind={g.art} tint={g.tint} /></span>
             <span className="display w-full text-balance text-sm uppercase leading-tight">{t(g.title)}</span>
           </button>
