@@ -1301,5 +1301,6 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Historial": ["History", "Historiala", "Historique", "Verlauf", "Storico"],
   "Vitrina": ["Trophy cabinet", "Bitrina", "Vitrine", "Vitrine", "Bacheca"],
   "Evolución": ["Progress", "Bilakaera", "Évolution", "Entwicklung", "Evoluzione"],
+  "Sigue jugando": ["Keep playing", "Jarraitu jolasten", "Continue à jouer", "Spiel weiter", "Continua a giocare"],
 
 };

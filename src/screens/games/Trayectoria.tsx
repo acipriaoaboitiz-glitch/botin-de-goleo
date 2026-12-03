@@ -78,7 +78,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         {target.legend!.clubs.map((club, i) => (
           <motion.li key={`${target.id}-${club}`} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...spring, delay: i * 0.08 }} className="card flex min-w-0 flex-col items-center gap-1 p-2">
             <TeamCrest team={club} size={48} />
-            <span className="w-full truncate text-center text-[11px] font-bold">{teamById(club).name}</span>
+            <span className="line-clamp-2 w-full text-balance text-center text-[11px] font-bold leading-tight">{teamById(club).name}</span>
           </motion.li>
         ))}
       </ol>

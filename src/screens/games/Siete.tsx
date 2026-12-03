@@ -5,6 +5,9 @@ import type { Route } from '../../App';
 import { Flag, PlayerPortrait } from '../../components/club';
 import { HelpButton, ResultCard } from '../../components/gamekit';
 import { loadLegends, type GamePlayer } from '../../data/pools';
+import { useRewards } from '../../lib/arcade';
+import { play } from '../../lib/audio';
+import { celebrate, fail } from '../../lib/fx';
 import { countryName } from '../../i18n/countries';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { GameHero } from '../../components/arcade';
@@ -48,11 +51,26 @@ export function Siete({ go }: { go: (r: Route) => void }) {
     return () => clearTimeout(timer);
   }, [run, shown]);
 
+  // Cada partido suena según cómo ha ido
   useEffect(() => {
-    if (finished) setBest((b) => Math.max(b, wins));
-  }, [finished, wins, setBest]);
+    const last = run?.[shown - 1];
+    if (last && shown < run!.length) play(last.won ? 'correct' : 'miss');
+  }, [run, shown]);
 
-  const roll = () => setSquad(rollSquad(formation, lineup, squad?.id));
+  const { award } = useRewards();
+  useEffect(() => {
+    if (!finished) return;
+    setBest((b) => Math.max(b, wins));
+    award(wins * 10);
+    if (wins >= 5) celebrate('goal', wins === 7);
+    else fail();
+    // Solo una vez por tanda de partidos
+  }, [finished]);
+
+  const roll = () => {
+    play('card');
+    setSquad(rollSquad(formation, lineup, squad?.id));
+  };
 
   const reroll = () => {
     setRerolls((n) => n - 1);
@@ -62,6 +80,7 @@ export function Siete({ go }: { go: (r: Route) => void }) {
   const pick = (player: LegendPlayer) => {
     const slot = openSlot(formation, lineup, player.role);
     if (!slot || !squad) return;
+    celebrate('correct');
     setLineup((l) => ({ ...l, [slot.id]: { ...player, squadId: squad.id } }));
     setSquad(undefined);
   };

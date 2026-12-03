@@ -85,8 +85,8 @@ const SECTIONS: { title: string; games: Game[] }[] = [
   {
     title: m('Monta tu once'),
     games: [
-      { to: 'juegos/siete', art: 'siete', title: m('Siete de Siete'), text: m('Leyendas de Mundiales: gana 7 de 7'), tint: '#f5b73b' },
-      { to: 'juegos/naciones', art: 'naciones', title: m('Once Naciones'), text: m('Un jugador de cada país que salga'), tint: '#38bdf8' },
+      { to: 'juegos/siete', art: 'siete', title: m('Siete de Siete'), text: m('Leyendas de Mundiales: gana 7 de 7'), tint: '#f5b73b', best: 'best-siete', record: of(7) },
+      { to: 'juegos/naciones', art: 'naciones', title: m('Once Naciones'), text: m('Un jugador de cada país que salga'), tint: '#38bdf8', best: 'best-naciones', record: of(11) },
     ],
   },
 ];

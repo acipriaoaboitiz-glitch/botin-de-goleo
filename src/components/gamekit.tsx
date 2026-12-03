@@ -1,10 +1,15 @@
 /* Lo que da a todos los minijuegos el mismo marco: cómo se juega, resultado y compartir. */
 import { motion } from 'framer-motion';
-import { CircleHelp, Share2, Star } from 'lucide-react';
+import { CircleHelp, Flame, Share2, Star } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { spring } from '../lib/core';
+import { useRewards } from '../lib/arcade';
+import { play } from '../lib/audio';
+import { shuffle, spring } from '../lib/core';
+import { useStored } from '../lib/storage';
+import { GAMES } from '../screens/Games';
 import { m, t } from '../i18n';
 import { currentGame } from '../data/gameTints';
+import { GamePreview } from './GamePreview';
 import { Button, CountUp, ICON, Sheet } from './ui';
 
 const HELP: Record<string, string[]> = {
@@ -123,7 +128,42 @@ export function ResultCard({
         </Button>
         {again && <Button className="flex-1" onClick={again}>{againLabel ?? t('Jugar otra vez')}</Button>}
       </div>
+      <KeepPlaying />
     </motion.div>
+  );
+}
+
+/** Al acabar: tu récord, tu racha de días y otros tres juegos, para no quedarse parado. */
+function KeepPlaying() {
+  const mine = GAMES.find((g) => g.to === `juegos/${gameId()}`);
+  const [best] = useStored<number>(mine?.best ?? 'best-none', 0);
+  const { streak } = useRewards();
+  // Se eligen una vez, para que no bailen mientras miras
+  const [others] = useState(() => shuffle(GAMES.filter((g) => g !== mine)).slice(0, 3));
+  const open = (to: string) => {
+    play('tap');
+    window.location.hash = `#/${to}`;
+  };
+  return (
+    <div className="relative mt-4 border-t border-white/[0.08] pt-3">
+      <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-extrabold">
+        {best > 0 && mine?.record && <span className="text-gold">{t('Récord')} {mine.record(best)}</span>}
+        {streak > 0 && (
+          <span className="flex items-center gap-1 text-muted">
+            <Flame size={13} className="text-gold" /> {t('Días seguidos jugando')}: {streak}
+          </span>
+        )}
+      </p>
+      <p className="mb-2 mt-3 text-[10px] font-extrabold uppercase tracking-widest text-volt">{t('Sigue jugando')}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {others.map((g) => (
+          <button key={g.to} type="button" onClick={() => open(g.to)} className="flex min-w-0 flex-col items-center gap-1 rounded-2xl border border-white/[0.1] p-2" style={{ background: `linear-gradient(160deg, ${g.tint}33, transparent 75%)` }}>
+            <span className="block w-full max-w-24"><GamePreview kind={g.art} tint={g.tint} /></span>
+            <span className="display w-full text-balance text-sm uppercase leading-tight">{t(g.title)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -10,7 +10,9 @@ import { GameHero } from '../../components/arcade';
 import { Button, ICON, Segmented } from '../../components/ui';
 import { useClubs } from '../../data/live/store';
 import { NATION_PLAYERS, withLeaguePlayers, type NationPlayer } from '../../data/nations';
+import { useRewards } from '../../lib/arcade';
 import { spring } from '../../lib/core';
+import { celebrate, fail } from '../../lib/fx';
 import { useStored } from '../../lib/storage';
 import { FORMATION_11, nationOrder, nationPlayable, openSlot, tryGuess, type Lineup } from '../../logic/game';
 import { m, t } from '../../i18n';
@@ -57,9 +59,15 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
     return () => clearTimeout(timer);
   }, [status, left, timed]);
 
+  const { award } = useRewards();
   useEffect(() => {
-    if (status === 'won' || status === 'lost') setBest((b) => Math.max(b, placed));
-  }, [status, placed, setBest]);
+    if (status !== 'won' && status !== 'lost') return;
+    setBest((b) => Math.max(b, placed));
+    if (placed) award(placed * 5);
+    if (status === 'won') celebrate('goal', true);
+    else fail();
+    // Solo al terminar la partida
+  }, [status]);
 
   const start = () => {
     const today = new Date().toLocaleDateString('sv-SE');
@@ -74,11 +82,13 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
   const submit = () => {
     const result = tryGuess(query, nation, lineup, players);
     if (!result.ok) {
+      fail();
       setMessage(t(REASON[result.reason]));
       return;
     }
     const next = { ...lineup, [result.slot.id]: result.player };
     const rest = queue.slice(1);
+    if (rest.length) celebrate('correct');
     setLineup(next);
     setQueue(rest);
     setQuery('');
@@ -116,7 +126,8 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
       {status === 'setup' ? (
         <div className="card mx-auto max-w-md space-y-4 p-5">
           <p className="text-sm text-muted">
-            {t('Saldrán 11 países uno a uno. Escribe un jugador de cada uno hasta completar un 4-3-3.')}
+            {/* Que «4-3-3» no se parta entre dos líneas */}
+            {t('Saldrán 11 países uno a uno. Escribe un jugador de cada uno hasta completar un 4-3-3.').replace('4-3-3', '4-⁠3-⁠3')}
           </p>
           <Segmented<Mode> label={t('Partida')} value={mode} onChange={setMode} options={[{ id: 'diario', label: t('Reto del día') }, { id: 'libre', label: t('Libre') }]} />
           <Segmented<Pool> label={t('Países')} value={pool} onChange={setPool} options={[{ id: 'top', label: t('Potencias') }, { id: 'mundo', label: t('Todo el mundo') }]} />
@@ -189,28 +200,26 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
             )}
 
             {status === 'lost' && (
-              <div className="card p-5">
-                <p className="display text-3xl uppercase">{t('{n} de {total}', { n: placed, total: 11 })}</p>
-                <p className="mt-2 text-xs text-muted">{t('Podías haber puesto')}:</p>
-                <ul className="mt-2 space-y-1 text-sm">
-                  {queue.map((n) => (
-                    <li key={n} className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-muted"><NationFlag nation={n} size={22} />{countryName(n)}</span>
-                      <span className="font-bold">{example(n)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-4">
-                  <ResultCard
-                    title={t('{n} de {total}', { n: placed, total: 11 })}
-                    good={false}
-                    stars={placed >= 8 ? 2 : placed >= 4 ? 1 : 0}
-                    share={`${t('Once Naciones')}: ${placed}/11\n${'🟩'.repeat(placed)}${'⬛'.repeat(11 - placed)}`}
-                    again={() => setStatus('setup')}
-                    againLabel={t('Otra partida')}
-                  />
+              <ResultCard
+                title={t('{n} de {total}', { n: placed, total: 11 })}
+                good={false}
+                stars={placed >= 8 ? 2 : placed >= 4 ? 1 : 0}
+                share={`${t('Once Naciones')}: ${placed}/11\n${'🟩'.repeat(placed)}${'⬛'.repeat(11 - placed)}`}
+                again={() => setStatus('setup')}
+                againLabel={t('Otra partida')}
+              >
+                <div className="relative mt-3 text-left">
+                  <p className="text-xs text-muted">{t('Podías haber puesto')}:</p>
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {queue.map((n) => (
+                      <li key={n} className="flex items-center justify-between gap-3">
+                        <span className="flex min-w-0 items-center gap-2 text-muted"><NationFlag nation={n} size={22} />{countryName(n)}</span>
+                        <span className="text-right font-bold">{example(n)}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+              </ResultCard>
             )}
           </div>
         </div>
