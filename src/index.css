@@ -22,6 +22,9 @@
 @custom-variant lg (@media (min-width: 1024px));
 @custom-variant grande (@media (min-width: 1100px));
 @custom-variant ancho (@media (min-width: 1440px));
+/* `bajo` y `enano`: móvil con poca altura (o con la barra del navegador puesta), donde hay que apretar */
+@custom-variant bajo (@media (max-width: 699.98px) and (max-height: 720px));
+@custom-variant enano (@media (max-width: 699.98px) and (max-height: 600px));
 
 /* Color de los focos: cambia con el club o la liga que se mira */
 @property --tint {

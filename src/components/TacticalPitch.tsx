@@ -101,8 +101,10 @@ function Grass() {
 }
 
 export function TacticalPitch({
-  formation, slots, nodes, onSlot, highlight, active, pulse, links, tall,
+  formation, slots, nodes, onSlot, highlight, active, pulse, links, tall, drop,
 }: {
+  /** Los huecos admiten una carta arrastrada */
+  drop?: boolean;
   /** Enlaces de química que se dibujan bajo las cartas */
   links?: PitchLink[];
   /** Más alto, para las cartas completas */
@@ -129,6 +131,7 @@ export function TacticalPitch({
         return (
           <motion.div
             key={slot.id}
+            data-drop={drop ? slot.id : undefined}
             initial={false}
             animate={{ left: `${slot.x}%`, top: `${slot.y}%` }}
             transition={spring}
@@ -214,7 +217,7 @@ function Chip({ node, slot, empty, highlight, active, pulse }: { node?: PitchNod
   return (
     <>
       <span
-        className={`relative grid size-11 place-items-center rounded-full border-2 backdrop-blur ${
+        className={`relative grid place-items-center rounded-full border-2 backdrop-blur ${node || empty ? 'size-11' : 'aspect-square w-full max-w-11 [container-type:inline-size]'} ${
           node
             ? 'border-white/40 bg-raised'
             : active
@@ -234,7 +237,7 @@ function Chip({ node, slot, empty, highlight, active, pulse }: { node?: PitchNod
         ) : empty ? (
           <Plus {...ICON} size={18} />
         ) : (
-          <span className="text-[10px] font-extrabold">{slotLabel(slot)}</span>
+          <span className="text-[length:min(10px,27cqw)] font-extrabold">{slotLabel(slot)}</span>
         )}
         {node && <Marks node={node} />}
       </span>

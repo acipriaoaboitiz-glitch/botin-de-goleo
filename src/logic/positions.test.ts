@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import legends from '../data/legends.json';
-import { fitOf, parsePositions, positionsOf, shownSpot, upFront } from './positions';
+import { fitOf, parsePositions, positionsOf, sideSpots, upFront } from './positions';
 import { positionsFor, readLabel, splitPositions } from './positionLabels.js';
 
 const read = (line: string, wiki: string, uefa?: string) => positionsFor(line, splitPositions(wiki), uefa);
@@ -62,17 +62,18 @@ describe('verde, naranja y rojo', () => {
     expect(fitOf(pivot, 'DFC')).toBe('red');
   });
 
-  it('el otro puesto que juega va en naranja, y la banda con su extremo también', () => {
-    expect(fitOf(parsePositions('MC,LD'), 'LD')).toBe('orange');
+  it('cualquiera de los puestos que juega va en verde; la banda con su extremo, en naranja', () => {
+    expect(fitOf(parsePositions('MC,LD'), 'LD')).toBe('green');
     expect(fitOf(parsePositions('ED'), 'MD')).toBe('orange');
     expect(fitOf(parsePositions('ED'), 'MI')).toBe('red');
   });
 
-  it('sin lado conocido vale por los dos, y la carta enseña el del hueco', () => {
+  it('sin lado conocido vale por los dos, y la carta lleva al costado los demás puestos, hasta tres', () => {
     const winger = parsePositions('ED/EI,MCO');
     expect(fitOf(winger, 'EI')).toBe('green');
-    expect(shownSpot(winger, 'EI')).toBe('EI');
-    expect(shownSpot(winger, 'MCO')).toBe('ED');
+    expect(sideSpots(winger)).toEqual(['EI', 'MCO']);
+    expect(sideSpots(parsePositions('DC'))).toEqual([]);
+    expect(sideSpots(parsePositions('MC,LD,LI,MCD,MCO'))).toHaveLength(3);
   });
 
   it('nadie de campo se pone los guantes y el portero no sale de la portería', () => {

@@ -9,7 +9,9 @@ import { teamById } from '../../data/teams';
 import type { FPlayer } from '../../lib/fantasy';
 import { useSettings } from '../../lib/settings';
 import { ballAt, impactTime, onPlane, project, readSwipe, strokeOf, WALL, type Cam, type Flight, type Swipe, type Touch, type V3 } from '../../logic/shot3d';
-import { drawBall, drawNet, drawPlayer, drawPosts, drawShadow, drawStadium, isLight, type Look } from './draw';
+import { isLight } from './colors';
+import { drawBall, drawNet, drawPosts, drawShadow, drawStadium } from './draw';
+import { drawPlayer, type Look } from './figure';
 import { keeper, kicker, waller } from './poses';
 
 export interface Stage {
@@ -203,7 +205,7 @@ export function Pitch3D({ stage, move, taker, goalie, wall, onSwipe, aim, onTap,
             depth: depthOf({ ...at, y: 1 }) + i * 0.001,
             paint: () => {
               drawShadow(ctx, cam, width, at, 0.34, 0.4 - jump * 0.4);
-              drawPlayer(ctx, cam, width, waller(at, jump, clock), looks.current!.wall);
+              drawPlayer(ctx, cam, width, waller(at, jump, clock), { ...looks.current!.wall, style: i });
             },
           });
         });

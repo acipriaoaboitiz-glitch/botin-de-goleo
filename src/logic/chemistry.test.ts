@@ -3,7 +3,7 @@ import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, shapeParts } from '../data/formations'
 import { chemistry, chemistryBoost, linkBetween, MAX_CHEMISTRY, neighbours, type Mate } from './chemistry';
 
 let id = 0;
-const mate = (club: string, nation: string, league: string, legend = false): Mate => ({ id: String(id++), club, nation, league, legend });
+const mate = (nation: string, league: string, wild = false): Mate => ({ id: String(id++), nation, league, wild });
 
 describe('química del draft', () => {
   /** Tres en fila: el del centro toca a los otros dos */
@@ -11,33 +11,35 @@ describe('química del draft', () => {
   const three = (a: Mate, b: Mate, c: Mate) => chemistry(row, { a, b, c });
 
   it('bien colocado y sin nada en común se queda en lo mínimo', () => {
-    expect([...three(mate('a', 'x', '1'), mate('b', 'y', '2'), mate('c', 'z', '3')).each.values()]).toEqual([3, 3, 3]);
+    expect([...three(mate('x', '1'), mate('y', '2'), mate('z', '3')).each.values()]).toEqual([3, 3, 3]);
   });
 
   it('con las líneas verdes llega a 10, y con naranjas se queda a medias', () => {
-    expect([...three(mate('a', 'x', '1'), mate('a', 'y', '1'), mate('a', 'z', '1')).each.values()]).toEqual([10, 10, 10]);
-    expect([...three(mate('a', 'x', '1'), mate('b', 'y', '1'), mate('c', 'z', '1')).each.values()]).toEqual([8, 8, 8]);
+    expect([...three(mate('x', '1'), mate('x', '1'), mate('x', '1')).each.values()]).toEqual([10, 10, 10]);
+    expect([...three(mate('x', '1'), mate('y', '1'), mate('z', '1')).each.values()]).toEqual([8, 8, 8]);
   });
 
   it('en un puesto parecido rinde menos, y fuera de su línea casi nada', () => {
-    const squad = [mate('a', 'x', '1'), mate('a', 'x', '1'), mate('a', 'x', '1')];
+    const squad = [mate('x', '1'), mate('x', '1'), mate('x', '1')];
     expect([...three({ ...squad[0], fit: 'orange' }, squad[1], { ...squad[2], fit: 'red' }).each.values()]).toEqual([7, 10, 3]);
   });
 
   it('un once clavado llega a 100 y no pasa de ahí', () => {
     const slots = DRAFT_SHAPES['4-3-3'] ?? Object.values(DRAFT_SHAPES)[0];
-    const xi = Object.fromEntries(slots.map((s) => [s.id, mate('a', 'x', '1')]));
+    const xi = Object.fromEntries(slots.map((s) => [s.id, mate('x', '1')]));
     expect(chemistry(slots, xi).total).toBe(MAX_CHEMISTRY);
   });
 
-  it('el enlace es verde con club o país y liga, naranja con una de las dos y rojo sin nada', () => {
-    expect(linkBetween(mate('a', 'x', '1'), mate('a', 'y', '1'))).toBe('strong');
-    expect(linkBetween(mate('a', 'x', '1'), mate('b', 'x', '1'))).toBe('strong');
-    expect(linkBetween(mate('a', 'x', '1'), mate('b', 'y', '1'))).toBe('weak');
-    expect(linkBetween(mate('a', 'x', '1'), mate('b', 'x', '2'))).toBe('weak');
-    expect(linkBetween(mate('a', 'x', '1'), mate('b', 'y', '2'))).toBe('none');
-    expect(linkBetween(mate('v', 'x', 'leyendas', true), mate('b', 'y', '2'))).toBe('weak');
-    expect(linkBetween(mate('v', 'x', 'leyendas', true), mate('b', 'x', '2'))).toBe('strong');
+  it('verde con país y liga, naranja con solo una de las dos y rojo sin ninguna', () => {
+    expect(linkBetween(mate('x', '1'), mate('x', '1'))).toBe('strong');
+    expect(linkBetween(mate('x', '1'), mate('y', '1'))).toBe('weak');
+    expect(linkBetween(mate('x', '1'), mate('x', '2'))).toBe('weak');
+    expect(linkBetween(mate('x', '1'), mate('y', '2'))).toBe('none');
+  });
+
+  it('una leyenda o un ídolo va en verde con cualquiera', () => {
+    expect(linkBetween(mate('x', 'leyendas', true), mate('y', '2'))).toBe('strong');
+    expect(linkBetween(mate('y', '2'), mate('x', 'ido', true))).toBe('strong');
   });
 
   it('en todas las formaciones nadie se queda suelto', () => {

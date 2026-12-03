@@ -117,9 +117,9 @@ function useSearchKeys(open: () => void) {
 
 /** Cuánto ancho aprovecha cada pantalla en el ordenador. */
 const widthOf = (route: Route) =>
-  route === 'liga' || route === 'juegos' ? 'pc:max-w-[80rem]'
+  route === 'liga' || route === 'juegos' || route === 'draft/jugar' ? 'pc:max-w-[80rem]'
   : route === 'juegos/siete' || route === 'juegos/naciones' || route === 'juegos/carrera' ? 'pc:max-w-[64rem]'
-  : route.startsWith('juegos/') || route === 'draft/jugar' ? 'pc:max-w-[44rem]'
+  : route.startsWith('juegos/') ? 'pc:max-w-[44rem]'
   : 'pc:max-w-[64rem]';
 
 export default function App() {

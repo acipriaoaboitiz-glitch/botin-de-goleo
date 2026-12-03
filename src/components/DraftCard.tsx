@@ -4,12 +4,12 @@
  */
 import { useLayoutEffect, useRef } from 'react';
 import { competitionByCode, COMPETITIONS } from '../data/competitions';
-import { SPOT_LABEL, type Spot } from '../data/formations';
+import { SPOT_LABEL } from '../data/formations';
 import { countryEs } from '../data/countries';
 import { groupOf, isTopCard, type GamePlayer } from '../data/pools';
 import { t } from '../i18n';
 import { useArt } from '../lib/fantasy';
-import { positionsOf, shownSpot } from '../logic/positions';
+import { positionsOf, sideSpots } from '../logic/positions';
 import { cardName } from '../logic/ratings';
 import { levelOf } from '../logic/tiers';
 import { CardShell, LOOKS } from './CardShell';
@@ -53,7 +53,9 @@ export function CardSpots({ player, center }: { player: GamePlayer; center?: boo
   );
 }
 
-export function DraftCard({ player, rating, slot }: { player: GamePlayer; rating: number; /** El hueco donde juega */ slot?: Spot }) {
+export function DraftCard({ player, rating }: { player: GamePlayer; rating: number }) {
+  const positions = positionsOf(player);
+  const others = sideSpots(positions);
   const legend = isTopCard(player);
   const idol = !!player.idol;
   const metal = legend ? 'legend' : idol ? 'idol' : levelOf(rating);
@@ -66,7 +68,7 @@ export function DraftCard({ player, rating, slot }: { player: GamePlayer; rating
   return (
     <CardShell metal={metal} special={metal === 'gold' || metal === 'top' || idol || legend}>
       {/* La cara, fundida por abajo bajo el nombre */}
-      <span className="absolute block [mask-image:linear-gradient(to_bottom,black_80%,transparent_99%)]" style={{ left: 15, top: 8, width: 48, height: 48 }}>
+      <span className="absolute block [mask-image:linear-gradient(to_bottom,black_80%,transparent_99%)]" style={{ left: others.length ? 12.5 : 15, top: 8, width: 48, height: 48 }}>
         {/* Algunas fotos antiguas acaban en un corte recto: los lados se funden */}
         <span className={`block ${legend || idol ? '[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]' : ''}`}>
           <PlayerPortrait player={art(player)} size={48} bare studio />
@@ -76,8 +78,17 @@ export function DraftCard({ player, rating, slot }: { player: GamePlayer; rating
       <span className="absolute flex w-[19px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 3.5, top: 13, color: look.ink }}>
         <b className="display -translate-x-[0.09em] text-[21px] italic leading-[0.95]">{rating}</b>
         <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
-        <b className="display text-[9px] uppercase leading-none tracking-wide">{t(SPOT_LABEL[shownSpot(positionsOf(player), slot)])}</b>
+        <b className="display text-[9px] uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
+
+      {/* Los otros puestos que juega, al costado: en cualquiera de ellos va en verde */}
+      {others.length > 0 && (
+        <span className="absolute z-10 flex flex-col gap-[1.5px]" style={{ right: 2.5, top: 13 }}>
+          {others.map((spot) => (
+            <b key={spot} className="display block min-w-[14px] rounded-[2.5px] border bg-[#04060a]/85 px-px text-center text-[7px] uppercase leading-[8.5px] text-white" style={{ borderColor: look.rim[2] }}>{t(SPOT_LABEL[spot])}</b>
+          ))}
+        </span>
+      )}
 
       {/* El nombre, entre dos filetes */}
       <span className="absolute inset-x-[4px] block text-center" style={{ top: 52.5 }}>

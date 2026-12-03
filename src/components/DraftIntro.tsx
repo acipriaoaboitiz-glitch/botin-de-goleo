@@ -33,7 +33,7 @@ function Mini({ shape, active, onPick }: { shape: DraftShape; active: boolean; o
       aria-label={shapeName(shape)}
       className={`min-w-0 rounded-xl border p-1 text-center transition-colors ${active ? 'border-volt bg-volt/15 shadow-[0_0_18px_rgb(0_245_140/0.35)]' : 'border-white/15 bg-white/[0.05]'}`}
     >
-      <span className="relative block aspect-[10/14] w-full overflow-hidden rounded-md bg-[#0a1d13]">
+      <span className="relative block aspect-[10/14] w-full overflow-hidden rounded-md bg-[#0a1d13] bajo:aspect-square enano:aspect-[10/8]">
         <span aria-hidden className="absolute inset-x-[8%] top-1/2 h-px bg-white/15" />
         {DRAFT_SHAPES[shape].map((s) => (
           <span key={s.id} aria-hidden className={`absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full ${s.role === 'POR' ? 'bg-gold' : active ? 'bg-volt' : 'bg-white/80'}`} style={{ left: `${s.x}%`, top: `${s.y}%` }} />
@@ -116,7 +116,7 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
       <div className="relative flex items-start justify-between px-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
         <div>
           <motion.p initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ ...spring, delay: 0.1 }} className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-gold">{t('Draft')}</motion.p>
-          <motion.h2 initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.2 }} className="display text-4xl uppercase leading-none">{t('Elige tu formación')}</motion.h2>
+          <motion.h2 initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.2 }} className="display text-4xl uppercase leading-none bajo:text-3xl">{t('Elige tu formación')}</motion.h2>
         </div>
         <button type="button" onClick={onExit} aria-label={t('Salir')} className="grid size-11 place-items-center rounded-full border border-white/15 bg-white/[0.06]">
           <X {...ICON} size={20} />
@@ -125,9 +125,11 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
 
       {/* En el ordenador, el campo a un lado y las formaciones al otro */}
       <div className="flex min-h-0 flex-1 flex-col pc:flex-row pc:items-center pc:justify-center pc:gap-14">
+      {/* En el móvil el campo se mide con el hueco que dejan el título y los botones, para que nada se corte */}
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center pt-3 [container-type:size] pc:contents">
       {/* El campo se recoloca al cambiar: los puntos se deslizan a su sitio */}
       <motion.div
-        className="relative mx-auto mt-3 w-[min(86%,calc((100dvh-24rem)/1.4))] flex-1 pc:mx-0 pc:mt-0 pc:w-[min(42vw,calc((100dvh-9rem)/1.4))] pc:flex-none"
+        className="relative w-[min(86cqw,calc(100cqh/1.4))] pc:w-[min(42vw,calc((100dvh-9rem)/1.4))] pc:flex-none"
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.35}
@@ -140,20 +142,21 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
         <div className="absolute -inset-4 -z-0 rounded-[2rem] blur-3xl" style={{ background: 'radial-gradient(circle, rgb(184 255 0 / 0.18), transparent 70%)' }} />
         <TacticalPitch slots={DRAFT_SHAPES[value]} nodes={{}} pulse />
       </motion.div>
+      </div>
 
       <div className="relative px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 text-center pc:w-[30rem] pc:flex-none pc:px-0 pc:pb-4">
-        <div className="min-h-[3.25rem]">
+        <div className="min-h-[3.25rem] bajo:min-h-[2.75rem] enano:min-h-0">
           <AnimatePresence mode="wait">
             <motion.div key={value} initial={{ opacity: 0, y: 12, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
-              <p className="display text-5xl leading-none text-volt drop-shadow-[0_0_22px_rgb(184_255_0/0.55)]">
+              <p className="display text-5xl leading-none text-volt drop-shadow-[0_0_22px_rgb(184_255_0/0.55)] bajo:text-4xl enano:text-3xl">
                 {shapeParts(value).base}
                 {shapeParts(value).variant && <span className="ml-2 text-xl uppercase text-gold">{t(shapeParts(value).variant!)}</span>}
               </p>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-muted">{lines(value)}</p>
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-muted enano:hidden">{lines(value)}</p>
             </motion.div>
           </AnimatePresence>
         </div>
-        <div className="mt-3 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        <div className="mt-3 grid gap-1.5 enano:mt-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
           {options.map((shape) => (
             <Mini key={shape} shape={shape} active={shape === value} onPick={() => { if (shape !== value) { onChange(shape); play('reveal'); vibrate(10); } }} />
           ))}
@@ -164,11 +167,11 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
           whileTap={{ scale: 0.96 }}
           animate={{ boxShadow: ['0 0 0 0 rgb(184 255 0 / 0.5)', '0 0 0 14px rgb(184 255 0 / 0)'] }}
           transition={{ duration: 1.6, repeat: Infinity }}
-          className="display mt-3 flex min-h-14 w-full items-center justify-center rounded-2xl bg-volt text-2xl uppercase text-night"
+          className="display mt-3 flex min-h-14 w-full items-center justify-center rounded-2xl bg-volt text-2xl uppercase text-night enano:mt-2 enano:min-h-12"
         >
           {t('Confirmar formación')}
         </motion.button>
-        <p className="mt-2 text-[11px] text-faint">{t('Toca una formación o desliza para cambiar.')}</p>
+        <p className="mt-2 text-[11px] text-faint bajo:hidden">{t('Toca una formación o desliza para cambiar.')}</p>
       </div>
       </div>
 

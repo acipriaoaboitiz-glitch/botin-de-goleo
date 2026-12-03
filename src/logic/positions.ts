@@ -1,7 +1,7 @@
 /*
  * Los puestos del draft, como en el juego: cada jugador tiene el suyo (el que sale en la carta)
- * y a veces alguno más. En el hueco de su puesto va en verde; en otro de su línea, o en uno que
- * también juega, en naranja; fuera de su línea, en rojo. El portero solo es portero.
+ * y a veces alguno más, que la carta enseña al costado. En cualquiera de los suyos va en verde; en otro
+ * de su línea, en naranja; fuera de su línea, en rojo. El portero solo es portero.
  * Los datos salen de `npm run posiciones`; las leyendas van puestas a mano.
  */
 import data from '../data/positions.json';
@@ -14,7 +14,7 @@ const PLAIN: Record<Role, Spot> = { POR: 'POR', DEF: 'DFC', MED: 'MC', DEL: 'DC'
 export interface Positions {
   /** El de la carta */
   main: Spot;
-  /** Donde va en verde: casi siempre solo el principal; los dos lados si no se distingue */
+  /** Con los que sale en los sobres de un puesto: casi siempre solo el principal; los dos lados si no se distingue */
   natural: Spot[];
   /** Otros que también juega */
   other: Spot[];
@@ -89,14 +89,14 @@ export type Fit = 'green' | 'orange' | 'red';
 const SAME_FLANK: Partial<Record<Spot, Spot>> = { MD: 'ED', ED: 'MD', MI: 'EI', EI: 'MI' };
 
 export function fitOf(positions: Positions, spot: Spot): Fit {
-  if (positions.natural.includes(spot)) return 'green';
+  if (positions.natural.includes(spot) || positions.other.includes(spot)) return 'green';
   if (spot === 'POR' || positions.main === 'POR') return 'red';
   const flank = SAME_FLANK[spot];
-  if (positions.other.includes(spot) || LINE_OF[spot] === LINE_OF[positions.main] || (flank && positions.natural.includes(flank))) return 'orange';
+  if (LINE_OF[spot] === LINE_OF[positions.main] || (flank && positions.natural.includes(flank))) return 'orange';
   return 'red';
 }
 
-/** El puesto que enseña la carta: el del hueco si ahí va en verde, y si no el suyo. */
-export const shownSpot = (positions: Positions, slot?: Spot): Spot => (slot && positions.natural.includes(slot) ? slot : positions.main);
+/** Los puestos que van al costado de la carta: los que juega además del suyo, hasta tres */
+export const sideSpots = ({ main, natural, other }: Positions): Spot[] => [...natural, ...other].filter((s) => s !== main).slice(0, 3);
 
 export const FIT_COLOR: Record<Fit, string> = { green: '#00f58c', orange: '#f59e0b', red: '#ff2e4c' };

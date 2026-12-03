@@ -18,17 +18,17 @@ function even(centre: { pelvis: Pose['pelvis']; neck: Pose['neck']; head: Pose['
 }
 
 const STAND = even({ pelvis: [0, 0.96, 0], neck: [0, 1.52, 0], head: [0, 1.72, 0] }, {
-  Shoulder: [0.22, 1.45, 0], Elbow: [0.31, 1.16, 0], Hand: [0.33, 0.89, 0], Hip: [0.11, 0.93, 0], Knee: [0.13, 0.5, 0], Foot: [0.14, 0.05, 0],
+  Shoulder: [0.22, 1.44, 0], Elbow: [0.31, 1.16, 0.02], Hand: [0.33, 0.89, -0.03], Hip: [0.1, 0.93, 0], Knee: [0.145, 0.5, 0], Foot: [0.175, 0.05, 0],
 });
 const READY = even({ pelvis: [0, 0.8, 0], neck: [0, 1.32, -0.12], head: [0, 1.52, -0.15] }, {
-  Shoulder: [0.24, 1.26, -0.1], Elbow: [0.48, 1.02, -0.2], Hand: [0.6, 0.94, -0.34], Hip: [0.13, 0.78, 0], Knee: [0.28, 0.46, -0.14], Foot: [0.34, 0.05, 0],
+  Shoulder: [0.22, 1.25, -0.1], Elbow: [0.43, 1.03, -0.14], Hand: [0.53, 0.99, -0.36], Hip: [0.12, 0.78, 0], Knee: [0.28, 0.46, -0.14], Foot: [0.34, 0.05, 0],
 });
 /** Estirado con los brazos por encima de la cabeza: la base de la palomita */
 const STRETCH = even({ pelvis: [0, 0.96, 0], neck: [0, 1.52, 0], head: [0, 1.72, 0] }, {
   Shoulder: [0.2, 1.47, 0], Elbow: [0.24, 1.79, -0.04], Hand: [0.13, 2.12, -0.08], Hip: [0.11, 0.93, 0], Knee: [0.15, 0.52, 0.05], Foot: [0.22, 0.12, 0.12],
 });
 const WALL_STAND = even({ pelvis: [0, 0.96, 0], neck: [0, 1.52, 0], head: [0, 1.72, 0] }, {
-  Shoulder: [0.21, 1.45, 0], Elbow: [0.24, 1.17, -0.06], Hand: [0.05, 0.94, -0.18], Hip: [0.1, 0.93, 0], Knee: [0.11, 0.5, 0], Foot: [0.12, 0.05, 0],
+  Shoulder: [0.22, 1.44, 0], Elbow: [0.28, 1.17, -0.05], Hand: [0.05, 0.93, -0.18], Hip: [0.1, 0.93, 0], Knee: [0.13, 0.5, 0], Foot: [0.155, 0.05, 0],
 });
 const KICK_BACK: Pose = {
   ...STAND, pelvis: [0, 0.93, 0], neck: [-0.08, 1.47, 0.1], head: [-0.09, 1.67, 0.12],
@@ -53,7 +53,7 @@ const place = (pose: Pose, at: V3): Skeleton =>
 
 /** Quien lanza: respira, toma carrerilla (`run` de 0 a 1) y acompaña el golpeo */
 export function kicker(from: V3, to: V3, run: number, after: number, clock: number): Skeleton {
-  if (run <= 0) return place(blend(STAND, READY, 0.12 + 0.06 * Math.sin(clock * 2.2)), from);
+  if (run <= 0) return place(blend(STAND, READY, 0.07 + 0.04 * Math.sin(clock * 2.2)), from);
   const at = { x: from.x + (to.x - from.x) * smooth(clamp(run)), y: 0, z: from.z + (to.z - from.z) * smooth(clamp(run)) };
   if (run < 0.62) {
     // La carrera: piernas y brazos alternos
@@ -63,8 +63,11 @@ export function kicker(from: V3, to: V3, run: number, after: number, clock: numb
     pose.lFoot = [-0.14, 0.05 + Math.max(0, step) * 0.28, -0.34 * step];
     pose.rKnee = [0.13, 0.5 + Math.max(0, -step) * 0.16, 0.18 * step];
     pose.rFoot = [0.14, 0.05 + Math.max(0, -step) * 0.28, 0.34 * step];
-    pose.lHand = [-0.38, 1.02, 0.26 * step];
-    pose.rHand = [0.38, 1.02, -0.26 * step];
+    // Cada brazo va con la pierna contraria, doblado por el codo
+    pose.lElbow = [-0.29, 1.19, 0.17 * step];
+    pose.lHand = [-0.27, 1.13 + 0.08 * step, 0.12 + 0.3 * step];
+    pose.rElbow = [0.29, 1.19, -0.17 * step];
+    pose.rHand = [0.27, 1.13 - 0.08 * step, 0.12 - 0.3 * step];
     return place(pose, at);
   }
   const swing = clamp((run - 0.62) / 0.38);

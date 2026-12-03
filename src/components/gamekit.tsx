@@ -52,8 +52,8 @@ const HELP: Record<string, string[]> = {
   ],
   draft: [
     m('Elige formación y capitán. Toca cada hueco para abrir su sobre y quédate con una carta.'),
-    m('Las líneas dan la química: verde si comparten club o país y liga, naranja si solo una cosa y roja si nada. Cuenta también el puesto, hasta 100.'),
-    m('Con los 22 fichados juega cuartos, semifinal y final. Puedes cambiar jugadores tocando dos.'),
+    m('Las líneas dan la química: verde si comparten país y liga, naranja si solo una de las dos y roja si ninguna. Las Leyendas y los Ídolos van en verde con cualquiera. Cuenta también el puesto, hasta 100.'),
+    m('Cambia jugadores tocando dos o arrastrándolos. Con los 22 fichados, finaliza el draft y juega cuartos, semifinal y final.'),
   ],
 };
 

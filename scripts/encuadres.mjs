@@ -8,6 +8,12 @@ import { inflateSync } from 'node:zlib';
 import { measureHead, photoKey } from '../src/logic/head.ts';
 
 const OUT = new URL('../src/data/faces-frame.json', import.meta.url);
+
+/** Encuadres puestos a mano, donde la medida se equivoca: no se vuelven a medir ni con --todo */
+const HAND = {
+  // Diego Moreira: las trenzas llegan a los hombros y la foto salía de cintura para arriba
+  'cutout/p5zb8c1795643163.png': [0.488, 0.04, 0.25, 1],
+};
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 
 /** Un PNG de 8 bits sin entrelazar (color con transparencia o paleta) a píxeles RGBA. */
@@ -72,6 +78,8 @@ try {
 } catch {
   /* primera vez */
 }
+
+Object.assign(known, HAND);
 
 const pending = sources().filter((url) => !(photoKey(url) in known));
 console.log(`Fotos por medir: ${pending.length}`);

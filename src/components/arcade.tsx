@@ -43,7 +43,7 @@ export function GameShell({
       </GameHero>
       {data.all.length ? (
         // Al cambiar de liga la partida empieza de cero
-        <motion.div key={data.mode} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.08 }} className={`game mx-auto ${wide ? 'max-w-4xl' : 'max-w-xl'}`}>{children(data)}</motion.div>
+        <motion.div key={data.mode} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.08 }} className={`game mx-auto ${wide ? 'max-w-4xl pc:max-w-none' : 'max-w-xl'}`}>{children(data)}</motion.div>
       ) : data.error ? (
         <EmptyState art="red" title={t('Sin jugadores')} text={t('No se pudo descargar la lista de jugadores. Revisa tu conexión.')} action={<Button onClick={data.reload}>{t('Reintentar')}</Button>} />
       ) : (
@@ -64,7 +64,7 @@ export function GameHero({ title, kicker, onBack, wide, children }: { title: str
       initial={{ opacity: 0, y: -18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={spring}
-      className={`relative mx-auto mb-3 overflow-hidden rounded-3xl border border-white/[0.1] pc:mb-5 ${wide ? 'max-w-4xl' : 'max-w-xl'}`}
+      className={`relative mx-auto mb-3 overflow-hidden rounded-3xl border border-white/[0.1] pc:mb-5 ${wide ? 'max-w-4xl pc:max-w-none' : 'max-w-xl'}`}
       style={{
         background: `linear-gradient(112deg, ${tint}66 0%, ${tint}24 34%, #0b0f19 72%)`,
         boxShadow: `0 18px 40px -24px ${tint}`,

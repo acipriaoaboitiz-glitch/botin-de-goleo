@@ -8,10 +8,10 @@ import type { Fit } from './positions';
 
 export interface Mate {
   id: string;
-  club: string;
   nation: string | null;
   league: string;
-  legend: boolean;
+  /** Leyenda o ídolo: enlaza en verde con cualquiera */
+  wild: boolean;
   /** Cómo le sienta el hueco donde juega */
   fit?: Fit;
 }
@@ -22,14 +22,13 @@ export const MAX_PLAYER = 10;
 export type Link = 'strong' | 'weak' | 'none';
 
 /**
- * Cómo se llevan dos que juegan cerca: verde si comparten club, o país y liga; naranja si solo una de
- * las dos; roja si nada. Las leyendas valen para cualquier liga.
+ * Cómo se llevan dos que juegan cerca: verde si comparten país y liga, naranja si solo una de las dos
+ * y roja si ninguna. Con una leyenda o un ídolo de por medio, siempre verde.
  */
 export function linkBetween(a: Mate, b: Mate): Link {
-  const icon = a.legend || b.legend;
-  const club = !icon && a.club === b.club;
-  const shared = Number(!!a.nation && a.nation === b.nation) + Number(icon || a.league === b.league);
-  return club || shared >= 2 ? 'strong' : shared === 1 ? 'weak' : 'none';
+  if (a.wild || b.wild) return 'strong';
+  const shared = Number(!!a.nation && a.nation === b.nation) + Number(a.league === b.league);
+  return shared === 2 ? 'strong' : shared === 1 ? 'weak' : 'none';
 }
 
 const LINK_VALUE: Record<Link, number> = { strong: 1, weak: 0.5, none: 0 };
