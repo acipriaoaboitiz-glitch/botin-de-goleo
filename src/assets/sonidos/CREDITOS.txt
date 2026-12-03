@@ -1,0 +1,19 @@
+Grabaciones de Wikimedia Commons. Cambios: recortadas, en mono, con el volumen ajustado y fundidos.
+
+ambiente.mp3, gol.mp3, parada.mp3
+  "WWS FootballAustriavs.Sweden", Work With Sounds / Torsten Nilsson, CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:WWS_FootballAustriavs.Sweden.ogg
+  https://creativecommons.org/licenses/by/4.0/
+
+chut.mp3  (este recorte se comparte con la misma licencia, CC BY-SA 3.0)
+  "Soccer kick effect", Frogfriend99, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Soccer_kick_effect.ogg
+  https://creativecommons.org/licenses/by-sa/3.0/
+
+silbato.mp3
+  "218318 splicesound referee-whistle-blow-gymnasium", SpliceSound, CC0
+  https://commons.wikimedia.org/wiki/File:218318_splicesound_referee-whistle-blow-gymnasium.wav
+
+aplausos.mp3
+  "Applause i", thore, dominio público
+  https://commons.wikimedia.org/wiki/File:Applause_i.ogg

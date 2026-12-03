@@ -12,7 +12,7 @@ import { famous, type GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
 import { m, t } from '../../i18n';
 import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
+import { play, stadium } from '../../lib/audio';
 import { spring } from '../../lib/core';
 import { celebrate, confetti, vibrate } from '../../lib/fx';
 import { useStored } from '../../lib/storage';
@@ -62,6 +62,7 @@ interface Shot {
 }
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
+  useEffect(() => stadium(), []);
   const [players, setPlayers] = useState(() => duel(castFrom(data)));
   const [shot, setShot] = useState<Shot>();
   /** El tiro ya se ha visto: sale el letrero */
@@ -78,6 +79,13 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
 
   const champion = winner(mine, theirs);
   const over = !!champion && landed;
+  // Cada tanda arranca con el silbato y se despide con aplausos
+  useEffect(() => play('whistle'), [players]);
+  useEffect(() => {
+    if (!over) return;
+    const timer = setTimeout(() => play('applause'), 1100);
+    return () => clearTimeout(timer);
+  }, [over]);
   // El siguiente llega solo: sin botones de por medio
   useEffect(() => {
     if (!landed || champion) return;
@@ -140,7 +148,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       if (result === 'gol') {
         award(20);
         celebrate('goal', true);
-      } else play(result === 'parada' ? 'save' : 'miss');
+      } else play(result === 'parada' ? 'denied' : 'miss');
     } else if (result === 'gol') play('miss');
     else {
       if (result === 'parada') award(10);

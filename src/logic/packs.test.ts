@@ -11,10 +11,10 @@ const rating = (p: { rating: number }) => p.rating;
 const pack = (id: PackId) => PACKS.find((p) => p.id === id)!;
 
 describe('sobres del draft', () => {
-  it('traen sus cartas sin repetirse y la mejor al final', () => {
+  it('traen sus cartas sin repetirse y de mayor a menor media', () => {
     const cards = openPack(pack('bronze'), pool, rating, new Set(), seeded('a'));
     expect(new Set(cards.map((c) => c.id)).size).toBe(5);
-    expect(cards.at(-1)!.rating).toBe(Math.max(...cards.map(rating)));
+    expect(cards.map(rating)).toEqual(cards.map(rating).sort((a, b) => b - a));
   });
 
   it('los que prometen una media la cumplen', () => {

@@ -11,7 +11,7 @@ import { famous, type GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
 import { m, t } from '../../i18n';
 import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play } from '../../lib/audio';
+import { play, stadium } from '../../lib/audio';
 import { shuffle } from '../../lib/core';
 import { celebrate, vibrate } from '../../lib/fx';
 import { cardName, ratingsFor } from '../../logic/ratings';
@@ -55,6 +55,7 @@ const TEXT: Record<ShotResult, string> = {
 };
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
+  useEffect(() => stadium(), []);
   const [players, setPlayers] = useState(() => cast(castFrom(data)));
   const [who, setWho] = useState(0);
   const [round, setRound] = useState(next);
@@ -71,6 +72,13 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const cam = useMemo(() => freeKickCam(kick.ball, kick.goalZ), [kick]);
 
   const over = taken.length === SHOTS && landed;
+  // Cada ronda arranca con el silbato y se despide con aplausos
+  useEffect(() => play('whistle'), [players]);
+  useEffect(() => {
+    if (!over) return;
+    const timer = setTimeout(() => play('applause'), 1100);
+    return () => clearTimeout(timer);
+  }, [over]);
   // La siguiente falta llega sola
   useEffect(() => {
     if (!landed || taken.length >= SHOTS) return;
@@ -87,10 +95,13 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const points = taken.reduce((a, r) => a + KICK_POINTS[r], 0);
   const result = move?.flight.result;
 
+  const aimOf = (swipe: Swipe, width: number) => swipeTarget(cam, width, kick.ball, swipe, kick.goalZ);
+
   const shoot = (swipe: Swipe, width: number) => {
     if (move) return;
     const flight = takeFreeKick({
-      kick, target: swipeTarget(cam, width, kick.ball, swipe, kick.goalZ), power: swipePower(swipe.speed), curve: swipe.curve,
+      // Dibujar la línea con calma no la deja en un pase al portero
+      kick, target: aimOf(swipe, width), power: Math.max(60, swipePower(swipe.speed)), curve: swipe.curve,
       rating: ratingFor(taker), keeperRating: ratingFor(keeper), move: plan.move,
     });
     setMove({ flight, keeper: flight.keeper, wall: wallDuring(kick, plan.move) });
@@ -106,7 +117,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     if (won) {
       award(won / 10);
       celebrate('goal', result === 'diana');
-    } else play(result === 'parada' ? 'save' : 'miss');
+    } else play(result === 'parada' ? 'denied' : 'miss');
     if (all.length === SHOTS) offerBest(all.reduce((a, r) => a + KICK_POINTS[r], 0));
   };
   const again = () => {
@@ -127,6 +138,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         goalie={{ team: keeper.team, player: keeper }}
         wall={{ team: keeper.team }}
         onSwipe={!move && !over ? shoot : undefined}
+        aim={(swipe, width) => ({ ...aimOf(swipe, width), z: kick.goalZ })}
         onDone={land}
         label={t('Portería, barrera y balón')}
       >

@@ -1,6 +1,7 @@
 /*
- * Sonidos fabricados con Web Audio: no hay archivos que se puedan romper ni que tarden en cargar.
- * Todo pasa por un compresor y una reverberación de estadio, para que suene a sitio y no a pitido.
+ * Los botones y avisos se fabrican con Web Audio; la grada, el silbato, el chut y los aplausos son
+ * grabaciones reales cortas (autores en data/sounds.ts). Mientras una no ha llegado, suena la fabricada.
+ * Notas redondas y cortas, con un compresor y una sala pequeña: que acompañen sin estorbar.
  * El contexto se crea con el primer toque, como exigen los navegadores.
  */
 import { getSettings } from './settings';
@@ -8,16 +9,32 @@ import { onStored } from './storage';
 
 export type Sound =
   | 'tap' | 'whistle' | 'goal' | 'correct' | 'wrong' | 'card' | 'rumble' | 'flare' | 'reveal'
-  | 'kick' | 'save' | 'miss';
+  | 'kick' | 'save' | 'miss' | 'denied' | 'applause';
 
 let ctx: AudioContext | undefined;
 let sfxBus: GainNode | undefined;
 let musicBus: GainNode | undefined;
-/** Envío a la reverberación: lo que tenga que sonar "en el estadio" */
+/** Envío a la reverberación: lo que tenga que sonar con un poco de sala */
 let roomSend: GainNode | undefined;
 let noiseBuffer: AudioBuffer | undefined;
 let pinkBuffer: AudioBuffer | undefined;
-let stopMusic: (() => void) | undefined;
+
+const FILES = {
+  ambiente: new URL('../assets/sonidos/ambiente.mp3', import.meta.url).href,
+  gol: new URL('../assets/sonidos/gol.mp3', import.meta.url).href,
+  parada: new URL('../assets/sonidos/parada.mp3', import.meta.url).href,
+  silbato: new URL('../assets/sonidos/silbato.mp3', import.meta.url).href,
+  chut: new URL('../assets/sonidos/chut.mp3', import.meta.url).href,
+  aplausos: new URL('../assets/sonidos/aplausos.mp3', import.meta.url).href,
+};
+type Clip = keyof typeof FILES;
+const clips: Partial<Record<Clip, AudioBuffer>> = {};
+const asked = new Set<Clip>();
+/** Lo que está sonando de cada grabación, para que dos rugidos no se amontonen */
+const playing: Partial<Record<Clip, GainNode>> = {};
+/** Cuántos partidos están pidiendo ambiente */
+let fans = 0;
+let bed: { bus: GainNode; stop: () => void } | undefined;
 
 function levels() {
   const s = getSettings();
@@ -31,14 +48,108 @@ export function syncAudio() {
   const { sfx, music } = levels();
   sfxBus.gain.setTargetAtTime(sfx, ctx.currentTime, 0.02);
   musicBus.gain.setTargetAtTime(music * 0.5, ctx.currentTime, 0.4);
-  if (music > 0 && !stopMusic) stopMusic = ambience(ctx, musicBus);
-  if (music === 0 && stopMusic) {
-    stopMusic();
-    stopMusic = undefined;
-  }
+  syncCrowd();
 }
 
-/** Eco de un estadio grande: ruido que se apaga en un par de segundos, distinto en cada oído. */
+/** La grada de fondo: en un partido va con los efectos; fuera de él, solo si se ha subido el ambiente en Ajustes. */
+function syncCrowd() {
+  const { sfx, music } = levels();
+  const match = fans > 0 && sfx > 0;
+  const bus = match ? sfxBus! : music > 0 ? musicBus! : undefined;
+  if (bed && bed.bus !== bus) {
+    bed.stop();
+    bed = undefined;
+  }
+  if (!bus || bed) return;
+  const buffer = clips.ambiente;
+  if (!buffer) return load('ambiente');
+  const source = ctx!.createBufferSource();
+  const g = ctx!.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  g.gain.value = 0;
+  g.gain.setTargetAtTime(match ? 0.5 : 1, ctx!.currentTime, 0.8);
+  source.connect(g).connect(bus);
+  source.start();
+  bed = {
+    bus,
+    stop: () => {
+      g.gain.setTargetAtTime(0, ctx!.currentTime, 0.25);
+      source.stop(ctx!.currentTime + 1.2);
+    },
+  };
+}
+
+/** Pide el ambiente de estadio mientras dura un partido; devuelve cómo soltarlo. */
+export function stadium(): () => void {
+  fans++;
+  syncAudio();
+  return () => {
+    fans--;
+    syncAudio();
+  };
+}
+
+/** Trae una grabación la primera vez. Con ahorro de datos no se descarga ninguna. */
+function load(name: Clip) {
+  if (!ctx || asked.has(name) || getSettings().saver) return;
+  asked.add(name);
+  fetch(FILES[name])
+    .then((res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return res.arrayBuffer();
+    })
+    .then((data) => ctx!.decodeAudioData(data))
+    .then((buffer) => {
+      clips[name] = name === 'ambiente' ? seamless(buffer) : buffer;
+      if (name === 'ambiente') syncAudio();
+    })
+    // Sin red o sin poder leerla: se intentará otra vez más tarde
+    .catch(() => asked.delete(name));
+}
+
+/** Para que el bucle no dé un salto, el final se funde con el principio. */
+function seamless(buffer: AudioBuffer, fade = 1.5) {
+  const rate = buffer.sampleRate;
+  // Los bordes de un MP3 traen un poco de silencio
+  const edge = Math.floor(rate * 0.1);
+  const cross = Math.floor(rate * fade);
+  const length = buffer.length - edge * 2 - cross;
+  if (length <= cross) return buffer;
+  const loop = ctx!.createBuffer(buffer.numberOfChannels, length, rate);
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const from = buffer.getChannelData(c).subarray(edge, buffer.length - edge);
+    const to = loop.getChannelData(c);
+    to.set(from.subarray(0, length));
+    for (let i = 0; i < cross; i++) {
+      const k = i / cross;
+      to[i] = from[i] * Math.sqrt(k) + from[length + i] * Math.sqrt(1 - k);
+    }
+  }
+  return loop;
+}
+
+/** Toca una grabación; falso si aún no está, y entonces suena la fabricada. */
+function sample(name: Clip, gain: number, at = 0): boolean {
+  const buffer = clips[name];
+  if (!buffer) {
+    load(name);
+    return false;
+  }
+  if (at < 0.1) playing[name]?.gain.setTargetAtTime(0, ctx!.currentTime, 0.05);
+  const source = ctx!.createBufferSource();
+  const g = ctx!.createGain();
+  source.buffer = buffer;
+  g.gain.value = gain;
+  source.connect(g);
+  out(g);
+  source.start(ctx!.currentTime + at);
+  playing[name] = g;
+  return true;
+}
+
+
+/** Eco de una sala: ruido que se apaga enseguida, distinto en cada oído. */
 function impulse(context: AudioContext, seconds: number) {
   const length = Math.floor(context.sampleRate * seconds);
   const buffer = context.createBuffer(2, length, context.sampleRate);
@@ -68,9 +179,9 @@ export function unlockAudio() {
     sfxBus.connect(limiter);
     musicBus.connect(limiter);
     const room = ctx.createConvolver();
-    room.buffer = impulse(ctx, 2.2);
+    room.buffer = impulse(ctx, 1);
     roomSend = ctx.createGain();
-    roomSend.gain.value = 0.32;
+    roomSend.gain.value = 0.22;
     roomSend.connect(room).connect(sfxBus);
 
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -91,6 +202,7 @@ export function unlockAudio() {
       pink[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
       b6 = w * 0.115926;
     }
+    (['silbato', 'chut', 'gol', 'parada', 'aplausos'] as const).forEach(load);
     onStored(syncAudio);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) void ctx?.suspend();
@@ -101,7 +213,7 @@ export function unlockAudio() {
   if (ctx.state === 'suspended' && !document.hidden) void ctx.resume();
 }
 
-/** Salida de un sonido: seco y, si `wet`, también con eco de estadio. */
+/** Salida de un sonido: seco y, si `wet`, también con eco de sala. */
 function out(node: AudioNode, wet = 0) {
   node.connect(sfxBus!);
   if (wet) {
@@ -136,15 +248,14 @@ function tone(freq: number, at: number, length: number, gain: number, type: Osci
   return o;
 }
 
-/** Una nota de campanilla: fundamental y armónicos que se apagan antes, como un metalófono. */
-function bell(freq: number, at: number, gain: number, wet = 0.25) {
-  tone(freq, at, 0.6, gain, 'sine', undefined, wet);
-  tone(freq * 2.01, at, 0.3, gain * 0.35, 'sine', undefined, wet);
-  tone(freq * 3.98, at, 0.12, gain * 0.15, 'sine', undefined, wet);
+/** Una nota redonda y corta, como de marimba: la fundamental y su octava, que se apaga antes. */
+function pluck(freq: number, at: number, gain: number, length = 0.35, wet = 0.15) {
+  tone(freq, at, length, gain, 'sine', undefined, wet, { attack: 0.008 });
+  tone(freq * 2, at, length * 0.35, gain * 0.18, 'sine', undefined, wet, { attack: 0.008 });
 }
 
-/** Ruido filtrado con forma: público, golpe, roce, viento. */
-function noise(at: number, length: number, gain: number, from: number, to = from, opts: { type?: BiquadFilterType; q?: number; wet?: number; pink?: boolean; attack?: number; points?: [number, number][] } = {}) {
+/** Ruido filtrado: un roce, un golpe, un soplido. */
+function noise(at: number, length: number, gain: number, from: number, to = from, opts: { type?: BiquadFilterType; q?: number; wet?: number; pink?: boolean; attack?: number } = {}) {
   const source = ctx!.createBufferSource();
   const filter = ctx!.createBiquadFilter();
   const g = ctx!.createGain();
@@ -156,131 +267,104 @@ function noise(at: number, length: number, gain: number, from: number, to = from
   filter.frequency.setValueAtTime(from, start);
   filter.frequency.exponentialRampToValueAtTime(to, start + length);
   g.gain.setValueAtTime(0.0001, start);
-  if (opts.points) {
-    // Curva de volumen a medida: [momento relativo 0-1, volumen relativo]
-    for (const [t, v] of opts.points) g.gain.linearRampToValueAtTime(Math.max(0.0001, gain * v), start + length * t);
-  } else {
-    g.gain.exponentialRampToValueAtTime(gain, start + (opts.attack ?? length * 0.3));
-    g.gain.exponentialRampToValueAtTime(0.0001, start + length);
-  }
+  g.gain.exponentialRampToValueAtTime(gain, start + (opts.attack ?? length * 0.3));
+  g.gain.exponentialRampToValueAtTime(0.0001, start + length);
   source.connect(filter).connect(g);
   out(g, opts.wet ?? 0);
   source.start(start, Math.random() * 1.5);
   source.stop(start + length + 0.05);
 }
 
-/** El público: varias bandas de voz a la vez, cada una con su forma. */
-function crowd(at: number, length: number, gain: number, points: [number, number][], pitch = 1) {
-  for (const [f, q, share] of [[420, 1.4, 1], [850, 1.8, 0.8], [1700, 2.2, 0.45], [260, 1, 0.6]] as const) {
-    noise(at, length, gain * share, f * pitch, f * pitch * 1.06, { q, pink: true, wet: 0.5, points });
-  }
-}
+// Notas, de grave a agudo
+const C3 = 130.8, DS4 = 311.1, G4 = 392, A4 = 440, C5 = 523.3, E5 = 659.3, G5 = 784, B5 = 987.8, C6 = 1046.5, E6 = 1318.5;
 
 const SOUNDS: Record<Sound, () => void> = {
-  // Un toque discreto, como el de los botones de un móvil
+  // Un toque discreto, como una gota
   tap: () => {
-    noise(0, 0.03, 0.12, 3200, 2600, { type: 'bandpass', q: 1.2, attack: 0.002 });
-    tone(1250, 0, 0.04, 0.05, 'sine', 900);
+    tone(620, 0, 0.055, 0.07, 'sine', 460, 0, { attack: 0.004 });
   },
-  // Silbato de árbitro: tono agudo con el trino de la bolita y el soplido
+  // Silbato de árbitro: dos pitidos, el corto y el largo
   whistle: () => {
-    for (const [at, length] of [[0, 0.14], [0.2, 0.55]]) {
-      const o = tone(3050, at, length, 0.09, 'sine', undefined, 0.35, { attack: 0.015, hold: length - 0.08 });
+    if (sample('silbato', 0.25)) {
+      sample('silbato', 0.32, 0.6);
+      return;
+    }
+    for (const [at, length] of [[0, 0.12], [0.18, 0.42]]) {
+      const o = tone(2700, at, length, 0.05, 'sine', undefined, 0.2, { attack: 0.02, hold: length - 0.08 });
       const lfo = ctx!.createOscillator();
       const depth = ctx!.createGain();
-      lfo.frequency.value = 34;
-      depth.gain.value = 140;
+      lfo.frequency.value = 30;
+      depth.gain.value = 90;
       lfo.connect(depth).connect(o.frequency);
       lfo.start(ctx!.currentTime + at);
       lfo.stop(ctx!.currentTime + at + length + 0.05);
-      tone(6100, at, length, 0.012, 'sine', undefined, 0.2, { attack: 0.015, hold: length - 0.08 });
-      noise(at, length, 0.05, 3000, 3000, { q: 3, attack: 0.01 });
+      noise(at, length, 0.015, 2700, 2700, { q: 4, attack: 0.02 });
     }
   },
-  // El golpeo: un "tum" grave con el chasquido del cuero
+  // El golpeo al balón
   kick: () => {
-    tone(140, 0, 0.16, 0.6, 'sine', 48, 0.2);
-    noise(0, 0.05, 0.4, 1800, 700, { type: 'lowpass', q: 0.7, attack: 0.002, wet: 0.3 });
+    if (sample('chut', 0.85)) return;
+    tone(130, 0, 0.13, 0.45, 'sine', 55, 0.08, { attack: 0.003 });
+    noise(0, 0.04, 0.16, 1100, 500, { type: 'lowpass', q: 0.7, attack: 0.002 });
   },
-  // Gol: rugido que estalla, se mantiene y se va apagando, con el eco del estadio
+  // Gol o gran carta: el rugido de la grada; sin él, una fanfarria corta
   goal: () => {
-    crowd(0, 3.2, 0.55, [[0.05, 1], [0.35, 0.85], [0.7, 0.45], [1, 0.0001]]);
-    noise(0, 0.25, 0.25, 4000, 1500, { q: 0.6, attack: 0.01, wet: 0.4 });
+    if (sample('gol', 0.75)) return;
+    pluck(C5, 0, 0.14, 0.3);
+    pluck(E5, 0.11, 0.14, 0.3);
+    pluck(G5, 0.22, 0.14, 0.3);
+    for (const note of [C6, G5, E5]) pluck(note, 0.36, 0.11, 0.9, 0.3);
+    tone(C3, 0.36, 0.7, 0.2, 'sine', undefined, 0.15, { attack: 0.02 });
   },
-  // Parada: "¡uuuh!" de la grada y el golpe en los guantes
+  // Parada: el golpe en los guantes y la grada que salta
   save: () => {
-    noise(0, 0.08, 0.35, 900, 400, { type: 'lowpass', attack: 0.003 });
-    crowd(0.05, 1.5, 0.4, [[0.15, 0.9], [0.4, 1], [1, 0.0001]], 1.15);
+    tone(115, 0, 0.14, 0.4, 'sine', 60, 0.08, { attack: 0.003 });
+    if (!sample('parada', 0.5, 0.05)) pluck(A4, 0.1, 0.1, 0.3);
   },
-  // Fallo: lamento que cae
+  applause: () => {
+    sample('aplausos', 0.7);
+  },
+  // Te la paran. De momento suena como cualquier parada, hasta que haya grabación de abucheo
+  denied: () => SOUNDS.save(),
+  // Fallo: dos notas que bajan
   miss: () => {
-    crowd(0, 1.6, 0.38, [[0.12, 1], [0.5, 0.6], [1, 0.0001]], 0.8);
+    pluck(G4, 0, 0.13, 0.3);
+    pluck(DS4, 0.16, 0.13, 0.5);
   },
   correct: () => {
-    bell(784, 0, 0.18);
-    bell(1175, 0.09, 0.16);
+    pluck(E5, 0, 0.14);
+    pluck(B5, 0.1, 0.12, 0.45);
   },
   // Error: dos golpecitos graves y suaves, que avisan sin molestar
   wrong: () => {
-    tone(196, 0, 0.16, 0.22, 'triangle', 170, 0.15);
-    tone(147, 0.12, 0.24, 0.22, 'triangle', 125, 0.15);
+    tone(220, 0, 0.13, 0.16, 'triangle', 200);
+    tone(165, 0.13, 0.2, 0.16, 'triangle', 150);
   },
-  // Carta: el roce al sacarla y un brillo
+  // Carta que se destapa: un "plop" que sube, corto para que cinco seguidas no cansen
   card: () => {
-    noise(0, 0.28, 0.22, 900, 6000, { type: 'highpass', q: 0.5, attack: 0.08 });
-    [1568, 2093, 2637].forEach((f, i) => bell(f, 0.16 + i * 0.06, 0.06, 0.4));
+    tone(440, 0, 0.11, 0.11, 'sine', 700, 0.08, { attack: 0.006 });
+    noise(0, 0.05, 0.04, 2400, 3200, { attack: 0.008 });
   },
-  // La presentación de la plantilla: retumbo del túnel, fogonazo y entrada de cada estrella
+  // La presentación de la plantilla: un fondo grave que crece y el acorde de entrada
   rumble: () => {
-    noise(0, 2.2, 0.5, 70, 180, { type: 'lowpass', q: 0.7, pink: true, wet: 0.4 });
-    tone(48, 0, 2, 0.3, 'sine', 62, 0.3, { attack: 0.4 });
+    noise(0, 1.8, 0.2, 90, 160, { type: 'lowpass', q: 0.5, pink: true, wet: 0.2, attack: 0.9 });
+    tone(55, 0, 1.7, 0.18, 'sine', 65, 0.15, { attack: 0.7 });
   },
   flare: () => {
-    noise(0, 0.9, 0.45, 400, 7000, { type: 'bandpass', q: 0.6, wet: 0.5, attack: 0.5 });
-    tone(65, 0.6, 0.8, 0.4, 'sine', 40, 0.4);
-    [523, 784, 1047, 1568].forEach((f, i) => bell(f, 0.62 + i * 0.03, 0.06, 0.5));
+    sample('aplausos', 0.55);
+    [C5, G5, C6, E6].forEach((note, i) => pluck(note, i * 0.07, 0.1, 0.7, 0.35));
+    tone(C3, 0, 0.8, 0.2, 'sine', undefined, 0.2, { attack: 0.05 });
   },
+  // Se abre el sobre: tres notas hacia arriba
   reveal: () => {
-    noise(0, 0.45, 0.3, 3000, 300, { q: 0.7, wet: 0.4 });
-    tone(82, 0.1, 0.5, 0.35, 'sine', 50, 0.3);
+    pluck(C5, 0, 0.12);
+    pluck(E5, 0.08, 0.12);
+    pluck(G5, 0.16, 0.12, 0.55, 0.3);
+    tone(C3, 0, 0.35, 0.16, 'sine', undefined, 0, { attack: 0.01 });
   },
 };
 
 export function play(sound: Sound) {
   if (!ctx || ctx.state !== 'running' || levels().sfx === 0) return;
   SOUNDS[sound]();
-}
-
-/** Ambiente de estadio: murmullo de grada que sube y baja despacio, sin música enlatada. */
-function ambience(context: AudioContext, bus: GainNode) {
-  const nodes: AudioScheduledSourceNode[] = [];
-  const mix = context.createGain();
-  mix.gain.value = 0;
-  mix.gain.setTargetAtTime(1, context.currentTime, 1.5);
-  mix.connect(bus);
-  for (const [f, q, gain, rate] of [[300, 0.9, 0.5, 0.07], [700, 1.3, 0.3, 0.11], [1500, 2, 0.12, 0.05]] as const) {
-    const source = context.createBufferSource();
-    source.buffer = pinkBuffer!;
-    source.loop = true;
-    const filter = context.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = f;
-    filter.Q.value = q;
-    const g = context.createGain();
-    g.gain.value = gain;
-    // Oleadas lentas, como una grada que comenta la jugada
-    const lfo = context.createOscillator();
-    const depth = context.createGain();
-    lfo.frequency.value = rate;
-    depth.gain.value = gain * 0.45;
-    lfo.connect(depth).connect(g.gain);
-    source.connect(filter).connect(g).connect(mix);
-    source.start(0, Math.random() * 2);
-    lfo.start();
-    nodes.push(source, lfo);
-  }
-  return () => {
-    mix.gain.setTargetAtTime(0, context.currentTime, 0.3);
-    setTimeout(() => nodes.forEach((n) => n.stop()), 1200);
-  };
 }

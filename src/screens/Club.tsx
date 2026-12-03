@@ -7,6 +7,7 @@ import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
 import { KitArt, KitsSheet, useMyKit } from '../components/kits';
 import { AccountCard } from '../components/Welcome';
 import prime from '../data/legends-prime.json';
+import { SOUND_CREDITS } from '../data/sounds';
 import { Button, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
 import { InstallCard } from '../components/InstallCard';
 import { currentRound } from '../data/fixtures';
@@ -54,7 +55,7 @@ export function Club({ go, openSettings }: ScreenProps) {
         <Row icon={BookOpen} label={t('Reglas de la porra')} onClick={() => setRules('porra')} />
         <Row icon={Shirt} label={t('Reglas del fantasy')} onClick={() => setRules('fantasy')} />
         <Row icon={Gear} label={t('Ajustes, sonido e idioma')} onClick={() => openSettings?.()} />
-        <Row icon={Camera} label={t('Autores de las fotos')} onClick={() => setCredits(true)} />
+        <Row icon={Camera} label={t('Créditos de fotos y sonidos')} onClick={() => setCredits(true)} />
       </div>
       <PorraRules open={rules === 'porra'} onClose={() => setRules(undefined)} />
       <FantasyRules open={rules === 'fantasy'} onClose={() => setRules(undefined)} />
@@ -64,10 +65,22 @@ export function Club({ go, openSettings }: ScreenProps) {
   );
 }
 
-/** Las fotos de época son libres a cambio de citar a quien las hizo. */
+/** Las fotos de época y las grabaciones son libres a cambio de citar a quien las hizo. */
 function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title={t('Autores de las fotos')}>
+    <Sheet open={open} onClose={onClose} title={t('Créditos de fotos y sonidos')}>
+      <p className="text-xs text-muted">{t('Sonidos de Wikimedia Commons, recortados y con el volumen ajustado; el recorte del chut mantiene su licencia.')}</p>
+      <ul className="mb-4 mt-2 divide-y divide-white/[0.06]">
+        {SOUND_CREDITS.map((sound) => (
+          <li key={sound.page} className="flex items-center gap-2 py-2">
+            <a href={sound.page} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] font-bold">{sound.title}</span>
+              <span className="block truncate text-[11px] text-muted">{sound.author}</span>
+            </a>
+            <a href={sound.terms} target="_blank" rel="noreferrer" className="shrink-0 text-[11px] text-muted underline">{sound.license}</a>
+          </li>
+        ))}
+      </ul>
       <p className="text-xs text-muted">{t('Fotos de leyendas de Wikimedia Commons, recortadas para las cartas. Pulsa una para ver la original.')}</p>
       <ul className="mt-3 divide-y divide-white/[0.06]">
         {Object.values(prime).map((photo) => (

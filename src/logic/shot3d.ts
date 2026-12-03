@@ -77,6 +77,8 @@ export interface Touch {
 }
 
 export interface Swipe {
+  /** Dónde se ha levantado el dedo, en anchos de pantalla desde la esquina del campo */
+  at: { x: number; y: number };
   /** Recorrido total, en anchos de pantalla */
   dx: number;
   dy: number;
@@ -86,14 +88,21 @@ export interface Swipe {
   curve: number;
 }
 
+const apart = (a: Touch, b: Touch) => Math.hypot(a.x - b.x, a.y - b.y);
+
 /**
- * El trozo del recorrido que cuenta: el gesto acaba cuando el dedo deja de moverse (aunque se levante
- * más tarde) y solo se mira el último tramo seguido, para que dudar antes de chutar no reste fuerza.
+ * El trozo del recorrido que cuenta: empieza cuando el dedo se pone en marcha (dudar antes no resta
+ * fuerza) y acaba cuando deja de moverse, aunque se levante más tarde. La línea dibujada entra entera.
  */
 export function strokeOf(path: Touch[]): Touch[] {
   let end = path.length - 1;
-  while (end > 1 && Math.hypot(path[end - 1].x - path[path.length - 1].x, path[end - 1].y - path[path.length - 1].y) < 4) end--;
-  return path.slice(0, end + 1).filter((p) => path[end].t - p.t < 600);
+  while (end > 1 && apart(path[end - 1], path[path.length - 1]) < 4) end--;
+  let start = 0;
+  while (start < end - 1 && apart(path[start + 1], path[0]) < 6) start++;
+  const stroke = path.slice(start, end + 1);
+  // El sitio es el de levantar el dedo; la hora, la de cuando dejó de moverse
+  if (stroke.length > 1) stroke[stroke.length - 1] = { ...path[path.length - 1], t: path[end].t };
+  return stroke;
 }
 
 /** El dedo desde el balón hacia arriba. Un toque o un gesto hacia abajo no chutan. */
@@ -105,18 +114,23 @@ export function readSwipe(path: Touch[], width: number): Swipe | undefined {
   const dy = (b.y - a.y) / width;
   const chord = Math.hypot(dx, dy);
   if (dy > -0.08 || chord < 0.1) return undefined;
+  // La fuerza sale de cómo acaba el gesto; el dibujo entero solo decide la comba
+  const last = path.filter((p) => b.t - p.t < 600);
+  const end = last.length > 1 ? last : path;
   let length = 0;
+  end.forEach((p, i) => {
+    if (i) length += apart(p, end[i - 1]) / width;
+  });
   let bulge = 0;
-  path.forEach((p, i) => {
-    if (i) length += Math.hypot(p.x - path[i - 1].x, p.y - path[i - 1].y) / width;
+  path.forEach((p) => {
     // Cuánto se separa de la recta, con signo: positivo, hacia la derecha
     const off = (dx * ((p.y - a.y) / width) - dy * ((p.x - a.x) / width)) / chord;
     if (Math.abs(off) > Math.abs(bulge)) bulge = off;
   });
-  const seconds = Math.max(0.06, (b.t - a.t) / 1000);
+  const seconds = Math.max(0.06, (b.t - end[0].t) / 1000);
   // Un temblor del dedo no es comba
   const curve = clamp((bulge / chord) * 4, -1, 1);
-  return { dx, dy, speed: length / seconds, curve: Math.abs(curve) < 0.12 ? 0 : curve };
+  return { at: { x: b.x / width, y: b.y / width }, dx, dy, speed: length / seconds, curve: Math.abs(curve) < 0.12 ? 0 : curve };
 }
 
 /** La fuerza, de la velocidad del gesto: un golpe de dedo normal cae en el tramo bueno; solo uno a lo bruto se pasa */
@@ -125,14 +139,18 @@ export const swipePower = (speed: number) => Math.round(clamp(speed < 1.5 ? 20 +
 /** Cuánto se alarga, como mucho, un golpe de dedo corto */
 const STRETCH = 1.6;
 /**
- * El balón va adonde se suelta el dedo. Si el gesto se queda corto, antes de llegar a la portería,
- * se alarga en la misma dirección hasta la parte baja de ella.
+ * El balón va adonde se suelta el dedo, empiece donde empiece el gesto. Si se queda corto, antes de
+ * llegar a la portería, se alarga desde el balón hasta la parte baja de ella. Un golpecito que no
+ * llega a pasar por encima del balón vale por su dirección, como si hubiera salido de él.
  */
 export function swipeTarget(cam: Cam, width: number, ball: V3, swipe: Swipe, goalZ: number) {
   const from = project(cam, width, ball);
+  const over = from.y - swipe.at.y * width > width * 0.08;
+  const vx = over ? swipe.at.x * width - from.x : swipe.dx * width;
+  const vy = over ? swipe.at.y * width - from.y : swipe.dy * width;
   const low = from.y - project(cam, width, { x: 0, y: 0.35, z: goalZ }).y;
-  const reach = clamp(low / (-swipe.dy * width), 1, STRETCH);
-  const spot = onPlane(cam, width, { x: from.x + swipe.dx * width * reach, y: from.y + swipe.dy * width * reach }, goalZ);
+  const reach = clamp(low / -vy, 1, STRETCH);
+  const spot = onPlane(cam, width, { x: from.x + vx * reach, y: from.y + vy * reach }, goalZ);
   return { x: clamp(spot.x, -7, 7), y: clamp(spot.y, BALL_R, 4.5) };
 }
 
@@ -257,13 +275,13 @@ export function takeFreeKick({ kick, target, power, curve, rating, keeperRating,
   keeperRating: number;
   move: WallMove;
 }, rng: Rng = Math.random): Flight & { keeper: { x: number; y: number; wait: number } } {
-  // Cuanto peor es quien lanza y más fuerte le pega, más se le va
-  const spread = (1 - skillOf(rating)) * 0.45 + 0.18 + Math.max(0, power - 85) * 0.025;
+  // Se va poco de donde se apunta: algo más quien lanza peor, y bastante si se le pega a lo bruto
+  const spread = (1 - skillOf(rating)) * 0.2 + 0.06 + Math.max(0, power - 90) * 0.03;
   const angle = rng() * Math.PI * 2;
   const far = Math.sqrt(rng()) * spread;
   const to = {
     x: target.x + Math.cos(angle) * far,
-    y: Math.max(BALL_R, target.y + Math.sin(angle) * far + Math.max(0, power - 90) * 0.06),
+    y: Math.max(BALL_R, target.y + Math.sin(angle) * far + Math.max(0, power - 92) * 0.06),
   };
   const flight: Flight = {
     from: kick.ball, to, goalZ: kick.goalZ,

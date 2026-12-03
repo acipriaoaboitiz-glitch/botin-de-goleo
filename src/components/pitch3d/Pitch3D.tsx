@@ -73,7 +73,7 @@ function lookOf({ team, player }: Who, role: 'kicker' | 'keeper' | 'wall'): Look
   };
 }
 
-export function Pitch3D({ stage, move, taker, goalie, wall, onSwipe, onTap, onDone, label, children }: {
+export function Pitch3D({ stage, move, taker, goalie, wall, onSwipe, aim, onTap, onDone, label, children }: {
   stage: Stage;
   /** El tiro en marcha; sin él, todos esperan */
   move?: Move;
@@ -82,6 +82,8 @@ export function Pitch3D({ stage, move, taker, goalie, wall, onSwipe, onTap, onDo
   wall?: Who;
   /** Lanzar: el gesto y el ancho del lienzo */
   onSwipe?: (swipe: Swipe, width: number) => void;
+  /** Adónde iría el balón si se soltara ya: se marca con un aro mientras se dibuja */
+  aim?: (swipe: Swipe, width: number) => V3;
   /** Parar: el punto de la portería que se ha tocado */
   onTap?: (point: { x: number; y: number }) => void;
   /** Cuando el tiro ya se ha visto entero */
@@ -97,8 +99,8 @@ export function Pitch3D({ stage, move, taker, goalie, wall, onSwipe, onTap, onDo
   const path = useRef<Touch[]>([]);
   const looks = useRef<{ taker: Look; goalie: Look; wall: Look }>(undefined);
   looks.current = { taker: lookOf(taker, 'kicker'), goalie: lookOf(goalie, 'keeper'), wall: lookOf(wall ?? goalie, 'wall') };
-  const latest = useRef({ stage, move, onDone, ready: !!onSwipe });
-  latest.current = { stage, move, onDone, ready: !!onSwipe };
+  const latest = useRef({ stage, move, onDone, aim, ready: !!onSwipe });
+  latest.current = { stage, move, onDone, aim, ready: !!onSwipe };
   const started = useRef<{ move?: Move; at: number; done: boolean }>({ at: 0, done: false });
 
   useEffect(() => {
@@ -114,7 +116,7 @@ export function Pitch3D({ stage, move, taker, goalie, wall, onSwipe, onTap, onDo
 
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
-      const { stage, move, onDone, ready } = latest.current;
+      const { stage, move, onDone, aim, ready } = latest.current;
       // Con ahorro de batería o sin animaciones, esperando no hace falta redibujar a cada fotograma
       if (quiet && !move && !path.current.length && now - drawn < 250) return;
       drawn = now;
@@ -275,6 +277,22 @@ export function Pitch3D({ stage, move, taker, goalie, wall, onSwipe, onTap, onDo
           ctx.lineWidth = lw;
           ctx.beginPath();
           path.current.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+          ctx.stroke();
+        }
+      }
+      // Y el sitio al que va
+      const swipe = aim && ready && !move && path.current.length > 1 ? readSwipe(strokeOf(path.current), width) : undefined;
+      if (swipe) {
+        const p = project(cam, width, aim!(swipe, width));
+        for (const [color, lw] of [['rgb(0 0 0 / 0.55)', 5], ['#f5b73b', 2.5]] as const) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, width * 0.035, 0, Math.PI * 2);
+          ctx.moveTo(p.x - width * 0.055, p.y);
+          ctx.lineTo(p.x + width * 0.055, p.y);
+          ctx.moveTo(p.x, p.y - width * 0.055);
+          ctx.lineTo(p.x, p.y + width * 0.055);
           ctx.stroke();
         }
       }

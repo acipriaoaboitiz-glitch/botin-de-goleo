@@ -13,7 +13,7 @@ import { spare, type PackType } from '../logic/packs';
 import { PlayerCrest } from './club';
 import { originOf } from './origin';
 import { CardSpots, DraftCard } from './DraftCard';
-import { DraftPack } from './DraftPack';
+import { DraftPack, TEAR } from './DraftPack';
 import { DraftWalkout } from './DraftWalkout';
 
 export function PackOpening({ pack, cards, repeated, rating, onClose }: {
@@ -24,7 +24,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
   rating: (p: GamePlayer) => number;
   onClose: () => void;
 }) {
-  const best = cards[cards.length - 1];
+  const best = cards[0];
   const big = !!walkoutOf(rating(best), isTopCard(best));
   const [step, setStep] = useState<'tearing' | 'walkout' | 'cards'>('tearing');
   const [seen, setSeen] = useState(best);
@@ -32,7 +32,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
 
   useEffect(() => {
     if (step !== 'tearing') return;
-    const timer = setTimeout(() => setStep(big ? 'walkout' : 'cards'), 950);
+    const timer = setTimeout(() => setStep(big ? 'walkout' : 'cards'), TEAR * 1000);
     return () => clearTimeout(timer);
   }, [step]);
 
@@ -54,7 +54,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
           <>
             <ul className="mt-5 flex justify-center gap-1.5 pc:gap-4">
               {cards.map((p, i) => (
-                <motion.li key={p.id} className={`min-w-0 flex-1 ${cards.length === 1 ? 'max-w-44' : 'max-w-32'}`} initial={{ opacity: 0, rotateY: 90, y: -30 }} animate={{ opacity: 1, rotateY: 0, y: seen.id === p.id && cards.length > 1 ? -8 : 0 }} transition={{ ...spring, delay: i * 0.09 }}>
+                <motion.li key={p.id} className={`min-w-0 flex-1 ${cards.length === 1 ? 'max-w-44' : 'max-w-32'}`} initial={{ opacity: 0, rotateY: 90, y: -30 }} animate={{ opacity: 1, rotateY: 0, y: seen.id === p.id && cards.length > 1 ? -8 : 0 }} transition={{ ...spring, delay: i * 0.07 }}>
                   <button type="button" onClick={() => setSeen(p)} aria-pressed={seen.id === p.id} aria-label={`${p.name}, ${rating(p)}`} className={`block w-full rounded-lg ${seen.id === p.id && cards.length > 1 ? 'drop-shadow-[0_0_14px_rgb(0_245_140/0.8)]' : ''}`}>
                     <DraftCard player={p} rating={rating(p)} />
                   </button>

@@ -9,7 +9,7 @@ import { useCollection } from '../lib/collection';
 import { shuffle } from '../lib/core';
 import { confetti, vibrate } from '../lib/fx';
 import { useStored } from '../lib/storage';
-import { DraftPack } from './DraftPack';
+import { DraftPack, TEAR } from './DraftPack';
 import { FutCard } from './FutCard';
 import { Button, Sheet, SkeletonRows } from './ui';
 
@@ -48,7 +48,7 @@ function Contents({ onClose }: { onClose: () => void }) {
       setStep('open');
       play('reveal');
       vibrate([40, 60, 90]);
-    }, 950);
+    }, TEAR * 1000);
     return () => clearTimeout(timer);
   }, [step]);
 

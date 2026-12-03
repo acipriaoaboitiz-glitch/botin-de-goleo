@@ -53,8 +53,8 @@ export function openPack<T extends { id: string; position: string; idol?: number
     const worst = cards.reduce((low, p, i) => (rating(p) < rating(cards[low]) ? i : low), 0);
     if (good) cards[worst] = good;
   }
-  // La mejor, al final
-  return cards.sort((a, b) => Number(isTopCard(a)) - Number(isTopCard(b)) || rating(a) - rating(b));
+  // De mayor a menor media; a igual media, la leyenda delante
+  return cards.sort((a, b) => rating(b) - rating(a) || Number(isTopCard(b)) - Number(isTopCard(a)));
 }
 
 /** Las monedas que devuelve una carta repetida */

@@ -29,9 +29,9 @@ const LOOKS = {
 
 /** Cuándo entra cada anuncio, en milisegundos (el último es la carta), y cuánto se queda ella */
 const TIMING = {
-  flash: { at: [350], hold: 1700 },
-  star: { at: [700, 1500, 2300, 3200], hold: 3800 },
-  legend: { at: [1500, 2600, 3700, 4800, 6000], hold: 5200 },
+  flash: { at: [260], hold: 1300 },
+  star: { at: [450, 1000, 1550, 2150], hold: 2600 },
+  legend: { at: [850, 1550, 2250, 2950, 3750], hold: 3200 },
 };
 
 export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; rating: number; onDone: () => void }) {
@@ -59,9 +59,10 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
     }
     if (step !== CARD) return;
     play('goal');
+    play('applause');
     vibrate([60, 50, 60, 50, 160]);
     if (!still) confetti(look.confetti);
-    const again = tier === 'legend' && !still ? setTimeout(() => confetti(look.confetti), 1100) : undefined;
+    const again = tier === 'legend' && !still ? setTimeout(() => confetti(look.confetti), 900) : undefined;
     const timer = setTimeout(onDone, hold);
     return () => { clearTimeout(timer); clearTimeout(again); };
   }, [step]);
@@ -71,7 +72,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
     ...(tier === 'legend' ? [
       <span key="palabra" className="display flex whitespace-nowrap text-6xl italic pc:text-8xl">
         {[...word].map((letter, i) => (
-          <motion.span key={i} initial={{ opacity: 0, y: -40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.09 }}>{letter}</motion.span>
+          <motion.span key={i} initial={{ opacity: 0, y: -40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.055, duration: 0.25 }}>{letter}</motion.span>
         ))}
       </span>,
     ] : []),
@@ -109,7 +110,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
 
       {step === CARD && (
         <>
-          <motion.span aria-hidden className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.8 }} />
+          <motion.span aria-hidden className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.55 }} />
           {/* La leyenda: columna de luz y ondas que se abren */}
           {tier === 'legend' && !still && (
             <>
@@ -137,10 +138,10 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
       <span className="relative grid h-44 place-items-center">
         <AnimatePresence mode="wait">
           {step === 0 && (
-            <motion.span key="espera" aria-hidden className="block size-24 rounded-full blur-2xl" style={{ background: look.glow }} animate={{ scale: [0.5, 1.3, 0.7, 1.6], opacity: [0.3, 0.9, 0.5, 1] }} transition={{ duration: 0.7 }} exit={{ opacity: 0 }} />
+            <motion.span key="espera" aria-hidden className="block size-24 rounded-full blur-2xl" style={{ background: look.glow }} animate={{ scale: [0.5, 1.3, 0.7, 1.6], opacity: [0.3, 0.9, 0.5, 1] }} transition={{ duration: 0.55 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} />
           )}
           {step > 0 && step < CARD && (
-            <motion.span key={step} className="block" style={{ textShadow: `0 0 30px ${look.glow}` }} initial={{ scale: 3.2, opacity: 0, filter: 'blur(16px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
+            <motion.span key={step} className="block" style={{ textShadow: `0 0 30px ${look.glow}` }} initial={{ scale: 3.2, opacity: 0, filter: 'blur(16px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} exit={{ scale: 0.4, opacity: 0, transition: { duration: 0.13 } }} transition={{ type: 'spring', stiffness: 360, damping: 26 }}>
               {announce[step - 1]}
             </motion.span>
           )}
@@ -149,18 +150,18 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
 
       {step === CARD && (
         <span className="absolute inset-0 flex flex-col items-center justify-center px-4">
-          <motion.span className="block" initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.35 }}>
+          <motion.span className="block" initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.2 }}>
             <span className="display block whitespace-nowrap bg-clip-text px-2 text-5xl uppercase italic text-transparent pc:text-7xl" style={{ backgroundImage: look.title, filter: `drop-shadow(0 0 20px ${look.glow})` }}>
               ★ {tier === 'legend' ? t('¡Leyenda!') : player.idol ? t('¡Ídolo!') : tier === 'star' ? t('¡Figura!') : t('¡Crack!')} ★
             </span>
           </motion.span>
-          <motion.span className="relative mt-5 block w-56 pc:w-64" initial={still ? false : tier === 'legend' ? { rotateY: 1080, scale: 0.6, y: -520 } : tier === 'star' ? { rotateY: 720, scale: 0.15, y: 60 } : { rotateY: 180, scale: 0.7, y: 0 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ duration: tier === 'legend' ? 1.9 : tier === 'star' ? 1.2 : 0.45, ease: 'easeOut' }}>
+          <motion.span className="relative mt-5 block w-56 pc:w-64" initial={still ? false : tier === 'legend' ? { rotateY: 720, scale: 0.6, y: -380 } : tier === 'star' ? { rotateY: 360, scale: 0.25, y: 60 } : { rotateY: 180, scale: 0.7, y: 0 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ duration: tier === 'legend' ? 1.15 : tier === 'star' ? 0.8 : 0.42, ease: 'easeOut' }}>
             <span className="block" style={{ filter: `drop-shadow(0 0 34px ${look.glow})` }}>
               <DraftCard player={player} rating={rating} />
             </span>
           </motion.span>
-          <motion.span className="display mt-5 block text-center text-3xl uppercase" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>{player.name}</motion.span>
-          <motion.span className="mt-1 block text-xs font-bold uppercase tracking-widest text-white/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}>{originOf(player)} · {t('Toca para continuar')}</motion.span>
+          <motion.span className="display mt-5 block text-center text-3xl uppercase" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>{player.name}</motion.span>
+          <motion.span className="mt-1 block text-xs font-bold uppercase tracking-widest text-white/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.75 }}>{originOf(player)} · {t('Toca para continuar')}</motion.span>
         </span>
       )}
     </motion.button>,

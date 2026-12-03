@@ -8,7 +8,7 @@ import { FastForward, Gift, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { GamePlayer } from '../data/pools';
 import { m, t } from '../i18n';
-import { play } from '../lib/audio';
+import { play, stadium } from '../lib/audio';
 import { spring } from '../lib/core';
 import { celebrate, vibrate } from '../lib/fx';
 import { chemistryBoost } from '../logic/chemistry';
@@ -90,6 +90,10 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
   const reported = useRef(false);
   const top = useRef<HTMLElement>(null);
 
+  // Desde el saque inicial se oye la grada
+  const quiet = phase === 'ready';
+  useEffect(() => (quiet ? undefined : stadium()), [quiet]);
+
   const round = ROUNDS[Math.min(wins, ROUNDS.length - 1)];
   const rival = rivals[Math.min(wins, rivals.length - 1)];
 
@@ -137,8 +141,12 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
     if (goal) {
       play(goal.mine ? 'goal' : 'miss');
       vibrate(goal.mine ? [60, 40, 120] : 40);
-    } else if (now.some((e) => e.kind === 'save')) play('save');
-    else if (now.some((e) => e.kind === 'post' || e.kind === 'miss')) play('kick');
+    } else if (now.some((e) => e.kind === 'save')) play(now.some((e) => e.kind === 'save' && e.mine) ? 'denied' : 'save');
+    else if (now.some((e) => e.kind === 'post' || e.kind === 'miss')) {
+      play('kick');
+      // Si el que falla eres tú, la grada se queja
+      if (now.some((e) => (e.kind === 'post' || e.kind === 'miss') && e.mine)) play('miss');
+    }
   }, [minute]);
 
   // Al llegar al 90 se cuenta el resultado, una sola vez

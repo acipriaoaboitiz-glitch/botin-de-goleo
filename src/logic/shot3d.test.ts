@@ -3,11 +3,11 @@ import { seeded } from '../lib/core';
 import { ballAt, freeKickCam, GOAL, impactTime, newFreeKick, onPlane, PENALTY_CAM, PENALTY_SPOT, PENALTY_Z, penaltyFlight, project, readSwipe, strokeOf, swipePower, swipeTarget, takeFreeKick, type FreeKick, type Touch } from './shot3d';
 
 const width = 360;
-/** Un gesto recto (o arqueado) desde el balón */
-const gesture = (dx: number, dy: number, ms = 200, bulge = 0): Touch[] =>
+/** Un gesto recto (o arqueado), desde cerca del balón del penalti o desde donde se diga */
+const gesture = (dx: number, dy: number, ms = 200, bulge = 0, from = { x: 180, y: 373 }): Touch[] =>
   Array.from({ length: 9 }, (_, i) => {
     const k = i / 8;
-    return { x: 180 + dx * k + bulge * Math.sin(Math.PI * k), y: 380 + dy * k, t: ms * k };
+    return { x: from.x + dx * k + bulge * Math.sin(Math.PI * k), y: from.y + dy * k, t: ms * k };
   });
 /** Sin dispersión: el azar siempre en el centro */
 const still = () => 0;
@@ -57,9 +57,28 @@ describe('el gesto', () => {
     const from = project(PENALTY_CAM, width, PENALTY_SPOT);
     for (const aim of [{ x: -3, y: 2, z: PENALTY_Z }, { x: 0, y: 1.2, z: PENALTY_Z }, { x: 3.2, y: 0.5, z: PENALTY_Z }]) {
       const to = project(PENALTY_CAM, width, aim);
-      const target = swipeTarget(PENALTY_CAM, width, PENALTY_SPOT, readSwipe(gesture(to.x - from.x, to.y - from.y), width)!, PENALTY_Z);
+      const target = swipeTarget(PENALTY_CAM, width, PENALTY_SPOT, readSwipe(gesture(to.x - from.x, to.y - from.y, 200, 0, from), width)!, PENALTY_Z);
       expect(target.x).toBeCloseTo(aim.x, 5);
       expect(target.y).toBeCloseTo(aim.y, 5);
+    }
+  });
+
+  it('en la falta, la línea puede dibujarse despacio, arqueada o empezar fuera del balón: va donde acaba', () => {
+    const rng = seeded('punteria');
+    for (let i = 0; i < 20; i++) {
+      const kick = newFreeKick(rng);
+      const cam = freeKickCam(kick.ball, kick.goalZ);
+      const ball = project(cam, width, kick.ball);
+      for (const aim of [{ x: -3, y: 2 }, { x: 2.5, y: 0.8 }]) {
+        const to = project(cam, width, { ...aim, z: kick.goalZ });
+        for (const [off, ms, bulge] of [[0, 1500, 0], [0, 900, 50], [30, 200, 0], [-30, 2500, -40]]) {
+          const start = { x: ball.x + off, y: ball.y + Math.abs(off) };
+          const path = gesture(to.x - start.x, to.y - start.y, ms, bulge, start);
+          const target = swipeTarget(cam, width, kick.ball, readSwipe(strokeOf(path), width)!, kick.goalZ);
+          expect(target.x).toBeCloseTo(aim.x, 5);
+          expect(target.y).toBeCloseTo(aim.y, 5);
+        }
+      }
     }
   });
 
@@ -88,7 +107,7 @@ describe('el recorrido que cuenta', () => {
   });
   it('dudar sobre el balón no resta fuerza', () => {
     const swipe = gesture(60, -170).map((p) => ({ ...p, t: p.t + 3000 }));
-    const doubted = [{ x: 180, y: 380, t: 0 }, ...swipe];
+    const doubted = [{ x: 180, y: 373, t: 0 }, ...swipe];
     expect(readSwipe(strokeOf(doubted), width)!.speed).toBeCloseTo(readSwipe(swipe, width)!.speed, 5);
   });
 });

@@ -80,15 +80,15 @@ export function DraftCard({ player, rating, slot }: { player: GamePlayer; rating
       </span>
 
       {/* El nombre, entre dos filetes */}
-      <span className="absolute inset-x-[4px] block text-center" style={{ top: 55 }}>
+      <span className="absolute inset-x-[4px] block text-center" style={{ top: 52.5 }}>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
         <Name name={name} color={look.ink} />
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
-        {/* País, liga y club; leyendas e ídolos, país y su propio escudo */}
-        <span aria-hidden className="mt-[2px] flex h-[11px] items-center justify-center gap-[4px]">
-          {nation && <Flag nation={nation} size={11} />}
-          {!legend && !idol && league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={11} />}
-          <PlayerCrest player={player} size={legend || idol ? 13 : 12} />
+        {/* País, liga y club; leyendas e ídolos, país y su propio escudo. Por encima del pico, que se estrecha: sin salirse */}
+        <span aria-hidden className="mt-px flex h-[10px] items-center justify-center gap-[3px]">
+          {nation && <Flag nation={nation} size={10} />}
+          {!legend && !idol && league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={9.5} />}
+          <PlayerCrest player={player} size={legend || idol ? 11 : 10.5} />
         </span>
       </span>
     </CardShell>
