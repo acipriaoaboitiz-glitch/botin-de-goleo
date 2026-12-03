@@ -3,6 +3,7 @@
  * (`npm run retratos`); los que falten se buscan poco a poco y se guardan.
  */
 import { useEffect, useSyncExternalStore } from 'react';
+import eraFaces from '../era-faces.json';
 import clubFaces from '../faces-club.json';
 import premier from '../faces-eng.json';
 import uefaFaces from '../faces-uefa.json';
@@ -41,8 +42,34 @@ export type PrimePhoto = (typeof prime)['messi'] & { head?: number };
 export const primeOf = (id: string): PrimePhoto | undefined =>
   id.startsWith('leg:') ? (prime as Record<string, PrimePhoto>)[id.slice(4)] : undefined;
 
+/*
+ * La foto de cuando jugaban, elegida a mano en era-faces.json para quien en la otra sale ya retirado o de mayor:
+ * un retrato oficial de la UEFA de aquellos años (src; color si su fondo no es blanco), una foto de acción
+ * con la cabeza apuntada (src y at) o su foto de época de Wikimedia (prime). Mandan en cartas y retratos.
+ */
+interface Era { src?: string; color?: boolean; prime?: boolean; ratio?: number; at?: number[]; head?: number }
+const ERA = eraFaces as Record<string, Era>;
+const coloured = new Set(Object.values(ERA).filter((e) => e.color).map((e) => e.src));
+/** Retratos que traen un fondo de color que hay que quitar. */
+export const colourBackdrop = (url: string) => coloured.has(url);
+
+/** La foto de época que se encuadra por la cabeza: la de acción elegida o la de Wikimedia. */
+export const shotOf = (id: string): { src: string; ratio: number; at: number[]; head?: number } | undefined => {
+  const own = ERA[id];
+  if (own?.src) return own.at ? (own as { src: string; ratio: number; at: number[]; head?: number }) : undefined;
+  const photo = primeOf(id);
+  return photo && own?.head ? { ...photo, head: own.head } : photo;
+};
+
 /** El retrato recortado de una leyenda, si lo hay: de frente y sin fondo. */
-export const cutoutOf = (id: string): string | undefined => (id.startsWith('leg:') ? index.players[id] : undefined);
+export const cutoutOf = (id: string): string | undefined => {
+  const own = ERA[id];
+  if (own?.prime) return undefined;
+  return own?.src ?? (id.startsWith('leg:') ? index.players[id] : undefined);
+};
+
+/** La foto de Wikimedia solo se acredita si es la que se está enseñando. */
+export const creditOf = (id: string): PrimePhoto | undefined => (ERA[id]?.src ? undefined : primeOf(id));
 
 /** Igual, también para las leyendas (su identificador empieza por "leg:"). */
 export const photoOf = (id: string): string | undefined =>
@@ -107,7 +134,7 @@ const subscribe = (l: () => void) => {
 export function useCutout(player: (Wanted & { espn?: string }) | undefined): string | undefined {
   const id = player?.id ?? '';
   // La foto de época de una leyenda manda sobre la que tenga la otra fuente (a veces ya de mayor)
-  const known = primeOf(id)?.src ?? (player?.espn ? faceOf(player.espn) : undefined) ?? stored(id);
+  const known = ERA[id]?.src ?? primeOf(id)?.src ?? (player?.espn ? faceOf(player.espn) : undefined) ?? stored(id);
   const saved = useSyncExternalStore(subscribe, () => found[id]);
 
   useEffect(() => {

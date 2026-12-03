@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { countryEs } from '../data/countries';
-import { teamById } from '../data/teams';
 import { isTopCard, type GamePlayer } from '../data/pools';
 import { t } from '../i18n';
 import { play } from '../lib/audio';
@@ -11,7 +10,8 @@ import { spring } from '../lib/core';
 import { confetti, vibrate } from '../lib/fx';
 import { walkoutOf } from '../logic/draft';
 import { spare, type PackType } from '../logic/packs';
-import { TeamCrest } from './club';
+import { PlayerCrest } from './club';
+import { originOf } from './origin';
 import { CardSpots, DraftCard } from './DraftCard';
 import { DraftPack } from './DraftPack';
 import { DraftWalkout } from './DraftWalkout';
@@ -67,8 +67,8 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
             <div className="mt-4 text-center">
               <p className="display text-2xl uppercase leading-tight">{seen.name}</p>
               <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-muted">
-                <TeamCrest team={seen.team} size={16} />
-                <span className="truncate">{isTopCard(seen) ? t('Leyenda') : seen.idol ? `${t('Ídolo')} · ${teamById(seen.team).name}` : teamById(seen.team).name}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}</span>
+                <PlayerCrest player={seen} size={16} />
+                <span className="truncate">{originOf(seen)}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}</span>
               </p>
               <CardSpots player={seen} center />
               {back > 0 && <p className="mt-3 text-sm font-bold text-gold">{t('Repetidas cambiadas por {n} monedas', { n: back })}</p>}

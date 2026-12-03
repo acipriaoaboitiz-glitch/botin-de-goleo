@@ -4,7 +4,7 @@ import { Heart } from 'lucide-react';
 import { useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PlayerSearch } from '../../components/arcade';
-import { TeamCrest } from '../../components/club';
+import { PlayerCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
 import { Button, ICON } from '../../components/ui';
 import { competitionByCode } from '../../data/competitions';
@@ -95,7 +95,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
               <b className="display w-5 text-lg text-muted">{i + 1}</b>
               {shown ? (
                 <motion.span initial={{ x: -12, opacity: 0 }} animate={{ x: 0, opacity: found[i] ? 1 : 0.55 }} transition={spring} className="flex min-w-0 flex-1 items-center gap-2">
-                  <TeamCrest team={shown.team} size={22} />
+                  <PlayerCrest player={shown} size={22} />
                   <span className="display min-w-0 truncate text-lg uppercase">{shown.name}</span>
                 </motion.span>
               ) : (

@@ -9,7 +9,8 @@ import { useGameMode, useGamePlayers } from '../lib/arcade';
 import { normalize } from '../lib/core';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { inputClass } from './Account';
-import { PlayerPortrait, TeamCrest } from './club';
+import { specialOf } from '../logic/special';
+import { PlayerCrest, PlayerPortrait } from './club';
 import { ART, currentGame, TINTS } from '../data/gameTints';
 import { GamePreview } from './GamePreview';
 import { useStadiumTint } from '../lib/fx';
@@ -140,8 +141,8 @@ export function PlayerSearch({
               >
                 {!hideClub && <PlayerPortrait player={art(p)} size={52} bare />}
                 <span className={`display min-w-0 flex-1 truncate text-lg ${hideClub ? 'px-2 py-2' : ''}`}>{p.name}</span>
-                {!hideClub && <span className="text-[11px] text-muted">{teamById(p.team).code}</span>}
-                {!hideClub && <TeamCrest team={p.team} size={22} />}
+                {!hideClub && !specialOf(p) && <span className="text-[11px] text-muted">{teamById(p.team).code}</span>}
+                {!hideClub && <PlayerCrest player={p} size={22} />}
               </button>
             </li>
           ))}

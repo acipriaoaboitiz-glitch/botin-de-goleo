@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { removeBackdrop } from './matte';
+import { removeBackdrop, removeColourBackdrop } from './matte';
 
 /** Dibuja una foto a partir de letras: B blanco, R rojo. */
 const photo = (rows: string[]) =>
@@ -20,5 +20,17 @@ describe('removeBackdrop', () => {
     const data = photo(['BBBBBBB', 'BRRRRRB', 'BRRBRRB', 'BRRRRRB', 'BRRBRRB']);
     removeBackdrop(data, 7, 5);
     expect(alphas(data, 7)).toEqual(['.......', '.xxxxx.', '.xxxxx.', '.xxxxx.', '.xxxxx.']);
+  });
+});
+
+describe('removeColourBackdrop', () => {
+  it('borra un fondo de color que cambia poco a poco y deja la figura', () => {
+    const colours: Record<string, number[]> = { G: [120, 130, 125], g: [124, 133, 128], R: [200, 20, 20] };
+    const rows = ['GGGGG', 'gRRRg', 'GRRRG', 'gRRRg'];
+    const data = new Uint8ClampedArray(rows.join('').split('').flatMap((c) => [...colours[c], 255]));
+    removeColourBackdrop(data, 5, 4);
+    const seen = alphas(data, 5);
+    expect(seen[0]).toBe('.....');
+    expect(seen.slice(1).every((row) => row[0] === '.' && row[2] === 'x' && row[4] === '.')).toBe(true);
   });
 });

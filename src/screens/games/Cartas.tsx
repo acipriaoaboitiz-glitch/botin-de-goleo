@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
-import { PlayerPortrait, TeamCrest } from '../../components/club';
+import { PlayerCrest, PlayerPortrait } from '../../components/club';
 import { Hud, ResultCard } from '../../components/gamekit';
 import { Button } from '../../components/ui';
 import { legendGoals, type GamePlayer } from '../../data/pools';
@@ -103,7 +103,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     >
       <PlayerPortrait player={art(card.p)} size={88} bare />
       <span className="display w-full truncate text-center text-lg uppercase">{card.p.name}</span>
-      <TeamCrest team={card.p.team} size={22} />
+      <PlayerCrest player={card.p} size={22} />
       <ul className="mt-1 w-full space-y-1">
         {STATS.map((s) => {
           const win = result !== undefined && stat === s;

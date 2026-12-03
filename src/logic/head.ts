@@ -72,7 +72,7 @@ export const isCloseUp = ([, , head]: HeadBox) => head > 0.5;
 
 /** La de solo cabeza, más recogida y centrada; no llega abajo, así que quien la enseña la funde. */
 export function placeCloseUp([cx, top, head, ratio]: HeadBox) {
-  const width = 0.54 / head;
+  const width = 0.46 / head;
   return { width: width * 100, left: (0.5 - cx * width) * 100, top: (TOP - (top * width) / ratio) * 100 };
 }
 

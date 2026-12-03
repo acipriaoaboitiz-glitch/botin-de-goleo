@@ -7,7 +7,8 @@ import { ChevronRight, Coins, Gift, Lock, Play, Trophy } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ScreenProps } from '../App';
 import { ChampionPack, usePrizes } from '../components/ChampionPack';
-import { TeamCrest } from '../components/club';
+import { PlayerCrest, TeamCrest } from '../components/club';
+import { originOf } from '../components/origin';
 import { CardSpots, DraftCard } from '../components/DraftCard';
 import { LegendSheet } from '../components/LegendSheet';
 import { PackOpening } from '../components/PackOpening';
@@ -278,7 +279,7 @@ function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
             <div className="flex flex-col items-center py-2 text-center">
               <span className="w-48"><DraftCard player={seen} rating={rating(seen)} /></span>
               <span className="mt-3 flex items-center gap-1.5 text-sm text-muted">
-                <TeamCrest team={seen.team} size={18} />{seen.idol ? `${t('Ídolo')} · ` : ''}{teamById(seen.team).name}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}
+                <PlayerCrest player={seen} size={18} />{originOf(seen)}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}
               </span>
               <CardSpots player={seen} center />
             </div>

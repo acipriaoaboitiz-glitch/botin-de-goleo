@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
-import { TeamCrest } from '../../components/club';
+import { PlayerCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
 import { Nameplate, Verdict } from '../../components/pitch3d/hud';
 import { Pitch3D, type Move } from '../../components/pitch3d/Pitch3D';
@@ -190,9 +190,9 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 p-2">
           <ScoreBug
-            left={<><TeamCrest team={kicker.team} size={18} /><span>{t('Tú')}</span>{dots(mine)}</>}
+            left={<><PlayerCrest player={kicker} size={18} /><span>{t('Tú')}</span>{dots(mine)}</>}
             middle={<>{scored(mine)}<span className="px-1 opacity-40">-</span>{scored(theirs)}</>}
-            right={<>{dots(theirs)}<span>{t('Rival')}</span><TeamCrest team={keeper.team} size={18} /></>}
+            right={<>{dots(theirs)}<span>{t('Rival')}</span><PlayerCrest player={keeper} size={18} /></>}
             below={<span className="rounded bg-gold px-1.5 py-px text-[9px] font-black uppercase tracking-widest text-night">{number > ROUNDS ? t('Muerte súbita') : t('Penalti {n}', { n: number })}</span>}
           />
         </div>

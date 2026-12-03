@@ -2,8 +2,8 @@
 import type { ReactNode } from 'react';
 import { countryEs } from '../data/countries';
 import { teamById } from '../data/teams';
-import { retroOf } from '../data/retro';
-import { Flag, PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
+import { specialOf } from '../logic/special';
+import { Flag, PlayerCrest, PlayerPortrait, TeamShirt, type PortraitPlayer } from './club';
 import { t } from '../i18n';
 
 const METALS = {
@@ -40,7 +40,6 @@ export function FutCard({
   const color = teamById(player.team).colors[0];
   // Las leyendas llevan carta dorada y marfil
   const legend = player.id.startsWith('leg:');
-  const retro = retroOf(player.id);
   return (
     <div
       className={`relative shrink-0 rounded-[20px] ${legend ? 'p-[2px]' : 'p-px'}`}
@@ -67,20 +66,14 @@ export function FutCard({
               </span>
             )}
             {position && <b className="display uppercase text-ink" style={{ fontSize: width * 0.1 }}>{position}</b>}
-            <TeamCrest team={player.team} size={width * 0.15} />
+            <PlayerCrest player={player} size={width * 0.15} />
             {nation && <Flag nation={countryEs(nation)} size={width * 0.15} />}
           </span>
           <span className="self-end">{face ?? <PlayerPortrait player={player} size={width * 0.76} bare />}</span>
           {/* La camiseta de esta temporada no es la de una leyenda */}
-          {!legend && !face && (
+          {!legend && !specialOf(player) && !face && (
             <span className="absolute bottom-0.5 right-0.5">
               <TeamShirt team={player.team} number={player.no} size={width * 0.24} />
-            </span>
-          )}
-          {/* La leyenda, con la camiseta de su época dorada */}
-          {retro && !face && (
-            <span className="absolute bottom-0.5 right-0.5">
-              <TeamCrest team={player.team} size={width * 0.2} />
             </span>
           )}
           {legend && (

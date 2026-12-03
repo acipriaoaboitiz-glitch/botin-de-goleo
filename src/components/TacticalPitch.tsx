@@ -5,7 +5,9 @@ import { FORMATIONS, SPOT_LABEL, type FormationName, type Slot } from '../data/f
 import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
 import { levelOf } from '../logic/tiers';
-import { PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
+import { specialOf } from '../logic/special';
+import { PlayerCrest, PlayerPortrait, TeamCrest, TeamShirt, type PortraitPlayer } from './club';
+import { originOf } from './origin';
 import { Ball, ICON } from './ui';
 import { locale, t } from '../i18n';
 
@@ -187,15 +189,17 @@ function Card({ node, player }: { node: PitchNode; player: PortraitPlayer }) {
           <span className="relative flex h-[46px] items-end justify-center">
             <PlayerPortrait player={player} size={45} bare />
             <span className="absolute left-0.5 top-0.5">
-              <TeamCrest team={player.team} size={13} />
+              <PlayerCrest player={player} size={13} />
             </span>
-            <span className="absolute -bottom-0.5 right-0">
-              <TeamShirt team={player.team} number={player.no} size={18} />
-            </span>
+            {!specialOf(player) && (
+              <span className="absolute -bottom-0.5 right-0">
+                <TeamShirt team={player.team} number={player.no} size={18} />
+              </span>
+            )}
           </span>
           <span className="display block truncate bg-black/70 px-0.5 py-[3px] text-center text-[11.5px] uppercase">{surname(node.name)}</span>
           <span className="flex h-[15px] items-center justify-center gap-1 bg-black/40 text-[9px] font-bold text-muted">
-            {node.rival ? <>vs <TeamCrest team={node.rival} size={11} /></> : teamById(player.team).code}
+            {node.rival ? <>vs <TeamCrest team={node.rival} size={11} /></> : specialOf(player) ? originOf(player) : teamById(player.team).code}
           </span>
         </span>
       </span>

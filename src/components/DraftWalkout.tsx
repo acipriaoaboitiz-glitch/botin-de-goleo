@@ -11,12 +11,12 @@ import { countryEs } from '../data/countries';
 import { walkoutOf } from '../logic/draft';
 import { useSettings } from '../lib/settings';
 import { isTopCard, type GamePlayer } from '../data/pools';
-import { teamById } from '../data/teams';
+import { originOf } from './origin';
 import { t } from '../i18n';
 import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { confetti, vibrate } from '../lib/fx';
-import { Flag, TeamCrest } from './club';
+import { Flag, PlayerCrest } from './club';
 import { DraftCard } from './DraftCard';
 import { SPOT_LABEL } from '../data/formations';
 import { positionsOf } from '../logic/positions';
@@ -77,7 +77,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
     ] : []),
     player.nation ? <Flag key="pais" nation={countryEs(player.nation)} size={150} /> : null,
     <span key="puesto" className="display text-[7rem] uppercase leading-none">{t(SPOT_LABEL[positionsOf(player).main])}</span>,
-    <TeamCrest key="club" team={player.team} size={140} />,
+    <PlayerCrest key="club" player={player} size={140} />,
     ...(tier === 'legend' ? [<span key="nivel" className="display text-[9rem] leading-none">{rating}</span>] : []),
   ];
 
@@ -160,7 +160,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
             </span>
           </motion.span>
           <motion.span className="display mt-5 block text-center text-3xl uppercase" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>{player.name}</motion.span>
-          <motion.span className="mt-1 block text-xs font-bold uppercase tracking-widest text-white/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}>{teamById(player.team).name} · {t('Toca para continuar')}</motion.span>
+          <motion.span className="mt-1 block text-xs font-bold uppercase tracking-widest text-white/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}>{originOf(player)} · {t('Toca para continuar')}</motion.span>
         </span>
       )}
     </motion.button>,

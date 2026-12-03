@@ -216,7 +216,6 @@ function Panel({ onClose, onPick, face }: { onClose: () => void; onPick: (e: Ent
                   <span className="block truncate text-[11px] font-bold text-muted">
                     {kinds[e.kind]}
                     {e.kind === 'player' && ` · ${teamById(e.person.team).name}`}
-                    {e.kind === 'legend' && ` · ${teamById(e.legend.team).name}`}
                   </span>
                 </span>
                 {e.kind === 'club' && <TeamShirt team={e.team} size={44} />}

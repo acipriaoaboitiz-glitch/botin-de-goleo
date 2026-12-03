@@ -26,7 +26,8 @@ import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/ar
 import { useIdols } from '../../lib/idols';
 import { teamById } from '../../data/teams';
 import { countryEs } from '../../data/countries';
-import { TeamCrest } from '../../components/club';
+import { PlayerCrest } from '../../components/club';
+import { originOf } from '../../components/origin';
 import { useStored } from '../../lib/storage';
 import { shuffle, spring } from '../../lib/core';
 import { celebrate, vibrate } from '../../lib/fx';
@@ -217,8 +218,8 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                 <span className="min-w-0 flex-1">
                   <span className="display block text-xl uppercase leading-tight">{seen.name}</span>
                   <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                    <TeamCrest team={seen.team} size={16} />
-                    <span className="truncate">{isTopCard(seen) ? t('Leyenda') : seen.idol ? `${t('Ídolo')} · ${teamById(seen.team).name}` : teamById(seen.team).name}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}</span>
+                    <PlayerCrest player={seen} size={16} />
+                    <span className="truncate">{originOf(seen)}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}</span>
                   </span>
                   <CardSpots player={seen} />
                   <button type="button" onClick={() => onPick(seen)} disabled={!!taken} className="display mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl bg-volt text-xl uppercase text-night disabled:opacity-60">

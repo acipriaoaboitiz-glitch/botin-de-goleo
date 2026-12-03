@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { REAL_ART } from '../config';
 import ownShirts from '../data/camisetas-propias.json';
-import { cutoutOf, primeOf, teamArt, useCutout } from '../data/live/portraits';
+import { cutoutOf, shotOf, teamArt, useCutout } from '../data/live/portraits';
 import facesFrame from '../data/faces-frame.json';
 import { headOf, useCutPhoto } from '../lib/cutout';
 import { headCrop } from '../logic/crop';
@@ -11,6 +11,8 @@ import { useClubs } from '../data/live/store';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
 import { isoOf } from '../i18n/countries';
+import { specialOf } from '../logic/special';
+import { SpecialBadge } from './badges';
 import { Crest } from './ui';
 
 /** La primera imagen de la lista que no haya fallado. */
@@ -47,6 +49,12 @@ export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) 
       )}
     </span>
   );
+}
+
+/** El escudo que acompaña a un jugador: el de su club, salvo leyendas e ídolos, que tienen el propio. */
+export function PlayerCrest({ player, size = 40 }: { player: { id: string; team: string; idol?: number }; size?: number }) {
+  const kind = specialOf(player);
+  return kind ? <SpecialBadge kind={kind} size={size} /> : <TeamCrest team={player.team} size={size} />;
 }
 
 /* ---------------------------------------------------------------- Camisetas */
@@ -164,9 +172,11 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
   const frameRef = useRef<HTMLSpanElement>(null);
   const src = useCutPhoto(url, () => setFailed(url), frameRef);
   // Las de época son fotos enteras, no recortes: se encuadran por la cabeza
-  const era = url ? primeOf(player.id) : undefined;
+  const era = url ? shotOf(player.id) : undefined;
   const shot = era?.src === url ? era : undefined;
   const box = shot && headCrop(shot);
+  // Hay fotos tan cerradas que no dan para abrir el plano: en la carta se encoge el óvalo entero
+  const shrink = studio && shot && box ? Math.max(0.8, Math.min(1, 0.58 / (shot.at[2] / box.side))) : 1;
   // La foto medida se coloca con la cabeza centrada y del mismo tamaño que las demás
   const measured = url && !shot ? FRAMES[photoKey(url)] ?? headOf(url) : undefined;
   const closeUp = !!studio && !!measured && isCloseUp(measured);
@@ -185,13 +195,17 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
       )}
       {url && src && (
         <span
+          style={shrink < 1 ? { transform: `scale(${shrink})`, transformOrigin: '50% 35%' } : undefined}
           className={`absolute inset-0 overflow-hidden ${shot
-            ? '[mask-image:radial-gradient(ellipse_56%_62%_at_50%_42%,black_72%,transparent_100%)]'
+            ? studio
+              // En la carta, el óvalo se cierra antes para que no se vea el borde de la foto
+              ? '[mask-image:radial-gradient(ellipse_49%_58%_at_50%_44%,black_60%,transparent_100%)]'
+              : '[mask-image:radial-gradient(ellipse_56%_62%_at_50%_42%,black_72%,transparent_100%)]'
             : '[mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)]'}`}
         >
           <img
             // TheSportsDB sirve tamaños; otras fuentes, solo el original
-            src={url.includes('thesportsdb') ? `${url}/${size > 90 ? 'medium' : 'small'}` : src}
+            src={url.includes('thesportsdb') ? `${url}/${size > 90 || shot ? 'medium' : 'small'}` : src}
             alt=""
             loading="lazy"
             decoding="async"
@@ -219,11 +233,11 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
 function NoPhoto({ player, size, bare }: { player: PortraitPlayer; size: number; bare?: boolean }) {
   return (
     <span className="absolute inset-0 grid place-items-center">
-      {/* La camiseta de esta temporada no es la de una leyenda: de ella, el escudo */}
-      {player.id.startsWith('leg:') || player.id.startsWith('ido:')
-        ? <TeamCrest team={player.team} size={size * 0.6} />
+      {/* La camiseta de esta temporada no es la de una leyenda: de ella, su escudo */}
+      {specialOf(player)
+        ? <PlayerCrest player={player} size={size * 0.6} />
         : <TeamShirt team={player.team} number={player.no} size={size * 0.84} />}
-      {!bare && (
+      {!bare && !specialOf(player) && (
         <span className="absolute -bottom-0.5 -right-0.5">
           <TeamCrest team={player.team} size={Math.max(13, size * 0.3)} />
         </span>

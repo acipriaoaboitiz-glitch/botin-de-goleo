@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
-import { TeamCrest } from '../../components/club';
+import { PlayerCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
 import { Verdict } from '../../components/pitch3d/hud';
 import { Pitch3D, type Move } from '../../components/pitch3d/Pitch3D';
@@ -132,7 +132,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 p-2">
           <ScoreBug
-            left={<><TeamCrest team={taker.team} size={18} /><span className="max-w-[6.5rem] truncate">{cardName(taker.name)}</span></>}
+            left={<><PlayerCrest player={taker} size={18} /><span className="max-w-[6.5rem] truncate">{cardName(taker.name)}</span></>}
             middle={<>{points}</>}
             right={
               <span className="flex gap-[3px]">
