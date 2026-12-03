@@ -25,10 +25,10 @@ const shiny = (ovr: number) => rarityIndex(ovr) >= 2;
 function Corner({ ovr, position }: { ovr: number; position?: string }) {
   const look = LOOKS[rarityOf(ovr).metal];
   return (
-    <span className="absolute flex w-[19px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 3.5, top: 13, color: look.ink }}>
-      <b className="display text-[21px] italic leading-[0.95]">{ovr}</b>
+    <span className="absolute flex w-[19px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 3.5, top: 12, color: look.ink }}>
+      <b className="display flex h-[17px] items-center text-[18px] italic leading-none">{ovr}</b>
       <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
-      {position && <b className="display text-[9px] uppercase leading-none tracking-wide">{position}</b>}
+      {position && <b className="display text-[8.5px] uppercase leading-none">{position}</b>}
     </span>
   );
 }
@@ -52,7 +52,7 @@ export function CareerCard({ name, number, ovr, position, flag, badge }: {
       <Corner ovr={ovr} position={position} />
       <span className="absolute inset-x-[4px] block text-center" style={{ top: 55 }}>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
-        <span className="display block truncate px-0.5 uppercase italic leading-[14px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color: look.ink, fontSize: nameSize(shown) }}>{shown}</span>
+        <span className="display block truncate px-0.5 uppercase italic leading-[14px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color: look.ink, fontSize: nameSize(shown) - 1.5 }}>{shown}</span>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
         {/* País y club, en la misma fila que en las demás cartas */}
         <span className="mt-[2px] flex h-[11px] items-center justify-center gap-[4px]">
@@ -61,7 +61,7 @@ export function CareerCard({ name, number, ovr, position, flag, badge }: {
         </span>
       </span>
       {/* El dorsal, pequeño, en el pico de abajo */}
-      <span className="display absolute inset-x-0 block text-center text-[8px] italic leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.75)]" style={{ top: 80.5, color: look.ink }}>
+      <span className="display absolute block w-[20px] text-center text-[7.5px] leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.75)]" style={{ left: 22, top: 78.5, color: look.ink }}>
         {number}
       </span>
     </CardShell>
