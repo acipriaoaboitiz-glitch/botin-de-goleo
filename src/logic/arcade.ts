@@ -115,6 +115,29 @@ export interface Shot {
   curve: number;
   /** 0 a 100 */
   power: number;
+  /** Cómo se ha golpeado; sin él, un golpeo normal */
+  kind?: StrikeKind;
+  /** Cuánto baila en el aire el balón de efecto raro */
+  wobble?: number;
+}
+
+/** Tipos de golpeo y lo que hace la barrera cuando se chuta */
+export type StrikeKind = 'rosca' | 'potente' | 'raro';
+export type WallMove = 'firme' | 'salta' | 'adelanta';
+
+/**
+ * El gesto convertido en golpeo: la media de quien lanza decide cuánto se tuerce la puntería.
+ * Con rosca la comba es mayor; potente va casi recto pero el portero llega peor; con efecto
+ * raro el balón baila por el camino y despista.
+ */
+export function strikeShot(shot: Shot, kind: StrikeKind, rating: number, rng: Rng = Math.random): Shot {
+  const limit = (v: number) => Math.min(1, Math.max(-1, v));
+  const skill = Math.min(1, Math.max(0, (rating - 55) / 40));
+  const error = (0.07 - 0.055 * skill) * (kind === 'rosca' ? 1 : kind === 'potente' ? 1.4 : 1.2);
+  const aim = limit(shot.aim + (rng() - 0.5) * 2 * error);
+  const curve = limit(shot.curve * (kind === 'rosca' ? 1.35 : kind === 'potente' ? 0.35 : 0.2));
+  const wobble = kind === 'raro' ? (rng() < 0.5 ? -1 : 1) * (2 + rng() * 4) : undefined;
+  return { aim, curve, power: shot.power, kind, wobble };
 }
 
 /**
@@ -158,7 +181,7 @@ const reachHeight = (power: number) => (power - 40) * 0.82;
 export function flight(shot: Shot, t: number, wind = 0): { x: number; y: number } {
   return {
     // El viento empuja cada vez más según avanza el balón
-    x: shot.aim * 62 * t + shot.curve * 30 * Math.sin(Math.PI * t) + wind * t * t,
+    x: shot.aim * 62 * t + shot.curve * 30 * Math.sin(Math.PI * t) + wind * t * t + (shot.wobble ?? 0) * Math.sin(2.5 * Math.PI * t) * t,
     y: Math.max(0, reachHeight(shot.power) * t + 10 * 4 * t * (1 - t)),
   };
 }
@@ -167,17 +190,26 @@ export type KickResult = 'diana' | 'gol' | 'parada' | 'barrera' | 'fuera';
 
 export const KICK_POINTS: Record<KickResult, number> = { diana: 200, gol: 100, parada: 0, barrera: 0, fuera: 0 };
 
-export function freeKick(shot: Shot, wallX: number, wind = 0): { result: KickResult; keeperX: number } {
+/** Dónde corta el balón la barrera según lo que haga: saltando deja hueco por debajo; adelantándose tapa antes. */
+export function wallAt(wallX: number, move: WallMove = 'firme') {
+  if (move === 'salta') return { at: WALL.at, x: wallX, top: 28, bottom: 10.5 };
+  if (move === 'adelanta') return { at: 0.36, x: wallX * 0.8, top: WALL.height, bottom: -1 };
+  return { at: WALL.at, x: wallX, top: WALL.height, bottom: -1 };
+}
+
+export function freeKick(shot: Shot, wallX: number, wind = 0, move: WallMove = 'firme'): { result: KickResult; keeperX: number } {
   // El portero se coloca en el palo que no tapa la barrera
   const home = wallX < 0 ? 16 : -16;
-  const wall = flight(shot, WALL.at, wind);
-  if (Math.abs(wall.x - wallX) < WALL.half && wall.y < WALL.height) return { result: 'barrera', keeperX: home };
+  const wall = wallAt(wallX, move);
+  const there = flight(shot, wall.at, wind);
+  if (Math.abs(there.x - wall.x) < WALL.half && there.y < wall.top && there.y > wall.bottom) return { result: 'barrera', keeperX: home };
   const end = flight(shot, 1, wind);
   const raw = reachHeight(shot.power);
   if (Math.abs(end.x) > GOAL.half || raw > GOAL.height) return { result: 'fuera', keeperX: home };
   // La escuadra es imparable
   if (Math.abs(end.x) >= 34 && end.y >= 27) return { result: 'diana', keeperX: end.x * 0.6 };
-  const reach = 11 + Math.max(0, 90 - shot.power) * 0.25;
+  // Al golpeo potente y al de efecto raro llega peor
+  const reach = (11 + Math.max(0, 90 - shot.power) * 0.25) * (shot.kind === 'potente' ? 0.72 : shot.kind === 'raro' ? 0.78 : 1);
   if (end.y < 31 && Math.abs(end.x - home) < reach) return { result: 'parada', keeperX: end.x };
   return { result: 'gol', keeperX: home + Math.sign(end.x - home) * reach * 0.5 };
 }

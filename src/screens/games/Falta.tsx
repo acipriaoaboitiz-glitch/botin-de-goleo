@@ -1,20 +1,21 @@
-/* Falta directa: apuntas, das comba y eliges fuerza para salvar la barrera. */
+/* Falta directa: eliges lanzador y golpeo, miras qué hace la barrera y chutas. */
 import { animate, motion } from 'framer-motion';
-import { useRef, useState, type PointerEvent } from 'react';
+import { useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PowerMeter } from '../../components/arcade';
 import { TeamCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
 import { BallArt, Figure, place, ScoreBug, Stadium, VIEW, VIEWBOX, type Pose } from '../../components/SetPiece';
 import { teamById } from '../../data/teams';
-import { Button } from '../../components/ui';
+import { Button, Segmented } from '../../components/ui';
 import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { famous, type GamePlayer } from '../../data/pools';
 import { shuffle } from '../../lib/core';
 import { useStored } from '../../lib/storage';
 import { play } from '../../lib/audio';
 import { celebrate } from '../../lib/fx';
-import { flight, freeKick, KICK_POINTS, swipeShot, WALL, type KickResult, type Shot } from '../../logic/arcade';
+import { flight, freeKick, KICK_POINTS, strikeShot, swipeShot, WALL, wallAt, type KickResult, type Shot, type StrikeKind, type WallMove } from '../../logic/arcade';
+import { cardName, ratingsFor } from '../../logic/ratings';
 import { m, t } from '../../i18n';
 
 const SHOTS = 5;
@@ -29,14 +30,35 @@ export function Falta({ go }: ScreenProps) {
   );
 }
 
-const any = (list: GamePlayer[]) => list[Math.floor(Math.random() * list.length)];
+const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const cast = (list: GamePlayer[]) => {
-  const taker = any(fresh(famous(list.filter((p) => p.position !== 'POR'), 200)));
-  const keeper = any(fresh(famous(list.filter((p) => p.position === 'POR' && p.team !== taker?.team), 100), 12));
+  // Tres lanzadores para elegir
+  const takers = shuffle(fresh(famous(list.filter((p) => p.position !== 'POR'), 200))).slice(0, 3);
+  const mine = new Set(takers.map((p) => p.team));
+  const keeper = any(fresh(famous(list.filter((p) => p.position === 'POR' && !mine.has(p.team)), 100), 12));
   // En la barrera, tres compañeros del portero
   const mates = shuffle(famous(list.filter((p) => p.team === keeper?.team && p.position !== 'POR'), 60)).slice(0, 3);
-  markSeen([taker?.id, keeper?.id]);
-  return { taker, keeper, mates };
+  markSeen([...takers.map((p) => p.id), keeper?.id]);
+  return { takers, keeper, mates };
+};
+
+const KINDS: StrikeKind[] = ['rosca', 'potente', 'raro'];
+const KIND_NAME: Record<StrikeKind, string> = { rosca: m('Con rosca'), potente: m('Potente'), raro: m('Efecto raro') };
+/** Lo mismo, en corto, para la ficha del lanzador */
+const KIND_SHORT: Record<StrikeKind, string> = { rosca: m('Rosca'), potente: m('Potente'), raro: m('Efecto') };
+/** El golpeo que mejor se le da a cada uno: siempre el mismo para el mismo jugador */
+const specialty = (p: GamePlayer) => KINDS[[...p.id].reduce((a, c) => a + c.charCodeAt(0), 0) % KINDS.length];
+
+const MOVES: WallMove[] = ['firme', 'salta', 'adelanta'];
+const TELL: Record<WallMove, string> = {
+  firme: m('La barrera suele aguantar quieta'),
+  salta: m('La barrera suele saltar: un raso puede colarse'),
+  adelanta: m('La barrera suele adelantarse: rodéala con comba'),
+};
+/** Lo que se ve venir y lo que hará de verdad: casi siempre coinciden */
+const wallPlan = () => {
+  const tell = any(MOVES);
+  return { tell, move: Math.random() < 0.75 ? tell : any(MOVES) };
 };
 const wallSide = () => (Math.random() < 0.5 ? -12 : 12);
 /** El primer disparo sin viento; luego, cada vez más y hacia cualquier lado. */
@@ -55,6 +77,9 @@ const onScreen = (shot: Shot, t: number, wind: number) => {
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [players, setPlayers] = useState(() => cast(castFrom(data)));
+  const [who, setWho] = useState(0);
+  const [kind, setKind] = useState<StrikeKind>('rosca');
+  const [plan, setPlan] = useState(wallPlan);
   const [aim, setAim] = useState(0.55);
   const [curve, setCurve] = useState(0);
   const [wallX, setWallX] = useState(wallSide);
@@ -72,7 +97,10 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const svg = useRef<SVGSVGElement>(null);
   const [, offerBest] = useBest('falta');
   const { award } = useRewards();
-  const { taker, keeper, mates } = players;
+  const { takers, keeper, mates } = players;
+  const taker = takers[who] ?? takers[0];
+  const ratings = useMemo(() => ratingsFor(data.all, (team) => teamById(team).name), [data.all]);
+  const ratingFor = (p: GamePlayer) => ratings.get(p.id) ?? 70;
 
   if (!taker || !keeper) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores con foto.')}</p>;
 
@@ -81,15 +109,17 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const home = wallX < 0 ? 16 : -16;
   const ready = !flying && !result && !over;
 
-  const kick = (shot: Shot) => {
-    const outcome = freeKick(shot, wallX, wind);
+  const kick = (drawn: Shot) => {
+    // En su especialidad, quien lanza afina más
+    const shot = strikeShot(drawn, kind, ratingFor(taker) + (specialty(taker) === kind ? 8 : 0));
+    const outcome = freeKick(shot, wallX, wind, plan.move);
     // En la barrera el balón se queda a medio camino
-    const end = outcome.result === 'barrera' ? WALL.at : 1;
+    const end = outcome.result === 'barrera' ? wallAt(wallX, plan.move).at : 1;
     setFlying(true);
     setTrail([]);
     play('kick');
     animate(0, end, {
-      duration: 0.95 * end,
+      duration: (shot.kind === 'potente' ? 0.68 : shot.kind === 'raro' ? 1 : 0.95) * end,
       ease: 'easeOut',
       onUpdate: (at) => {
         const now = { ...onScreen(shot, at, wind), r: 4.6 - 2 * at };
@@ -117,10 +147,12 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     setBall({ x: 0, y: SPOT, r: 4.6 });
     setKeeperX(undefined);
     setWallX(wallSide());
+    setPlan(wallPlan());
     setWind(gust(taken.length));
   };
   const again = () => {
     setPlayers(cast(castFrom(data)));
+    setWho(0);
     setTaken([]);
     resume();
     setWind(0);
@@ -219,8 +251,14 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         {/* La barrera salta cuando se golpea */}
         {[0, 1, 2].map((i) => (
           <div key={i} className="pointer-events-none absolute z-10" style={place(wallX + (i - 1) * 7, SPOT * (1 - WALL.at) + 2.5, 11.5)}>
-            <motion.span className="block" animate={flying ? { y: ['0%', '-22%', '0%'] } : result === 'barrera' ? { rotate: [0, (i - 1) * 9, 0] } : { y: ['0%', '-1.5%', '0%'] }} transition={flying ? { duration: 0.65, delay: 0.06 + i * 0.03 } : result ? { duration: 0.4 } : { duration: 1.1, repeat: Infinity, delay: i * 0.2 }}>
-              <Figure team={keeper.team} player={mates[i]} pose={flying ? 'up' : 'wall'} />
+            <motion.span
+              className="block"
+              animate={flying
+                ? plan.move === 'salta' ? { y: ['0%', '-42%', '-34%', '0%'] } : plan.move === 'adelanta' ? { x: `${-Math.sign(wallX) * 20}%`, y: '12%', scale: 1.12 } : { y: ['0%', '-5%', '0%'] }
+                : result === 'barrera' ? { rotate: [0, (i - 1) * 9, 0] } : { x: '0%', y: ['0%', '-1.5%', '0%'], scale: 1 }}
+              transition={flying ? { duration: plan.move === 'adelanta' ? 0.28 : 0.7, delay: 0.04 + i * 0.02 } : result ? { duration: 0.4 } : { y: { duration: 1.1, repeat: Infinity, delay: i * 0.2 } }}
+            >
+              <Figure team={keeper.team} player={mates[i]} pose={flying && plan.move === 'salta' ? 'up' : 'wall'} />
             </motion.span>
           </div>
         ))}
@@ -287,7 +325,28 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         />
       ) : result ? (
         <Button className="w-full" onClick={resume}>{taken.length === SHOTS ? t('Ver el resultado') : t('Siguiente falta')}</Button>
-      ) : !buttons ? (
+      ) : null}
+
+      {!over && !result && (
+        <div className="space-y-2">
+          <p role="status" className={`rounded-xl border px-3 py-1.5 text-center text-xs font-bold ${plan.tell === 'firme' ? 'border-white/10 text-muted' : 'border-gold/30 bg-gold/10 text-gold'}`}>{t(TELL[plan.tell])}</p>
+          {/* Quién la tira */}
+          <div role="group" aria-label={t('Quién la tira')} className="grid grid-cols-3 gap-1.5">
+            {takers.map((p, i) => (
+              <button key={p.id} type="button" aria-pressed={p.id === taker.id} disabled={flying} onClick={() => { setWho(i); play('tap'); }} className={`flex min-w-0 items-center gap-1.5 rounded-xl border px-2 py-1.5 text-left ${p.id === taker.id ? 'border-volt bg-volt/10' : 'border-white/10 bg-surface/70'}`}>
+                <span className={`display text-2xl leading-none ${p.id === taker.id ? 'text-volt' : 'text-ink'}`}>{ratingFor(p)}</span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[11px] font-extrabold">{cardName(p.name)}</span>
+                  <span className="block truncate text-[9px] font-bold uppercase tracking-wide text-gold">★ {t(KIND_SHORT[specialty(p)])}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <Segmented label={t('Golpeo')} value={kind} onChange={setKind} options={KINDS.map((k) => ({ id: k, label: t(KIND_NAME[k]) }))} />
+        </div>
+      )}
+
+      {over || result ? null : !buttons ? (
         <p className="text-center text-sm font-bold">
           {t('Desliza el dedo desde el balón hacia la portería.')}
           <span className="mt-1 block text-[11px] font-normal text-muted">{t('Cuanto más largo, más fuerte; si lo arqueas, el balón coge comba.')}</span>

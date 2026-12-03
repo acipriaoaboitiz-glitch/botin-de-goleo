@@ -1191,5 +1191,15 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "El portero te tiene estudiado: sueles tirar a la derecha": ["The keeper has studied you: you usually go right", "Atezainak aztertu zaitu: eskuinera jaurti ohi duzu", "Le gardien t'a étudié : tu tires souvent à droite", "Der Torwart hat dich studiert: Du schießt meist rechts", "Il portiere ti ha studiato: di solito tiri a destra"],
   "¡Al palo!": ["Off the post!", "Zutoinera!", "Sur le poteau !", "Pfosten!", "Palo!"],
   "Chuta cuando el anillo pise la franja dorada. Cuanto mejor es quien lanza, menos se desvía.": ["Shoot when the ring is on the gold band. The better the taker, the less it drifts.", "Jaurti eraztuna urrezko zerrendan dagoenean. Zenbat eta hobea jaurtitzailea, orduan eta gutxiago desbideratzen da.", "Tire quand l'anneau est sur la bande dorée. Meilleur est le tireur, moins le ballon dévie.", "Schieß, wenn der Ring auf dem goldenen Band liegt. Je besser der Schütze, desto weniger Streuung.", "Tira quando l'anello è sulla fascia dorata. Più forte è il tiratore, meno devia."],
+  "Con rosca": ["Curled", "Efektuz", "Brossé", "Mit Effet", "A giro"],
+  "Potente": ["Power", "Indartsua", "En force", "Hart", "Di potenza"],
+  "Efecto raro": ["Knuckleball", "Efektu arraroa", "Flottant", "Flatterball", "Senza giro"],
+  "La barrera suele aguantar quieta": ["This wall usually stays put", "Hesia geldi egon ohi da", "Ce mur reste souvent en place", "Diese Mauer bleibt meist stehen", "Questa barriera di solito resta ferma"],
+  "La barrera suele saltar: un raso puede colarse": ["This wall usually jumps: a low shot can sneak under", "Hesiak salto egin ohi du: lurreko jaurtiketa azpitik sar daiteke", "Le mur saute souvent : un tir à ras de terre peut passer", "Die Mauer springt meist: Ein Flachschuss kann durchrutschen", "La barriera di solito salta: un rasoterra può passare sotto"],
+  "La barrera suele adelantarse: rodéala con comba": ["This wall usually creeps forward: bend it around", "Hesia aurreratu egin ohi da: inguratu efektuz", "Le mur avance souvent : contourne-le avec de l'effet", "Die Mauer rückt meist vor: Zirkle den Ball vorbei", "La barriera di solito avanza: aggirala a giro"],
+  "Quién la tira": ["Who takes it", "Nork jaurtiko du", "Qui tire", "Wer schießt", "Chi la batte"],
+  "Golpeo": ["Strike", "Kolpea", "Frappe", "Schusstechnik", "Tipo di tiro"],
+  "Rosca": ["Curl", "Efektua", "Brossé", "Effet", "Giro"],
+  "Efecto": ["Knuckle", "Dantza", "Flottant", "Flatter", "Foglia"],
 
 };

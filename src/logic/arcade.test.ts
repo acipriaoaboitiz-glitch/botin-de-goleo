@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../lib/core';
-import { currentStreak, fits, freeKick, makeGrid, mysteryCoins, NO_REWARDS, penalty, reward, swipeShot, type GridPlayer } from './arcade';
+import { currentStreak, fits, freeKick, makeGrid, mysteryCoins, NO_REWARDS, penalty, reward, strikeShot, swipeShot, type GridPlayer } from './arcade';
 
 describe('monedas y rachas', () => {
   it('la racha sube un día seguido, no dos veces el mismo y se pierde si fallas uno', () => {
@@ -95,6 +95,46 @@ describe('falta: un deslizamiento normal no se va fuera', () => {
     const shot = swipeShot([{ x: 0, y: 25 }, { x: 18, y: 0 }, { x: 36, y: -25 }])!;
     expect(shot.aim).toBeLessThanOrEqual(0.8);
     expect(freeKick(shot, -12).result).not.toBe('fuera');
+  });
+});
+
+describe('falta: golpeos y barrera', () => {
+  const kinds = ['rosca', 'potente', 'raro'] as const;
+  /** Dedos de verdad: del balón a cualquier punto de la portería, con algo de arco */
+  const natural = (kind: (typeof kinds)[number], move: 'firme' | 'salta' | 'adelanta', seed: string) => {
+    const rng = seeded(seed);
+    const count = { fuera: 0, marca: 0 };
+    for (let i = 0; i < 3000; i++) {
+      const end = { x: rng() * 90 - 45, y: -30 + rng() * 28 };
+      const bend = (rng() - 0.5) * 10;
+      const swipe = swipeShot([{ x: 0, y: 25 }, { x: end.x / 2 + bend, y: (25 + end.y) / 2 }, end])!;
+      const wallX = rng() < 0.5 ? -12 : 12;
+      const { result } = freeKick(strikeShot(swipe, kind, 70, rng), wallX, 0, move);
+      if (result === 'fuera') count.fuera++;
+      if (result === 'gol' || result === 'diana') count.marca++;
+    }
+    return { fuera: count.fuera / 3000, marca: count.marca / 3000 };
+  };
+
+  it('ningún golpeo manda fuera los gestos normales, y todos dejan marcar', () => {
+    for (const kind of kinds) {
+      for (const move of ['firme', 'salta', 'adelanta'] as const) {
+        const rate = natural(kind, move, kind + move);
+        expect(rate.fuera, kind + ' ' + move).toBeLessThan(0.25);
+        expect(rate.marca, kind + ' ' + move).toBeGreaterThan(0.15);
+      }
+    }
+  });
+
+  it('a la barrera que salta se le puede colar un tiro raso', () => {
+    const low = { aim: 0.22, curve: 0, power: 38 };
+    expect(freeKick(low, 12, 0, 'firme').result).toBe('barrera');
+    expect(freeKick(low, 12, 0, 'salta').result).toBe('gol');
+  });
+
+  it('quien lanza mejor tuerce menos la puntería', () => {
+    const miss = (rating: number) => Math.abs(strikeShot({ aim: 0.5, curve: 0, power: 70 }, 'rosca', rating, () => 1).aim - 0.5);
+    expect(miss(92)).toBeLessThan(miss(62));
   });
 });
 
