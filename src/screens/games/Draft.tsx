@@ -623,9 +623,10 @@ function Depth({ label, cards, blanks, keys, target, onOpen, onTap, selected, ra
   return (
     <div>
       <p className="px-1 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-muted">{label}</p>
-      <ul className="grid grid-cols-4 gap-1.5">
+      {/* Del mismo tamaño que las cartas del campo: así no hay que bajar tanto */}
+      <ul className="flex flex-wrap gap-2">
         {Array.from({ length: count }, (_, i) => cards[i]).map((p, i) => (
-          <li key={keys[i]}>
+          <li key={keys[i]} className="w-16 pc:w-24">
             {p ? (
               <motion.button
                 key={p.id}

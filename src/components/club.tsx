@@ -261,7 +261,12 @@ export function Flag({ nation, size = 34 }: { nation: string; size?: number }) {
   const name = flagUrl(nation);
   const [failed, setFailed] = useState(false);
   if (!name || failed) {
-    return <span aria-hidden className="display grid shrink-0 place-items-center rounded-md bg-white/10 text-[11px]" style={{ width: size, height: size * 0.66 }}>{nation.slice(0, 3).toUpperCase()}</span>;
+    // Pequeña, solo una pastilla: las letras no caben y se montan sobre lo de al lado
+    return (
+      <span aria-hidden className="display grid shrink-0 place-items-center overflow-hidden rounded-[3px] border border-white/20 bg-white/10 leading-none" style={{ width: size, height: size * 0.66, fontSize: size * 0.3 }}>
+        {size >= 22 && nation.slice(0, 3).toUpperCase()}
+      </span>
+    );
   }
   return (
     <img
