@@ -4,6 +4,7 @@ import { BookOpen, Camera, ChevronRight, Coins, Flame, Gift, Palette, Settings a
 import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../App';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
+import { ChampionPack, usePrizes } from '../components/ChampionPack';
 import { FutCard } from '../components/FutCard';
 import { KitArt, KitsSheet, useMyKit } from '../components/kits';
 import { LegendSheet } from '../components/LegendSheet';
@@ -192,6 +193,8 @@ function Album() {
   const [legends, setLegends] = useState<GamePlayer[]>();
   const [shown, setShown] = useState<GamePlayer>();
   const [fresh, setFresh] = useState<GamePlayer>();
+  const [prizes] = usePrizes();
+  const [prizeOpen, setPrizeOpen] = useState(false);
   const width = useCardWidth(3, 120, 8);
 
   useEffect(() => {
@@ -218,6 +221,12 @@ function Album() {
 
   return (
     <>
+      {prizes > 0 && (
+        <Button onClick={() => setPrizeOpen(true)} className="mb-3 w-full !bg-gold !text-night">
+          <Gift {...ICON} size={18} /> {t('Sobres de campeón sin abrir: {n}', { n: prizes })}
+        </Button>
+      )}
+      <ChampionPack open={prizeOpen} onClose={() => setPrizeOpen(false)} />
       <div className="card flex items-center justify-between gap-3 p-4">
         <span className="min-w-0">
           <span className="display block text-3xl">{owned.length}<span className="text-muted">/{legends.length}</span></span>

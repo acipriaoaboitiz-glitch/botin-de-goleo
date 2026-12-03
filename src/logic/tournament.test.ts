@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goalMinutes, playMatch } from './tournament';
+import { goalMinutes, matchStory, playMatch } from './tournament';
 
 /** Un generador con semilla, para que la prueba no dependa del azar */
 const seeded = (seed: number) => () => {
@@ -34,5 +34,31 @@ describe('partido del torneo', () => {
     expect(minutes).toEqual([...minutes].sort((a, b) => a - b));
     expect(Math.min(...minutes)).toBeGreaterThanOrEqual(1);
     expect(Math.max(...minutes)).toBeLessThanOrEqual(90);
+  });
+});
+
+describe('las jugadas del partido', () => {
+  const team = (prefix: string) => ['POR', 'DEF', 'DEF', 'DEF', 'DEF', 'MED', 'MED', 'MED', 'DEL', 'DEL', 'DEL'].map((position, i) => ({ id: `${prefix}${i}`, position, rating: 80 }));
+  it('los goles de las jugadas son los del marcador y los hace quien juega', () => {
+    const rng = seeded(21);
+    for (let i = 0; i < 200; i++) {
+      const score = playMatch(84, 80, rng);
+      const story = matchStory(score, team('a'), team('b'), [84, 80], rng);
+      const goals = (mine: boolean) => story.events.filter((e) => e.kind === 'goal' && e.mine === mine);
+      expect(goals(true)).toHaveLength(score.mine);
+      expect(goals(false)).toHaveLength(score.theirs);
+      for (const g of goals(true)) {
+        expect(g.player.id.startsWith('a')).toBe(true);
+        expect(g.player.position).not.toBe('POR');
+        expect(g.assist?.id).not.toBe(g.player.id);
+      }
+      for (const e of story.events) if (e.kind === 'save') expect(e.keeper!.position).toBe('POR');
+      expect(story.events.map((e) => e.minute)).toEqual([...story.events.map((e) => e.minute)].sort((a, b) => a - b));
+      expect(story.stats.possession[0] + story.stats.possession[1]).toBe(100);
+      expect(story.stats.shots[0]).toBeGreaterThanOrEqual(story.stats.onTarget[0]);
+      expect(story.stats.onTarget[0]).toBeGreaterThanOrEqual(score.mine);
+      if (score.penalties) expect(story.shootout![0] > story.shootout![1]).toBe(score.won);
+      else expect(story.shootout).toBeUndefined();
+    }
   });
 });

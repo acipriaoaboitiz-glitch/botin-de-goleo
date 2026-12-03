@@ -10,8 +10,8 @@ const FOIL: Record<string, [string, string]> = {
   reserve: ['#a78bfa', '#2e1a66'],
 };
 
-export function DraftPack({ tone, onSkip }: { tone: string; onSkip: () => void }) {
-  const kind = tone === t('Capitán') ? 'captain' : tone === t('Banquillo') ? 'bench' : tone === t('Reserva') ? 'reserve' : 'starter';
+export function DraftPack({ tone, onSkip, kind: forced }: { tone: string; onSkip: () => void; kind?: 'captain' }) {
+  const kind = forced ?? (tone === t('Capitán') ? 'captain' : tone === t('Banquillo') ? 'bench' : tone === t('Reserva') ? 'reserve' : 'starter');
   const [light, dark] = FOIL[kind];
   return (
     <button type="button" onClick={onSkip} aria-label={t('Abriendo el sobre…')} className="relative mx-auto mt-6 grid h-72 w-full place-items-center">

@@ -11,9 +11,10 @@ import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
 import { DraftBoard } from '../../components/DraftBoard';
+import { ChampionPack, usePrizes } from '../../components/ChampionPack';
 import { DraftPack } from '../../components/DraftPack';
 import { DraftCard } from '../../components/DraftCard';
-import { DraftTournament, type Rival } from '../../components/DraftTournament';
+import { DraftTournament, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
 import { DraftWalkout } from '../../components/DraftWalkout';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
@@ -213,6 +214,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** El primer jugador tocado para hacer un cambio, y si el último intento no valía */
   const [swap, setSwap] = useState<string>();
   const [denied, setDenied] = useState(false);
+  const [prizes, setPrizes] = usePrizes();
+  const [prizeOpen, setPrizeOpen] = useState(false);
   const [, offerBest] = useBest('draft');
   const { award } = useRewards();
   const close = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -322,6 +325,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     };
   };
 
+  const starter = (p: GamePlayer): Starter => ({ id: p.id, position: p.position, rating: rating(p), card: p });
+
   /** Los tres rivales del torneo: de cada vez, un sobre más grande para escoger. */
   const buildRivals = () => {
     const skip = new Set<string>();
@@ -335,6 +340,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
         chemistry: chemistryOf(squad.xi).total,
         star,
         starRating: rating(star),
+        xi: Object.values(squad.xi).map(starter),
         players: [...Object.values(squad.xi), ...squad.bench, ...squad.reserve],
       };
     });
@@ -402,7 +408,10 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     if (won) {
       setWins((w) => w + 1);
       award(ROUND_COINS[round]);
-      if (round === 'final') setCups((n) => n + 1);
+      if (round === 'final') {
+        setCups((n) => n + 1);
+        setPrizes((n) => n + 1);
+      }
     } else {
       setOut(true);
       award(CONSOLATION);
@@ -547,7 +556,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
 
       {done && (
         <div ref={result} className="pc:col-start-2">
-          <DraftTournament mine={mine} chemistry={links.total} shape={shape} rivals={rivals} wins={wins} out={out} cups={cups} onResult={onResult} onAgain={again} />
+          <DraftTournament mine={mine} chemistry={links.total} shape={shape} squad={slots.flatMap((s) => (picks[s.id] ? [starter(picks[s.id])] : []))} rivals={rivals} wins={wins} out={out} cups={cups} prizes={prizes} onPrize={() => setPrizeOpen(true)} onResult={onResult} onAgain={again} />
+          <ChampionPack open={prizeOpen} onClose={() => setPrizeOpen(false)} />
         </div>
       )}
 
