@@ -1,21 +1,23 @@
 /* El espectáculo de la carrera: temporada a temporada, el partido clave y la gráfica. */
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { money } from '../lib/fantasy';
 import { celebrate, confetti } from '../lib/fx';
 import { useSettings } from '../lib/settings';
-import { penalty, type Zone } from '../logic/arcade';
+import type { Zone } from '../logic/arcade';
+import { takePenalty, zoneOf, type Spot } from '../logic/penalty';
 import { END_AGE, marketValue, START_AGE, type Position, type Season, type Trophy } from '../logic/career';
 import { rivalShot } from '../logic/shootout';
 import { m, t } from '../i18n';
 import { rarityOf } from '../logic/rarity';
+import { AimRing } from './AimRing';
 import { PowerMeter } from './arcade';
 import { EvolvingCard } from './CareerCard';
-import { BallArt, Figure, pctX, pctY, place, Stadium, VIEWBOX } from './SetPiece';
+import { BallArt, Figure, pctX, pctY, place, Stadium, VIEW, VIEWBOX } from './SetPiece';
 import { Button, CountUp } from './ui';
 
 /** La media año a año, de los 16 a los 38. La línea se dibuja sola. */
@@ -150,7 +152,7 @@ export const actionOf = (position: Position): Action =>
   position === 'POR' ? 'parada' : ['DC', 'EI', 'ED'].includes(position) ? 'tiro' : ['MCO', 'MC', 'MI', 'MD'].includes(position) ? 'pase' : 'entrada';
 
 const TEXT: Record<Action, { ask: string; button: string; win: string; lose: string }> = {
-  tiro: { ask: m('Penalti decisivo: elige esquina y fuerza.'), button: m('¡Chutar!'), win: m('¡Gol! El título es vuestro.'), lose: m('No entra. Se escapa el título.') },
+  tiro: { ask: m('Penalti decisivo: pon la mira y chuta cuando el anillo pise la franja dorada.'), button: m('¡Chutar!'), win: m('¡Gol! El título es vuestro.'), lose: m('No entra. Se escapa el título.') },
   pase: { ask: m('Último pase: para la barra en la zona marcada.'), button: m('¡Pasar!'), win: m('¡Asistencia de oro! Sois campeones.'), lose: m('El pase se queda corto.') },
   entrada: { ask: m('Van solos hacia tu portería: entra en el momento justo.'), button: m('¡Entrar!'), win: m('¡Corte providencial! Sois campeones.'), lose: m('Llegas tarde y encajáis.') },
   parada: { ask: m('Penalti en contra en el último minuto: ¿adónde te tiras?'), button: '', win: m('¡Paradón! Sois campeones.'), lose: m('Gol. Se escapa el título.') },
@@ -161,8 +163,11 @@ const spot = (z: Zone) => ({ x: [-33, 0, 33][z.col], y: z.row === 1 ? -30 : -10 
 const FOE: [string, string] = ['#b3172f', '#0b0f19'];
 
 /** Una jugada que decides tú. Se resuelve una sola vez y avisa de si salió bien. */
-export function KeyMatch({ action, title, onDone, colors, number }: { action: Action; title: string; onDone: (won: boolean) => void; colors: [string, string]; number: number }) {
-  const [aim, setAim] = useState<Zone>();
+export function KeyMatch({ action, title, onDone, colors, number, rating }: { action: Action; title: string; onDone: (won: boolean) => void; colors: [string, string]; number: number; rating: number }) {
+  /** Dónde apuntas el penalti, y la fuerza que marca el anillo en cada instante */
+  const [aim, setAim] = useState<Spot>();
+  const power = useRef(0);
+  const goal = useRef<HTMLDivElement>(null);
   const [shot, setShot] = useState<{ won: boolean; ball: { x: number; y: number }; keeper: Zone }>();
   const done = useRef(false);
   const meter = action === 'pase' || action === 'entrada';
@@ -176,11 +181,25 @@ export function KeyMatch({ action, title, onDone, colors, number }: { action: Ac
       confetti();
     } else play('wrong');
   };
-  const shoot = (power: number) => {
-    if (!aim) return;
-    const result = penalty(aim, power);
-    const ball = result.result === 'fuera' ? { x: spot(aim).x, y: -47 } : result.result === 'parada' ? spot(result.keeper) : spot(aim);
-    finish(result.result === 'gol', ball, result.keeper);
+  const shoot = () => {
+    if (!aim || done.current) return;
+    // El mismo penalti que en la tanda: tu media decide cuánto se desvía
+    const result = takePenalty({ aim, power: power.current, rating, keeperRating: 82, history: [] });
+    play('kick');
+    const saved = result.result === 'parada';
+    const ball = saved ? { x: result.end.x * 0.85, y: Math.min(-6, result.end.y + 2) } : result.end;
+    // Si para, el portero tiene que llegar donde está el balón
+    finish(result.result === 'gol', ball, saved ? zoneOf(result.end) : result.keeper);
+  };
+  /** Un toque en la portería pone la mira; otro encima, dispara */
+  const mark = (e: PointerEvent<HTMLDivElement>) => {
+    const box = goal.current!.getBoundingClientRect();
+    const x = ((e.clientX - box.left) / box.width) * VIEW.w + VIEW.x;
+    const y = ((e.clientY - box.top) / box.height) * VIEW.h + VIEW.y;
+    const p = { x: Math.max(-45, Math.min(45, x)), y: Math.max(-36, Math.min(-4, y)) };
+    if (aim && Math.hypot(p.x - aim.x, p.y - aim.y) < 11) return shoot();
+    play('tap');
+    setAim(p);
   };
   const timing = (power: number) => {
     const won = power >= 55 && power <= 85;
@@ -223,14 +242,15 @@ export function KeyMatch({ action, title, onDone, colors, number }: { action: Ac
             <motion.g initial={false} animate={{ x: shot ? shot.ball.x : 0, y: shot ? shot.ball.y : 24.5, scale: shot ? 0.65 : 1, rotate: shot ? 720 : 0 }} transition={shot ? { delay: 0.3, duration: 0.45, ease: 'easeOut' } : { duration: 0 }}>
               <BallArt r={5} />
             </motion.g>
+            {action === 'tiro' && !shot && aim && <AimRing key={`${aim.x} ${aim.y}`} at={aim} rating={rating} power={power} />}
           </svg>
-          {!shot && !meter && (
+          {action === 'tiro' && !shot && <div ref={goal} role="button" tabIndex={-1} aria-label={t('Dónde chutas')} onPointerDown={mark} className="absolute inset-0 z-30 cursor-crosshair touch-none" />}
+          {action === 'parada' && !shot && (
             <div className="absolute z-30 grid grid-cols-3 grid-rows-2 gap-1" style={{ left: `${pctX(-49)}%`, right: `${100 - pctX(49)}%`, top: `${pctY(-39)}%`, bottom: `${100 - pctY(-0.5)}%` }}>
               {ZONES.map((z) => {
-                const on = aim?.col === z.col && aim.row === z.row;
                 return (
-                  <button key={`${z.col}${z.row}`} type="button" aria-label={`${t('Zona')} ${z.row ? 4 + z.col : 1 + z.col}`} aria-pressed={on} onClick={() => (action === 'parada' ? dive(z) : setAim(z))} className={`grid !min-h-0 !min-w-0 place-items-center rounded-xl border-2 ${on ? 'border-volt bg-volt/25 shadow-[0_0_20px_rgb(0_245_140/0.7)]' : 'border-white/15'}`}>
-                    <span aria-hidden className={`size-2.5 rounded-full ${on ? 'bg-volt' : 'bg-white/70'}`} />
+                  <button key={`${z.col}${z.row}`} type="button" aria-label={`${t('Zona')} ${z.row ? 4 + z.col : 1 + z.col}`} onClick={() => dive(z)} className="grid !min-h-0 !min-w-0 place-items-center rounded-xl border-2 border-white/15">
+                    <span aria-hidden className="size-2.5 rounded-full bg-white/70" />
                   </button>
                 );
               })}
@@ -244,7 +264,7 @@ export function KeyMatch({ action, title, onDone, colors, number }: { action: Ac
         ) : meter ? (
           <PowerMeter onStop={timing} label={t(TEXT[action].button)} />
         ) : action === 'tiro' && aim ? (
-          <PowerMeter onStop={shoot} label={t(TEXT[action].button)} />
+          <Button className="!min-h-14 w-full" onClick={shoot}>{t(TEXT[action].button)}</Button>
         ) : (
           <p className="text-sm font-bold">{t('Toca la portería.')}</p>
         )}

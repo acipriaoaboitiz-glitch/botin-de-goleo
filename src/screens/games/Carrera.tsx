@@ -1,13 +1,13 @@
 /* Tu carrera: creas un futbolista, eliges camino y ves hasta dónde llega. */
 import { motion } from 'framer-motion';
-import { Trophy as Cup } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
-import { actionOf, KeyMatch, OvrChart, SeasonReel } from '../../components/career';
+import { actionOf, KeyMatch, SeasonReel } from '../../components/career';
+import { AgeBar, History, OfferFacts, Progress, Trophies } from '../../components/careerPanels';
 import { HelpButton, ResultCard } from '../../components/gamekit';
 import { GameHero } from '../../components/arcade';
 import { CareerCard, RARITY_NAMES, RarityLadder, RarityShelf } from '../../components/CareerCard';
-import { Button, CountUp, ICON, Segmented } from '../../components/ui';
+import { Button, CountUp, Segmented } from '../../components/ui';
 import { REAL_ART } from '../../config';
 import { realTrophy, TrophyArt } from '../../data/careerTrophies';
 import { CLUBS, clubById, COUNTRY_CODES, countryLabel, flagOf, MAIN_COUNT } from '../../data/careerWorld';
@@ -19,7 +19,7 @@ import { money } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
 import { rarityOf } from '../../logic/rarity';
 import {
-  advance, decide, keyTrophy, legacy, marketValue, MOMENTS, newCareer, offers, playKeyMatch, retired, totals,
+  advance, decide, keyTrophy, legacy, marketValue, MOMENTS, newCareer, offers, playKeyMatch, prospects, retired, totals,
   type Career, type Club, type Moment, type Offer, type Pace, type Position, type Trophy,
 } from '../../logic/career';
 import { currentLang, m, t } from '../../i18n';
@@ -159,6 +159,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
   });
   const [stage, setStage] = useStored<ReturnType<typeof draw> | null>('carrera2-etapa', null);
   const [news, setNews] = useState('');
+  const [tab, setTab] = useState<'historial' | 'vitrina' | 'evolucion'>('historial');
   // Las temporadas que se están enseñando; ya están guardadas
   const [reel, setReel] = useState<number>();
   const over = retired(career);
@@ -270,17 +271,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           {stat(t('Selección'), career.caps)}
         </div>
         <p className="mt-1.5 text-center text-[11px] text-muted">{t('Con la selección: {n} goles en {m} partidos', { n: career.intl, m: career.caps })}</p>
-        <div className="mt-2 flex min-h-8 flex-wrap items-center justify-center gap-1.5">
-          {!x.trophies.length && <span className="flex items-center gap-1 text-xs text-faint"><Cup {...ICON} size={14} /> {t('Vitrina vacía')}</span>}
-          {[...cabinet].map(([id, { key, club, n }]) => (
-            <motion.span key={id} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring} className="flex w-[4.6rem] flex-col items-center gap-0.5 rounded-xl bg-black/35 p-1.5 text-center">
-              {art(key, club, 44)}
-              <b className="display text-base text-gold">×{n}</b>
-              <span className="w-full text-[9px] font-bold leading-tight [overflow-wrap:anywhere]">{cupName(key, club)}</span>
-            </motion.span>
-          ))}
-        </div>
-        {career.seasons.length > 0 && <div className="mt-2"><OvrChart seasons={career.seasons} now={career.ovr} /></div>}
+        <AgeBar age={career.age} score={score} trophies={x.trophies.length} />
       </motion.section>
 
       {news && <p role="status" className="rounded-2xl border border-gold/40 bg-gold/10 p-3 text-center text-sm font-extrabold text-gold">{news}</p>}
@@ -298,7 +289,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           <p className="text-xs text-muted">{t('Puntos de leyenda · media máxima {n} · {c} clubes', { n: x.peak, c: x.clubs })}</p>
         </ResultCard>
       ) : reel !== undefined ? null : current?.final ? (
-        <KeyMatch key={`${career.age}-${current.final}`} action={actionOf(career.position)} title={`${t('Final')} · ${cupName(current.final)}`} onDone={finishKey} colors={kitOf(career.club)} number={career.number} />
+        <KeyMatch key={`${career.age}-${current.final}`} action={actionOf(career.position)} title={`${t('Final')} · ${cupName(current.final)}`} onDone={finishKey} colors={kitOf(career.club)} number={career.number} rating={career.ovr} />
       ) : current?.moment ? (
         <motion.section initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="card !border-gold/50 p-4 text-center">
           <p className="display text-2xl uppercase">{t(MOMENT[current.moment.id].text)}</p>
@@ -325,6 +316,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
                   <span className="block text-[10px] font-extrabold uppercase tracking-widest text-gold">{t(OFFER[o.kind].action)}</span>
                   <span className="display block truncate text-2xl uppercase italic">{clubById(o.club.id)?.name}</span>
                   <span className="flex items-center gap-1.5 truncate text-[11px] text-muted grande:justify-center"><Pennant code={o.club.country} size={16} /> {clubById(o.club.id)?.leagueName}</span>
+                  <OfferFacts {...prospects(career, o.club)} />
                 </span>
                 {/* Lo grande que es el club */}
                 <span className="shrink-0 text-center">
@@ -338,24 +330,23 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
       ) : null}
 
       {career.seasons.length > 0 && (
-        <section className="card p-3">
-          <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem_2.5rem_2.5rem_2.5rem] items-center gap-x-1 gap-y-1.5 text-xs">
-            {[t('Edad'), t('Club'), t('MEDIA'), t('PJ'), t('GLS'), t('AST')].map((h) => <span key={h} className="text-[9px] font-extrabold uppercase tracking-widest text-muted">{h}</span>)}
-            {[...career.seasons].reverse().map((s) => (
-              <div key={s.age} className="contents">
-                <b className="display text-lg">{s.age}</b>
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <Badge id={s.club} size={22} />
-                  <span className="truncate font-bold">{clubById(s.club)?.name}</span>
-                  <span className="flex shrink-0 items-center">{s.trophies.map((w) => <span key={w}>{art(w, s.club, 18)}</span>)}</span>
-                </span>
-                <b className="text-gold">{s.ovr}</b>
-                <span>{s.games}</span>
-                <span>{s.goals}</span>
-                <span>{s.assists}</span>
-              </div>
-            ))}
-          </div>
+        <section className="space-y-2">
+          <Segmented<typeof tab> label={t('Tu trayectoria')} value={tab} onChange={setTab} options={[{ id: 'historial', label: t('Historial') }, { id: 'vitrina', label: t('Vitrina') }, { id: 'evolucion', label: t('Evolución') }]} />
+          {tab === 'historial' && (
+            <History
+              seasons={career.seasons}
+              badge={(id) => <Badge id={id} size={34} />}
+              clubName={(id) => clubById(id)?.name ?? ''}
+              cups={(s) => s.trophies.map((w) => <span key={w} title={cupName(w, s.club)}>{art(w, s.club, 22)}</span>)}
+            />
+          )}
+          {tab === 'vitrina' && (
+            <Trophies
+              won={[...cabinet].map(([id, { key, club, n }]) => ({ id, n, name: cupName(key, club), art: art(key, club, 52) }))}
+              missing={(Object.keys(CUPS) as Trophy[]).filter((key) => !x.trophies.includes(key)).map((key) => ({ id: key, name: t(CUPS[key].name), icon: CUPS[key].icon }))}
+            />
+          )}
+          {tab === 'evolucion' && <Progress seasons={career.seasons} now={career.ovr} />}
         </section>
       )}
       {!over && <button type="button" onClick={reset} className="mx-auto block text-xs text-muted underline">{t('Abandonar esta carrera')}</button>}

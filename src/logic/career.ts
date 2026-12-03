@@ -122,9 +122,24 @@ function growth(age: number, played: number, rng: Rng): number {
   return between(rng, -6, -2);
 }
 
+/** Partidos que cabe esperar según lo que te sobra o te falta para ese club. */
+const gamesFor = (edge: number) => 26 + edge * 0.9;
+/** Cuanto mejor es el club dentro de su categoría, más fácil ganar */
+const strength = (level: number) => (level >= 80 ? clamp((level - 70) / 40, 0, 0.55) : clamp((level - 56) / 90, 0.04, 0.2));
+
+export type Role = 'estrella' | 'titular' | 'rotacion' | 'suplente';
+
+/** Lo que te espera si firmas: tu papel en la plantilla y cuántos títulos están a tiro (de 1 a 3). */
+export function prospects(career: Career, club: Club): { role: Role; games: number; titles: 1 | 2 | 3 } {
+  const games = Math.round(clamp(gamesFor(career.ovr + career.form - club.level) + 1, 4, 46));
+  const role: Role = games >= 34 ? 'estrella' : games >= 24 ? 'titular' : games >= 14 ? 'rotacion' : 'suplente';
+  const chance = strength(club.level);
+  return { role, games, titles: chance >= 0.3 ? 3 : chance >= 0.14 ? 2 : 1 };
+}
+
 export function playSeason(career: Career, club: Club, rng: Rng): { season: Season; ovr: number; caps: number; intl: number } {
   const edge = career.ovr + career.form - club.level;
-  const games = Math.round(clamp(26 + edge * 0.9 + between(rng, -6, 8), 4, 46));
+  const games = Math.round(clamp(gamesFor(edge) + between(rng, -6, 8), 4, 46));
   const quality = Math.pow(clamp((career.ovr + career.form) / 80, 0.4, 1.25), 3);
   const goals = Math.round(games * GOALS[career.position] * quality * between(rng, 0.6, 1.4));
   const assists = Math.round(games * ASSISTS[career.position] * quality * between(rng, 0.6, 1.4));
@@ -132,8 +147,7 @@ export function playSeason(career: Career, club: Club, rng: Rng): { season: Seas
 
   const trophies: Trophy[] = [];
   const boost = games > 20 ? clamp(edge / 200, -0.05, 0.08) : 0;
-  // Cuanto mejor es el club dentro de su categoría, más fácil ganar
-  const strong = club.level >= 80 ? clamp((club.level - 70) / 40, 0, 0.55) : clamp((club.level - 56) / 90, 0.04, 0.2);
+  const strong = strength(club.level);
   if (rng() < strong + boost) trophies.push('liga');
   if (rng() < strong * 0.7 + boost) trophies.push('copa');
   if (club.tier === 1 && club.level >= 80 && rng() < (club.level - 78) / 55 + boost) trophies.push('champions');

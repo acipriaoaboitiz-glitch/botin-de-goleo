@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../lib/core';
-import { advance, END_AGE, newCareer, playKeyMatch, offers, retired, totals, type Club } from './career';
+import { advance, END_AGE, newCareer, playKeyMatch, offers, prospects, retired, totals, type Club } from './career';
 
 const clubs: Club[] = Array.from({ length: 80 }, (_, i) => ({ id: `c${i}`, level: 55 + (i % 36), league: 'x', country: i % 2 ? 'ES' : 'AR', tier: 1 + (i % 2) }));
 const who = { name: 'Prueba', number: 10, foot: 'derecha', nation: 'ES', position: 'DC', pace: 'normal' } as const;
@@ -13,6 +13,16 @@ const play = (seed: string, position: 'DC' | 'POR' = 'DC') => {
 };
 
 describe('carrera', () => {
+  it('en un club que te queda grande calientas banquillo; en uno pequeño mandas', () => {
+    const career = { ...newCareer(who), ovr: 70 };
+    const big = prospects(career, { id: 'g', level: 90, league: 'x', country: 'ES', tier: 1 });
+    const small = prospects(career, { id: 'p', level: 58, league: 'x', country: 'ES', tier: 2 });
+    expect(big.role).toBe('suplente');
+    expect(small.role).toBe('estrella');
+    expect(big.titles).toBe(3);
+    expect(small.titles).toBe(1);
+  });
+
   it('empieza con tres canteras distintas de su país', () => {
     const first = offers(newCareer(who), clubs, seeded('a'));
     expect(first.map((o) => o.kind)).toEqual(['cantera', 'cantera', 'cantera']);
