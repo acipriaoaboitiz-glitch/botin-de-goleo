@@ -1,14 +1,14 @@
 /*
- * Los botones y avisos se fabrican con Web Audio; la grada, el silbato, el chut y los aplausos son
- * grabaciones reales cortas (autores en data/sounds.ts). Mientras una no ha llegado, suena la fabricada.
- * Notas redondas y cortas, con un compresor y una sala pequeña: que acompañen sin estorbar.
+ * La grada, el abucheo, el silbato, el chut, los aplausos y los toques de botones y cartas son
+ * grabaciones cortas (autores en data/sounds.ts). Los avisos de los juegos se fabrican con Web Audio,
+ * igual que el repuesto de una grabación que no ha llegado: con un compresor y una sala pequeña.
  * El contexto se crea con el primer toque, como exigen los navegadores.
  */
 import { getSettings } from './settings';
 import { onStored } from './storage';
 
 export type Sound =
-  | 'tap' | 'whistle' | 'goal' | 'correct' | 'wrong' | 'card' | 'rumble' | 'flare' | 'reveal'
+  | 'tap' | 'whistle' | 'goal' | 'correct' | 'wrong' | 'card' | 'pick' | 'rumble' | 'flare' | 'reveal'
   | 'kick' | 'save' | 'miss' | 'denied' | 'applause';
 
 let ctx: AudioContext | undefined;
@@ -26,6 +26,11 @@ const FILES = {
   silbato: new URL('../assets/sonidos/silbato.mp3', import.meta.url).href,
   chut: new URL('../assets/sonidos/chut.mp3', import.meta.url).href,
   aplausos: new URL('../assets/sonidos/aplausos.mp3', import.meta.url).href,
+  abucheo: new URL('../assets/sonidos/abucheo.mp3', import.meta.url).href,
+  boton: new URL('../assets/sonidos/boton.wav', import.meta.url).href,
+  carta: new URL('../assets/sonidos/carta.wav', import.meta.url).href,
+  sobre: new URL('../assets/sonidos/sobre.wav', import.meta.url).href,
+  fichaje: new URL('../assets/sonidos/fichaje.wav', import.meta.url).href,
 };
 type Clip = keyof typeof FILES;
 const clips: Partial<Record<Clip, AudioBuffer>> = {};
@@ -202,7 +207,7 @@ export function unlockAudio() {
       pink[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
       b6 = w * 0.115926;
     }
-    (['silbato', 'chut', 'gol', 'parada', 'aplausos'] as const).forEach(load);
+    (['silbato', 'chut', 'gol', 'parada', 'aplausos', 'abucheo', 'boton', 'carta', 'sobre', 'fichaje'] as const).forEach(load);
     onStored(syncAudio);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) void ctx?.suspend();
@@ -275,14 +280,20 @@ function noise(at: number, length: number, gain: number, from: number, to = from
   source.stop(start + length + 0.05);
 }
 
+/**
+ * Un toque de la interfaz. Si aún no ha llegado se calla, mejor que sonar distinto la primera vez;
+ * solo con ahorro de datos, que no descarga nada, suena el fabricado.
+ */
+function click(name: Clip, gain: number, made: () => void) {
+  if (!sample(name, gain) && getSettings().saver) made();
+}
+
 // Notas, de grave a agudo
 const C3 = 130.8, DS4 = 311.1, G4 = 392, A4 = 440, C5 = 523.3, E5 = 659.3, G5 = 784, B5 = 987.8, C6 = 1046.5, E6 = 1318.5;
 
 const SOUNDS: Record<Sound, () => void> = {
-  // Un toque discreto, como una gota
-  tap: () => {
-    tone(620, 0, 0.055, 0.07, 'sine', 460, 0, { attack: 0.004 });
-  },
+  // Un botón
+  tap: () => click('boton', 0.35, () => tone(620, 0, 0.055, 0.07, 'sine', 460, 0, { attack: 0.004 })),
   // Silbato de árbitro: dos pitidos, el corto y el largo
   whistle: () => {
     if (sample('silbato', 0.25)) {
@@ -324,10 +335,14 @@ const SOUNDS: Record<Sound, () => void> = {
   applause: () => {
     sample('aplausos', 0.7);
   },
-  // Te la paran. De momento suena como cualquier parada, hasta que haya grabación de abucheo
-  denied: () => SOUNDS.save(),
-  // Fallo: dos notas que bajan
+  // Te la paran: el golpe en los guantes y la grada que te abuchea
+  denied: () => {
+    tone(115, 0, 0.14, 0.4, 'sine', 60, 0.08, { attack: 0.003 });
+    if (!sample('abucheo', 0.65, 0.08)) pluck(DS4, 0.1, 0.1, 0.4);
+  },
+  // La mandas fuera o te marcan: abucheo; sin él, dos notas que bajan
   miss: () => {
+    if (sample('abucheo', 0.65)) return;
     pluck(G4, 0, 0.13, 0.3);
     pluck(DS4, 0.16, 0.13, 0.5);
   },
@@ -340,11 +355,10 @@ const SOUNDS: Record<Sound, () => void> = {
     tone(220, 0, 0.13, 0.16, 'triangle', 200);
     tone(165, 0.13, 0.2, 0.16, 'triangle', 150);
   },
-  // Carta que se destapa: un "plop" que sube, corto para que cinco seguidas no cansen
-  card: () => {
-    tone(440, 0, 0.11, 0.11, 'sine', 700, 0.08, { attack: 0.006 });
-    noise(0, 0.05, 0.04, 2400, 3200, { attack: 0.008 });
-  },
+  // Carta que se destapa o se mueve: un chasquido muy corto, para que cinco seguidas no cansen
+  card: () => click('carta', 0.35, () => tone(440, 0, 0.11, 0.11, 'sine', 700, 0.08, { attack: 0.006 })),
+  // Jugador fichado
+  pick: () => click('fichaje', 0.45, () => pluck(E5, 0, 0.14)),
   // La presentación de la plantilla: un fondo grave que crece y el acorde de entrada
   rumble: () => {
     noise(0, 1.8, 0.2, 90, 160, { type: 'lowpass', q: 0.5, pink: true, wet: 0.2, attack: 0.9 });
@@ -355,13 +369,8 @@ const SOUNDS: Record<Sound, () => void> = {
     [C5, G5, C6, E6].forEach((note, i) => pluck(note, i * 0.07, 0.1, 0.7, 0.35));
     tone(C3, 0, 0.8, 0.2, 'sine', undefined, 0.2, { attack: 0.05 });
   },
-  // Se abre el sobre: tres notas hacia arriba
-  reveal: () => {
-    pluck(C5, 0, 0.12);
-    pluck(E5, 0.08, 0.12);
-    pluck(G5, 0.16, 0.12, 0.55, 0.3);
-    tone(C3, 0, 0.35, 0.16, 'sine', undefined, 0, { attack: 0.01 });
-  },
+  // Se abre el sobre
+  reveal: () => click('sobre', 0.55, () => pluck(C5, 0, 0.12)),
 };
 
 export function play(sound: Sound) {

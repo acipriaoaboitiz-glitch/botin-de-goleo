@@ -44,7 +44,7 @@ function bump(sound: Sound) {
   if (!stage) return;
   if (sound === 'wrong') {
     stage.animate([{ translate: '0' }, { translate: '-11px' }, { translate: '10px' }, { translate: '-6px' }, { translate: '4px' }, { translate: '0' }], { duration: 360, easing: 'ease-out' });
-  } else if (sound === 'correct' || sound === 'goal') {
+  } else if (sound === 'correct' || sound === 'goal' || sound === 'pick') {
     stage.animate([{ scale: '1' }, { scale: '1.018' }, { scale: '1' }], { duration: 280, easing: 'ease-out' });
   }
 }

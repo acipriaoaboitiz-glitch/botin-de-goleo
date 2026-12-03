@@ -69,7 +69,7 @@ export function Club({ go, openSettings }: ScreenProps) {
 function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} title={t('Créditos de fotos y sonidos')}>
-      <p className="text-xs text-muted">{t('Sonidos de Wikimedia Commons, recortados y con el volumen ajustado; el recorte del chut mantiene su licencia.')}</p>
+      <p className="text-xs text-muted">{t('Sonidos libres, algunos recortados y con el volumen ajustado; el recorte del chut mantiene su licencia.')}</p>
       <ul className="mb-4 mt-2 divide-y divide-white/[0.06]">
         {SOUND_CREDITS.map((sound) => (
           <li key={sound.page} className="flex items-center gap-2 py-2">

@@ -1,4 +1,4 @@
-Grabaciones de Wikimedia Commons. Cambios: recortadas, en mono, con el volumen ajustado y fundidos.
+Grabaciones de Wikimedia Commons (salvo las dos últimas fuentes). Cambios en los MP3: recortados, en mono, con el volumen ajustado y fundidos.
 
 ambiente.mp3, gol.mp3, parada.mp3
   "WWS FootballAustriavs.Sweden", Work With Sounds / Torsten Nilsson, CC BY 4.0
@@ -17,3 +17,12 @@ silbato.mp3
 aplausos.mp3
   "Applause i", thore, dominio público
   https://commons.wikimedia.org/wiki/File:Applause_i.ogg
+
+abucheo.mp3
+  "Crowd Boo And Heckles", Mike Koenig, CC BY 3.0
+  https://soundbible.com/654-Crowd-Boo-And-Heckles.html
+  https://creativecommons.org/licenses/by/3.0/
+
+boton.wav, carta.wav, sobre.wav, fichaje.wav  (sin cambios: click_001, click_003, drop_002 y select_001)
+  "Interface Sounds", Kenney (www.kenney.nl), CC0
+  https://github.com/Calinou/kenney-interface-sounds

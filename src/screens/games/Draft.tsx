@@ -459,7 +459,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     setExtras(nextExtras);
     if (target === 'captain') setCaptain(lead);
     const big = rating(p) >= 90;
-    celebrate(big ? 'goal' : 'correct', big);
+    celebrate(big ? 'goal' : 'pick', big);
 
     if (Object.keys(nextPicks).length + Object.keys(nextExtras).length === total) {
       offerBest(level(nextPicks, lead, subsOf(nextExtras)));
