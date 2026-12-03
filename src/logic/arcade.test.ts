@@ -77,11 +77,24 @@ describe('falta con el dedo', () => {
   });
   it('la dirección, la comba y la fuerza salen del dibujo', () => {
     const straight = swipeShot([{ x: 0, y: 22 }, { x: 7.5, y: 2 }, { x: 15, y: -18 }])!;
-    expect(straight.aim).toBeCloseTo(0.5);
+    expect(straight.aim).toBeCloseTo(0.3);
     expect(straight.curve).toBeCloseTo(0);
     const bent = swipeShot([{ x: 0, y: 22 }, { x: -9, y: 2 }, { x: 0, y: -18 }])!;
     expect(bent.curve).toBe(-1);
     expect(swipeShot([{ x: 0, y: 22 }, { x: 0, y: -40 }])!.power).toBeGreaterThan(swipeShot([{ x: 0, y: 22 }, { x: 0, y: 8 }])!.power);
+  });
+});
+
+describe('falta: un deslizamiento normal no se va fuera', () => {
+  it('del balón a la portería sale un chut medio, no por encima del larguero', () => {
+    const shot = swipeShot([{ x: 0, y: 25 }, { x: 10, y: 2 }, { x: 20, y: -20 }])!;
+    expect(shot.power).toBeLessThan(80);
+    expect(freeKick(shot, 12).result).not.toBe('fuera');
+  });
+  it('apuntar a una esquina de la portería no se pasa del palo', () => {
+    const shot = swipeShot([{ x: 0, y: 25 }, { x: 18, y: 0 }, { x: 36, y: -25 }])!;
+    expect(shot.aim).toBeLessThanOrEqual(0.8);
+    expect(freeKick(shot, -12).result).not.toBe('fuera');
   });
 });
 

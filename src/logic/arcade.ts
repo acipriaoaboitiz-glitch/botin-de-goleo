@@ -139,15 +139,17 @@ export function swipeShot(path: { x: number; y: number }[]): Shot | undefined {
   }
   const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
   return {
-    aim: clamp(dx / 30, -1, 1),
+    // Apuntar es una dirección: hacia una esquina de la portería, sin pasarse del palo
+    aim: clamp((dx / Math.max(rise, 25)) * 0.8, -1, 1),
     curve: clamp(bend / 9, -1, 1),
-    power: Math.round(clamp(Math.hypot(dx * 0.5, rise) * 2, 0, 100)),
+    // Un deslizamiento del balón a la portería es un chut medio: solo uno larguísimo se va por encima
+    power: Math.round(clamp(Math.hypot(dx * 0.5, rise) * 1.45, 0, 100)),
   };
 }
 
 /** La portería va de -50 a 50 y mide 40 de alto. */
 export const GOAL = { half: 50, height: 40 };
-export const WALL = { half: 12, height: 22, at: 0.45 };
+export const WALL = { half: 10, height: 22, at: 0.45 };
 
 /** Altura con la que llega a la línea de gol. */
 const reachHeight = (power: number) => (power - 40) * 0.82;
@@ -175,7 +177,7 @@ export function freeKick(shot: Shot, wallX: number, wind = 0): { result: KickRes
   if (Math.abs(end.x) > GOAL.half || raw > GOAL.height) return { result: 'fuera', keeperX: home };
   // La escuadra es imparable
   if (Math.abs(end.x) >= 34 && end.y >= 27) return { result: 'diana', keeperX: end.x * 0.6 };
-  const reach = 20 + Math.max(0, 90 - shot.power) * 0.25;
+  const reach = 11 + Math.max(0, 90 - shot.power) * 0.25;
   if (end.y < 31 && Math.abs(end.x - home) < reach) return { result: 'parada', keeperX: end.x };
   return { result: 'gol', keeperX: home + Math.sign(end.x - home) * reach * 0.5 };
 }
