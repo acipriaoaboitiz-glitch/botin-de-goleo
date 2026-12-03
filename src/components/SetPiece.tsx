@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { photoOf } from '../data/live/portraits';
 import { teamById } from '../data/teams';
+import { keeperShirt, realKit } from '../data/realKits';
 import { useArt } from '../lib/fantasy';
 import type { FPlayer } from '../lib/fantasy';
 import { PlayerPortrait } from './club';
@@ -223,8 +224,11 @@ export function Figure({ team, player, pose, keeper, colors, number, back }: { t
   const id = useId().replace(/:/g, '');
   const [main, second] = colors ?? teamById(team).colors;
   const worn = number ?? player?.number;
-  const shirt = main;
-  const trim = second.toLowerCase() === main.toLowerCase() ? '#ffffff' : second;
+  // La equipación real de esta temporada si la tenemos (no la del portero, que viste distinto)
+  const real = !colors && !keeper ? realKit(team) : undefined;
+  const shirt = real?.body ?? (keeper && !colors ? keeperShirt(team) : main);
+  const sleeves = [real?.left ?? shirt, real?.right ?? shirt];
+  const trim = second.toLowerCase() === shirt.toLowerCase() ? (light(shirt) ? '#0b0f19' : '#ffffff') : second;
   const look = POSES[pose];
   /** Letras de la espalda: claras sobre camiseta oscura y al revés */
   const ink2 = light(shirt) ? '#0b0f19' : '#ffffff';
@@ -245,6 +249,7 @@ export function Figure({ team, player, pose, keeper, colors, number, back }: { t
               <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
               <stop offset="1" stopColor="#000" stopOpacity="0.38" />
             </linearGradient>
+            <clipPath id={`${id}t`}><path d="M21.6 20.4Q30 18.8 38.4 20.4L38.6 33.4L38.4 49.5H21.6L21.4 33.4Z" /></clipPath>
             <linearGradient id={`${id}l`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#000" stopOpacity="0" />
               <stop offset="1" stopColor="#000" stopOpacity="0.3" />
@@ -271,13 +276,22 @@ export function Figure({ team, player, pose, keeper, colors, number, back }: { t
             <g key={i}>
               <path d={d} {...limb} stroke={ink} strokeWidth="6.6" />
               <path d={d} {...limb} stroke={keeper ? shirt : skin} strokeWidth="5" />
-              {!keeper && <path d={d} {...limb} stroke={shirt} strokeWidth="5.4" strokeDasharray="9 60" />}
+              {!keeper && <path d={d} {...limb} stroke={sleeves[i]} strokeWidth="5.4" strokeDasharray="9 60" />}
               <circle cx={look.hands[i][0]} cy={look.hands[i][1]} r={keeper ? 4 : 2.7} fill={glove} stroke={ink} strokeWidth="0.8" />
               {keeper && <path d={`M${look.hands[i][0] - 2.2} ${look.hands[i][1] + 1}h4.4`} stroke="#00f58c" strokeWidth="1.4" strokeLinecap="round" />}
             </g>
           ))}
           {/* Camiseta, con hombros y cintura */}
           <path d="M20 21.5Q30 19 40 21.5L44.5 26L42 34.5L38.6 33.4L38.4 49.5H21.6L21.4 33.4L18 34.5L15.5 26Z" fill={shirt} stroke={ink} strokeWidth="0.9" strokeLinejoin="round" />
+          {/* Mangas y dibujo de la camiseta real */}
+          {real && (
+            <>
+              <path d="M20 21.5L15.5 26L18 34.5L21.4 33.4L22 22Z" fill={sleeves[0]} />
+              <path d="M40 21.5L44.5 26L42 34.5L38.6 33.4L38 22Z" fill={sleeves[1]} />
+              {real.pattern && <image href={real.pattern} x="20.6" y="19.6" width="18.8" height="30.4" preserveAspectRatio="none" clipPath={`url(#${id}t)`} />}
+            </>
+          )}
+          <path d="M20 21.5Q30 19 40 21.5L44.5 26L42 34.5L38.6 33.4L38.4 49.5H21.6L21.4 33.4L18 34.5L15.5 26Z" fill="none" stroke={ink} strokeWidth="0.9" strokeLinejoin="round" />
           <path d="M20 21.5Q30 19 40 21.5L44.5 26L42 34.5L38.6 33.4L38.4 49.5H21.6L21.4 33.4L18 34.5L15.5 26Z" fill={`url(#${id}s)`} />
           {/* Ribetes de manga y cuello */}
           {!keeper && <path d="M15.8 26.6L18.3 33.8M44.2 26.6L41.7 33.8" stroke={trim} strokeWidth="1.2" />}
