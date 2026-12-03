@@ -1,5 +1,6 @@
 /*
- * Tu futbolista, en carta de colección: sin cara, solo la media, tus datos y el color de su rareza.
+ * Tu futbolista, en la misma carta que el draft y el fantasy pero sin cara: media, puesto, apellido,
+ * país y club, y el dorsal en el pico de abajo. El color es el de su rareza.
  * Cuanto más sube la media más rara es, y el salto se celebra con la carta girando.
  */
 import { motion } from 'framer-motion';
@@ -10,6 +11,7 @@ import { celebrate, confetti } from '../lib/fx';
 import { nextRarity, RARITIES, rarityIndex, rarityOf, type Rarity } from '../logic/rarity';
 import { CardShell, LOOKS } from './CardShell';
 import { nameSize } from './DraftCard';
+import { cardName } from '../logic/ratings';
 
 export const RARITY_NAMES: Record<Rarity['id'], string> = {
   bronze: m('Bronce'), silver: m('Plata'), gold: m('Oro'), onyx: m('Oro único'),
@@ -41,7 +43,8 @@ export function CareerCard({ name, number, ovr, position, flag, badge }: {
 }) {
   const rarity = rarityOf(ovr);
   const look = LOOKS[rarity.metal];
-  const shown = name.trim() || t('Apellido');
+  // Como en el draft y el fantasy: solo el apellido
+  const shown = cardName(name) || t('Apellido');
   const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
     <CardShell metal={rarity.metal} special={shiny(ovr)}>
@@ -51,11 +54,15 @@ export function CareerCard({ name, number, ovr, position, flag, badge }: {
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
         <span className="display block truncate px-0.5 uppercase italic leading-[14px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color: look.ink, fontSize: nameSize(shown) }}>{shown}</span>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
-        <span className="display mt-[2px] flex h-[11px] items-center justify-center gap-[4px] text-[9px] [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]" style={{ color: look.ink }}>
+        {/* País y club, en la misma fila que en las demás cartas */}
+        <span className="mt-[2px] flex h-[11px] items-center justify-center gap-[4px]">
           {flag}
           {badge}
-          <span>#{number}</span>
         </span>
+      </span>
+      {/* El dorsal, pequeño, en el pico de abajo */}
+      <span className="display absolute inset-x-0 block text-center text-[8px] italic leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.75)]" style={{ top: 80.5, color: look.ink }}>
+        {number}
       </span>
     </CardShell>
   );

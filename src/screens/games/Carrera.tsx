@@ -233,7 +233,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           seasons={career.seasons.slice(reel)}
           after={career.ovr}
           badge={(id) => <Badge id={id} size={56} />}
-          card={(ovr, club) => <CareerCard name={career.name} number={career.number} ovr={ovr} position={career.position} flag={<Pennant code={career.nation} size={12} />} badge={<Badge id={club} size={11} />} />}
+          card={(ovr, club) => <CareerCard name={career.name} number={career.number} ovr={ovr} position={career.position} flag={<Pennant code={career.nation} size={12} />} badge={<Badge id={club} size={12} />} />}
           clubName={(id) => clubById(id)?.name ?? ''}
           cupName={(trophy, club) => (
             <span className="flex items-center justify-center gap-2">
@@ -247,7 +247,7 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
       <motion.section key={rarity.id} initial={{ scale: 0.96 }} animate={{ scale: 1 }} transition={spring} className="card p-4" style={{ borderColor: rarity.color, backgroundImage: `linear-gradient(135deg, ${rarity.color}38, transparent 60%)` }}>
         <div className="flex items-center gap-4">
           <motion.div key={`${career.ovr}-${career.club}`} className="w-36 shrink-0 drop-shadow-[0_16px_20px_rgb(0_0_0/0.7)]" initial={{ rotateY: 90, scale: 0.85 }} animate={{ rotateY: 0, scale: 1 }} transition={spring}>
-            <CareerCard name={career.name} number={career.number} ovr={career.ovr} position={career.position} flag={<Pennant code={career.nation} size={12} />} badge={career.club ? <Badge id={career.club} size={11} /> : undefined} />
+            <CareerCard name={career.name} number={career.number} ovr={career.ovr} position={career.position} flag={<Pennant code={career.nation} size={12} />} badge={career.club ? <Badge id={career.club} size={12} /> : undefined} />
           </motion.div>
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em]" style={{ color: rarity.color }}>{t(RARITY_NAMES[rarity.id])}</p>
