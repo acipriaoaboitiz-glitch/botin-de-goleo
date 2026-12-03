@@ -1,8 +1,9 @@
 /* Tanda de penaltis contra otro equipo: lanzas los tuyos y paras los suyos. */
 import { motion } from 'framer-motion';
-import { useRef, useState, type PointerEvent } from 'react';
+import { useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ScreenProps } from '../../App';
-import { GameShell, PowerMeter } from '../../components/arcade';
+import { AimRing } from '../../components/AimRing';
+import { GameShell } from '../../components/arcade';
 import { TeamCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
 import { BallArt, Figure, pctX, pctY, place, ScoreBug, Stadium, VIEW, VIEWBOX, type Pose } from '../../components/SetPiece';
@@ -13,7 +14,10 @@ import { play } from '../../lib/audio';
 import { celebrate, confetti } from '../../lib/fx';
 import { spring } from '../../lib/core';
 import { teamById } from '../../data/teams';
-import { penalty, type PenaltyResult, type Zone } from '../../logic/arcade';
+import { useStored } from '../../lib/storage';
+import type { PenaltyResult, Zone } from '../../logic/arcade';
+import { habit, takePenalty, zoneOf } from '../../logic/penalty';
+import { ratingsFor } from '../../logic/ratings';
 import { rivalShot, ROUNDS, winner } from '../../logic/shootout';
 import { m, t } from '../../i18n';
 
@@ -42,8 +46,6 @@ function duel(cast: GamePlayer[]) {
 
 /** Centro de cada zona de la portería, en las medidas del campo. */
 const spot = (z: Zone) => ({ x: [-33, 0, 33][z.col], y: z.row === 1 ? -30 : -10 });
-/** La zona de un punto de la portería. */
-const zoneAt = (p: Point): Zone => ({ col: p.x < -16 ? 0 : p.x > 16 ? 2 : 1, row: p.y < -20 ? 1 : 0 });
 /** Un punto dentro de los palos. */
 const inside = (p: Point): Point => ({ x: Math.max(-45, Math.min(45, p.x)), y: Math.max(-36, Math.min(-4, p.y)) });
 /** Un punto cualquiera de una zona, para que el rival no tire siempre al mismo sitio. */
@@ -53,18 +55,26 @@ type Point = { x: number; y: number };
 const BALL = { x: 0, y: 24.5 };
 /** Cuánto tarda en llegar al balón quien lanza */
 const RUN = 0.42;
-const TEXT: Record<PenaltyResult, string> = { gol: m('¡Gol!'), parada: m('¡Paradón!'), fuera: m('Por encima') };
+const TEXT: Record<PenaltyResult, string> = { gol: m('¡Gol!'), parada: m('¡Paradón!'), fuera: m('Fuera') };
+const HABIT = [m('El portero te tiene estudiado: sueles tirar a la izquierda'), m('El portero te tiene estudiado: sueles tirar al centro'), m('El portero te tiene estudiado: sueles tirar a la derecha')];
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const [players, setPlayers] = useState(() => duel(castFrom(data)));
   const [aim, setAim] = useState<Point>();
-  const [shot, setShot] = useState<{ result: PenaltyResult; keeper: Zone; dive: Point; aim: Point; mine: boolean }>();
+  /** El tiro en marcha: `aim` es donde acaba el balón */
+  const [shot, setShot] = useState<{ result: PenaltyResult; keeper: Zone; dive: Point; aim: Point; mine: boolean; post?: boolean }>();
   const [mine, setMine] = useState<PenaltyResult[]>([]);
   const [theirs, setTheirs] = useState<PenaltyResult[]>([]);
   const [, offerBest] = useBest('penaltis');
   const { award } = useRewards();
   const goal = useRef<HTMLDivElement>(null);
   const { kicker, keeper, own, striker } = players;
+  const ratings = useMemo(() => ratingsFor(data.all, (team) => teamById(team).name), [data.all]);
+  const ratingFor = (p: GamePlayer) => ratings.get(p.id) ?? 70;
+  /** Hacia dónde has tirado últimamente: el portero lo tiene apuntado */
+  const [history, setHistory] = useStored<Zone[]>('penaltis-tiros', []);
+  /** La fuerza que marca el anillo en cada instante */
+  const power = useRef(0);
 
   if (!kicker || !keeper || !own || !striker) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores con foto.')}</p>;
 
@@ -77,13 +87,14 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const shooter = kicking ? kicker : striker;
   const goalie = kicking ? keeper : own;
 
-  const kick = (power: number) => {
-    if (!aim) return;
-    const zone = zoneAt(aim);
-    const outcome = penalty(zone, power);
+  const kick = () => {
+    if (!aim || shot) return;
+    const outcome = takePenalty({ aim, power: power.current, rating: ratingFor(kicker), keeperRating: ratingFor(keeper), history });
     // Un tiro flojo lo atrapa aunque se haya movido: que se le vea llegar
     const saved = outcome.result === 'parada';
-    setShot({ result: outcome.result, keeper: saved ? zone : outcome.keeper, dive: saved ? aim : spot(outcome.keeper), aim, mine: true });
+    const zone = saved ? zoneOf(outcome.end) : outcome.keeper;
+    setShot({ result: outcome.result, keeper: zone, dive: saved ? outcome.end : spot(zone), aim: outcome.end, mine: true, post: outcome.post });
+    setHistory([...history, zoneOf(aim)].slice(-20));
     const next = [...mine, outcome.result];
     setMine(next);
     // El récord sigue siendo de cinco: la muerte súbita no suma
@@ -98,7 +109,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     if (winner(next, theirs) === 'tu') confetti();
   };
   const dive = (where: Point) => {
-    const zone = zoneAt(where);
+    const zone = zoneOf(where);
     const outcome = rivalShot(zone);
     const target = somewhere(outcome.aim);
     setShot({ result: outcome.result, aim: outcome.result === 'parada' ? where : target, keeper: zone, dive: where, mine: false });
@@ -129,8 +140,9 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     const box = goal.current!.getBoundingClientRect();
     const p = inside({ x: ((e.clientX - box.left) / box.width) * VIEW.w + VIEW.x, y: ((e.clientY - box.top) / box.height) * VIEW.h + VIEW.y });
     if (!kicking) return dive(p);
-    if (!aim) play('whistle');
-    else play('tap');
+    // Un segundo toque sobre la mira es el disparo; en otro sitio, la mueve
+    if (aim && Math.hypot(p.x - aim.x, p.y - aim.y) < 11) return kick();
+    play(aim ? 'tap' : 'whistle');
     setAim(p);
   };
 
@@ -138,7 +150,10 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const ball = !shot
     ? { ...BALL, scale: 1 }
     : shot.result === 'fuera'
-      ? { x: shot.aim.x * 1.1, y: -48, scale: 0.45 }
+      ? shot.post
+        // Del palo sale rebotado hacia el campo
+        ? { x: shot.aim.x * 0.7, y: Math.min(-2, shot.aim.y + 24), scale: 0.65 }
+        : { x: Math.max(-57, Math.min(57, shot.aim.x * (shot.mine ? 1 : 1.1))), y: shot.mine ? Math.max(-50, Math.min(shot.aim.y, -3)) : -48, scale: 0.45 }
       : shot.result === 'parada'
         ? { x: shot.dive.x * 0.85, y: Math.min(-6, shot.dive.y + 2), scale: 0.55 }
         : { x: shot.aim.x, y: shot.aim.y, scale: 0.52 };
@@ -172,13 +187,18 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       </span>
     );
   };
-  const hint = over ? '' : shot ? '' : !kicking ? t('Toca adónde te tiras') : aim ? t('Para la barra en la zona dorada') : t('Toca dónde quieres colocarla');
+  const hint = !kicking ? t('Toca adónde te tiras') : t('Toca dónde quieres colocarla');
+  const known = kicking ? habit(history) : undefined;
+  /** Lo que pone el letrero al acabar el tiro */
+  const verdict = !shot ? '' : shot.post ? t('¡Al palo!') : shot.result === 'fuera' && shot.aim.y < -40 ? t('Por encima') : t(TEXT[shot.result]);
+  /** El balón que va al palo pasa primero por él */
+  const bounce = shot?.result === 'fuera' && shot.post;
 
   return (
     <div className="space-y-3">
       <Stadium
         colors={[teamById(kicker.team).colors[0], teamById(keeper.team).colors[0]]}
-        zoom={shot ? (shot.result === 'parada' ? shot.dive : shot.result === 'gol' ? shot.aim : undefined) : undefined}
+        zoom={shot ? (shot.result === 'parada' ? shot.dive : shot.result === 'gol' || shot.post ? shot.aim : undefined) : undefined}
         shake={shot?.result === 'gol'}
         hud={
           <div className="flex items-start justify-between gap-2">
@@ -195,14 +215,14 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
             {shot && (
               <motion.div role="status" initial={{ scale: 2.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 18, delay: RUN + 0.5 }} className="pointer-events-none absolute inset-x-0 bottom-[8%] z-40 flex justify-center">
                 <span className={`display rounded-xl border-2 bg-night/90 px-5 py-0.5 text-[clamp(1.6rem,8vw,2.6rem)] uppercase italic ${good ? 'border-volt text-volt shadow-[0_0_30px_rgb(0_245_140/0.6)]' : 'border-crimson text-crimson shadow-[0_0_30px_rgb(255_46_76/0.55)]'}`}>
-                  {t(TEXT[shot.result])}
+                  {verdict}
                 </span>
               </motion.div>
             )}
             {/* Rótulo de quien lanza, como en la tele */}
             {!shot && !over && (
               <div className="pointer-events-none absolute bottom-2 right-2 z-40 max-w-[46%] text-right">
-                <p className="truncate rounded-t-md bg-white px-2 py-px text-[10px] font-black uppercase tracking-wider text-night">{kicking ? t('Lanzas tú') : t('Paras tú')}</p>
+                <p className="truncate rounded-t-md bg-white px-2 py-px text-[10px] font-black uppercase tracking-wider text-night">{kicking ? t('Lanzas tú') : t('Paras tú')} · {ratingFor(kicking ? shooter : goalie)}</p>
                 <p className="display truncate rounded-b-md bg-night/90 px-2 py-0.5 text-sm uppercase italic">{(kicking ? shooter : goalie).name}</p>
               </div>
             )}
@@ -233,19 +253,11 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
               <circle r="4.6" fill="#fff" />
             </motion.g>
           ))}
-          <motion.g initial={false} animate={{ x: ball.x, y: ball.y, scale: ball.scale, rotate: shot ? 720 : 0 }} transition={shot ? { delay: RUN, duration: 0.42, ease: 'easeOut' } : { duration: 0 }}>
+          <motion.g initial={false} animate={bounce ? { x: [BALL.x, shot.aim.x, ball.x], y: [BALL.y, shot.aim.y, ball.y], scale: [1, 0.48, ball.scale], rotate: 900 } : { x: ball.x, y: ball.y, scale: ball.scale, rotate: shot ? 720 : 0 }} transition={shot ? { delay: RUN, duration: bounce ? 0.8 : 0.42, ease: 'easeOut' } : { duration: 0 }}>
             <BallArt r={4.6} />
           </motion.g>
-          {/* La mira donde has puesto el ojo */}
-          {!shot && aim && kicking && (
-            <motion.g initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} key={`${aim.x}${aim.y}`} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-              <g transform={`translate(${aim.x} ${aim.y})`} stroke="#00f58c" fill="none" strokeWidth="0.7">
-                <circle r="4.2" fill="#00f58c" fillOpacity="0.15" />
-                <circle r="1" fill="#00f58c" />
-                <path d="M-7 0h3.6M3.4 0h3.6M0 -7v3.6M0 3.4v3.6" />
-              </g>
-            </motion.g>
-          )}
+          {/* La mira, con su anillo cerrándose */}
+          {!shot && !over && aim && kicking && <AimRing key={`${aim.x} ${aim.y}`} at={aim} rating={ratingFor(shooter)} power={power} />}
           {/* El golpeo levanta césped */}
           {shot && [-1, 0, 1, 2].map((i) => (
             <motion.circle key={`c${i}`} r="0.6" fill="#7ddb8c" initial={{ cx: BALL.x, cy: BALL.y + 3.5, opacity: 0 }} animate={{ cx: BALL.x - 8 + i * 5, cy: BALL.y - 3 + Math.abs(i) * 3, opacity: [0, 1, 0] }} transition={{ delay: RUN, duration: 0.45 }} />
@@ -281,10 +293,14 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       ) : shot ? (
         <Button className="!min-h-14 w-full" onClick={resume}>{champion ? t('Ver el resultado') : shot.mine ? t('Ahora paras tú') : t('Siguiente penalti')}</Button>
       ) : kicking && aim ? (
-        <PowerMeter onStop={kick} />
+        <div className="space-y-1.5">
+          <Button className="!min-h-16 w-full !text-xl uppercase italic" onClick={kick}>{t('¡Chutar!')}</Button>
+          <p className="text-center text-[11px] text-muted">{t('Chuta cuando el anillo pise la franja dorada. Cuanto mejor es quien lanza, menos se desvía.')}</p>
+        </div>
       ) : (
-        <p className={`grid min-h-14 place-items-center rounded-2xl border text-center text-sm font-bold ${kicking ? 'border-white/10 text-muted' : 'border-gold/30 bg-gold/10 text-gold'}`}>{hint}</p>
+        <p className={`grid min-h-14 place-items-center rounded-2xl border px-3 text-center text-sm font-bold ${kicking ? 'border-white/10 text-muted' : 'border-gold/30 bg-gold/10 text-gold'}`}>{hint}</p>
       )}
+      {!over && !shot && known !== undefined && <p role="status" className="text-center text-xs font-bold text-gold">{t(HABIT[known])}</p>}
     </div>
   );
 }
