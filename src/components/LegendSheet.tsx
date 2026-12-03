@@ -5,7 +5,7 @@ import { countryName } from '../i18n/countries';
 import { legendGoals, type GamePlayer } from '../data/pools';
 import { teamById } from '../data/teams';
 import { locale, t } from '../i18n';
-import { PlayerCrest, TeamCrest } from './club';
+import { PlayerCrest } from './club';
 import { FutCard } from './FutCard';
 import { Sheet } from './ui';
 
@@ -47,12 +47,10 @@ export function LegendSheet({ player, onClose }: { player: GamePlayer | undefine
               </div>
             ))}
           </dl>
-          <ul className="mt-4 flex flex-wrap justify-center gap-3">
+          {/* Sus clubes, por el nombre: de una leyenda no se enseña más escudo que el suyo */}
+          <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
             {(player.clubs ?? []).map((id) => (
-              <li key={id} className="flex w-16 flex-col items-center gap-1 text-center">
-                <TeamCrest team={id} size={36} />
-                <span className="w-full truncate text-[10px] font-bold text-muted">{teamById(id).name}</span>
-              </li>
+              <li key={id} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-bold text-muted">{teamById(id).name}</li>
             ))}
           </ul>
           <a href={legend.source} target="_blank" rel="noreferrer" className="mt-4 block text-center text-xs text-muted underline">

@@ -19,6 +19,7 @@ import { spring } from '../../lib/core';
 import { useArt } from '../../lib/fantasy';
 import { celebrate, fail } from '../../lib/fx';
 import { hints, solved, type Hint, type Traits } from '../../logic/modes';
+import { specialOf } from '../../logic/special';
 
 export function Pistas({ go }: ScreenProps) {
   return (
@@ -86,7 +87,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
     const arrow = mark === 'up' ? <ArrowUp size={14} strokeWidth={3} /> : mark === 'down' ? <ArrowDown size={14} strokeWidth={3} /> : null;
     const value =
       key === 'league' ? (tr.league === 'leyendas' ? <Star size={18} className="fill-current text-gold" /> : <LeagueLogo competition={competitionByCode(tr.league)} size={22} />)
-      : key === 'team' ? <TeamCrest team={tr.team} size={26} />
+      : key === 'team' ? (specialOf(g) ? <b className="line-clamp-2 px-0.5 text-[9px] leading-tight">{teamById(tr.team).name}</b> : <TeamCrest team={tr.team} size={26} />)
       : key === 'nation' ? (tr.nation ? <Flag nation={countryEs(tr.nation)} size={26} /> : '–')
       : key === 'position' ? <b className="text-xs">{t(tr.position)}</b>
       : <b className="display text-lg">{tr[key] ?? '–'}</b>;

@@ -16,6 +16,7 @@ import { useRound } from '../../lib/round';
 import { useArt } from '../../lib/fantasy';
 import { markGuess, SURNAME_TRIES, surnameCoins, surnameOf, type Mark } from '../../logic/quiz';
 import { t } from '../../i18n';
+import { specialOf } from '../../logic/special';
 
 export function Apellido({ go }: ScreenProps) {
   return (
@@ -123,7 +124,7 @@ function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily:
       </div>
       {guesses.length >= 3 && !over && (
         <p className="flex items-center justify-center gap-2 text-sm text-muted">
-          {t('Pista: su club')} <TeamCrest team={player.team} size={30} />
+          {t('Pista: su club')} {specialOf(player) ? <b className="text-chalk">{teamById(player.team).name}</b> : <TeamCrest team={player.team} size={30} />}
         </p>
       )}
       <div className="relative space-y-1">

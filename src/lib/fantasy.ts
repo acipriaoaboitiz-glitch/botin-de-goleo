@@ -132,11 +132,11 @@ export const usePlayerList = (competition = 'esp.1') =>
 export function useArt() {
   const { players } = usePlayers();
   return useCallback(
-    (p: { id: string; name: string; team: string; number?: number | null }): PortraitPlayer => {
+    (p: { id: string; name: string; team: string; number?: number | null; idol?: number }): PortraitPlayer => {
       // Leyendas e ídolos retirados no están en ninguna plantilla: van con su propio identificador
-      if (p.id.startsWith('leg:') || p.id.startsWith('ido:')) return { id: p.id, name: p.name, team: p.team };
+      if (p.id.startsWith('leg:') || p.id.startsWith('ido:')) return { id: p.id, name: p.name, team: p.team, idol: p.idol };
       const found = matchByName(players.filter((x) => x.team === p.team), p.name);
-      return { id: found?.id ?? `espn:${p.id}`, espn: p.id, name: p.name, team: p.team, no: p.number ?? undefined };
+      return { id: found?.id ?? `espn:${p.id}`, espn: p.id, name: p.name, team: p.team, no: p.number ?? undefined, idol: p.idol };
     },
     [players],
   );

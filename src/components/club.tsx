@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { REAL_ART } from '../config';
 import ownShirts from '../data/camisetas-propias.json';
-import { cutoutOf, shotOf, teamArt, useCutout } from '../data/live/portraits';
+import { cutoutOf, colourBackdrop, eraBox, shotOf, teamArt, useCutout } from '../data/live/portraits';
 import facesFrame from '../data/faces-frame.json';
 import { headOf, useCutPhoto } from '../lib/cutout';
 import { headCrop } from '../logic/crop';
@@ -130,6 +130,8 @@ export interface PortraitPlayer {
   no?: number;
   /** Número de ESPN, si se sabe: localiza el retrato sin depender del nombre */
   espn?: string;
+  /** Carta de ídolo: sin foto enseña su escudo */
+  idol?: number;
 }
 
 /** Dónde está la cabeza en cada foto (`npm run encuadres`) */
@@ -178,7 +180,8 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
   // Hay fotos tan cerradas que no dan para abrir el plano: en la carta se encoge el óvalo entero
   const shrink = studio && shot && box ? Math.max(0.8, Math.min(1, 0.58 / (shot.at[2] / box.side))) : 1;
   // La foto medida se coloca con la cabeza centrada y del mismo tamaño que las demás
-  const measured = url && !shot ? FRAMES[photoKey(url)] ?? headOf(url) : undefined;
+  // La tabla general no distingue temporadas de la UEFA: los retratos de época llevan lo suyo
+  const measured = url && !shot ? (colourBackdrop(url) ? eraBox(url) ?? headOf(url) : FRAMES[photoKey(url)] ?? headOf(url)) : undefined;
   const closeUp = !!studio && !!measured && isCloseUp(measured);
   const place = measured && (closeUp ? placeCloseUp : placeHead)(measured);
   // Hasta que llega la imagen se ve la camiseta, no un hueco
@@ -214,12 +217,13 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
             className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${place ? 'h-auto' : frame(url)}`} ${closeUp ? '[mask-image:linear-gradient(to_bottom,black_72%,transparent_98%)]' : ''}`}
-            style={place ? { width: `${place.width}%`, left: `${place.left}%`, top: `${place.top}%` } : box && shot ? {
+            // Con su proporción ya puesta: sin alto, una foto que empieza por encima del cuadro no llega a pedirse nunca
+            style={place ? { width: `${place.width}%`, left: `${place.left}%`, top: `${place.top}%`, aspectRatio: measured![3] } : box && shot ? {
               height: `${100 / box.side}%`,
               width: `${(100 * shot.ratio) / box.side}%`,
               left: `${(-100 * box.x) / box.side}%`,
               top: `${(-100 * box.y) / box.side}%`,
-            } : undefined}
+            } : { aspectRatio: 'auto 1' }}
           />
         </span>
       )}

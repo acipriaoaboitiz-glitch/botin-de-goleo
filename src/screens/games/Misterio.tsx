@@ -92,7 +92,7 @@ function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily:
       label: t('Club'),
       // De una leyenda, los tres clubes en los que más jugó
       value: target.legend
-        ? <span className="flex items-center justify-center gap-1.5">{target.legend.clubs.slice(0, 3).map((id) => <TeamCrest key={id} team={id} size={28} />)}</span>
+        ? <b className="text-balance text-xs leading-tight">{target.legend.clubs.slice(0, 3).map((id) => teamById(id).name).join(' · ')}</b>
         : <span className="flex items-center justify-center gap-1.5"><TeamCrest team={target.team} size={28} /><b className="truncate text-xs">{teamById(target.team).name}</b></span>,
     },
   ];

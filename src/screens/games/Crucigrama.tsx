@@ -23,6 +23,7 @@ import { useArt } from '../../lib/fantasy';
 import { celebrate, fail } from '../../lib/fx';
 import { useStored } from '../../lib/storage';
 import { answerOf, buildCrossword, cellKey, cellsOf, crosswordPoints, isSolved, type Entry, type Puzzle, type Word } from '../../logic/crossword';
+import { specialOf } from '../../logic/special';
 
 export function Crucigrama({ go }: ScreenProps) {
   return (
@@ -579,7 +580,7 @@ function Clue({ entry, player, open, solved }: { entry: Entry; player: GamePlaye
       ) : (
         <>
           <Flag nation={countryEs(player.nation!)} size={42} />
-          {open >= 2 ? <motion.span initial={{ scale: 0, rotate: -120 }} animate={{ scale: 1, rotate: 0 }} transition={spring} className="block"><TeamCrest team={player.team} size={44} /></motion.span> : shut}
+          {open >= 2 ? <motion.span initial={{ scale: 0, rotate: -120 }} animate={{ scale: 1, rotate: 0 }} transition={spring} className="block">{specialOf(player) ? <b className="display grid h-11 min-w-11 place-items-center rounded-lg bg-white/20 px-1.5 text-base uppercase">{teamById(player.team).code}</b> : <TeamCrest team={player.team} size={44} />}</motion.span> : shut}
           {open >= 3 ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring} className="display grid h-9 min-w-11 place-items-center rounded-lg bg-white/20 px-1.5 text-lg">{t(player.position)}</motion.span> : shut}
           <span className="min-w-0 flex-1 text-right">
             {open >= 2 && <span className="hidden truncate text-[11px] font-bold pc:block">{teamById(player.team).name}</span>}

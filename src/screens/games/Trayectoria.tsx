@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PlayerSearch } from '../../components/arcade';
-import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
+import { Flag, PlayerPortrait } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
 import { Button } from '../../components/ui';
 import { countryEs } from '../../data/countries';
@@ -77,7 +77,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
       <ol className="grid grid-cols-3 gap-2">
         {target.legend!.clubs.map((club, i) => (
           <motion.li key={`${target.id}-${club}`} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...spring, delay: i * 0.08 }} className="card flex min-w-0 flex-col items-center gap-1 p-2">
-            <TeamCrest team={club} size={48} />
+            <b className="display text-3xl text-volt">{i + 1}</b>
             <span className="line-clamp-2 w-full text-balance text-center text-[11px] font-bold leading-tight">{teamById(club).name}</span>
           </motion.li>
         ))}

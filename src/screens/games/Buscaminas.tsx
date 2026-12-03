@@ -4,7 +4,7 @@ import { Bomb, Check } from 'lucide-react';
 import { useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
-import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
+import { Flag, PlayerCrest, PlayerPortrait, TeamCrest } from '../../components/club';
 import { Hud, ResultCard } from '../../components/gamekit';
 import { Button } from '../../components/ui';
 import { countryEs } from '../../data/countries';
@@ -119,7 +119,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
                   {safe ? <Check size={13} strokeWidth={3.5} /> : <Bomb size={12} />}
                 </motion.span>
               )}
-              {reveal && <span className="absolute left-0.5 top-0.5"><TeamCrest team={item.team} size={16} /></span>}
+              {reveal && <span className="absolute left-0.5 top-0.5"><PlayerCrest player={item} size={16} /></span>}
             </motion.button>
           );
         })}

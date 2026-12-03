@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell, PlayerSearch } from '../../components/arcade';
-import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
+import { Flag, PlayerCrest, PlayerPortrait, TeamCrest } from '../../components/club';
 import { Hud, ResultCard } from '../../components/gamekit';
 import { Button } from '../../components/ui';
 import { countryEs } from '../../data/countries';
@@ -15,6 +15,13 @@ import { spring } from '../../lib/core';
 import { useArt } from '../../lib/fantasy';
 import { celebrate, fail } from '../../lib/fx';
 import { linkOf, linkPoints } from '../../logic/modes';
+import { specialOf } from '../../logic/special';
+
+/** El club que une dos eslabones; si hay una leyenda o un ídolo de por medio, por sus siglas. */
+function Link({ from, to }: { from: GamePlayer; to: GamePlayer }) {
+  const club = from.team === to.team ? to.team : (to.clubs ?? [to.team]).find((c) => (from.clubs ?? [from.team]).includes(c)) ?? to.team;
+  return specialOf(from) || specialOf(to) ? <b className="text-[9px] uppercase">{teamById(club).code}</b> : <TeamCrest team={club} size={24} />;
+}
 
 export function Cadena({ go }: ScreenProps) {
   return (
@@ -115,7 +122,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           <span className="min-w-0 flex-1">
             <span className="display block text-balance text-3xl uppercase italic leading-none [overflow-wrap:anywhere]">{last.name}</span>
             <span className="mt-2 flex items-center gap-2">
-              <TeamCrest team={last.team} size={34} />
+              <PlayerCrest player={last} size={34} />
               {last.nation && <Flag nation={countryEs(last.nation)} size={34} />}
             </span>
             <span className="mt-1 block text-[11px] font-bold text-muted">{teamById(last.team).name}</span>
@@ -128,7 +135,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           <li key={p.id} className="flex shrink-0 items-center gap-1">
             {i > 0 && (
               <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring} className="grid size-9 place-items-center rounded-full border border-white/15 bg-surface">
-                {kinds[i - 1] === 'club' ? <TeamCrest team={chain[i - 1].team === p.team ? p.team : (p.clubs ?? [p.team]).find((c) => (chain[i - 1].clubs ?? [chain[i - 1].team]).includes(c)) ?? p.team} size={24} /> : <Flag nation={countryEs(p.nation ?? '')} size={22} />}
+                {kinds[i - 1] === 'club' ? <Link from={chain[i - 1]} to={p} /> : <Flag nation={countryEs(p.nation ?? '')} size={22} />}
               </motion.span>
             )}
             <motion.span initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className={`card flex w-20 flex-col items-center p-1.5 ${i === chain.length - 1 ? '!border-volt' : ''}`}>

@@ -47,11 +47,15 @@ export const primeOf = (id: string): PrimePhoto | undefined =>
  * un retrato oficial de la UEFA de aquellos años (src; color si su fondo no es blanco), una foto de acción
  * con la cabeza apuntada (src y at) o su foto de época de Wikimedia (prime). Mandan en cartas y retratos.
  */
-interface Era { src?: string; color?: boolean; prime?: boolean; ratio?: number; at?: number[]; head?: number }
+interface Era { src?: string; color?: boolean; prime?: boolean; ratio?: number; at?: number[]; head?: number; box?: number[] }
 const ERA = eraFaces as Record<string, Era>;
 const coloured = new Set(Object.values(ERA).filter((e) => e.color).map((e) => e.src));
 /** Retratos que traen un fondo de color que hay que quitar. */
 export const colourBackdrop = (url: string) => coloured.has(url);
+
+/** La cabeza apuntada a mano en un retrato de época, para los que no se miden bien solos. */
+const boxes = new Map(Object.values(ERA).filter((e) => e.box).map((e) => [e.src, e.box as [number, number, number, number]]));
+export const eraBox = (url: string) => boxes.get(url);
 
 /** La foto de época que se encuadra por la cabeza: la de acción elegida o la de Wikimedia. */
 export const shotOf = (id: string): { src: string; ratio: number; at: number[]; head?: number } | undefined => {
