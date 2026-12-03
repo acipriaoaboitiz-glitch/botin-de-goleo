@@ -18,6 +18,7 @@ import { ErrorNote, inputClass, useAction } from '../Account';
 import { TeamCrest } from '../club';
 import { Flash } from '../TacticalPitch';
 import { Button, CountUp, ICON, Segmented, Sheet } from '../ui';
+import { LiveLines, ShieldControl } from './Extras';
 import { Confirm, PlayerRow, PlayerSheet } from './PlayerSheet';
 import { millions } from './FutMini';
 import { SquadPitch } from './SquadPitch';
@@ -103,6 +104,7 @@ function Matchday({ data, competition, fixtures, round, lineup }: Props & { line
         })}
       />
       <p className="text-center text-xs text-muted">{t('Alineación congelada. El número son sus puntos (el capitán ya cuenta doble).')}</p>
+      <LiveLines data={data} starters={lineup.players} players={byId} onPlayer={setOpen} />
       <PlayerSheet player={open ? byId.get(open) : undefined} onClose={() => setOpen(undefined)} />
     </>
   );
@@ -334,6 +336,8 @@ function Actions({
           ))}
         </div>
       )}
+
+      <ShieldControl player={player} leagueId={leagueId} token={token} />
 
       <div className="space-y-2 rounded-2xl bg-white/[0.04] p-3">
         <p className="text-xs text-muted">{t('Cláusula')}: <b className="display text-lg text-gold">{money(player.clause)}</b> · {t('Tu saldo')}: {money(balance)}</p>

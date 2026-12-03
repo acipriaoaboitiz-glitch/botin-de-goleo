@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { LeagueBar, ProfileGate } from '../components/Account';
 import { Market, Standings } from '../components/fantasy/Market';
 import { SquadIntro } from '../components/fantasy/SquadIntro';
+import { DailyReward } from '../components/fantasy/Extras';
 import { FantasyTabs, Hub, type Section } from '../components/fantasy/Hub';
 import { InstallCard } from '../components/InstallCard';
 import { RatingsContext, StarsContext } from '../components/fantasy/stars';
@@ -171,6 +172,7 @@ function Squad({ league, competition, calendar }: { league: League; competition:
             <motion.div key={tab} initial={{ opacity: 0, x: 44 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30, transition: { duration: 0.11 } }} transition={spring} className={`mx-auto ${tab === 'menu' ? 'max-w-xl grande:max-w-4xl' : tab === 'clasificacion' ? 'max-w-xl pc:max-w-3xl' : 'max-w-xl grande:max-w-none'}`}>
               {tab === 'menu' && (
                 <>
+                  <div className="mt-3"><DailyReward leagueId={league.id} token={session!.token} /></div>
                   <Hub
                     data={data}
                     me={session!.id}
@@ -219,10 +221,13 @@ export function FantasyRules({ open, onClose }: { open: boolean; onClose: () => 
         <p><b className="text-ink">{t('Para empezar:')}</b> {t('15 jugadores al azar, con el once ya puesto, y 100 M€ en las ligas nuevas.')}</p>
         <p><b className="text-ink">{t('Competición:')}</b> {t('se elige al crear la liga: una de las siete. Fuera de LaLiga la jornada es la semana, de lunes a domingo.')}</p>
         <p><b className="text-ink">{t('Capitán:')}</b> {t('puntúa doble.')}</p>
+        <p><b className="text-ink">{t('Banquillo automático:')}</b> {t('si un titular no juega ni un minuto, entra el suplente de su puesto que más haya puntuado esa jornada. Si era el capitán, el que entra puntúa doble.')}</p>
+        <p><b className="text-ink">{t('Escudo:')}</b> {t('protege a uno de los tuyos 24 horas: nadie puede pagar su cláusula. Después tiene que pasar un día para volver a protegerlo.')}</p>
+        <p><b className="text-ink">{t('Premio diario:')}</b> {t('cada día puedes cobrar dinero para tu saldo; cuantos más días seguidos, más, hasta 1 M€.')}</p>
         <p><b className="text-ink">{t('Cierre:')}</b> {t('al empezar el primer partido de la jornada el once se congela. Si ese momento te pilla con saldo negativo, puntúas 0.')}</p>
         <p><b className="text-ink">{t('Mercado')}:</b> {t('cada día salen jugadores libres; las pujas se resuelven a medianoche (hora de Madrid). En Mercado → Clausulazos fichas a los de tus rivales pagando su cláusula.')}</p>
         <p><b className="text-ink">{t('De dónde salen los datos:')}</b> {t('de ESPN. Las pérdidas son pases fallados más balones perdidos. No hay dato de penalti provocado y en algunas ligas faltan regates o intercepciones. En directo se actualiza cada minuto; regates, pases, despejes y pérdidas, cada cinco.')}</p>
-        <p><b className="text-ink">{t('Lo que no es oficial:')}</b> {t('el valor de los jugadores y el extra por rendimiento los calcula la app. De disponibilidad solo se sabe la sanción: no hay datos de lesiones ni dudas.')}</p>
+        <p><b className="text-ink">{t('Lo que no es oficial:')}</b> {t('el extra por rendimiento lo calcula la app. En LaLiga el valor es el precio de LaLiga Fantasy cuando se encuentra al jugador; en el resto lo calcula la app. De disponibilidad solo se sabe la sanción: no hay datos de lesiones ni dudas.')}</p>
       </div>
     </Sheet>
   );

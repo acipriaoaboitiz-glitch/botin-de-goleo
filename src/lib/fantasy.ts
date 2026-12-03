@@ -87,6 +87,19 @@ export interface PlayerGame {
   breakdown: PointLine[];
 }
 
+export interface Extras {
+  /** Escudos puestos ahora mismo en la liga; `mine` marca el tuyo */
+  shields: { player: string; owner: string; until: string; mine: boolean }[];
+  /** Jugadores tuyos que aún no se pueden volver a proteger */
+  resting: string[];
+  daily: { claimed: boolean; streak: number; amount: number };
+}
+
+export interface PricePoint {
+  day: string;
+  value: number;
+}
+
 export const money = (euros: number) => `${(euros / 1e6).toLocaleString(locale(), { maximumFractionDigits: 1 })} M€`;
 
 export function useFantasy(leagueId: string | undefined, round: number, live: boolean) {
@@ -95,6 +108,19 @@ export function useFantasy(leagueId: string | undefined, round: number, live: bo
     session && leagueId && round ? `fantasy:${session.id}:${leagueId}:${round}` : undefined,
     () => rpc<FantasyState>('botin_fantasy', { p_token: session!.token, p_league: leagueId, p_round: round }),
     live ? 20_000 : 60_000,
+  );
+}
+
+/** El premio diario y los escudos de la liga. */
+export function useExtras(leagueId: string | undefined) {
+  const { session } = useSession();
+  return useRemote(
+    session && leagueId ? `extras:${session.id}:${leagueId}` : undefined,
+    async () => {
+      const raw = await rpc<Extras>('botin_extras', { p_token: session!.token, p_league: leagueId });
+      return { ...raw, shields: raw.shields.map((s) => ({ ...s, mine: s.owner === session!.id })) };
+    },
+    60_000,
   );
 }
 

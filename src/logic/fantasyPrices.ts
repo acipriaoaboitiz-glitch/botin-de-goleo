@@ -18,12 +18,15 @@ export interface FantasyPlayer {
   /** Nombre completo ("Kylian Mbappé Lottin") */
   name?: string;
   team?: { id?: string | number; name?: string } | null;
+  /** La API de 2026-27 manda solo el identificador del club */
+  teamId?: string | number;
   marketValue?: number | string | null;
   /** 5 es el entrenador */
   positionId?: number | string;
 }
 
-export const LALIGA_FANTASY_PLAYERS = 'https://api-fantasy.llt-services.com/api/v3/players?x-lang=es';
+/** La lista pública de jugadores de la temporada 2026-27 (competición 1: LaLiga) */
+export const LALIGA_FANTASY_PLAYERS = 'https://fantasy-api.llt-services.com/api/v1/competition/1/players?x-lang=es';
 
 const norm = (s = '') =>
   s
@@ -45,6 +48,9 @@ export function nameScore(ours: string, theirs: FantasyPlayer): number {
   const nw = words(theirs.nickname);
   const fw = words(theirs.name);
   if (within(nw, ow) || within(ow, fw) || within(ow, nw)) return 2;
+  // Los apodos recortados («Vini Jr.», «Ez Abde»): cada trozo empieza una palabra nuestra y alguno es largo
+  const short = nw.map((w) => (w === 'jr' ? 'junior' : w));
+  if (short.length > 1 && short.some((w) => w.length >= 4) && short.every((w) => ow.some((x) => x.startsWith(w)))) return 2;
   const last = ow.at(-1);
   if (last && last.length > 2 && (nw.at(-1) === last || fw.at(-1) === last)) return 1;
   return 0;
@@ -57,10 +63,11 @@ const valueOf = (p: FantasyPlayer) => {
 
 /** El precio de LaLiga Fantasy de cada jugador nuestro que se haya podido emparejar. */
 export function matchPrices(ours: OurPlayer[], theirs: FantasyPlayer[]): { id: string; value: number }[] {
-  const listed = theirs.filter((p) => valueOf(p) && String(p.positionId ?? '') !== '5' && p.team?.id != null);
+  const clubOf = (p: FantasyPlayer) => p.team?.id ?? p.teamId;
+  const listed = theirs.filter((p) => valueOf(p) && String(p.positionId ?? '') !== '5' && clubOf(p) != null);
   const theirTeams = new Map<string, FantasyPlayer[]>();
   for (const p of listed) {
-    const key = String(p.team!.id);
+    const key = String(clubOf(p));
     theirTeams.set(key, [...(theirTeams.get(key) ?? []), p]);
   }
   const ourTeams = new Map<string, OurPlayer[]>();

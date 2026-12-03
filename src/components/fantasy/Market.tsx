@@ -1,8 +1,8 @@
 /* Mercado del día con pujas secretas, clausulazos a rivales y clasificación. */
-import { Clock, Lock } from 'lucide-react';
+import { Clock, Lock, Shield } from 'lucide-react';
 import { useState } from 'react';
 import { filterMarket, type MarketSort } from '../../logic/play';
-import { countdown, money, type FantasyState, type MarketPlayer } from '../../lib/fantasy';
+import { countdown, money, useExtras, type FantasyState, type MarketPlayer } from '../../lib/fantasy';
 import { rpc } from '../../lib/server';
 import type { League } from '../../lib/session';
 import { invalidate, useNow } from '../../lib/useRemote';
@@ -146,6 +146,8 @@ function Bid({ player, mine, balance, leagueId, token }: { player: MarketPlayer;
 
 function Rivals({ data, leagueId, token }: Props) {
   const { busy, error, run } = useAction();
+  const extras = useExtras(leagueId);
+  const shielded = new Set(extras.data?.shields.map((s) => s.player));
   const [chosen, setChosen] = useState<string>();
   const [open, setOpen] = useState<string>();
   const rival = data.rivals.find((r) => r.id === chosen) ?? data.rivals[0];
@@ -173,13 +175,14 @@ function Rivals({ data, leagueId, token }: Props) {
               <Confirm
                 variant={p.clause <= data.balance ? 'volt' : 'ghost'}
                 className="!px-3"
-                disabled={busy || p.clause > data.balance}
+                disabled={busy || p.clause > data.balance || shielded.has(p.id)}
                 confirm={t('¿Pagar?')}
                 onConfirm={() => void run(async () => {
                   await rpc('botin_pay_clause', { p_token: token, p_league: leagueId, p_player: p.id });
                   invalidate();
                 })}
               >
+                {shielded.has(p.id) && <Shield {...ICON} size={14} aria-label={t('Escudo puesto')} />}
                 <span className="display text-lg">{money(p.clause)}</span>
               </Confirm>
             }

@@ -12,6 +12,7 @@ import { useRemote } from '../../lib/useRemote';
 import { PlayerPortrait, TeamCrest } from '../club';
 import { Button, ICON, LiveBadge, Sheet, SkeletonRows } from '../ui';
 import { locale, t } from '../../i18n';
+import { PriceChart } from './Extras';
 import { FutMini } from './FutMini';
 
 /** Solo hay dos estados que se puedan saber: la fuente no publica lesiones ni dudas. */
@@ -121,6 +122,8 @@ function Detail({ player, actions }: { player: FPlayer; actions?: ReactNode }) {
           </div>
         ))}
       </dl>
+
+      <PriceChart player={player} />
 
       {actions}
 

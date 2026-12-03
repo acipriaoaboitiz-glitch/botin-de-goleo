@@ -4,6 +4,12 @@ import { matchPrices, nameScore } from './fantasyPrices';
 const team = (id: number) => ({ id, name: `Equipo ${id}` });
 
 describe('precios de LaLiga Fantasy', () => {
+  it('entiende la lista de 2026-27, que solo manda el identificador del club', () => {
+    const ours = ['Pedri', 'Raphinha', 'Lamine Yamal'].map((name, i) => ({ id: String(i), team: 'bar', name }));
+    const theirs = ours.map((p) => ({ nickname: p.name, teamId: '4', marketValue: '5000000', positionId: '3' }));
+    expect(matchPrices(ours, theirs)).toHaveLength(3);
+  });
+
   it('reconoce nombres cortos, largos y con tildes', () => {
     expect(nameScore('Kylian Mbappé', { nickname: 'Mbappé', name: 'Kylian Mbappé Lottin' })).toBe(2);
     expect(nameScore('Raphinha', { nickname: 'Raphinha' })).toBe(3);
@@ -11,6 +17,9 @@ describe('precios de LaLiga Fantasy', () => {
     expect(nameScore('Jude Bellingham', { nickname: 'Bellingham' })).toBe(2);
     expect(nameScore('Nico Williams', { nickname: 'Iñaki Williams' })).toBe(1);
     expect(nameScore('Jan Oblak', { nickname: 'Koke' })).toBe(0);
+    expect(nameScore('Vinícius Júnior', { nickname: 'Vini Jr.' })).toBe(2);
+    expect(nameScore('Abde Ezzalzouli', { nickname: 'Ez Abde' })).toBe(2);
+    expect(nameScore('Álvaro García', { nickname: 'Al Ga' })).toBe(0);
   });
 
   it('empareja clubes por jugadores compartidos y no se equivoca con apellidos repetidos', () => {
