@@ -41,9 +41,12 @@ export type PrimePhoto = (typeof prime)['messi'] & { head?: number };
 export const primeOf = (id: string): PrimePhoto | undefined =>
   id.startsWith('leg:') ? (prime as Record<string, PrimePhoto>)[id.slice(4)] : undefined;
 
+/** El retrato recortado de una leyenda, si lo hay: de frente y sin fondo. */
+export const cutoutOf = (id: string): string | undefined => (id.startsWith('leg:') ? index.players[id] : undefined);
+
 /** Igual, también para las leyendas (su identificador empieza por "leg:"). */
 export const photoOf = (id: string): string | undefined =>
-  id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : faceOf(id);
+  id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(id);
 
 const STORAGE = 'botin:v1:portraits';
 const RETRY_AFTER = 7 * 86_400_000;
@@ -109,7 +112,7 @@ export function useCutout(player: (Wanted & { espn?: string }) | undefined): str
 
   useEffect(() => {
     // De otras ligas y leyendas no se busca sobre la marcha: sin su club no hay certeza de que sea él
-    if (!player?.id || known || player.team.includes(':') || player.id.startsWith('leg:')) return;
+    if (!player?.id || known || player.team.includes(':') || player.id.startsWith('leg:') || player.id.startsWith('ido:')) return;
     if (saved && (saved.url || Date.now() - saved.at < RETRY_AFTER)) return;
     queue.set(player.id, player);
     void work();

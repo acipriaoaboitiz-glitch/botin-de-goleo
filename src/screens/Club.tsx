@@ -1,32 +1,24 @@
 /* La quinta pestaña: tu perfil, tus ligas, la clasificación general y tu colección. */
 import { motion } from 'framer-motion';
-import { BookOpen, Camera, ChevronRight, Coins, Flame, Gift, Palette, Settings as Gear, Shirt } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { BookOpen, Camera, ChevronRight, Coins, Flame, GalleryVerticalEnd, Palette, Settings as Gear, Shirt } from 'lucide-react';
+import { useState } from 'react';
 import type { ScreenProps } from '../App';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
-import { ChampionPack, usePrizes } from '../components/ChampionPack';
-import { FutCard } from '../components/FutCard';
 import { KitArt, KitsSheet, useMyKit } from '../components/kits';
-import { LegendSheet } from '../components/LegendSheet';
 import { AccountCard } from '../components/Welcome';
 import prime from '../data/legends-prime.json';
-import { useCardWidth } from '../lib/cardWidth';
 import { Button, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
 import { InstallCard } from '../components/InstallCard';
 import { currentRound } from '../data/fixtures';
 import { useOfficial } from '../data/live/useLeague';
-import { loadLegends, type GamePlayer } from '../data/pools';
 import { t } from '../i18n';
 import { useRewards } from '../lib/arcade';
-import { play } from '../lib/audio';
-import { useCollection } from '../lib/collection';
 import { competitionName } from '../lib/competition';
-import { shuffle } from '../lib/core';
 import { money } from '../lib/fantasy';
-import { confetti, vibrate } from '../lib/fx';
 import { usePorra } from '../lib/porra';
 import { useSession } from '../lib/session';
-import { levelOf, PACK_PRICE } from '../logic/arcade';
+import { writeStored } from '../lib/storage';
+import { levelOf } from '../logic/arcade';
 import { FantasyRules } from './Fantasy';
 import { PorraRules } from './Porra';
 
@@ -55,11 +47,9 @@ export function Club({ go, openSettings }: ScreenProps) {
       <Title>{t('Clasificación general de la porra')}</Title>
       <Ranking />
 
-      <Title>{t('Colección de leyendas')}</Title>
-      <Album />
-
       <Title>{t('Más')}</Title>
       <div className="space-y-2">
+        <Row icon={GalleryVerticalEnd} label={t('Tu colección de cartas')} onClick={() => { writeStored('draft-pestana', 'cards'); go('draft'); }} />
         <Row icon={Palette} label={t('Equipaciones: elige tu camiseta')} onClick={() => setKits(true)} />
         <Row icon={BookOpen} label={t('Reglas de la porra')} onClick={() => setRules('porra')} />
         <Row icon={Shirt} label={t('Reglas del fantasy')} onClick={() => setRules('fantasy')} />
@@ -184,75 +174,5 @@ function Ranking() {
       ))}
       {!rows.length && <li className="px-4 py-3 text-sm text-muted">{t('Aún no hay puntos.')}</li>}
     </ol>
-  );
-}
-
-function Album() {
-  const { coins } = useRewards();
-  const [collection, setCollection] = useCollection();
-  const [legends, setLegends] = useState<GamePlayer[]>();
-  const [shown, setShown] = useState<GamePlayer>();
-  const [fresh, setFresh] = useState<GamePlayer>();
-  const [prizes] = usePrizes();
-  const [prizeOpen, setPrizeOpen] = useState(false);
-  const width = useCardWidth(3, 120, 8);
-
-  useEffect(() => {
-    let alive = true;
-    void loadLegends().then((r) => alive && setLegends(r.players));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  if (!legends) return <SkeletonRows rows={3} />;
-  const owned = legends.filter((p) => collection.cards.includes(p.id));
-  const left = legends.filter((p) => !collection.cards.includes(p.id));
-
-  const open = () => {
-    const card = shuffle(left)[0];
-    if (!card || coins < PACK_PRICE) return;
-    setCollection((c) => ({ spent: c.spent + PACK_PRICE, cards: [...c.cards, card.id] }));
-    setFresh(card);
-    play('card');
-    vibrate([40, 60, 90]);
-    confetti(['#f5b73b', '#fff1cc', '#f8fafc']);
-  };
-
-  return (
-    <>
-      {prizes > 0 && (
-        <Button onClick={() => setPrizeOpen(true)} className="mb-3 w-full !bg-gold !text-night">
-          <Gift {...ICON} size={18} /> {t('Sobres de campeón sin abrir: {n}', { n: prizes })}
-        </Button>
-      )}
-      <ChampionPack open={prizeOpen} onClose={() => setPrizeOpen(false)} />
-      <div className="card flex items-center justify-between gap-3 p-4">
-        <span className="min-w-0">
-          <span className="display block text-3xl">{owned.length}<span className="text-muted">/{legends.length}</span></span>
-          <span className="text-xs text-muted">{t('Cada sobre cuesta {n} monedas. Gánalas en los minijuegos.', { n: PACK_PRICE })}</span>
-        </span>
-        <Button onClick={open} disabled={!left.length || coins < PACK_PRICE} className="shrink-0">
-          <Gift {...ICON} size={18} /> {t('Abrir sobre')}
-        </Button>
-      </div>
-      {!!owned.length && (
-        <div className="mt-3 grid grid-cols-3 justify-items-center gap-2 pc:grid-cols-6">
-          {owned.map((p) => (
-            <motion.button key={p.id} type="button" whileTap={{ scale: 0.96 }} onClick={() => setShown(p)} className="min-w-0">
-              <FutCard player={p} width={width} />
-            </motion.button>
-          ))}
-        </div>
-      )}
-      <LegendSheet player={shown} onClose={() => setShown(undefined)} />
-      <Sheet open={!!fresh} onClose={() => setFresh(undefined)} title={t('Carta nueva')}>
-        {fresh && (
-          <motion.div initial={{ rotateY: 180, scale: 0.7 }} animate={{ rotateY: 0, scale: 1 }} transition={{ duration: 0.6 }} className="flex justify-center py-4">
-            <FutCard player={fresh} width={220} nation={fresh.nation} />
-          </motion.div>
-        )}
-      </Sheet>
-    </>
   );
 }

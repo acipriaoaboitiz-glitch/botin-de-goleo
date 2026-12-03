@@ -5,7 +5,6 @@ import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
 import { MatchSheet } from '../components/MatchSheet';
 import { Podium } from '../components/Podium';
 import { PlenoWall, PorraHero } from '../components/PorraExtras';
-import { Duels, LiveTracker, Questions, StreakStrip } from '../components/PorraGames';
 import { PredictionCard } from '../components/PredictionCard';
 import { RoundSummary } from '../components/RoundSummary';
 import {
@@ -23,11 +22,10 @@ import { useSession } from '../lib/session';
 import { useMode } from '../lib/arcade';
 import { useNow } from '../lib/useRemote';
 import { movement, recentForm } from '../logic/play';
-import { QUESTION_POINTS } from '../logic/porraExtras';
 import { MatchDetail } from './OtherLeague';
 import { t } from '../i18n';
 
-type Tab = 'partidos' | 'extra' | 'duelos' | 'tabla';
+type Tab = 'partidos' | 'tabla';
 
 export function Porra() {
   const [rules, setRules] = useState(false);
@@ -122,9 +120,6 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
   const done = matches.filter((f) => mine.some((p) => p.match === matchKey(f))).length;
   const missing = matches.filter((f) => !closed(f, now) && !mine.some((p) => p.match === matchKey(f)));
   const shown = onlyMissing && missing.length ? missing : matches;
-  const extras = data?.extras;
-  const unanswered = !!extras?.questions && !extras.questions.closed && Object.keys(extras.mine).length < Object.keys(QUESTION_POINTS).length;
-  const names = new Map((data?.ranking ?? []).map((r) => [r.id, r.name]));
 
   return (
     <>
@@ -136,12 +131,7 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
           label={t('Vista')}
           value={tab}
           onChange={setTab}
-          options={[
-            { id: 'partidos', label: t('Partidos') },
-            { id: 'extra', label: <>{t('Extra')}{unanswered && <span className="ml-1 inline-block size-2 rounded-full bg-gold" aria-label={t('Preguntas sin responder')} />}</> },
-            { id: 'duelos', label: t('Duelos') },
-            { id: 'tabla', label: t('Tabla') },
-          ]}
+          options={[{ id: 'partidos', label: t('Pronósticos') }, { id: 'tabla', label: t('Clasificación') }]}
         />
       </div>
 
@@ -183,29 +173,17 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
             </p>
           )}
 
-          {tab === 'partidos' && data && <LiveTracker matches={matches} mine={mine} ranking={data.ranking} me={me} inLeague={!!league} />}
           {tab === 'partidos' && data && <PorraHero matches={matches} mine={mine} now={now} />}
           {tab === 'partidos' && data && (
             <RoundSummary key={round} matches={matches} season={fixtures} mine={mine} token={session!.token} now={now} title={roundTitle(competition, round)} />
           )}
-          {tab === 'partidos' && extras && <StreakStrip current={data!.ranking.find((r) => r.id === me)?.streak ?? 0} extras={extras} me={me} />}
           {tab === 'partidos' && data && missing.length > 0 && missing.length < matches.length && (
             <button type="button" aria-pressed={onlyMissing} onClick={() => setOnlyMissing(!onlyMissing)} className={`mx-auto mt-2 block rounded-full border px-4 text-xs font-extrabold ${onlyMissing ? 'border-gold bg-gold text-night' : 'border-gold/40 text-gold'}`}>
               {t('Solo los que faltan ({n})', { n: missing.length })}
             </button>
           )}
 
-          {tab === 'partidos' && data && league && <PlenoWall matches={matches} data={data} names={names} />}
-
-          {tab === 'extra' && (extras
-            ? <Questions key={`${competition}-${round}`} extras={extras} fixtures={fixtures} round={round} competition={competition} token={session!.token} names={names} me={me} now={now} />
-            : <div className="mt-4"><SkeletonRows rows={4} /></div>)}
-
-          {tab === 'duelos' && (!league
-            ? <div className="mt-3"><EmptyState art="campo" title={t('Duelos de liga')} text={t('Elige o crea una liga arriba para tener un rival cada jornada.')} /></div>
-            : extras && matches.length
-              ? <Duels extras={extras} ranking={data!.ranking} me={me} round={round} first={kickoffOf(matches[0]).toISOString()} matches={matches} now={now} invite={<InviteCard league={league} />} />
-              : <div className="mt-4"><SkeletonRows rows={4} /></div>)}
+          {tab === 'partidos' && data && league && <PlenoWall matches={matches} data={data} names={new Map(data.ranking.map((r) => [r.id, r.name]))} />}
 
           {tab === 'partidos' ? (
             !data && !error ? (
@@ -230,7 +208,7 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
                 ))}
               </Stagger>
             )
-          ) : tab !== 'tabla' ? null : data ? (
+          ) : data ? (
             <>
               {league && <div className="mt-3"><InviteCard league={league} /></div>}
               <Ranking rows={data.ranking} me={me} round={roundShort(competition, round)} />
@@ -326,8 +304,6 @@ export function PorraRules({ open, onClose }: { open: boolean; onClose: () => vo
         <p><b className="text-ink">{t('Comodín dorado:')}</b> {t('uno por liga y jornada. Duplica los puntos del partido que elijas. Se puede mover mientras ni ese partido ni el nuevo estén cerrados.')}</p>
         <p><b className="text-ink">{t('Sin copias:')}</b> {t('los pronósticos de los demás salen con candado hasta que el partido se cierra.')}</p>
         <p><b className="text-ink">{t('Racha:')}</b> {t('partidos seguidos acertando el ganador o el empate.')}</p>
-        <p><b className="text-ink">{t('Preguntas extra:')}</b> {t('cuatro por jornada: más o menos goles (5), el partido con más goles (10), si habrá un 0-0 (4) y victorias en casa (6). Cierran una hora antes del primer partido y suman en la clasificación al acabar la jornada. Los aplazados a otra semana no cuentan.')}</p>
-        <p><b className="text-ink">{t('Duelos:')}</b> {t('cada jornada te toca por turnos un rival de tu liga. Gana quien sume más puntos esa jornada.')}</p>
         <p>{t('Cada liga tiene su propia porra y su clasificación. Fuera de LaLiga la jornada es la semana, de lunes a domingo.')}</p>
         <p>{t('Los puntos en vivo son provisionales hasta el pitido final. Sin dinero de por medio.')}</p>
       </div>

@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { FORMATIONS, type FormationName, type Slot } from '../data/formations';
+import { FORMATIONS, SPOT_LABEL, type FormationName, type Slot } from '../data/formations';
 import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
 import { levelOf } from '../logic/tiers';
@@ -26,8 +26,6 @@ export interface PitchNode {
   rival?: string;
   /** Sancionado: no jugará */
   out?: boolean;
-  /** Química de 0 a 3 (el draft) */
-  chemistry?: number;
   /** Elegido para un cambio */
   selected?: boolean;
   /** Una carta ya dibujada, en lugar de la miniatura (el draft) */
@@ -42,9 +40,9 @@ export interface PitchLink {
 }
 
 const LINK = {
-  strong: { color: '#00f58c', width: 4, opacity: 0.95 },
-  weak: { color: '#f5b73b', width: 3.5, opacity: 0.85 },
-  none: { color: '#ff2e4c', width: 2.5, opacity: 0.55 },
+  strong: { color: '#00f58c', width: 4.5, opacity: 1 },
+  weak: { color: '#f59e0b', width: 4, opacity: 0.95 },
+  none: { color: '#ff2e4c', width: 3, opacity: 0.8 },
   empty: { color: '#ffffff', width: 1.5, opacity: 0.16 },
 };
 
@@ -62,6 +60,9 @@ function scoreColor(score: number, kind: keyof typeof SCALES): string {
   // Una media baja no es una alarma; un mal partido sí
   return kind === 'average' ? '#94A3B8' : '#FF2E4C';
 }
+
+/** Cómo se llama un hueco: su puesto concreto si lo tiene, o su línea */
+const slotLabel = (slot: Slot) => t(slot.spot ? SPOT_LABEL[slot.spot] : slot.role);
 
 const surname = (name: string) => {
   const parts = name.split(' ');
@@ -135,7 +136,7 @@ export function TacticalPitch({
               type="button"
               onClick={() => onSlot?.(slot)}
               disabled={!onSlot}
-              aria-label={node ? `${node.name}, ${t(slot.role)}` : t('Hueco de {role}', { role: t(slot.role) })}
+              aria-label={node ? `${node.name}, ${slotLabel(slot)}` : t('Hueco de {role}', { role: slotLabel(slot) })}
               className="flex w-full flex-col items-center disabled:!cursor-default"
             >
               {node?.custom ?? (node?.player ? <Card key={node.player.id} node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} active={active === slot.id} pulse={pulse} />)}
@@ -194,11 +195,7 @@ function Card({ node, player }: { node: PitchNode; player: PortraitPlayer }) {
           </span>
           <span className="display block truncate bg-black/70 px-0.5 py-[3px] text-center text-[11.5px] uppercase">{surname(node.name)}</span>
           <span className="flex h-[15px] items-center justify-center gap-1 bg-black/40 text-[9px] font-bold text-muted">
-            {node.chemistry !== undefined ? (
-              <span aria-label={`${t('Química')} ${node.chemistry}/3`} className="flex items-center gap-1.5">
-                {[0, 1, 2].map((i) => <span key={i} aria-hidden className={`size-[7px] rotate-45 transition-colors duration-500 ${i < node.chemistry! ? 'bg-volt shadow-[0_0_6px_rgb(0_245_140)]' : 'bg-white/15'}`} />)}
-              </span>
-            ) : node.rival ? <>vs <TeamCrest team={node.rival} size={11} /></> : teamById(player.team).code}
+            {node.rival ? <>vs <TeamCrest team={node.rival} size={11} /></> : teamById(player.team).code}
           </span>
         </span>
       </span>
@@ -233,13 +230,16 @@ function Chip({ node, slot, empty, highlight, active, pulse }: { node?: PitchNod
         ) : empty ? (
           <Plus {...ICON} size={18} />
         ) : (
-          <span className="text-[10px] font-extrabold">{t(slot.role)}</span>
+          <span className="text-[10px] font-extrabold">{slotLabel(slot)}</span>
         )}
         {node && <Marks node={node} />}
       </span>
-      <span className="display mt-1 max-w-[118%] truncate rounded-full border border-white/10 bg-night/85 px-1.5 py-0.5 text-[12px] font-bold">
-        {node ? surname(node.name) : t(slot.role)}
-      </span>
+      {/* En un hueco que no se puede tocar, el puesto ya va dentro del círculo */}
+      {(node || empty) && (
+        <span className="display mt-1 max-w-[118%] truncate rounded-full border border-white/10 bg-night/85 px-1.5 py-0.5 text-[12px] font-bold">
+          {node ? surname(node.name) : slotLabel(slot)}
+        </span>
+      )}
     </>
   );
 }

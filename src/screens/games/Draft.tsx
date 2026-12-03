@@ -13,58 +13,81 @@ import { GameShell } from '../../components/arcade';
 import { DraftBoard } from '../../components/DraftBoard';
 import { ChampionPack, usePrizes } from '../../components/ChampionPack';
 import { DraftPack } from '../../components/DraftPack';
-import { DraftCard } from '../../components/DraftCard';
+import { CardSpots, DraftCard } from '../../components/DraftCard';
 import { DraftTournament, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
 import { DraftWalkout } from '../../components/DraftWalkout';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { ICON } from '../../components/ui';
-import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, type DraftShape, type Role } from '../../data/formations';
-import { groupOf, isLegend, type GamePlayer } from '../../data/pools';
+import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, SPOT_LABEL, type DraftShape, type Role, type Slot } from '../../data/formations';
+import { groupOf, isTopCard, type GamePlayer } from '../../data/pools';
 import { m, t } from '../../i18n';
 import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { useIdols } from '../../lib/idols';
 import { teamById } from '../../data/teams';
+import { countryEs } from '../../data/countries';
+import { TeamCrest } from '../../components/club';
 import { useStored } from '../../lib/storage';
 import { shuffle, spring } from '../../lib/core';
 import { celebrate, vibrate } from '../../lib/fx';
 import { play } from '../../lib/audio';
-import { chemistry, linkBetween, neighbours, type Mate } from '../../logic/chemistry';
-import { CAPTAIN_ODDS, drawPack, PACK_ODDS, ratingsFor } from '../../logic/ratings';
+import { chemistry, linkBetween, MAX_PLAYER, neighbours, type Mate } from '../../logic/chemistry';
+import { BENCH, drawOptions, RESERVE, walkoutOf, type Want } from '../../logic/draft';
+import { FIT_COLOR, fitOf, positionsOf, type Fit } from '../../logic/positions';
+import { CAPTAIN_MIN, CAPTAIN_ODDS, PACK_ODDS, ratingsFor } from '../../logic/ratings';
 import { squadLevel } from '../../logic/tiers';
 import { CONSOLATION, ROUND_COINS, type Round } from '../../logic/tournament';
 
 export function Draft({ go }: ScreenProps) {
   return (
-    <GameShell title={t('Draft')} kicker={t('Monta tu once con sobres')} go={go} only="todo" wide>
+    <GameShell title={t('Draft')} kicker={t('Monta tu once con sobres')} go={go} back="draft" only="todo" wide>
       {(data) => <Play data={data} go={go} />}
     </GameShell>
   );
 }
 
 const PACK = 5;
-/** Un suplente de cada puesto, y tres de reserva para quien quieras */
-const BENCH: Role[] = ['POR', 'DEF', 'MED', 'DEL'];
-const RESERVE = 3;
 const OFFERED = 5;
-/** El capitán sale de un sobre con de todo un poco, sin porteros */
-const MIX_CAPTAIN: Role[] = ['DEF', 'MED', 'MED', 'DEL', 'DEL'];
+/** El sobre de reserva: de todo un poco */
 const MIX_ANY: Role[] = ['POR', 'DEF', 'MED', 'DEL', 'DEL'];
+/** La reserva de los rivales */
+const RIVAL_RESERVE: Role[] = ['DEF', 'MED', 'DEL', 'DEL'];
 
-/** Lo que se pide en cada puesto */
-const PICK: Record<Role, string> = {
+/** Lo que se pide en cada hueco */
+const PICK: Record<Want, string> = {
   POR: m('Elige un portero'),
   DEF: m('Elige un defensa'),
   MED: m('Elige un centrocampista'),
   DEL: m('Elige un delantero'),
+  DFC: m('Elige un defensa central'),
+  LD: m('Elige un lateral derecho'),
+  LI: m('Elige un lateral izquierdo'),
+  MCD: m('Elige un mediocentro defensivo'),
+  MC: m('Elige un mediocentro'),
+  MCO: m('Elige un mediocentro ofensivo'),
+  MD: m('Elige un medio derecho'),
+  MI: m('Elige un medio izquierdo'),
+  ED: m('Elige un extremo derecho'),
+  EI: m('Elige un extremo izquierdo'),
+  DC: m('Elige un delantero centro'),
 };
+
+const FIT_TEXT: Record<Fit, string> = { green: m('en su puesto'), orange: m('en un puesto parecido'), red: m('fuera de su puesto') };
+
+/** Cómo le sienta un hueco a un jugador */
+const fitIn = (p: GamePlayer, slot: Slot): Fit => fitOf(positionsOf(p), slot.spot!);
 
 /** Cada hueco se llama de una forma: 'captain', el id de su puesto en el campo, 'bench-0'… o 'reserve-0'… */
 const benchKey = (i: number) => `bench-${i}`;
 const reserveKey = (i: number) => `reserve-${i}`;
 
 /** Lo que cuenta de un jugador para la química */
-const mate = (p: GamePlayer): Mate => ({ id: p.id, club: p.team, nation: p.nation, league: groupOf(p), legend: isLegend(p.id) });
-const chemistryOf = (xi: Record<string, GamePlayer>) => chemistry(Object.values(xi).map(mate));
+/** Un ídolo cuyo club no es de las siete ligas no comparte liga con nadie */
+const mate = (p: GamePlayer): Mate => ({ id: p.id, club: p.team, nation: p.nation, league: groupOf(p) === 'club' ? p.id : groupOf(p), legend: isTopCard(p) });
+/** El once de la química: en cada hueco, quién juega y cómo le sienta */
+const lineup = (xi: Record<string, GamePlayer>, slots: Slot[]): Record<string, Mate> =>
+  Object.fromEntries(slots.flatMap((s) => (xi[s.id] ? [[s.id, { ...mate(xi[s.id]), fit: fitIn(xi[s.id], s) }]] : [])));
+const chemistryOf = (xi: Record<string, GamePlayer>, slots: Slot[]) => chemistry(slots, lineup(xi, slots));
 
 /** La silueta de la carta, para el reverso */
 const BACK_SHAPE = 'polygon(50% 1%, 66% 4%, 75% 3%, 83% 7%, 100% 8%, 100% 78%, 86% 88%, 66% 93%, 50% 100%, 34% 93%, 14% 88%, 0 78%, 0 8%, 17% 7%, 25% 3%, 34% 4%)';
@@ -83,8 +106,8 @@ function Back() {
   );
 }
 
-/** El sobre abierto sobre el campo: cinco cartas en una fila que se destapan de una en una. */
-function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn, rating, bonus, onPick, onSkip, onClose }: {
+/** El sobre abierto sobre el campo: cinco cartas en una fila que se destapan de una en una; tocas una para verla y la fichas. */
+function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn, rating, bonus, seat, onPick, onSkip, onClose }: {
   kicker: string;
   title: string;
   count: number;
@@ -97,6 +120,8 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
   rating: (p: GamePlayer) => number;
   /** Química que ganaría el once con cada carta */
   bonus?: (p: GamePlayer) => number;
+  /** El hueco del campo donde iría cada carta (en el banquillo y la reserva, ninguno) */
+  seat: (p: GamePlayer) => Slot | undefined;
   onPick: (p: GamePlayer) => void;
   onSkip: () => void;
   /** Sin él, el sobre no se puede cerrar sin elegir (el del capitán) */
@@ -110,75 +135,104 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
   }, [onClose]);
 
   const opening = revealed < pack.length;
+  /** La carta que se está mirando */
+  const [looking, setLooking] = useState<string>();
+  const seen = taken ?? pack.find((p) => p.id === looking);
+
   return createPortal(
     <motion.div
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#04060a]/95 px-2"
+      className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-[#04060a]/95 px-3 py-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       onClick={onClose}
     >
       {/* Un foco de luz sobre las cartas */}
-      <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgb(0 245 140 / 0.14), transparent 62%)' }} />
+      <span aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgb(0 245 140 / 0.14), transparent 62%)' }} />
       {onClose && (
-        <button type="button" onClick={onClose} aria-label={t('Cerrar')} className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] grid size-11 place-items-center rounded-full border border-white/15 bg-white/[0.06]">
+        <button type="button" onClick={onClose} aria-label={t('Cerrar')} className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-10 grid size-10 place-items-center rounded-full border border-white/15 bg-white/[0.06]">
           <X {...ICON} size={20} />
         </button>
       )}
-      <div className="relative w-full max-w-[48rem]" onClick={(e) => e.stopPropagation()}>
-        <motion.div className="text-center" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.1 }}>
+      <div className="relative m-auto w-full max-w-[48rem]" onClick={(e) => e.stopPropagation()}>
+        <motion.div className="px-11 text-center" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.1 }}>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-gold">{kicker} · {count}/{total}</p>
-          <h2 className="display mt-1 text-3xl uppercase italic leading-tight pc:text-5xl">{title}</h2>
+          <h2 className="display mt-1 text-2xl uppercase italic leading-tight pc:text-4xl">{title}</h2>
         </motion.div>
 
-        {/* Primero el sobre, que tiembla y revienta; luego salen las cinco: en el móvil, tres arriba y dos abajo */}
+        {/* Primero el sobre, que tiembla y revienta; luego salen las cinco en una fila */}
         {!torn && <DraftPack tone={kicker} onSkip={onSkip} />}
         {torn && <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10 bg-white" initial={{ opacity: 0.75 }} animate={{ opacity: 0 }} transition={{ duration: 0.45 }} />}
-        <ul className={`mt-5 flex flex-wrap justify-center gap-x-2.5 gap-y-3 pc:mt-10 pc:flex-nowrap pc:gap-5 ${torn ? '' : 'hidden'}`} onClick={onSkip}>
+        <ul className={`mt-6 flex justify-center gap-1.5 pc:mt-8 pc:gap-4 ${torn ? '' : 'hidden'}`} onClick={onSkip}>
           {torn && pack.map((p, i) => {
             const r = rating(p);
-            const mark = taken ? (taken.id === p.id ? 'z-10 scale-125' : 'opacity-0 scale-90') : '';
+            const on = seen?.id === p.id;
             const gain = bonus?.(p) ?? 0;
             return (
               <motion.li
                 key={p.id}
-                className={`relative w-[31%] transition-[transform,opacity] duration-500 pc:w-auto pc:flex-1 ${mark}`}
+                className={`relative min-w-0 flex-1 transition-opacity duration-300 ${taken && !on ? 'opacity-0' : seen && !on ? 'opacity-60' : ''}`}
                 initial={{ opacity: 0, y: -120, scale: 0.2, rotate: (i - 2) * 40 }}
-                animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-                transition={{ type: 'spring', stiffness: 230, damping: 19, delay: i * 0.08 }}
+                animate={{ opacity: 1, y: on ? -10 : 0, scale: on ? 1.08 : 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 230, damping: 19, delay: seen ? 0 : i * 0.08 }}
               >
                 {revealed > i ? (
                   <motion.button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); onPick(p); }}
+                    // Un toque la enseña; otro, la ficha
+                    onClick={(e) => { e.stopPropagation(); if (looking === p.id) onPick(p); else { setLooking(p.id); play('card'); vibrate(10); } }}
                     initial={{ rotateY: 90, scale: 0.85 }}
                     animate={{ rotateY: 0, scale: 1 }}
                     transition={spring}
-                    whileHover={{ y: -6 }}
                     whileTap={{ scale: 0.94 }}
                     disabled={opening || !!taken}
                     aria-label={`${p.name}, ${r}`}
-                    className="relative block w-full disabled:cursor-wait"
+                    aria-pressed={on}
+                    className={`relative block w-full rounded-lg disabled:cursor-wait ${on ? 'drop-shadow-[0_0_14px_rgb(0_245_140/0.85)]' : ''}`}
                   >
-                    <DraftCard player={p} rating={r} />
+                    <DraftCard player={p} rating={r} slot={seat(p)?.spot} />
                   </motion.button>
                 ) : (
                   <Back />
                 )}
-                {gain > 0 && revealed > i && !taken && (
-                  <motion.span initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} aria-label={`${t('Química')} +${gain}`} className="display mx-auto mt-1.5 flex w-fit items-center gap-1 rounded-full bg-volt/15 px-2 text-sm text-volt">
-                    <span aria-hidden className="size-1.5 rotate-45 bg-volt" />+{gain}
-                  </motion.span>
+                {revealed > i && !taken && (
+                  <span className="mt-1.5 flex h-4 items-center justify-center gap-1">
+                    {seat(p) && <span aria-hidden className="size-2 rounded-full" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }} />}
+                    {gain > 0 && <span aria-label={`${t('Química')} +${gain}`} className="display text-[13px] leading-none text-volt">+{gain}</span>}
+                  </span>
                 )}
               </motion.li>
             );
           })}
         </ul>
-        <p className={`mt-6 text-center text-[11px] font-extrabold uppercase tracking-widest ${opening ? 'animate-pulse text-gold motion-reduce:animate-none' : 'text-muted'}`}>
-          {opening ? t('Abriendo el sobre…') : t('Toca una carta para ficharla')}
-        </p>
+
+        {/* La carta que miras, en grande, con sus puestos */}
+        {torn && (
+          <div className="mt-4 min-h-[15.5rem] pc:mt-6">
+            {!opening && seen ? (
+              <motion.div key={seen.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="mx-auto flex max-w-sm items-center gap-4">
+                <span className="w-32 shrink-0 pc:w-36"><DraftCard player={seen} rating={rating(seen)} slot={seat(seen)?.spot} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="display block text-xl uppercase leading-tight">{seen.name}</span>
+                  <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+                    <TeamCrest team={seen.team} size={16} />
+                    <span className="truncate">{isTopCard(seen) ? t('Leyenda') : seen.idol ? `${t('Ídolo')} · ${teamById(seen.team).name}` : teamById(seen.team).name}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}</span>
+                  </span>
+                  <CardSpots player={seen} />
+                  <button type="button" onClick={() => onPick(seen)} disabled={!!taken} className="display mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl bg-volt text-xl uppercase text-night disabled:opacity-60">
+                    {taken ? t('Fichado') : t('Fichar')}
+                  </button>
+                </span>
+              </motion.div>
+            ) : (
+              <p className={`pt-6 text-center text-[11px] font-extrabold uppercase tracking-widest ${opening ? 'animate-pulse text-gold motion-reduce:animate-none' : 'text-muted'}`}>
+                {opening ? t('Abriendo el sobre…') : t('Toca una carta para verla')}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </motion.div>,
     document.getElementById('app-frame') ?? document.body,
@@ -186,8 +240,9 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
 }
 
 function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: ScreenProps['go'] }) {
-  const pool = useMemo(() => castFrom(data), [data.all, data.faces]);
-  const ratings = useMemo(() => ratingsFor(data.all, (team) => teamById(team).name), [data.all]);
+  const cast = useIdols(data);
+  const pool = useMemo(() => castFrom(cast), [cast]);
+  const ratings = useMemo(() => ratingsFor(cast.all, (team) => teamById(team).name), [cast]);
   const rating = (p: GamePlayer) => ratings.get(p.id) ?? 62;
   const [offered, setOffered] = useState<DraftShape[]>(() => shuffle([...DRAFT_SHAPE_NAMES]).slice(0, OFFERED));
   const [shape, setShape] = useState<DraftShape>(() => offered[0]);
@@ -211,9 +266,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const [torn, setTorn] = useState(true);
   /** La leyenda que está saliendo a escena */
   const [walkout, setWalkout] = useState<GamePlayer>();
-  /** El primer jugador tocado para hacer un cambio, y si el último intento no valía */
+  /** El primer jugador tocado para hacer un cambio */
   const [swap, setSwap] = useState<string>();
-  const [denied, setDenied] = useState(false);
   const [prizes, setPrizes] = usePrizes();
   const [prizeOpen, setPrizeOpen] = useState(false);
   const [, offerBest] = useBest('draft');
@@ -253,7 +307,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   }, [torn, target]);
 
   /** Salen a escena las leyendas y, si cierra el sobre, una gran figura */
-  const showpiece = (p: GamePlayer, i: number) => isLegend(p.id) || (i === pack.length - 1 && rating(p) >= 89);
+  const showpiece = (p: GamePlayer, i: number) => isTopCard(p) || (i === pack.length - 1 && !!walkoutOf(rating(p), false));
 
   // Las cartas se dan la vuelta de una en una; las grandes salen antes a escena
   useEffect(() => {
@@ -266,33 +320,36 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       const big = rating(card) >= 90;
       play(big ? 'goal' : 'card');
       if (big) vibrate([30, 40, 60]);
-    }, showpiece(card, revealed) ? 900 : revealed === 0 ? 550 : 330);
+    }, showpiece(card, revealed) ? (walkoutOf(rating(card), isTopCard(card)) === 'flash' ? 450 : 900) : revealed === 0 ? 550 : 330);
     return () => clearTimeout(timer);
   }, [target, pack, revealed, walkout, torn]);
 
   if (pool.length < 60) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores para este juego.')}</p>;
 
-  const rolesFor = (key: string): Role[] => {
-    if (key === 'captain') return MIX_CAPTAIN;
+  const wantsFor = (key: string): Want[] => {
+    // El capitán sale de un sobre con cinco puestos de la formación, sin porteros
+    if (key === 'captain') return shuffle(slots.filter((s) => s.role !== 'POR').map((s) => s.spot!)).slice(0, PACK);
     if (key.startsWith('reserve-')) return MIX_ANY;
-    const role = key.startsWith('bench-') ? BENCH[Number(key.slice(6))] : slots.find((s) => s.id === key)!.role;
-    return Array<Role>(PACK).fill(role);
+    const want = key.startsWith('bench-') ? BENCH[Number(key.slice(6))] : slots.find((s) => s.id === key)!.spot!;
+    return Array<Want>(PACK).fill(want);
   };
 
   /** Cinco cartas para ese hueco, de peor a mejor para que lo mejor salga al final; a veces cuela una leyenda. */
   const dealPack = (key: string) => {
-    const roles = rolesFor(key);
-    const cards = drawPack(pool, rating, roles, used, key === 'captain' ? CAPTAIN_ODDS : PACK_ODDS, 0.22);
+    const wants = wantsFor(key);
+    // El capitán siempre es bueno: en los puestos con pocas figuras, salen las del puesto más parecido
+    const from = key === 'captain' ? pool.filter((p) => rating(p) >= CAPTAIN_MIN) : pool;
+    const cards = drawOptions(from, rating, wants, used, key === 'captain' ? CAPTAIN_ODDS : PACK_ODDS, 0.22, Math.random, key === 'captain' ? 0.3 : 0.18);
     // Casi siempre asoma alguien que enlaza con lo que ya tienes
     const mates = Object.values(picks);
-    const spare = cards.flatMap((c, i) => (isLegend(c.id) ? [] : [i]));
+    const spare = cards.flatMap((c, i) => (isTopCard(c) || c.idol ? [] : [i]));
     if (spare.length && mates.length && slots.some((s) => s.id === key) && Math.random() < 0.55) {
       const linked = pool.filter((p) => mates.some((x) => x.team === p.team || (!!p.nation && x.nation === p.nation) || groupOf(x) === groupOf(p)));
-      const friend = drawPack(linked, rating, [roles[0]], new Set([...used, ...cards.map((c) => c.id)]))[0];
+      const friend = drawOptions(linked, rating, [wants[0]], new Set([...used, ...cards.map((c) => c.id)]))[0];
       if (friend) cards[spare[Math.floor(Math.random() * spare.length)]] = friend;
     }
     // La leyenda se deja siempre para el final: es el golpe de efecto
-    return shuffle(cards).sort((a, b) => Number(isLegend(a.id)) - Number(isLegend(b.id)) || rating(a) - rating(b));
+    return shuffle(cards).sort((a, b) => Number(isTopCard(a)) - Number(isTopCard(b)) || rating(a) - rating(b));
   };
 
   /** Abrir el sobre de un hueco: la primera vez se reparte, y las siguientes salen las mismas cartas. */
@@ -307,21 +364,21 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
 
   /** Un rival: el mejor de un sobre de `pick` cartas para cada puesto, y su banquillo y su reserva. */
   const rivalSquad = (pick: number, skip: Set<string>) => {
-    const best = (role: string) => {
-      const options = drawPack(pool, rating, Array<string>(pick).fill(role), skip, PACK_ODDS, pick > 2 ? 0.35 : 0);
+    const best = (want: Want) => {
+      const options = drawOptions(pool, rating, Array<Want>(pick).fill(want), skip, PACK_ODDS, pick > 2 ? 0.35 : 0, Math.random, pick > 2 ? 0.2 : 0);
       const top = options.sort((a, b) => rating(b) - rating(a))[0];
       if (top) skip.add(top.id);
       return top;
     };
     const xi: Record<string, GamePlayer> = {};
     for (const slot of slots) {
-      const p = best(slot.role);
+      const p = best(slot.spot!);
       if (p) xi[slot.id] = p;
     }
     return {
       xi,
       bench: BENCH.map(best).filter(Boolean),
-      reserve: MIX_ANY.slice(1, 1 + RESERVE).map(best).filter(Boolean),
+      reserve: RIVAL_RESERVE.map(best).filter(Boolean),
     };
   };
 
@@ -337,7 +394,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       return {
         name: t('XI de {name}', { name: star.name.split(' ').slice(-1)[0] }),
         level: level(squad.xi, starSlot, [...squad.bench, ...squad.reserve]),
-        chemistry: chemistryOf(squad.xi).total,
+        chemistry: chemistryOf(squad.xi, slots).total,
         star,
         starRating: rating(star),
         xi: Object.values(squad.xi).map(starter),
@@ -368,8 +425,11 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     setStarted(true);
   };
 
-  /** El hueco del capitán: el más céntrico de su puesto */
-  const seatOf = (p: GamePlayer) => [...slots].filter((s) => s.role === p.position).sort((a, b) => Math.abs(a.x - 50) - Math.abs(b.x - 50) || a.y - b.y)[0]?.id;
+  /** El hueco del capitán: el de su puesto (o el más parecido), y de esos el más céntrico */
+  const seatOf = (p: GamePlayer) => {
+    const order: Record<Fit, number> = { green: 0, orange: 1, red: 2 };
+    return slots.filter((s) => s.role !== 'POR').sort((a, b) => order[fitIn(p, a)] - order[fitIn(p, b)] || Math.abs(a.x - 50) - Math.abs(b.x - 50) || a.y - b.y)[0]?.id;
+  };
 
   const choose = (p: GamePlayer) => {
     if (!target || taken || revealed < pack.length) return;
@@ -437,26 +497,17 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   };
 
   const mine = level(picks, captain, subsOf(extras));
-  const links = chemistryOf(picks);
+  const links = chemistryOf(picks, slots);
   /** Mientras quede torneo por jugar se pueden hacer cambios */
   const open4swap = !!captain && !out && wins < 3;
 
   const playerAt = (key: string) => picks[key] ?? extras[key];
-  /** Qué puesto pide un hueco; la reserva admite a cualquiera */
-  const roleAt = (key: string) => slots.find((s) => s.id === key)?.role ?? (key.startsWith('bench-') ? BENCH[Number(key.slice(6))] : undefined);
-  const fits = (key: string, p: GamePlayer) => !roleAt(key) || roleAt(key) === p.position;
-
-  /** Dos toques, un cambio: titular por suplente, o entre titulares del mismo puesto. */
+  /** Dos toques, un cambio. Vale cualquiera: el color dice cómo queda cada uno en su sitio. */
   const tap = (key: string) => {
-    setDenied(false);
     if (!swap || swap === key) return setSwap(swap ? undefined : key);
     const a = playerAt(swap);
     const b = playerAt(key);
-    if (!a || !b || !fits(swap, b) || !fits(key, a)) {
-      setDenied(true);
-      vibrate(60);
-      return setSwap(key);
-    }
+    if (!a || !b) return setSwap(key);
     const nextPicks = { ...picks };
     const nextExtras = { ...extras };
     const put = (at: string, p: GamePlayer) => {
@@ -480,26 +531,27 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     const nodes: Record<string, PitchNode> = {};
     for (const s of slots) {
       const p = lineup[s.id];
-      if (p) nodes[s.id] = { name: p.name, custom: <PitchCard key={p.id} player={p} rating={rating(p)} captain={s.id === lead} chemistry={links.each.get(p.id) ?? 0} selected={swap === s.id} /> };
+      if (p) nodes[s.id] = { name: p.name, custom: <PitchCard key={p.id} player={p} rating={rating(p)} slot={s} captain={s.id === lead} chemistry={links.each.get(p.id) ?? 0} selected={swap === s.id} /> };
     }
     return nodes;
   };
 
   /** Las líneas del campo: entre vecinos, según lo que compartan */
+  const placed = lineup(picks, slots);
   const pitchLinks = neighbours(slots).map(([from, to]) => {
-    const a = picks[from];
-    const b = picks[to];
-    return { from, to, tone: a && b ? linkBetween(mate(a), mate(b)) : ('empty' as const) };
+    const a = placed[from];
+    const b = placed[to];
+    return { from, to, tone: a && b ? linkBetween(a, b) : ('empty' as const) };
   });
 
   if (!started) {
-    return <DraftIntro value={shape} options={offered} onChange={setShape} onConfirm={begin} onExit={() => go('juegos')} />;
+    return <DraftIntro value={shape} options={offered} onChange={setShape} onConfirm={begin} onExit={() => go('draft')} />;
   }
 
   const slotOpen = target ? slots.find((s) => s.id === target) : undefined;
   const title = !target ? '' : target === 'captain' ? t('Elige a tu capitán')
     : target.startsWith('reserve-') ? t('Elige a quien quieras de reserva')
-    : t(PICK[slotOpen ? slotOpen.role : BENCH[Number(target.slice(6))]]);
+    : t(PICK[slotOpen ? slotOpen.spot! : BENCH[Number(target.slice(6))]]);
   const kicker = !target ? '' : target === 'captain' ? t('Capitán') : target.startsWith('bench-') ? t('Banquillo') : target.startsWith('reserve-') ? t('Reserva') : t('Titulares');
 
   return (
@@ -507,8 +559,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       <div className="pc:col-start-2 pc:row-start-1">
         <DraftBoard rating={mine} chemistry={links.total} filled={filled} total={total} />
         {!!captain && (
-          <p role="status" className={`mt-3 text-center text-sm font-bold pc:text-left ${denied ? 'text-crimson' : 'text-volt'}`}>
-            {denied ? t('Ese cambio no vale: no juegan en el mismo puesto.') : swap ? t('Toca otro jugador para cambiarlos.') : done ? t('Toca dos jugadores para cambiarlos.') : t('Toca un hueco para abrir su sobre.')}
+          <p role="status" className="mt-3 text-center text-sm font-bold text-volt pc:text-left">
+            {swap ? t('Toca otro jugador para cambiarlos.') : done ? t('Toca dos jugadores para cambiarlos.') : t('Toca un hueco para abrir su sobre.')}
           </p>
         )}
       </div>
@@ -568,11 +620,14 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
           count={Math.min(filled + (taken ? 0 : 1), total)}
           total={total}
           pack={pack}
+          // Cada sobre empieza sin ninguna carta mirada
+          key={target}
+          seat={(p) => (target === 'captain' ? slots.find((x) => x.id === seatOf(p)) : slots.find((x) => x.id === target))}
           revealed={revealed}
           taken={taken}
           torn={torn}
           rating={rating}
-          bonus={slots.some((s) => s.id === target) && !picks[target] ? (p) => chemistryOf({ ...picks, [target]: p }).total - links.total : undefined}
+          bonus={slots.some((s) => s.id === target) && !picks[target] ? (p) => chemistryOf({ ...picks, [target]: p }, slots).total - links.total : undefined}
           onPick={choose}
           // Al saltar la apertura no se salta a las leyendas
           onSkip={() => {
@@ -597,8 +652,9 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   );
 }
 
-/** La carta completa sobre el césped, con su química debajo. */
-function PitchCard({ player, rating, captain, chemistry: points, selected }: { player: GamePlayer; rating: number; captain: boolean; chemistry: number; selected: boolean }) {
+/** La carta completa sobre el césped, con su puesto debajo en verde, naranja o rojo. La química se ve en las líneas. */
+function PitchCard({ player, rating, slot, captain, chemistry: points, selected }: { player: GamePlayer; rating: number; slot: Slot; captain: boolean; chemistry: number; selected: boolean }) {
+  const fit = fitIn(player, slot);
   return (
     <motion.span
       initial={{ y: -60, scale: 1.7, opacity: 0 }}
@@ -606,11 +662,9 @@ function PitchCard({ player, rating, captain, chemistry: points, selected }: { p
       transition={{ type: 'spring', stiffness: 260, damping: 20 }}
       className={`relative block w-full rounded-lg drop-shadow-[0_8px_8px_rgb(0_0_0/0.65)] ${selected ? 'ring-2 ring-volt shadow-[0_0_24px_rgb(0_245_140/0.8)]' : ''}`}
     >
-      <DraftCard player={player} rating={rating} />
+      <DraftCard player={player} rating={rating} slot={slot.spot} />
       {captain && <span aria-label={t('Capitán')} className="display absolute -top-2 left-1/2 z-10 grid size-5 -translate-x-1/2 place-items-center rounded-full border border-night bg-gold text-[12px] text-night shadow-[0_0_14px_rgb(245_183_59/0.9)]">C</span>}
-      <span aria-label={`${t('Química')} ${points}/3`} className="mx-auto -mt-1 flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-night/90 px-2 py-1">
-        {[0, 1, 2].map((i) => <span key={i} aria-hidden className={`size-[7px] rotate-45 transition-colors duration-500 ${i < points ? 'bg-volt shadow-[0_0_7px_rgb(0_245_140)]' : 'bg-white/20'}`} />)}
-      </span>
+      <b aria-label={`${t(SPOT_LABEL[slot.spot!])}: ${t(FIT_TEXT[fit])}. ${t('Química')} ${points}/${MAX_PLAYER}`} className="display mx-auto -mt-1 block w-fit rounded-full border border-night px-1.5 text-[10px] leading-[14px] text-night transition-colors duration-500" style={{ background: FIT_COLOR[fit] }}>{t(SPOT_LABEL[slot.spot!])}</b>
     </motion.span>
   );
 }
@@ -634,9 +688,9 @@ function Depth({ label, cards, blanks, keys, target, onOpen, onTap, selected, ra
     <div>
       <p className="px-1 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-muted">{label}</p>
       {/* Del mismo tamaño que las cartas del campo: así no hay que bajar tanto */}
-      <ul className="flex flex-wrap gap-2">
+      <ul className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pc:flex-wrap pc:overflow-visible">
         {Array.from({ length: count }, (_, i) => cards[i]).map((p, i) => (
-          <li key={keys[i]} className="w-16 pc:w-24">
+          <li key={keys[i]} className="w-16 shrink-0 pc:w-24">
             {p ? (
               <motion.button
                 key={p.id}

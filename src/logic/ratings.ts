@@ -3,7 +3,7 @@
  * juegos de fútbol; los demás se calculan comparándolos con los de su liga y su puesto (lo que
  * juegan, lo que marcan o lo que valen), con un empujón para los de clubes grandes.
  */
-import { fame, groupOf, isLegend, type GamePlayer } from '../data/pools';
+import { fame, groupOf, isTopCard, type GamePlayer } from '../data/pools';
 import { normalize, shuffle, type Rng } from '../lib/core';
 
 /** «media Nombre, Nombre»; «Nombre|MED» cuando dos se llaman igual y juegan en puestos distintos */
@@ -23,14 +23,13 @@ const STARS = `
 79 Conor Bradley, Leny Yoro, Kobbie Mainoo, Richarlison, Robert Sánchez, Harry Maguire, Luke Shaw, Robin Roefs, David Alaba, Clément Lenglet, Aitor Paredes, Mikel Jauregizar, Sofyan Amrabat, Natan, Alberto Moleiro, Santi Comesaña, Georges Mikautadze, Loïc Badé, Borja Iglesias, Mauro Arambarri, Augusto Batalla, Isi Palazón, Florian Lejeune, Javi Puado, Javier Puado, Rasmus Højlund, Santiago Giménez, Strahinja Pavlović, Giorgio Scalvini, Lorenzo Pellegrini, Josip Stanišić, Nicolas Jackson, Julian Ryerson, Maximilian Beier, Antonio Nusa, Ritsu Doan, Robin Zentner, Lucas Beraldo, Nicolás Tagliafico, Jonathan Clauss, Aleksandr Golovin, Enzo Millot, Merih Demiral, Nacho Fernández, Alexandre Lacazette, Salem Al-Dawsari, Edson Álvarez, Jhon Durán, Nélson Semedo, Wilfried Singo, Baris Alper Yilmaz, Vedat Muriqi
 `;
 
-/** Las leyendas, cada una con la suya: los más grandes arriba del todo */
+/** Ninguna leyenda baja de aquí; las que no estén en la lista se quedan en el mínimo */
+export const LEGEND_MIN = 95;
+/** Las más grandes, por encima del mínimo */
 const ICONS: Record<string, number> = {
-  pele: 98, maradona: 98, messi: 98, cristiano: 98, cruyff: 96, zidane: 96, ronaldo: 96,
-  beckenbauer: 95, distefano: 95, maldini: 95, ronaldinho: 95, vanbasten: 94, henry: 94, iniesta: 94, xavi: 94,
-  buffon: 93, casillas: 93, gullit: 93, zlatan: 92, rivaldo: 92, robertocarlos: 92, cafu: 92, puyol: 92,
-  pirlo: 92, kaka: 92, figo: 92, ramos: 92, kahn: 92, etoo: 91, totti: 91, delpiero: 91, rooney: 91,
-  gerrard: 91, raul: 91, lampard: 90, seedorf: 90, vieira: 90, drogba: 90, robben: 90, beckham: 90,
-  ozil: 90, torres: 90, villa: 90, cantona: 90,
+  pele: 98, maradona: 98, messi: 98, cristiano: 98,
+  cruyff: 97, zidane: 97, ronaldo: 97, beckenbauer: 97, distefano: 97,
+  maldini: 96, ronaldinho: 96, vanbasten: 96, henry: 96, iniesta: 96, xavi: 96, buffon: 96, casillas: 96, gullit: 96,
 };
 
 /** La i turca sin punto no tiene tilde que quitar */
@@ -70,8 +69,12 @@ export function ratingsFor(players: GamePlayer[], clubName: (team: string) => st
   const out = new Map<string, number>();
   const groups = new Map<string, GamePlayer[]>();
   for (const p of players) {
-    if (isLegend(p.id)) {
-      out.set(p.id, ICONS[p.id.slice(4)] ?? 90);
+    if (isTopCard(p)) {
+      out.set(p.id, ICONS[p.id.slice(4)] ?? LEGEND_MIN);
+      continue;
+    }
+    if (p.idol) {
+      out.set(p.id, p.idol);
       continue;
     }
     const key = `${groupOf(p)}|${p.position}`;
@@ -99,7 +102,27 @@ export function ratingsFor(players: GamePlayer[], clubName: (team: string) => st
 const PARTICLES = new Set(['de', 'del', 'di', 'da', 'dos', 'das', 'van', 'von', 'der', 'den', 'ter', 'le', 'la', 'el', 'al', 'mac', 'san']);
 
 /** El nombre que va en la carta: el apellido con sus partículas; los «Júnior», por el nombre. */
+/** Los que se conocen por otro nombre, o cuyo apellido no cabe en la carta */
+const CARD_NAMES: Record<string, string> = {
+  'trent alexander-arnold': 'Trent', 'khvicha kvaratskhelia': 'Kvara', 'cristiano ronaldo': 'Ronaldo',
+  'ronaldo nazario': 'R. Nazário', 'roberto carlos': 'R. Carlos', 'raul gonzalez': 'Raúl', 'xavi hernandez': 'Xavi',
+  'son heung-min': 'Son', 'heung-min son': 'Son', 'kim min-jae': 'Kim', 'min-jae kim': 'Kim', 'lee kang-in': 'Kang-In',
+  'gabriel magalhaes': 'Gabriel', 'pierre-emerick aubameyang': 'Aubameyang', 'park ji-sung': 'Park',
+  'abedi pele': 'Abedi Pelé', 'joaquin sanchez': 'Joaquín',
+};
+const SHORT = new Map(Object.entries(CARD_NAMES).map(([name, short]) => [plain(name), short]));
+/** Cuántas letras entran en la carta sin encoger demasiado */
+const CARD_LETTERS = 12;
+
 export function cardName(name: string): string {
+  const known = SHORT.get(plain(name.trim()));
+  if (known) return known;
+  const short = surname(name);
+  // Un apellido compuesto que no cabe se queda en su primera parte
+  return short.length > CARD_LETTERS && short.includes('-') ? short.split('-')[0] : short;
+}
+
+function surname(name: string): string {
   const words = name.trim().split(/\s+/);
   if (words.length < 2) return words[0] ?? '';
   if (/^(jr\.?|j[uú]nior)$/i.test(words.at(-1)!)) return `${words[0]} Jr`;
@@ -114,20 +137,26 @@ export function cardName(name: string): string {
 export type Odds = [number, number][];
 export const PACK_ODDS: Odds = [[86, 0.1], [80, 0.28], [74, 0.37], [0, 0.25]];
 /** El sobre del capitán: solo figuras */
-export const CAPTAIN_ODDS: Odds = [[88, 0.45], [85, 0.55]];
+export const CAPTAIN_MIN = 85;
+export const CAPTAIN_ODDS: Odds = [[88, 0.45], [CAPTAIN_MIN, 0.55]];
 
 /**
- * Un sobre: una carta por puesto pedido, de un tramo sorteado, sin repetir y sin leyendas;
- * con `legend` de probabilidad, una de ellas se cambia por una leyenda.
+ * Un sobre: una carta por puesto pedido, de un tramo sorteado, sin repetir y sin leyendas ni
+ * ídolos; con `legend` de probabilidad, una se cambia por una leyenda, y con `idol`, otra por un ídolo.
  */
-export function drawPack<T extends { id: string; position: string }>(
+export function drawPack<T extends { id: string; position: string; idol?: number }>(
   pool: T[], rating: (p: T) => number, roles: string[], used: Set<string>, odds: Odds = PACK_ODDS, legend = 0, rng: Rng = Math.random,
+  match: (p: T, role: string) => boolean = (p, role) => p.position === role,
+  idol = 0,
 ): T[] {
   const taken = new Set(used);
-  const free = (role: string, icons: boolean) => pool.filter((p) => p.position === role && !taken.has(p.id) && isLegend(p.id) === icons);
+  const kindOf = (p: T) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : 'normal');
+  const free = (role: string, kind: ReturnType<typeof kindOf>) => pool.filter((p) => !taken.has(p.id) && kindOf(p) === kind && match(p, role));
   const cards: T[] = [];
+  /** Lo que se pidió para cada carta que ha salido */
+  const wanted: string[] = [];
   for (const role of roles) {
-    const options = free(role, false);
+    const options = free(role, 'normal');
     if (!options.length) continue;
     let roll = rng() * odds.reduce((a, [, w]) => a + w, 0);
     const found = odds.findIndex(([, w]) => (roll -= w) < 0);
@@ -137,11 +166,23 @@ export function drawPack<T extends { id: string; position: string }>(
     const card = shuffle(within.length ? within : [...options].sort((a, b) => rating(b) - rating(a)).slice(0, 15), rng)[0];
     taken.add(card.id);
     cards.push(card);
+    wanted.push(role);
   }
   if (cards.length && rng() < legend) {
     const at = Math.floor(rng() * cards.length);
-    const icon = shuffle(free(cards[at].position, true), rng)[0];
+    const icon = shuffle(free(wanted[at], 'legend'), rng)[0];
     if (icon) cards[at] = icon;
+  }
+  if (idol && cards.length && rng() < idol) {
+    // No de todos los puestos hay ídolo: se prueba hueco por hueco
+    for (const at of shuffle(cards.map((_, i) => i), rng)) {
+      if (isTopCard(cards[at])) continue;
+      const found = shuffle(free(wanted[at], 'idol'), rng)[0];
+      if (found) {
+        cards[at] = found;
+        break;
+      }
+    }
   }
   return cards;
 }

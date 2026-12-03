@@ -44,8 +44,14 @@ const same = (found, name, born) =>
 
 const legends = await read('src/data/legends.json');
 /** Cómo llama la fuente a algunas leyendas. La fecha de nacimiento se sigue exigiendo. */
-const ALSO = { ronaldo: ['Ronaldo'], pele: ['Pele'], xavi: ['Xavi'], raul: ['Raul'], distefano: ['Di Stefano'] };
+const ALSO = {
+  ronaldo: ['Ronaldo'], pele: ['Pele'], xavi: ['Xavi'], raul: ['Raul'], distefano: ['Di Stefano'],
+  guti: ['Jose Maria Gutierrez'], joaquin: ['Joaquin'], morientes: ['Morientes'], ginola: ['Ginola'], voller: ['Rudi Voller'], litmanen: ['Litmanen'], zola: ['Zola'], suker: ['Suker'], veron: ['Juan Veron', 'Veron'],
+  nedved: ['Nedved'], riquelme: ['Riquelme'], makelele: ['Makelele'], forlan: ['Forlan'], park: ['Ji-Sung Park'],
+};
 const wanted = legends.players.map((p) => ({ key: `leg:${p.id}`, name: p.name, born: p.born, also: ALSO[p.id] }));
+const idols = await read('src/data/idols.json').catch(() => ({ players: [] }));
+wanted.push(...idols.players.map((p) => ({ key: `ido:${p.id}`, name: p.name, born: p.born, also: ALSO[p.id] })));
 
 // Los más destacados de cada liga, por turnos: si se corta, todas quedan parecidas
 const tops = [];

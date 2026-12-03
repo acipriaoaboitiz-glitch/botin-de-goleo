@@ -1,13 +1,16 @@
 /*
- * La salida de una leyenda o de una gran figura, como los grandes sobres del juego: se apagan las
- * luces y se van anunciando su país, su puesto y su club antes de que aparezca la carta entre
- * rayos y confeti. Violeta para las leyendas, oro para las figuras.
+ * La salida a escena de una carta, en tres tamaños (los ídolos, con sus colores): de 87 a 88, un
+ * fogonazo y la carta; desde 89, se
+ * apagan las luces y se anuncian país, puesto y club antes de la carta entre rayos y confeti; y las
+ * leyendas tienen la suya, más larga, en violeta, con su nombre letra a letra y columna de luz.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { countryEs } from '../data/countries';
-import { isLegend, type GamePlayer } from '../data/pools';
+import { walkoutOf } from '../logic/draft';
+import { useSettings } from '../lib/settings';
+import { isTopCard, type GamePlayer } from '../data/pools';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
 import { play } from '../lib/audio';
@@ -15,27 +18,37 @@ import { spring } from '../lib/core';
 import { confetti, vibrate } from '../lib/fx';
 import { Flag, TeamCrest } from './club';
 import { DraftCard } from './DraftCard';
+import { SPOT_LABEL } from '../data/formations';
+import { positionsOf } from '../logic/positions';
 
 const LOOKS = {
+  idol: { bg: '#14040f', beams: ['rgb(255 120 30 / 0.55)', 'rgb(255 90 190 / 0.4)', 'rgb(255 200 120 / 0.3)'], rays: 'rgb(255 150 90 / 0.5)', glow: '#ff9a55', title: 'linear-gradient(90deg,#ff7ad0,#ffd29a,#ff7a1f)', confetti: ['#ff7a1f', '#ff3d8b', '#ffd29a', '#ffffff'] },
   legend: { bg: '#05030f', beams: ['rgb(138 92 255 / 0.55)', 'rgb(0 229 255 / 0.45)', 'rgb(255 107 240 / 0.3)'], rays: 'rgb(125 243 255 / 0.5)', glow: '#7df3ff', title: 'linear-gradient(90deg,#ff6bf0,#7df3ff,#8a5cff)', confetti: ['#8a5cff', '#00e5ff', '#ff6bf0', '#ffffff'] },
   star: { bg: '#0c0802', beams: ['rgb(245 183 59 / 0.55)', 'rgb(255 240 200 / 0.35)', 'rgb(255 140 40 / 0.3)'], rays: 'rgb(255 214 120 / 0.5)', glow: '#ffd978', title: 'linear-gradient(90deg,#f5b73b,#fff6d8,#f5b73b)', confetti: ['#f5b73b', '#fff1cc', '#ff9d2e', '#ffffff'] },
 };
 
-/** Cuándo entra cada anuncio, en milisegundos: oscuridad, país, puesto, club y carta */
-const AT = [700, 1500, 2300, 3200];
-const CARD = AT.length;
+/** Cuándo entra cada anuncio, en milisegundos (el último es la carta), y cuánto se queda ella */
+const TIMING = {
+  flash: { at: [350], hold: 1700 },
+  star: { at: [700, 1500, 2300, 3200], hold: 3800 },
+  legend: { at: [1500, 2600, 3700, 4800, 6000], hold: 5200 },
+};
 
 export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; rating: number; onDone: () => void }) {
-  const still = useReducedMotion();
-  const legend = isLegend(player.id);
-  const look = LOOKS[legend ? 'legend' : 'star'];
+  const [settings] = useSettings();
+  const still = useReducedMotion() || settings.saver;
+  const legend = isTopCard(player);
+  const tier = walkoutOf(rating, legend) ?? 'flash';
+  const look = LOOKS[legend ? 'legend' : player.idol ? 'idol' : 'star'];
+  const { at, hold } = TIMING[tier];
+  const CARD = at.length;
   const [step, setStep] = useState(still ? CARD : 0);
 
   useEffect(() => {
     play('reveal');
     vibrate(30);
     if (still) return;
-    const timers = AT.map((at, i) => setTimeout(() => setStep((s) => Math.max(s, i + 1)), at));
+    const timers = at.map((ms, i) => setTimeout(() => setStep((s) => Math.max(s, i + 1)), ms));
     return () => timers.forEach(clearTimeout);
   }, []);
 
@@ -47,15 +60,25 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
     if (step !== CARD) return;
     play('goal');
     vibrate([60, 50, 60, 50, 160]);
-    confetti(look.confetti);
-    const timer = setTimeout(onDone, 3800);
-    return () => clearTimeout(timer);
+    if (!still) confetti(look.confetti);
+    const again = tier === 'legend' && !still ? setTimeout(() => confetti(look.confetti), 1100) : undefined;
+    const timer = setTimeout(onDone, hold);
+    return () => { clearTimeout(timer); clearTimeout(again); };
   }, [step]);
 
+  const word = t('Leyenda').toUpperCase();
   const announce = [
+    ...(tier === 'legend' ? [
+      <span key="palabra" className="display flex whitespace-nowrap text-6xl italic pc:text-8xl">
+        {[...word].map((letter, i) => (
+          <motion.span key={i} initial={{ opacity: 0, y: -40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.09 }}>{letter}</motion.span>
+        ))}
+      </span>,
+    ] : []),
     player.nation ? <Flag key="pais" nation={countryEs(player.nation)} size={150} /> : null,
-    <span key="puesto" className="display text-[7rem] uppercase leading-none">{t(player.position)}</span>,
+    <span key="puesto" className="display text-[7rem] uppercase leading-none">{t(SPOT_LABEL[positionsOf(player).main])}</span>,
     <TeamCrest key="club" team={player.team} size={140} />,
+    ...(tier === 'legend' ? [<span key="nivel" className="display text-[9rem] leading-none">{rating}</span>] : []),
   ];
 
   return createPortal(
@@ -69,11 +92,11 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
       animate={{ opacity: 1 }}
     >
       {/* Haces de luz que barren el estadio */}
-      {[
+      {tier !== 'flash' && [
         { left: '4%', color: look.beams[0], rotate: [-28, 4] },
         { left: '78%', color: look.beams[1], rotate: [28, -4] },
         { left: '42%', color: look.beams[2], rotate: [-12, 12] },
-      ].map((beam, i) => (
+      ].map((beam, i: number) => (
         <motion.span
           key={i}
           aria-hidden
@@ -87,7 +110,16 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
       {step === CARD && (
         <>
           <motion.span aria-hidden className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.8 }} />
-          {!still && (
+          {/* La leyenda: columna de luz y ondas que se abren */}
+          {tier === 'legend' && !still && (
+            <>
+              <motion.span aria-hidden className="pointer-events-none absolute inset-y-0 w-40 blur-2xl" style={{ background: `linear-gradient(to bottom, transparent, ${look.glow}, transparent)` }} initial={{ scaleX: 3, opacity: 0 }} animate={{ scaleX: 1, opacity: 0.55 }} transition={{ duration: 1 }} />
+              {[0, 1, 2].map((i) => (
+                <motion.span key={i} aria-hidden className="pointer-events-none absolute size-56 rounded-full border-2" style={{ borderColor: look.glow }} initial={{ scale: 0.2, opacity: 0.9 }} animate={{ scale: 4, opacity: 0 }} transition={{ duration: 2, delay: i * 0.55, repeat: Infinity, ease: 'easeOut' }} />
+              ))}
+            </>
+          )}
+          {tier !== 'flash' && !still && (
             <motion.span
               aria-hidden
               className="pointer-events-none absolute size-[180vmax] rounded-full opacity-50"
@@ -119,10 +151,10 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
         <span className="absolute inset-0 flex flex-col items-center justify-center px-4">
           <motion.span className="block" initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.35 }}>
             <span className="display block whitespace-nowrap bg-clip-text px-2 text-5xl uppercase italic text-transparent pc:text-7xl" style={{ backgroundImage: look.title, filter: `drop-shadow(0 0 20px ${look.glow})` }}>
-              ★ {legend ? t('¡Leyenda!') : t('¡Figura!')} ★
+              ★ {tier === 'legend' ? t('¡Leyenda!') : player.idol ? t('¡Ídolo!') : tier === 'star' ? t('¡Figura!') : t('¡Crack!')} ★
             </span>
           </motion.span>
-          <motion.span className="relative mt-5 block w-56 pc:w-64" initial={{ rotateY: 720, scale: 0.15, y: 60 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ duration: 1.2, ease: 'easeOut' }}>
+          <motion.span className="relative mt-5 block w-56 pc:w-64" initial={still ? false : tier === 'legend' ? { rotateY: 1080, scale: 0.6, y: -520 } : tier === 'star' ? { rotateY: 720, scale: 0.15, y: 60 } : { rotateY: 180, scale: 0.7, y: 0 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ duration: tier === 'legend' ? 1.9 : tier === 'star' ? 1.2 : 0.45, ease: 'easeOut' }}>
             <span className="block" style={{ filter: `drop-shadow(0 0 34px ${look.glow})` }}>
               <DraftCard player={player} rating={rating} />
             </span>

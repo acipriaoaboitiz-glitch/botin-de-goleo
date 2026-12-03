@@ -59,7 +59,7 @@ function Contents({ onClose }: { onClose: () => void }) {
         <motion.div initial={{ rotateY: 180, scale: 0.7 }} animate={{ rotateY: 0, scale: 1 }} transition={{ duration: 0.6 }}>
           <FutCard player={won} width={200} nation={won.nation} />
         </motion.div>
-        <p className="text-sm font-bold text-volt">{t('Guardada en tu colección de leyendas, en Menú.')}</p>
+        <p className="text-sm font-bold text-volt">{t('Guardada en tu colección, en Draft.')}</p>
         <Button className="w-full" onClick={onClose}>{t('Cerrar')}</Button>
       </div>
     );

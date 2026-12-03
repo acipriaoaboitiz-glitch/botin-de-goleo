@@ -1,6 +1,7 @@
-/* El menú del móvil: dock flotante con el orbe en el centro y su panel de accesos. */
+/* El menú del móvil: barra flotante con el botón del centro y su panel de accesos. Con aire: sin
+   globos de aviso (salvo partidos en juego) y sin nada que sobresalga. */
 import { motion } from 'framer-motion';
-import { Gamepad2, LayoutGrid, Radar, Search, Settings as Gear, Shirt, Star, Trophy, Wallet, type LucideIcon } from 'lucide-react';
+import { Dices, Gamepad2, LayoutGrid, Radar, Search, Settings as Gear, Shirt, Star, Trophy, Wallet, type LucideIcon } from 'lucide-react';
 import { TABS, type Route } from '../../App';
 import { t } from '../../i18n';
 import { today, useMode } from '../../lib/arcade';
@@ -11,13 +12,14 @@ import { statusOf } from './nav';
 import { LiveDot } from './Rail';
 import { useTelemetry } from './telemetry';
 
-const SIDES: Route[][] = [['liga', 'porra'], ['fantasy', 'juegos']];
+/** Dos a cada lado: los juegos y el menú están en el panel del botón del centro */
+const SIDES: Route[][] = [['liga', 'porra'], ['draft', 'fantasy']];
 
 export function Dock({ active, onSelect, onOrb }: { active: Route; onSelect: (r: Route) => void; onOrb: () => void }) {
   const data = useTelemetry();
 
   const item = (id: Route) => {
-    const { label, icon: Icon } = TABS.find((x) => x.id === id)!;
+    const { label, short, icon: Icon } = TABS.find((x) => x.id === id)!;
     const on = id === active;
     const status = statusOf(id, data);
     return (
@@ -28,24 +30,24 @@ export function Dock({ active, onSelect, onOrb }: { active: Route; onSelect: (r:
         onClick={() => onSelect(id)}
         aria-current={on ? 'page' : undefined}
         aria-label={`${t(label)}. ${status.detail}`}
-        className={`relative flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold ${on ? 'text-ink' : 'text-muted'}`}
+        className={`relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-bold ${on ? 'text-ink' : 'text-muted'}`}
       >
-        <span className="relative grid h-8 w-14 place-items-center">
+        <span className="relative grid h-7 w-12 place-items-center">
           {on && (
             <motion.span
               layoutId="dock-pill"
               transition={spring}
-              className="absolute inset-0 rounded-full border"
-              style={{ borderColor: 'color-mix(in srgb, var(--tint) 70%, transparent)', background: 'color-mix(in srgb, var(--tint) 20%, transparent)', boxShadow: '0 0 18px -6px var(--tint)' }}
+              className="absolute inset-0 rounded-full"
+              style={{ background: 'color-mix(in srgb, var(--tint) 24%, transparent)' }}
             />
           )}
           <Icon {...ICON} size={22} className="relative" />
-          {status.badge && (
-            <span className={`display absolute -right-1 -top-1.5 rounded-full px-1 text-[11px] ${status.alive ? 'bg-crimson text-white' : 'bg-gold text-night'}`}>{status.badge}</span>
+          {status.alive && status.badge && (
+            <span className="display absolute -right-1 -top-1.5 rounded-full bg-crimson px-1 text-[11px] text-white">{status.badge}</span>
           )}
           {status.alive && <LiveDot />}
         </span>
-        <span className="max-w-full truncate px-0.5">{t(label)}</span>
+        <span className="max-w-full truncate">{t(short ?? label)}</span>
       </motion.button>
     );
   };
@@ -65,11 +67,11 @@ export function Dock({ active, onSelect, onOrb }: { active: Route; onSelect: (r:
           onClick={onOrb}
           aria-label={t('Abrir acceso rápido')}
           aria-haspopup="dialog"
-          className="relative -mt-7 grid size-16 place-items-center rounded-full"
+          className="relative grid size-12 place-items-center rounded-full"
         >
           <span aria-hidden className="orb-ring absolute inset-0 rounded-full" />
           <span aria-hidden className="absolute inset-[3px] rounded-full bg-[#0B101B]" style={{ backgroundImage: 'radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--tint) 55%, transparent), transparent 75%)' }} />
-          <Radar {...ICON} size={28} className="relative text-ink drop-shadow-[0_0_8px_var(--tint)]" />
+          <Radar {...ICON} size={22} className="relative text-ink" />
         </motion.button>
       </span>
       {SIDES[1].map(item)}
@@ -95,10 +97,11 @@ export function QuickPanel({ open, onClose, go, onSearch, onKit, onSettings }: {
   };
 
   const tiles: { icon: LucideIcon; title: string; detail: string; color: string; wide?: boolean; run: () => void }[] = [
+    { icon: Gamepad2, title: t('Minijuegos'), detail: statusOf('juegos', data).detail, color: '#c084fc', wide: true, run: () => go('juegos') },
     { icon: Wallet, title: t('Mi plantilla y mercado'), detail: statusOf('fantasy', data).detail, color: '#00f58c', wide: true, run: () => go('fantasy') },
     { icon: Trophy, title: t('Pronóstico rápido'), detail: statusOf('porra', data).detail, color: '#f5b73b', run: () => go('porra') },
-    { icon: Gamepad2, title: t('Minijuego del día'), detail: t(daily.title), color: '#c084fc', run: () => go(daily.to) },
-    { icon: Star, title: t('Leyendas ICON'), detail: t('La historia del fútbol'), color: '#f5b73b', run: () => { setMode('leyendas'); go('liga'); } },
+    { icon: Dices, title: t('Minijuego del día'), detail: t(daily.title), color: '#c084fc', run: () => go(daily.to) },
+    { icon: Star, title: t('Leyendas'), detail: t('La historia del fútbol'), color: '#f5b73b', run: () => { setMode('leyendas'); go('liga'); } },
     { icon: Shirt, title: t('Camisetas 2026/27'), detail: t('Las siete ligas'), color: '#38bdf8', run: onKit },
     { icon: Search, title: t('Buscar'), detail: t('Jugadores, clubes y juegos'), color: '#60a5fa', run: onSearch },
     { icon: Gear, title: t('Reglas y ajustes'), detail: t('Sonido, idioma y avisos'), color: '#94a3b8', run: onSettings },

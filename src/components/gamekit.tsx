@@ -26,8 +26,16 @@ const HELP: Record<string, string[]> = {
   top10: [m('Nombra a los diez máximos goleadores.'), m('Tienes cinco fallos. Los empates a goles valen.')],
   grid: [m('Cada casilla pide un jugador de ese país que juegue en ese club.'), m('Tienes 12 intentos para las 9 casillas.')],
   'mayor-menor': [m('Di si el jugador de la derecha tiene más o menos que el de la izquierda.'), m('Un empate vale. Al primer fallo termina la racha.')],
-  penaltis: [m('Cinco penaltis cada uno: tú lanzas y tú paras.'), m('Si hay empate, muerte súbita.')],
-  falta: [m('Salva la barrera y al portero en cinco disparos.'), m('El viento sopla más fuerte en cada disparo.')],
+  penaltis: [
+    m('Cinco penaltis cada uno. Para chutar, desliza desde el balón y suelta donde quieras meterla; a lo bruto, se va alta.'),
+    m('Cuando te toca parar, toca en la portería adónde te tiras.'),
+    m('Si hay empate, muerte súbita.'),
+  ],
+  falta: [
+    m('Cinco faltas. Desliza desde el balón y suelta donde quieras meterla: apunta arriba para pasar la barrera.'),
+    m('Arquea el dedo para darle comba y rodear la barrera.'),
+    m('Un gol vale 100 puntos y por la escuadra, 200.'),
+  ],
   siete: [m('El dado elige una selección de un Mundial. Fichas a uno y vuelves a tirar.'), m('Con el once completo, intenta ganar los 7 partidos.')],
   naciones: [m('Saldrán 11 países uno a uno. Escribe un jugador de cada uno hasta completar un 4-3-3.')],
   'tres-en-raya': [m('Toca una casilla y escribe un jugador que cumpla las dos condiciones: así la marcas.'), m('Si fallas, pierdes el turno. Haz una línea de tres antes que el rival.')],
@@ -44,8 +52,8 @@ const HELP: Record<string, string[]> = {
   ],
   draft: [
     m('Elige formación y capitán. Toca cada hueco para abrir su sobre y quédate con una carta.'),
-    m('Compartir club, país o liga da química: de 0 a 3 por titular. Las leyendas siempre tienen 3.'),
-    m('Con el plantel completo juega cuartos, semifinal y final. Puedes cambiar jugadores tocando dos.'),
+    m('Las líneas dan la química: verde si comparten club o país y liga, naranja si solo una cosa y roja si nada. Cuenta también el puesto, hasta 100.'),
+    m('Con los 22 fichados juega cuartos, semifinal y final. Puedes cambiar jugadores tocando dos.'),
   ],
 };
 

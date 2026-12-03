@@ -25,9 +25,13 @@ export interface GamePlayer extends FPlayer {
   /** Todos los clubes que cuentan en la cuadrícula; si no hay, solo `team` */
   clubs?: string[];
   legend?: Legend;
+  /** Carta de «Ídolo» del draft, con su media (ver data/idols.ts) */
+  idol?: number;
 }
 
 export const isLegend = (id: string) => id.startsWith('leg:');
+/** Carta de leyenda en el draft: la que allí baja a ídolo ya no la lleva */
+export const isTopCard = (p: { id: string; idol?: number }) => isLegend(p.id) && !p.idol;
 export const legendGoals = (l: Legend) => l.leagueGoals + l.nationalGoals;
 export const legendTitles = (l: Legend) => l.worldCups + l.champions + l.ballonDor;
 
@@ -37,7 +41,22 @@ const team = (id: string, name: string, code: string, colors: [string, string], 
   ({ id, name, code, colors, logo, source: name, wiki: '', aliases: [] });
 
 export async function loadLegends(): Promise<{ players: GamePlayer[]; generated: string }> {
-  const { default: data } = await import('./legends.json');
+  return history((await import('./legends.json')).default, 'leg');
+}
+
+/** Los ídolos retirados del draft. Mejor después de las plantillas: así sus clubes son los de la app. */
+export async function loadIdols(): Promise<{ players: GamePlayer[]; generated: string }> {
+  return history((await import('./idols.json')).default, 'ido');
+}
+
+interface History {
+  generated: string;
+  clubs: object;
+  players: { id: string; name: string; source: string; nation: string; position: string; born?: string | null; clubs: object[]; leagueGoals: number; caps: number; nationalGoals: number; worldCups: number; champions: number; ballonDor: number }[];
+}
+
+/** Fichas de carrera entera (leyendas e ídolos) convertidas en jugadores */
+function history(data: History, prefix: 'leg' | 'ido'): { players: GamePlayer[]; generated: string } {
   const clubs = data.clubs as Record<string, { name: string; wiki: string; logo?: string; color?: string }>;
 
   // Los de LaLiga usan el identificador de la app, y así tienen su escudo de siempre
@@ -66,7 +85,7 @@ export async function loadLegends(): Promise<{ players: GamePlayer[]; generated:
     const main = crests[0] ?? list[0];
     return {
       ...base,
-      id: `leg:${p.id}`,
+      id: `${prefix}:${p.id}`,
       team: main,
       name: p.name,
       position: p.position as Role,
@@ -109,7 +128,7 @@ export async function loadSquads(code: string): Promise<{ players: GamePlayer[];
 }
 
 /** De qué grupo es: su liga, o las leyendas. */
-export const groupOf = (p: GamePlayer) => (isLegend(p.id) ? 'leyendas' : p.team.includes(':') ? p.team.split(':')[0] : 'esp.1');
+export const groupOf = (p: GamePlayer) => (isTopCard(p) ? 'leyendas' : p.team.includes(':') ? p.team.split(':')[0] : 'esp.1');
 
 /** Lo conocido que es dentro de su grupo: el valor si lo hay; si no, goles y partidos. */
 export const fame = (p: GamePlayer) => (p.legend ? legendTitles(p.legend) * 100 + p.goals : p.value || p.goals * 3 + p.played);

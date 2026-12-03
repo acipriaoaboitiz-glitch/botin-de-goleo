@@ -10,9 +10,9 @@ const FOIL: Record<string, [string, string]> = {
   reserve: ['#a78bfa', '#2e1a66'],
 };
 
-export function DraftPack({ tone, onSkip, kind: forced }: { tone: string; onSkip: () => void; kind?: 'captain' }) {
+export function DraftPack({ tone, onSkip, kind: forced, foil }: { tone: string; onSkip: () => void; kind?: 'captain'; /** Los colores de un sobre de la tienda */ foil?: [string, string] }) {
   const kind = forced ?? (tone === t('Capitán') ? 'captain' : tone === t('Banquillo') ? 'bench' : tone === t('Reserva') ? 'reserve' : 'starter');
-  const [light, dark] = FOIL[kind];
+  const [light, dark] = foil ?? FOIL[kind];
   return (
     <button type="button" onClick={onSkip} aria-label={t('Abriendo el sobre…')} className="relative mx-auto mt-6 grid h-72 w-full place-items-center">
       <motion.span aria-hidden className="absolute size-64 rounded-full blur-3xl" style={{ background: light }} animate={{ opacity: [0.2, 0.55, 0.35, 0.9], scale: [0.7, 1, 0.9, 1.35] }} transition={{ duration: 0.95 }} />

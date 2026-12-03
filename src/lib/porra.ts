@@ -2,7 +2,6 @@ import { kickoffOf, type Fixture, type Score } from '../data/fixtures';
 import { matchKey } from '../data/live/espn';
 import { useOfficial } from '../data/live/useLeague';
 import { PORRA_CLOSE_MS } from '../logic/game';
-import { withExtras, type PorraExtrasData } from '../logic/porraExtras';
 import { rpc } from './server';
 import { useSession } from './session';
 import { useRemote } from './useRemote';
@@ -60,8 +59,6 @@ export interface PorraRound {
   hidden: { match: string; user: string }[];
   /** [local, empate, visitante, votos] */
   community: Record<string, [number, number, number, number]>;
-  /** Preguntas, duelos y rachas; la clasificación ya lleva sumados los puntos de las preguntas */
-  extras?: PorraExtrasData;
 }
 
 /** Porra de una jornada, en una liga o (sin liga) la general. */
@@ -69,15 +66,7 @@ export function usePorra(leagueId: string | null, round: number, live: boolean, 
   const { session } = useSession();
   return useRemote(
     session && round ? `porra:${session.id}:${leagueId ?? 'global'}:${competition}:${round}` : undefined,
-    async () => {
-      const args = { p_token: session!.token, p_league: leagueId, p_round: round, p_competition: competition };
-      const [data, extras] = await Promise.all([
-        rpc<PorraRound>('botin_porra', args),
-        // Si lo nuevo fallara, la porra de siempre sigue funcionando
-        rpc<PorraExtrasData>('botin_porra_extras', args).catch(() => undefined),
-      ]);
-      return extras?.points ? { ...data, ranking: withExtras(data.ranking, extras.points), extras } : data;
-    },
+    () => rpc<PorraRound>('botin_porra', { p_token: session!.token, p_league: leagueId, p_round: round, p_competition: competition }),
     live ? 20_000 : 60_000,
   );
 }

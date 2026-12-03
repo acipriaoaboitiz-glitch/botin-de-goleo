@@ -13,7 +13,7 @@ export const CARD_H = 92;
 /** Hombros redondeados, costados rectos y el pico de abajo */
 const SHAPE = 'M32 0.8C37 3.6 43 4 48 2.6C52 6.6 57 7.6 63.2 7.4V72C63.2 77 60.5 79.5 55 81C44 83.5 37 86.5 32 91.2C27 86.5 20 83.5 9 81C3.5 79.5 0.8 77 0.8 72V7.4C7 7.6 12 6.6 16 2.6C21 4 27 3.6 32 0.8Z';
 
-export type Metal = Level | 'legend' | 'plain' | 'onyx' | 'goat';
+export type Metal = Level | 'idol' | 'legend' | 'plain' | 'onyx' | 'goat';
 
 /** Cada categoría: el borde, el fondo de arriba a abajo, el brillo y la tinta */
 export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string }> = {
@@ -22,6 +22,7 @@ export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string
   platinum: { rim: ['#d6ffee', '#149a72', '#a8ffdc'], fill: ['#14976f', '#0b5a45', '#052619'], shine: '#9dffd9', ink: '#eafff6' },
   gold: { rim: ['#fff6cc', '#c8901c', '#ffe79a'], fill: ['#f3cf6c', '#b98a24', '#5c420c'], shine: '#fff2b8', ink: '#fffbea' },
   top: { rim: ['#ffe3e6', '#d02542', '#ffb0bb'], fill: ['#d42c4a', '#7c1128', '#2d050e'], shine: '#ffc2cb', ink: '#fff0f2' },
+  idol: { rim: ['#ffe9c7', '#ff5a1f', '#ff7ad0'], fill: ['#ff8a1f', '#b81d6b', '#2a0830'], shine: '#ffd29a', ink: '#fff6ec' },
   legend: { rim: ['#eaffff', '#7d4dff', '#6ef6ff'], fill: ['#5b2fd6', '#2a127a', '#0a0530'], shine: '#8ff4ff', ink: '#f1fdff' },
   onyx: { rim: ['#fff2b8', '#b8860b', '#ffe27a'], fill: ['#453a28', '#1b150b', '#050402'], shine: '#ffd766', ink: '#ffe9a8' },
   goat: { rim: ['#ffffff', '#ff7ad9', '#7af7ff'], fill: ['#d253b4', '#4d34b8', '#07152f'], shine: '#ffffff', ink: '#ffffff' },

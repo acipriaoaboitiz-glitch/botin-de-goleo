@@ -18,6 +18,7 @@ import {
   type EventKind, type Footballer, type MatchEvent, type Round, type Score, type Story,
 } from '../logic/tournament';
 import { DraftCard } from './DraftCard';
+import { shapeName } from './DraftIntro';
 import { ResultCard } from './gamekit';
 import { Button, ICON } from './ui';
 
@@ -178,15 +179,15 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
         <>
           <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
             <div className="text-center">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Tu once')} {shape}</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Tu once')} {shapeName(shape)}</p>
               <p className="display text-5xl leading-none text-volt">{strength}</p>
-              <p className="mt-1 text-[10px] font-bold text-muted">{t('Media {rating} · Química {chem}', { rating: mine, chem: chemistry })}</p>
+              <p className="mt-1 text-[10px] font-bold text-muted">{t('Valoración {rating} · Química {chem}', { rating: mine, chem: chemistry })}</p>
             </div>
             <p className="display text-3xl text-faint">VS</p>
             <div className="text-center">
               <p className="truncate text-[10px] font-extrabold uppercase tracking-widest text-muted">{rival.name}</p>
               <p className="display text-5xl leading-none text-crimson">{theirs}</p>
-              <p className="mt-1 text-[10px] font-bold text-muted">{t('Media {rating} · Química {chem}', { rating: rival.level, chem: rival.chemistry })}</p>
+              <p className="mt-1 text-[10px] font-bold text-muted">{t('Valoración {rating} · Química {chem}', { rating: rival.level, chem: rival.chemistry })}</p>
               <div className="mx-auto mt-2 w-[4.5rem]">
                 <DraftCard player={rival.star} rating={rival.starRating} />
               </div>
@@ -264,7 +265,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
             good={champion}
             stars={champion ? 3 : ROUNDS.indexOf(match.round)}
             coins={champion ? ROUND_COINS.final : CONSOLATION}
-            share={`${t('Draft')} ${shape}: ${champion ? t('¡Campeón del torneo!') : t('Eliminado en {round}', { round: t(ROUND_NAME[match.round]) })}`}
+            share={`${t('Draft')} ${shapeName(shape)}: ${champion ? t('¡Campeón del torneo!') : t('Eliminado en {round}', { round: t(ROUND_NAME[match.round]) })}`}
             again={onAgain}
             againLabel={t('Nuevo draft')}
           />

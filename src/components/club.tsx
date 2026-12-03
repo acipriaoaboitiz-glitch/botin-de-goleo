@@ -2,11 +2,11 @@
 import { useRef, useState } from 'react';
 import { REAL_ART } from '../config';
 import ownShirts from '../data/camisetas-propias.json';
-import { primeOf, teamArt, useCutout } from '../data/live/portraits';
+import { cutoutOf, primeOf, teamArt, useCutout } from '../data/live/portraits';
 import facesFrame from '../data/faces-frame.json';
 import { headOf, useCutPhoto } from '../lib/cutout';
 import { headCrop } from '../logic/crop';
-import { photoKey, placeHead, type HeadBox } from '../logic/head';
+import { isCloseUp, photoKey, placeCloseUp, placeHead, type HeadBox } from '../logic/head';
 import { useClubs } from '../data/live/store';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
@@ -145,7 +145,7 @@ const frame = (url: string) => {
 };
 
 /** Busto de carta: recorte de frente que se funde por abajo; sin foto, su camiseta oficial. */
-export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet }: {
+export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studio }: {
   player: PortraitPlayer;
   size?: number;
   /** Sin escudo en la esquina (en las cartas ya va aparte) */
@@ -154,18 +154,23 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet }: {
   faceOnly?: boolean;
   /** Mientras no llega la foto no se pinta nada: debajo ya hay un dibujo */
   quiet?: boolean;
+  /** En las leyendas, el retrato recortado antes que la foto de época: la cara queda centrada */
+  studio?: boolean;
 }) {
-  const cutout = useCutout(player.id || player.espn ? player : undefined);
+  const found = useCutout(player.id || player.espn ? player : undefined);
+  const cutout = (studio && player.id ? cutoutOf(player.id) : undefined) ?? found;
   const [failed, setFailed] = useState<string>();
   const url = REAL_ART && cutout !== failed ? cutout : undefined;
   const frameRef = useRef<HTMLSpanElement>(null);
   const src = useCutPhoto(url, () => setFailed(url), frameRef);
   // Las de época son fotos enteras, no recortes: se encuadran por la cabeza
-  const shot = url ? primeOf(player.id) : undefined;
+  const era = url ? primeOf(player.id) : undefined;
+  const shot = era?.src === url ? era : undefined;
   const box = shot && headCrop(shot);
   // La foto medida se coloca con la cabeza centrada y del mismo tamaño que las demás
   const measured = url && !shot ? FRAMES[photoKey(url)] ?? headOf(url) : undefined;
-  const place = measured && placeHead(measured);
+  const closeUp = !!studio && !!measured && isCloseUp(measured);
+  const place = measured && (closeUp ? placeCloseUp : placeHead)(measured);
   // Hasta que llega la imagen se ve la camiseta, no un hueco
   const [loaded, setLoaded] = useState<string>();
   const color = teamById(player.team).colors[0];
@@ -194,7 +199,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet }: {
             onError={() => setFailed(url)}
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
-            className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${place ? 'h-auto' : frame(url)}`}`}
+            className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${place ? 'h-auto' : frame(url)}`} ${closeUp ? '[mask-image:linear-gradient(to_bottom,black_72%,transparent_98%)]' : ''}`}
             style={place ? { width: `${place.width}%`, left: `${place.left}%`, top: `${place.top}%` } : box && shot ? {
               height: `${100 / box.side}%`,
               width: `${(100 * shot.ratio) / box.side}%`,
@@ -215,7 +220,7 @@ function NoPhoto({ player, size, bare }: { player: PortraitPlayer; size: number;
   return (
     <span className="absolute inset-0 grid place-items-center">
       {/* La camiseta de esta temporada no es la de una leyenda: de ella, el escudo */}
-      {player.id.startsWith('leg:')
+      {player.id.startsWith('leg:') || player.id.startsWith('ido:')
         ? <TeamCrest team={player.team} size={size * 0.6} />
         : <TeamShirt team={player.team} number={player.no} size={size * 0.84} />}
       {!bare && (

@@ -1,5 +1,5 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
+import { GalleryVerticalEnd, Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Alerts, Toasts } from './components/Alerts';
 import { ClubProvider } from './components/ClubSheet';
@@ -25,14 +25,14 @@ import { Porra } from './screens/Porra';
 import { m, t } from './i18n';
 
 export type Route =
-  | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club'
+  | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club' | 'draft' | 'draft/jugar'
   | 'juegos/misterio' | 'juegos/mayor-menor' | 'juegos/grid' | 'juegos/penaltis' | 'juegos/falta' | 'juegos/once'
   | 'juegos/siete' | 'juegos/naciones'
   | 'juegos/apellido' | 'juegos/impostor' | 'juegos/conexiones' | 'juegos/top10'
   | 'juegos/carrera' | 'juegos/trayectoria' | 'juegos/bingo'
   | 'juegos/contrarreloj' | 'juegos/quesito' | 'juegos/piramide'
   | 'juegos/tres-en-raya' | 'juegos/buscaminas' | 'juegos/menos-famoso' | 'juegos/cartas'
-  | 'juegos/pistas' | 'juegos/cadena' | 'juegos/escudo' | 'juegos/draft' | 'juegos/crucigrama';
+  | 'juegos/pistas' | 'juegos/cadena' | 'juegos/escudo' | 'juegos/crucigrama';
 
 export interface ScreenProps {
   go: (r: Route) => void;
@@ -74,20 +74,25 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
   'juegos/pistas': game(() => import('./screens/games/Pistas'), 'Pistas'),
   'juegos/cadena': game(() => import('./screens/games/Cadena'), 'Cadena'),
   'juegos/escudo': game(() => import('./screens/games/Escudo'), 'Escudo'),
-  'juegos/draft': game(() => import('./screens/games/Draft'), 'Draft'),
+  draft: game(() => import('./screens/DraftHub'), 'DraftHub'),
+  'draft/jugar': game(() => import('./screens/games/Draft'), 'Draft'),
   'juegos/crucigrama': game(() => import('./screens/games/Crucigrama'), 'Crucigrama'),
 };
 
-export const TABS: { id: Route; label: string; icon: LucideIcon }[] = [
+/** `short` es el nombre en la barra del móvil, donde caben pocas letras */
+export const TABS: { id: Route; label: string; short?: string; icon: LucideIcon }[] = [
   { id: 'liga', label: m('Directo'), icon: Radio },
-  { id: 'porra', label: m('La Porra'), icon: Trophy },
+  { id: 'porra', label: m('La Porra'), short: m('Porra'), icon: Trophy },
+  { id: 'draft', label: m('Draft'), icon: GalleryVerticalEnd },
   { id: 'fantasy', label: m('Fantasy'), icon: Shirt },
-  { id: 'juegos', label: m('Minijuegos'), icon: Gamepad2 },
+  { id: 'juegos', label: m('Minijuegos'), short: m('Juegos'), icon: Gamepad2 },
   { id: 'club', label: m('Menú'), icon: LayoutGrid },
 ];
 
 const fromHash = (): Route => {
   const hash = window.location.hash.replace(/^#\/?/, '').split('?')[0];
+  // El draft estaba entre los minijuegos: los enlaces de antes siguen valiendo
+  if (hash === 'juegos/draft') return 'draft';
   return hash in SCREENS ? (hash as Route) : 'liga';
 };
 
@@ -114,7 +119,7 @@ function useSearchKeys(open: () => void) {
 const widthOf = (route: Route) =>
   route === 'liga' || route === 'juegos' ? 'pc:max-w-[80rem]'
   : route === 'juegos/siete' || route === 'juegos/naciones' || route === 'juegos/carrera' ? 'pc:max-w-[64rem]'
-  : route.startsWith('juegos/') ? 'pc:max-w-[44rem]'
+  : route.startsWith('juegos/') || route === 'draft/jugar' ? 'pc:max-w-[44rem]'
   : 'pc:max-w-[64rem]';
 
 export default function App() {

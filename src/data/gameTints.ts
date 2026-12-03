@@ -22,4 +22,7 @@ export const ART: Record<string, PreviewKind> = {
 };
 
 /** Qué juego es, según la dirección: «#/juegos/grid» es «grid». */
-export const currentGame = () => window.location.hash.split('?')[0].split('/')[2] ?? '';
+export const currentGame = () => {
+  const [, section, game] = window.location.hash.split('?')[0].split('/');
+  return section === 'draft' ? 'draft' : game ?? '';
+};

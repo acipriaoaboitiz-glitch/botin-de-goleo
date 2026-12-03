@@ -1,55 +1,42 @@
 /*
- * La química del draft, al estilo del juego: cada titular tiene de 0 a 3 puntos según cuántos
- * compartan su club, su país y su liga. Las leyendas siempre tienen 3, cuentan doble para su
- * país y suman uno a todas las ligas. El once completo llega como mucho a 33.
+ * La química del draft, la de siempre: cada titular se une con sus vecinos por una línea verde,
+ * naranja o roja según lo que compartan. Con esas líneas y el puesto donde juega, cada uno suma de
+ * 0 a 10, y el once llega como mucho a 100. El puesto manda: en uno parecido rinde menos, y fuera
+ * de su línea casi nada.
  */
+import type { Fit } from './positions';
+
 export interface Mate {
   id: string;
   club: string;
   nation: string | null;
   league: string;
   legend: boolean;
+  /** Cómo le sienta el hueco donde juega */
+  fit?: Fit;
 }
 
-export const MAX_CHEMISTRY = 33;
-/** Cuántos hacen falta para cada punto */
-const STEPS = { club: [2, 4, 7], nation: [2, 5, 8], league: [3, 5, 8] };
-
-const reached = (count: number, steps: number[]) => steps.filter((s) => count >= s).length;
-
-export function chemistry(squad: Mate[]): { each: Map<string, number>; total: number } {
-  const clubs = new Map<string, number>();
-  const nations = new Map<string, number>();
-  const leagues = new Map<string, number>();
-  const add = (map: Map<string, number>, key: string, n = 1) => map.set(key, (map.get(key) ?? 0) + n);
-  let icons = 0;
-  for (const p of squad) {
-    if (p.legend) {
-      icons++;
-      if (p.nation) add(nations, p.nation, 2);
-    } else {
-      add(clubs, p.club);
-      add(leagues, p.league);
-      if (p.nation) add(nations, p.nation);
-    }
-  }
-  const each = new Map(squad.map((p) => [p.id, p.legend ? 3 : Math.min(3,
-    reached(clubs.get(p.club) ?? 0, STEPS.club)
-    + (p.nation ? reached(nations.get(p.nation) ?? 0, STEPS.nation) : 0)
-    + reached((leagues.get(p.league) ?? 0) + icons, STEPS.league),
-  )]));
-  return { each, total: Math.min(MAX_CHEMISTRY, [...each.values()].reduce((a, b) => a + b, 0)) };
-}
+export const MAX_CHEMISTRY = 100;
+export const MAX_PLAYER = 10;
 
 export type Link = 'strong' | 'weak' | 'none';
 
-/** Cómo se llevan dos que juegan cerca: verde si comparten club o dos cosas, ámbar si una. */
+/**
+ * Cómo se llevan dos que juegan cerca: verde si comparten club, o país y liga; naranja si solo una de
+ * las dos; roja si nada. Las leyendas valen para cualquier liga.
+ */
 export function linkBetween(a: Mate, b: Mate): Link {
   const icon = a.legend || b.legend;
   const club = !icon && a.club === b.club;
-  const shared = Number(club) + Number(!!a.nation && a.nation === b.nation) + Number(icon || a.league === b.league);
+  const shared = Number(!!a.nation && a.nation === b.nation) + Number(icon || a.league === b.league);
   return club || shared >= 2 ? 'strong' : shared === 1 ? 'weak' : 'none';
 }
+
+const LINK_VALUE: Record<Link, number> = { strong: 1, weak: 0.5, none: 0 };
+/** Según el puesto: de cuánto parte y hasta dónde llega */
+const PLACE: Record<Fit, [number, number]> = { green: [3, MAX_PLAYER], orange: [1, 7], red: [0, 3] };
+/** Con las líneas así de bien (de media) ya se llega al tope */
+const FULL = 0.75;
 
 /** Qué huecos del campo van unidos: los vecinos de cada línea y los más cercanos de la línea siguiente. */
 export function neighbours(slots: { id: string; x: number; y: number }[]): [string, string][] {
@@ -70,5 +57,23 @@ export function neighbours(slots: { id: string; x: number; y: number }[]): [stri
   return [...pairs.values()];
 }
 
+/** La química del once: `xi` es quién juega en cada hueco; los huecos vacíos no cuentan. */
+export function chemistry(slots: { id: string; x: number; y: number }[], xi: Record<string, Mate | undefined>): { each: Map<string, number>; total: number } {
+  const pairs = neighbours(slots);
+  const each = new Map<string, number>();
+  for (const slot of slots) {
+    const player = xi[slot.id];
+    if (!player) continue;
+    const links = pairs.flatMap(([a, b]) => {
+      const other = a === slot.id ? xi[b] : b === slot.id ? xi[a] : undefined;
+      return other ? [LINK_VALUE[linkBetween(player, other)]] : [];
+    });
+    const share = links.length ? Math.min(1, links.reduce((x, y) => x + y, 0) / links.length / FULL) : 0;
+    const [from, to] = PLACE[player.fit ?? 'green'];
+    each.set(player.id, Math.round(from + (to - from) * share));
+  }
+  return { each, total: Math.min(MAX_CHEMISTRY, [...each.values()].reduce((a, b) => a + b, 0)) };
+}
+
 /** Lo que la química suma al nivel a la hora de jugar un partido: de 0 a 6. */
-export const chemistryBoost = (total: number) => Math.floor(total / 5);
+export const chemistryBoost = (total: number) => Math.floor((total * 6) / MAX_CHEMISTRY);

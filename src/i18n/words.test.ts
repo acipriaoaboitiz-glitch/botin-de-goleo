@@ -29,7 +29,7 @@ function collect(node: unknown, into: Set<string>) {
 const used = new Set<string>();
 for (const [file, code] of Object.entries(sources)) {
   // En teams.ts `t` es otra cosa: la función que crea cada club
-  if (!file.endsWith('data/teams.ts')) collect(parseAst(code, { lang: file.endsWith('x') ? 'tsx' : 'ts' }), used);
+  if (!file.endsWith('data/teams.ts') && !file.endsWith('.d.ts')) collect(parseAst(code, { lang: file.endsWith('x') ? 'tsx' : 'ts' }), used);
 }
 
 const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join();

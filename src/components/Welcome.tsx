@@ -72,7 +72,6 @@ export function Welcome() {
           </motion.div>
         ) : (
           <>
-            <p className="text-center text-sm text-muted">{t('Directo, porra, fantasy y minijuegos de siete ligas.')}</p>
             <div className="w-full space-y-2">
               <Button className="w-full !py-3" onClick={() => setMode('login')}><LogIn {...ICON} size={18} /> {t('Iniciar sesión')}</Button>
               <Button variant="ghost" className="w-full !py-3" onClick={() => setMode('signup')}><UserPlus {...ICON} size={18} /> {t('Crear cuenta')}</Button>

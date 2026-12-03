@@ -36,9 +36,9 @@ describe('medias del draft', () => {
     expect(clubBonus('Real Madrid')).toBeGreaterThan(clubBonus('Aston Villa'));
   });
 
-  it('las leyendas, de 90 a 98 y las más grandes arriba', () => {
+  it('las leyendas, de 95 a 98 y las más grandes arriba', () => {
     const ratings = ratingsFor([player({ id: 'leg:pele' }), player({ id: 'leg:villa' }), player({ id: 'leg:otro' })], () => '');
-    expect([ratings.get('leg:pele'), ratings.get('leg:villa'), ratings.get('leg:otro')]).toEqual([98, 90, 90]);
+    expect([ratings.get('leg:pele'), ratings.get('leg:villa'), ratings.get('leg:otro')]).toEqual([98, 95, 95]);
   });
 });
 
@@ -46,6 +46,11 @@ describe('el nombre de la carta', () => {
   it('lleva el apellido como se le conoce', () => {
     expect(['Kevin De Bruyne', 'Virgil van Dijk', 'Marc-André ter Stegen', 'Pedri', 'Vinícius Júnior', 'Harry Kane', 'Giovanni Di Lorenzo'].map(cardName))
       .toEqual(['De Bruyne', 'van Dijk', 'ter Stegen', 'Pedri', 'Vinícius Jr', 'Kane', 'Di Lorenzo']);
+  });
+
+  it('el que no cabe sale como se le conoce', () => {
+    expect(['Trent Alexander-Arnold', 'Sergej Milinković-Savić', 'Khvicha Kvaratskhelia', 'Raúl González', 'Callum Hudson-Odoi'].map(cardName))
+      .toEqual(['Trent', 'Milinković', 'Kvara', 'Raúl', 'Hudson-Odoi']);
   });
 });
 

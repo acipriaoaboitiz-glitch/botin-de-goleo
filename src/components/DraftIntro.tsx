@@ -3,22 +3,24 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { DRAFT_SHAPES, type DraftShape } from '../data/formations';
-import { m, t } from '../i18n';
+import { DRAFT_SHAPES, shapeParts, type DraftShape } from '../data/formations';
+import { t } from '../i18n';
 import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { vibrate } from '../lib/fx';
 import { TacticalPitch } from './TacticalPitch';
 import { ICON } from './ui';
 
-const STYLE: Record<DraftShape, string> = {
-  '4-3-3': m('Ataque por las bandas'),
-  '4-4-2': m('Clásica y equilibrada'),
-  '4-2-3-1': m('Control del centro del campo'),
-  '3-5-2': m('Dominio del medio y laterales largos'),
-  '5-3-2': m('Muro atrás y dos puntas'),
-  '3-4-3': m('Ataque total con tres arriba'),
-  '4-1-4-1': m('Un ancla delante de la defensa'),
+/** Cuántos juegan en cada línea: de las filas del dibujo, no de su nombre */
+const lines = (shape: DraftShape) => {
+  const count = (role: string) => DRAFT_SHAPES[shape].filter((s) => s.role === role).length;
+  return t('Defensas {d} · Medios {c} · Delanteros {a}', { d: count('DEF'), c: count('MED'), a: count('DEL') });
+};
+
+/** «4-3-3 contención» */
+export const shapeName = (shape: DraftShape) => {
+  const { base, variant } = shapeParts(shape);
+  return variant ? `${base} ${t(variant)}` : base;
 };
 
 /** La formación en pequeño: un campo con un punto por jugador. */
@@ -28,7 +30,7 @@ function Mini({ shape, active, onPick }: { shape: DraftShape; active: boolean; o
       type="button"
       onClick={onPick}
       aria-pressed={active}
-      aria-label={shape}
+      aria-label={shapeName(shape)}
       className={`min-w-0 rounded-xl border p-1 text-center transition-colors ${active ? 'border-volt bg-volt/15 shadow-[0_0_18px_rgb(0_245_140/0.35)]' : 'border-white/15 bg-white/[0.05]'}`}
     >
       <span className="relative block aspect-[10/14] w-full overflow-hidden rounded-md bg-[#0a1d13]">
@@ -37,7 +39,8 @@ function Mini({ shape, active, onPick }: { shape: DraftShape; active: boolean; o
           <span key={s.id} aria-hidden className={`absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full ${s.role === 'POR' ? 'bg-gold' : active ? 'bg-volt' : 'bg-white/80'}`} style={{ left: `${s.x}%`, top: `${s.y}%` }} />
         ))}
       </span>
-      <b className={`display mt-1 block text-[15px] leading-none ${active ? 'text-volt' : 'text-ink'}`}>{shape}</b>
+      <b className={`display mt-1 block whitespace-nowrap text-[13px] leading-none pc:text-[15px] ${active ? 'text-volt' : 'text-ink'}`}>{shapeParts(shape).base}</b>
+      <span className="block h-[11px] truncate text-[9px] font-bold leading-[11px] tracking-tight text-muted">{shapeParts(shape).variant ? t(shapeParts(shape).variant!) : ''}</span>
     </button>
   );
 }
@@ -142,8 +145,11 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
         <div className="min-h-[3.25rem]">
           <AnimatePresence mode="wait">
             <motion.div key={value} initial={{ opacity: 0, y: 12, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
-              <p className="display text-5xl leading-none text-volt drop-shadow-[0_0_22px_rgb(184_255_0/0.55)]">{value}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted">{t(STYLE[value])}</p>
+              <p className="display text-5xl leading-none text-volt drop-shadow-[0_0_22px_rgb(184_255_0/0.55)]">
+                {shapeParts(value).base}
+                {shapeParts(value).variant && <span className="ml-2 text-xl uppercase text-gold">{t(shapeParts(value).variant!)}</span>}
+              </p>
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-muted">{lines(value)}</p>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -184,7 +190,7 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
               <motion.p initial={{ scale: 4, opacity: 0, filter: 'blur(14px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.2 }} className="display text-[5.5rem] uppercase leading-none text-ink">
                 {t('Tu draft')}
               </motion.p>
-              <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="display mt-2 text-5xl text-volt">{value}</motion.p>
+              <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="display mt-2 text-5xl text-volt">{shapeName(value)}</motion.p>
               <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05 }} className="mt-3 text-xs font-extrabold uppercase tracking-[0.3em] text-gold">{t('Un sobre por puesto, sin repetir')}</motion.p>
             </div>
           </motion.div>

@@ -30,6 +30,8 @@ export function statusOf(id: Route, data: Telemetry): NavStatus {
         ? { detail: t('Tu equipo y el mercado') }
         : { detail: t('Mercado: {time}', { time: timeLeft(marketLeft) }) };
     }
+    case 'draft':
+      return { detail: t('Sobres y colección') };
     case 'juegos':
       return data.streak
         ? { badge: `🔥${data.streak}`, detail: t('Racha: {n}', { n: data.streak }) }

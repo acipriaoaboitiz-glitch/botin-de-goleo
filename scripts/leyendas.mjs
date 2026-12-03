@@ -1,10 +1,12 @@
 /*
  * Genera src/data/legends.json leyendo la ficha y el palmarés de cada leyenda en
  * la Wikipedia en inglés. Ningún dato se escribe a mano. Uso: npm run leyendas
+ * Con --idolos hace lo mismo con los «ídolos» del draft (src/data/idols.json): npm run idolos
  */
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
-const OUT = 'src/data/legends.json';
+const IDOLS_RUN = process.argv.includes('--idolos');
+const OUT = IDOLS_RUN ? 'src/data/idols.json' : 'src/data/legends.json';
 const API = 'https://en.wikipedia.org/w/api.php';
 
 /** [identificador, artículo, nombre que se enseña] */
@@ -31,7 +33,70 @@ const LEGENDS = [
   ['beckenbauer', 'Franz Beckenbauer', 'Franz Beckenbauer'], ['distefano', 'Alfredo Di Stéfano', 'Alfredo Di Stéfano'],
   ['kahn', 'Oliver Kahn', 'Oliver Kahn'], ['torres', 'Fernando Torres', 'Fernando Torres'],
   ['villa', 'David Villa', 'David Villa'], ['cantona', 'Eric Cantona', 'Eric Cantona'],
+  ['cech', 'Petr Čech', 'Petr Čech'],
+  ['hierro', 'Fernando Hierro', 'Fernando Hierro'],
+  ['marcelo', 'Marcelo (footballer, born 1988)', 'Marcelo'],
+  ['davidsilva', 'David Silva', 'David Silva'],
+  ['hazard', 'Eden Hazard', 'Eden Hazard'],
+  ['vannistelrooy', 'Ruud van Nistelrooy', 'Ruud van Nistelrooy'],
+  ['bale', 'Gareth Bale', 'Gareth Bale'],
+  ['vandersar', 'Edwin van der Sar', 'Edwin van der Sar'],
+  ['bergkamp', 'Dennis Bergkamp', 'Dennis Bergkamp'],
+  ['nesta', 'Alessandro Nesta', 'Alessandro Nesta'],
+  ['ribery', 'Franck Ribéry', 'Franck Ribéry'],
+  ['aguero', 'Sergio Agüero', 'Sergio Agüero'],
+  ['lahm', 'Philipp Lahm', 'Philipp Lahm'],
+  ['zanetti', 'Javier Zanetti', 'Javier Zanetti'],
+  ['xabialonso', 'Xabi Alonso', 'Xabi Alonso'],
+  ['schweinsteiger', 'Bastian Schweinsteiger', 'Bastian Schweinsteiger'],
+  ['vanpersie', 'Robin van Persie', 'Robin van Persie'],
+  ['ferdinand', 'Rio Ferdinand', 'Rio Ferdinand'],
+  ['yayatoure', 'Yaya Touré', 'Yaya Touré'],
+  ['klose', 'Miroslav Klose', 'Miroslav Klose'],
+  ['owen', 'Michael Owen', 'Michael Owen'],
+  ['essien', 'Michael Essien', 'Michael Essien'],
+  ['vidic', 'Nemanja Vidić', 'Nemanja Vidić'],
+  ['ashleycole', 'Ashley Cole', 'Ashley Cole'],
+  ['crespo', 'Hernán Crespo', 'Hernán Crespo'],
 ];
+
+/** Grandes del pasado que no llegan a leyenda */
+const IDOLS = [
+  ['nedved', 'Pavel Nedvěd', 'Pavel Nedvěd'],
+  ['batistuta', 'Gabriel Batistuta', 'Gabriel Batistuta'],
+  ['riquelme', 'Juan Román Riquelme', 'Juan Román Riquelme'],
+  ['busquets', 'Sergio Busquets', 'Sergio Busquets'],
+  ['sneijder', 'Wesley Sneijder', 'Wesley Sneijder'],
+  ['alves', 'Dani Alves', 'Dani Alves'],
+  ['ballack', 'Michael Ballack', 'Michael Ballack'],
+  ['terry', 'John Terry', 'John Terry'],
+  ['fabregas', 'Cesc Fàbregas', 'Cesc Fàbregas'],
+  ['pique', 'Gerard Piqué', 'Gerard Piqué'],
+  ['tevez', 'Carlos Tevez', 'Carlos Tevez'],
+  ['trezeguet', 'David Trezeguet', 'David Trezeguet'],
+  ['makelele', 'Claude Makélélé', 'Claude Makélélé'],
+  ['cazorla', 'Santi Cazorla', 'Santi Cazorla'],
+  ['godin', 'Diego Godín', 'Diego Godín'],
+  ['forlan', 'Diego Forlán', 'Diego Forlán'],
+  ['okocha', 'Jay-Jay Okocha', 'Jay-Jay Okocha'],
+  ['park', 'Park Ji-sung', 'Park Ji-sung'],
+  ['aimar', 'Pablo Aimar', 'Pablo Aimar'],
+  ['guti', 'Guti (footballer, born 1976)', 'Guti'],
+  ['joaquin', 'Joaquín (footballer, born 1981)', 'Joaquín Sánchez'],
+  ['morientes', 'Fernando Morientes', 'Fernando Morientes'],
+  ['ginola', 'David Ginola', 'David Ginola'],
+  ['kohler', 'Jürgen Kohler', 'Jürgen Kohler'],
+  ['abedipele', 'Abedi Pele', 'Abedi Pelé'],
+  ['vialli', 'Gianluca Vialli', 'Gianluca Vialli'],
+  ['voller', 'Rudi Völler', 'Rudi Völler'],
+  ['litmanen', 'Jari Litmanen', 'Jari Litmanen'],
+  ['zola', 'Gianfranco Zola', 'Gianfranco Zola'],
+  ['larsson', 'Henrik Larsson', 'Henrik Larsson'],
+  ['kluivert', 'Patrick Kluivert', 'Patrick Kluivert'],
+  ['suker', 'Davor Šuker', 'Davor Šuker'],
+  ['veron', 'Juan Sebastián Verón', 'Juan Sebastián Verón'],
+];
+const WANTED = IDOLS_RUN ? IDOLS : LEGENDS;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -81,12 +146,15 @@ const number = (value) => {
   return found ? Number(found[0]) : 0;
 };
 
-/** Los campos de la ficha: una línea por campo. */
+/** Los campos de la ficha: casi siempre uno por línea; en algunas, la etapa entera va en una sola. */
 function fields(text) {
   const out = {};
-  for (const line of text.split('\n')) {
-    const found = /^\s*\|\s*([a-z_]+\d*)\s*=\s*(.*)$/i.exec(line);
-    if (found && !(found[1] in out)) out[found[1]] = found[2];
+  const lines = text.split('\n').flatMap((line) =>
+    /^\s*\|\s*(?:youth_|national)?[a-z_]*\d+\s*=/i.test(line) ? line.split(/(?=\|\s*[a-z_]+\d+\s*=)/i) : [line]);
+  for (const line of lines) {
+    const found = /^\s*\|\s*([a-z_]+\d*)\s*=\s*(.*)$/i.exec(line.trim());
+    // Un campo vacío no tapa al mismo campo relleno de más abajo
+    if (found && found[2].replace(/\|\s*$/, '').trim() && !(found[1] in out)) out[found[1]] = found[2].replace(/\|\s*$/, '').trim();
   }
   return out;
 }
@@ -198,8 +266,8 @@ function read([id, , name], page) {
 }
 
 const pages = {};
-for (let i = 0; i < LEGENDS.length; i += 8) {
-  Object.assign(pages, await wikitexts(LEGENDS.slice(i, i + 8).map((l) => l[1])));
+for (let i = 0; i < WANTED.length; i += 8) {
+  Object.assign(pages, await wikitexts(WANTED.slice(i, i + 8).map((l) => l[1])));
   await sleep(3000);
 }
 /* ---------------------------------------------------------------- Escudos de sus clubes */
@@ -236,7 +304,7 @@ async function espnClubs() {
 }
 
 const players = [];
-for (const legend of LEGENDS) {
+for (const legend of WANTED) {
   try {
     players.push(read(legend, pages[legend[1]]));
   } catch (error) {
@@ -246,6 +314,8 @@ for (const legend of LEGENDS) {
 // Los filiales no cuentan para las cartas ni para la cuadrícula
 const RESERVE = / (B|C|II)$|Sevilla Atlético|Emirates$/;
 const known = await espnClubs();
+// Los escudos que ya tienen las leyendas sirven también aquí
+const before = IDOLS_RUN ? JSON.parse(await readFile('src/data/legends.json', 'utf8')).clubs : {};
 const clubs = {};
 const missing = new Set();
 for (const player of players) {
@@ -256,7 +326,7 @@ for (const player of players) {
     const id = full.replace(/ /g, '-');
     if (RESERVE.test(club.name)) return { ...club, reserve: true };
     if (!found) missing.add(club.name);
-    clubs[id] ??= { name: club.name, wiki: club.wiki, espn: found?.espn, logo: found?.logo, color: found?.color };
+    clubs[id] ??= before[id] ?? { name: club.name, wiki: club.wiki, espn: found?.espn, logo: found?.logo, color: found?.color };
     return { ...club, id };
   });
 }
@@ -265,4 +335,4 @@ console.log(`Clubes: ${Object.keys(clubs).length}; sin escudo: ${[...missing].jo
 for (const p of players) {
   console.log(`${p.name.padEnd(22)} ${p.nation.padEnd(12)} ${p.position} ${p.born} liga ${String(p.leagueGoals).padStart(3)} sel ${String(p.nationalGoals).padStart(3)}/${String(p.caps).padEnd(3)} MU ${p.worldCups} CH ${p.champions} BO ${p.ballonDor} | ${p.clubs.map((c) => c.name).join(', ')}`);
 }
-console.log(`${players.length} de ${LEGENDS.length}`);
+console.log(`${players.length} de ${WANTED.length}`);

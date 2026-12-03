@@ -1,0 +1,102 @@
+/*
+ * Los puestos del draft, como en el juego: cada jugador tiene el suyo (el que sale en la carta)
+ * y a veces alguno más. En el hueco de su puesto va en verde; en otro de su línea, o en uno que
+ * también juega, en naranja; fuera de su línea, en rojo. El portero solo es portero.
+ * Los datos salen de `npm run posiciones`; las leyendas van puestas a mano.
+ */
+import data from '../data/positions.json';
+import { LINE_OF, type Role, type Spot } from '../data/formations';
+import { isLegend } from '../data/pools';
+
+/** El puesto de quien no se sabe más que la línea */
+const PLAIN: Record<Role, Spot> = { POR: 'POR', DEF: 'DFC', MED: 'MC', DEL: 'DC' };
+
+export interface Positions {
+  /** El de la carta */
+  main: Spot;
+  /** Donde va en verde: casi siempre solo el principal; los dos lados si no se distingue */
+  natural: Spot[];
+  /** Otros que también juega */
+  other: Spot[];
+}
+
+const LEGENDS: Record<string, string> = {
+  cristiano: 'DC,EI', messi: 'ED,DC,MCO', zidane: 'MCO,MC', ronaldinho: 'EI,MCO', ronaldo: 'DC', pele: 'DC,MCO',
+  maradona: 'MCO,DC', cruyff: 'DC,MCO,EI', henry: 'DC,EI', iniesta: 'MC,MCO,EI', xavi: 'MC', ramos: 'DFC,LD',
+  maldini: 'DFC,LI', robertocarlos: 'LI', beckham: 'MD,MC', kaka: 'MCO', casillas: 'POR', buffon: 'POR', zlatan: 'DC',
+  drogba: 'DC', robben: 'ED,MD', ozil: 'MCO', rivaldo: 'MCO,EI', figo: 'MD,ED', raul: 'DC', puyol: 'DFC,LD',
+  pirlo: 'MC,MCD', totti: 'MCO,DC', delpiero: 'DC,MCO', seedorf: 'MC', cafu: 'LD,MD', etoo: 'DC', rooney: 'DC',
+  gerrard: 'MC', lampard: 'MC,MCO', vieira: 'MCD,MC', vanbasten: 'DC', gullit: 'MCO,DC', beckenbauer: 'DFC,MCD',
+  distefano: 'DC,MCO', kahn: 'POR', torres: 'DC', villa: 'DC,EI', cantona: 'DC',
+  bergkamp: 'DC,MCO', nesta: 'DFC', ribery: 'EI,MI', hazard: 'EI,MCO', aguero: 'DC', davidsilva: 'MCO,MD,MI',
+  lahm: 'LD/LI,MCD', vandersar: 'POR', zanetti: 'LD,MCD', vannistelrooy: 'DC', bale: 'ED,EI', xabialonso: 'MCD,MC',
+  schweinsteiger: 'MC,MCD', marcelo: 'LI', vanpersie: 'DC', ferdinand: 'DFC', yayatoure: 'MC,MCD', klose: 'DC',
+  owen: 'DC', essien: 'MCD,MC', vidic: 'DFC', ashleycole: 'LI', crespo: 'DC',
+  cech: 'POR', hierro: 'DFC,MCD',
+};
+
+/** Los ídolos retirados, también a mano */
+const IDOLS: Record<string, string> = {
+  godin: 'DFC', guti: 'MCO,MC', joaquin: 'MD,ED', morientes: 'DC', ginola: 'MI,EI', kohler: 'DFC',
+  abedipele: 'MCO,MI', vialli: 'DC', voller: 'DC', litmanen: 'MCO,DC', zola: 'DC,MCO', larsson: 'DC,EI',
+  kluivert: 'DC', suker: 'DC', veron: 'MC,MCO', nedved: 'MI,MCO', batistuta: 'DC', riquelme: 'MCO',
+  busquets: 'MCD', sneijder: 'MCO,MC', alves: 'LD', ballack: 'MC,MCO', terry: 'DFC', fabregas: 'MC,MCO',
+  pique: 'DFC', tevez: 'DC,MCO', trezeguet: 'DC', makelele: 'MCD', cazorla: 'MC,MCO', forlan: 'DC,MCO',
+  okocha: 'MCO', park: 'MI/MD,MC', aimar: 'MCO',
+};
+
+/** Los que ninguna de las dos listas pone bien */
+const FIXED: Record<string, string> = {
+  '257390': 'EI,DC', // Luis Díaz
+};
+
+/** Un delantero no lleva en la carta un puesto de más atrás: ese queda como uno que también juega */
+export function upFront(found: Positions, line: Role): Positions {
+  if (line !== 'DEL' || LINE_OF[found.main] === 'DEL') return found;
+  const all = [...found.natural, ...found.other];
+  const front = all.find((s) => LINE_OF[s] === 'DEL') ?? 'DC';
+  return { main: front, natural: [front], other: all.filter((s) => s !== front) };
+}
+
+/** «LD,MC» o «ED/EI,MCO» a puestos: el primero es el suyo, los demás los que también juega. */
+export function parsePositions(text: string): Positions {
+  const [first, ...rest] = text.split(',').map((group) => group.split('/') as Spot[]);
+  return { main: first[0], natural: first, other: [...new Set(rest.flat())].filter((s) => !first.includes(s)) };
+}
+
+const cache = new Map<string, Positions>();
+
+export function positionsOf(player: { id: string; position: Role }): Positions {
+  let found = cache.get(player.id);
+  if (!found) {
+    const legend = isLegend(player.id);
+    const past = player.id.startsWith('ido:');
+    const text = legend ? LEGENDS[player.id.slice(4)] : past ? IDOLS[player.id.slice(4)] : FIXED[player.id] ?? (data as Record<string, string>)[player.id];
+    found = parsePositions(text ?? PLAIN[player.position]);
+    if (!legend && !past) found = upFront(found, player.position);
+    cache.set(player.id, found);
+  }
+  return found;
+}
+
+/** Si vale para un sobre: de un puesto concreto (en verde) o de una línea entera */
+export const answers = (positions: Positions, want: Spot | Role) =>
+  want in LINE_OF ? positions.natural.includes(want as Spot) : LINE_OF[positions.main] === want;
+
+export type Fit = 'green' | 'orange' | 'red';
+
+/** La banda y su extremo se parecen aunque sean de líneas distintas */
+const SAME_FLANK: Partial<Record<Spot, Spot>> = { MD: 'ED', ED: 'MD', MI: 'EI', EI: 'MI' };
+
+export function fitOf(positions: Positions, spot: Spot): Fit {
+  if (positions.natural.includes(spot)) return 'green';
+  if (spot === 'POR' || positions.main === 'POR') return 'red';
+  const flank = SAME_FLANK[spot];
+  if (positions.other.includes(spot) || LINE_OF[spot] === LINE_OF[positions.main] || (flank && positions.natural.includes(flank))) return 'orange';
+  return 'red';
+}
+
+/** El puesto que enseña la carta: el del hueco si ahí va en verde, y si no el suyo. */
+export const shownSpot = (positions: Positions, slot?: Spot): Spot => (slot && positions.natural.includes(slot) ? slot : positions.main);
+
+export const FIT_COLOR: Record<Fit, string> = { green: '#00f58c', orange: '#f59e0b', red: '#ff2e4c' };

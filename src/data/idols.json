@@ -1,0 +1,3182 @@
+{
+ "generated": "2026-12-03",
+ "clubs": {
+  "viktoria-plzen": {
+   "name": "Škoda Plzeň",
+   "wiki": "FC Viktoria Plzeň"
+  },
+  "dukla-prague": {
+   "name": "Dukla Prague",
+   "wiki": "Dukla Prague"
+  },
+  "ac-sparta-prague": {
+   "name": "Sparta Prague",
+   "wiki": "AC Sparta Prague"
+  },
+  "vss-kosice": {
+   "name": "1.FC Košice",
+   "wiki": "FC VSS Košice"
+  },
+  "lazio": {
+   "name": "Lazio",
+   "wiki": "SS Lazio",
+   "espn": "112",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/112.png",
+   "color": "74bde7"
+  },
+  "juventus": {
+   "name": "Juventus",
+   "wiki": "Juventus FC",
+   "espn": "111",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
+   "color": "000000"
+  },
+  "newell-s-old-boys": {
+   "name": "Newell's Old Boys",
+   "wiki": "Newell's Old Boys",
+   "espn": "14",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/14.png",
+   "color": "000000"
+  },
+  "atletico-river-plate": {
+   "name": "River Plate",
+   "wiki": "Club Atlético River Plate",
+   "espn": "16",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png",
+   "color": "C60000"
+  },
+  "boca-juniors": {
+   "name": "Boca Juniors",
+   "wiki": "Boca Juniors",
+   "espn": "5",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
+   "color": "fcb000"
+  },
+  "fiorentina": {
+   "name": "Fiorentina",
+   "wiki": "ACF Fiorentina",
+   "espn": "109",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/109.png",
+   "color": "4c1d84"
+  },
+  "as-roma": {
+   "name": "Roma",
+   "wiki": "AS Roma",
+   "espn": "104",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/104.png",
+   "color": "990a2c"
+  },
+  "inter-milan": {
+   "name": "Inter Milan",
+   "wiki": "Inter Milan",
+   "espn": "110",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png",
+   "color": "00239c"
+  },
+  "al-arabi-qatar": {
+   "name": "Al-Arabi",
+   "wiki": "Al-Arabi SC (Qatar)"
+  },
+  "barcelona": {
+   "name": "Barcelona",
+   "wiki": "FC Barcelona",
+   "espn": "83",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+   "color": "990000"
+  },
+  "villarreal": {
+   "name": "Villarreal",
+   "wiki": "Villarreal CF",
+   "espn": "102",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+   "color": "ffff00"
+  },
+  "argentinos-juniors": {
+   "name": "Argentinos Juniors",
+   "wiki": "Argentinos Juniors",
+   "espn": "3",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3.png",
+   "color": "C60000"
+  },
+  "chelsea": {
+   "name": "Chelsea",
+   "wiki": "Chelsea F.C.",
+   "espn": "363",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+   "color": "144992"
+  },
+  "arsenal": {
+   "name": "Arsenal",
+   "wiki": "Arsenal F.C.",
+   "espn": "359",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+   "color": "e20520"
+  },
+  "inter-miami": {
+   "name": "Inter Miami",
+   "wiki": "Inter Miami CF",
+   "espn": "20232",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20232.png",
+   "color": "231f20"
+  },
+  "ajax": {
+   "name": "Ajax",
+   "wiki": "AFC Ajax",
+   "espn": "139",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/139.png",
+   "color": "DF1B27"
+  },
+  "real-madrid": {
+   "name": "Real Madrid",
+   "wiki": "Real Madrid CF",
+   "espn": "86",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+   "color": "ffffff"
+  },
+  "galatasaray-s-k-football": {
+   "name": "Galatasaray",
+   "wiki": "Galatasaray S.K. (football)",
+   "espn": "432",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/432.png",
+   "color": "aa0031"
+  },
+  "o-g-c-nice": {
+   "name": "Nice",
+   "wiki": "O.G.C. Nice",
+   "espn": "2502",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2502.png",
+   "color": "ef2f24"
+  },
+  "al-gharafa-sports": {
+   "name": "Al-Gharafa",
+   "wiki": "Al-Gharafa Sports Club"
+  },
+  "esporte-clube-bahia": {
+   "name": "Bahia",
+   "wiki": "Esporte Clube Bahia",
+   "espn": "9967",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9967.png",
+   "color": "C60000"
+  },
+  "sevilla": {
+   "name": "Sevilla",
+   "wiki": "Sevilla FC",
+   "espn": "243",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
+   "color": "ffffff"
+  },
+  "paris-saint-germain": {
+   "name": "Paris Saint-Germain",
+   "wiki": "Paris Saint-Germain FC",
+   "espn": "160",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png",
+   "color": "011F68"
+  },
+  "sao-paulo": {
+   "name": "São Paulo",
+   "wiki": "São Paulo FC",
+   "espn": "2026",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2026.png",
+   "color": "C60000"
+  },
+  "pumas-unam": {
+   "name": "UNAM",
+   "wiki": "Pumas UNAM",
+   "espn": "233",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/233.png",
+   "color": "ffffff"
+  },
+  "chemnitzer": {
+   "name": "Chemnitzer FC",
+   "wiki": "Chemnitzer FC"
+  },
+  "1-kaiserslautern": {
+   "name": "1. FC Kaiserslautern",
+   "wiki": "1. FC Kaiserslautern"
+  },
+  "bayer-04-leverkusen": {
+   "name": "Bayer Leverkusen",
+   "wiki": "Bayer 04 Leverkusen",
+   "espn": "131",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/131.png",
+   "color": "DA0308"
+  },
+  "bayern-munich": {
+   "name": "Bayern Munich",
+   "wiki": "FC Bayern Munich",
+   "espn": "132",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+   "color": "dc052d"
+  },
+  "nottingham-forest": {
+   "name": "Nottingham Forest",
+   "wiki": "Nottingham Forest F.C.",
+   "espn": "393",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
+   "color": "c8102e"
+  },
+  "aston-villa": {
+   "name": "Aston Villa",
+   "wiki": "Aston Villa F.C.",
+   "espn": "362",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+   "color": "660e36"
+  },
+  "bolton-wanderers": {
+   "name": "Bolton Wanderers",
+   "wiki": "Bolton Wanderers F.C.",
+   "espn": "358",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/358.png",
+   "color": "ffffff"
+  },
+  "as-monaco": {
+   "name": "Monaco",
+   "wiki": "AS Monaco FC",
+   "espn": "174",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/174.png",
+   "color": "E91514"
+  },
+  "como-1907": {
+   "name": "Como",
+   "wiki": "Como 1907",
+   "espn": "2572",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2572.png",
+   "color": "4169E1"
+  },
+  "manchester-united": {
+   "name": "Manchester United",
+   "wiki": "Manchester United F.C.",
+   "espn": "360",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+   "color": "da020e"
+  },
+  "real-zaragoza": {
+   "name": "Zaragoza",
+   "wiki": "Real Zaragoza"
+  },
+  "sport-corinthians-paulista": {
+   "name": "Corinthians",
+   "wiki": "Sport Club Corinthians Paulista",
+   "espn": "874",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/874.png",
+   "color": "000000"
+  },
+  "west-ham-united": {
+   "name": "West Ham United",
+   "wiki": "West Ham United F.C.",
+   "espn": "371",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/371.png",
+   "color": "7c2c3b"
+  },
+  "manchester-city": {
+   "name": "Manchester City",
+   "wiki": "Manchester City F.C.",
+   "espn": "382",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+   "color": "99c5ea"
+  },
+  "shanghai-shenhua": {
+   "name": "Shanghai Shenhua",
+   "wiki": "Shanghai Shenhua F.C."
+  },
+  "atletico-platense": {
+   "name": "Platense",
+   "wiki": "Club Atlético Platense",
+   "espn": "7764",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7764.png",
+   "color": "000000"
+  },
+  "hercules": {
+   "name": "Hércules",
+   "wiki": "Hércules CF"
+  },
+  "baniyas": {
+   "name": "Baniyas",
+   "wiki": "Baniyas SC"
+  },
+  "pune-city": {
+   "name": "Pune City",
+   "wiki": "FC Pune City"
+  },
+  "nantes": {
+   "name": "Nantes",
+   "wiki": "FC Nantes",
+   "espn": "165",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/165.png",
+   "color": "ffff00"
+  },
+  "olympique-de-marseille": {
+   "name": "Marseille",
+   "wiki": "Olympique de Marseille",
+   "espn": "176",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/176.png",
+   "color": "ffffff"
+  },
+  "celta-de-vigo": {
+   "name": "Celta",
+   "wiki": "RC Celta de Vigo"
+  },
+  "recreativo-de-huelva": {
+   "name": "Recreativo",
+   "wiki": "Recreativo de Huelva"
+  },
+  "malaga": {
+   "name": "Málaga",
+   "wiki": "Málaga CF",
+   "espn": "99",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/99.png",
+   "color": "b9e8f0"
+  },
+  "al-sadd": {
+   "name": "Al Sadd",
+   "wiki": "Al Sadd SC"
+  },
+  "real-oviedo": {
+   "name": "Oviedo",
+   "wiki": "Real Oviedo",
+   "espn": "92",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/92.png",
+   "color": "e23627"
+  },
+  "c-a-cerro": {
+   "name": "Cerro",
+   "wiki": "C.A. Cerro"
+  },
+  "nacional-de-football": {
+   "name": "Nacional",
+   "wiki": "Club Nacional de Football",
+   "espn": "3472",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3472.png",
+   "color": "000000"
+  },
+  "atletico-madrid": {
+   "name": "Atlético Madrid",
+   "wiki": "Atlético Madrid",
+   "espn": "1068",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
+   "color": "ca3624"
+  },
+  "cagliari-calcio": {
+   "name": "Cagliari",
+   "wiki": "Cagliari Calcio",
+   "espn": "2925",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2925.png",
+   "color": "282846"
+  },
+  "clube-atletico-mineiro": {
+   "name": "Atlético Mineiro",
+   "wiki": "Clube Atlético Mineiro"
+  },
+  "atletico-velez-sarsfield": {
+   "name": "Vélez Sarsfield",
+   "wiki": "Club Atlético Vélez Sarsfield",
+   "espn": "21",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21.png",
+   "color": "0070b0"
+  },
+  "es-centro-recreativo-porongos-futbol": {
+   "name": "Porongos (es)",
+   "wiki": ":es:Centro Recreativo Porongos Fútbol Club"
+  },
+  "atletico-independiente": {
+   "name": "Independiente",
+   "wiki": "Club Atlético Independiente",
+   "espn": "11",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11.png",
+   "color": "C60000"
+  },
+  "sport-internacional": {
+   "name": "Internacional",
+   "wiki": "Sport Club Internacional",
+   "espn": "1936",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1936.png",
+   "color": "C60000"
+  },
+  "cerezo-osaka": {
+   "name": "Cerezo Osaka",
+   "wiki": "Cerezo Osaka",
+   "espn": "7109",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7109.png",
+   "color": "FFC0CB"
+  },
+  "penarol": {
+   "name": "Peñarol",
+   "wiki": "Peñarol"
+  },
+  "mumbai-city": {
+   "name": "Mumbai City",
+   "wiki": "Mumbai City FC"
+  },
+  "kitchee": {
+   "name": "Kitchee",
+   "wiki": "Kitchee SC"
+  },
+  "borussia-neunkirchen": {
+   "name": "Borussia Neunkirchen",
+   "wiki": "Borussia Neunkirchen"
+  },
+  "eintracht-frankfurt": {
+   "name": "Eintracht Frankfurt",
+   "wiki": "Eintracht Frankfurt",
+   "espn": "125",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/125.png",
+   "color": "ffffff"
+  },
+  "fenerbahce-s-k-football-team": {
+   "name": "Fenerbahçe",
+   "wiki": "Fenerbahçe S.K. (football team)",
+   "espn": "436",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/436.png",
+   "color": "ffff00"
+  },
+  "qatar-sports": {
+   "name": "Qatar SC",
+   "wiki": "Qatar Sports Club"
+  },
+  "hull-city": {
+   "name": "Hull City",
+   "wiki": "Hull City A.F.C.",
+   "espn": "306",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+   "color": "f28800"
+  },
+  "kyoto-sanga": {
+   "name": "Kyoto Purple Sanga",
+   "wiki": "Kyoto Sanga FC",
+   "espn": "21361",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21361.png",
+   "color": "000000"
+  },
+  "psv-eindhoven": {
+   "name": "PSV",
+   "wiki": "PSV Eindhoven",
+   "espn": "148",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/148.png",
+   "color": "ef2f24"
+  },
+  "queens-park-rangers": {
+   "name": "Queens Park Rangers",
+   "wiki": "Queens Park Rangers F.C.",
+   "espn": "334",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/334.png",
+   "color": "0000d4"
+  },
+  "valencia": {
+   "name": "Valencia",
+   "wiki": "Valencia CF",
+   "espn": "94",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
+   "color": "ffffff"
+  },
+  "s-l-benfica": {
+   "name": "Benfica",
+   "wiki": "S.L. Benfica",
+   "espn": "1929",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1929.png",
+   "color": "ca281d"
+  },
+  "johor-darul-ta-zim": {
+   "name": "Johor Darul Ta'zim",
+   "wiki": "Johor Darul Ta'zim F.C."
+  },
+  "estudiantes-de-rio-cuarto": {
+   "name": "Estudiantes Río Cuarto",
+   "wiki": "Estudiantes de Río Cuarto",
+   "espn": "19685",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/19685.png",
+   "color": "008bd0"
+  },
+  "besiktas-j-k": {
+   "name": "Beşiktaş",
+   "wiki": "Beşiktaş J.K.",
+   "espn": "1895",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1895.png",
+   "color": "ffffff"
+  },
+  "real-betis": {
+   "name": "Betis",
+   "wiki": "Real Betis",
+   "espn": "244",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png",
+   "color": "288A00"
+  },
+  "albacete-balompie": {
+   "name": "Albacete",
+   "wiki": "Albacete Balompié",
+   "espn": "2737",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2737.png",
+   "color": "BC0814"
+  },
+  "liverpool": {
+   "name": "Liverpool",
+   "wiki": "Liverpool F.C.",
+   "espn": "364",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+   "color": "d11317"
+  },
+  "dav-santa-ana": {
+   "name": "Santa Ana",
+   "wiki": "DAV Santa Ana"
+  },
+  "sporting-toulon": {
+   "name": "Toulon",
+   "wiki": "Sporting Club Toulon"
+  },
+  "racing-de-france-football-colombes-92": {
+   "name": "Racing Paris",
+   "wiki": "Racing Club de France football Colombes 92"
+  },
+  "stade-brestois-29": {
+   "name": "Brest",
+   "wiki": "Stade Brestois 29",
+   "espn": "6997",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6997.png",
+   "color": "ef2f24"
+  },
+  "newcastle-united": {
+   "name": "Newcastle United",
+   "wiki": "Newcastle United F.C.",
+   "espn": "361",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
+   "color": "000000"
+  },
+  "tottenham-hotspur": {
+   "name": "Tottenham Hotspur",
+   "wiki": "Tottenham Hotspur F.C.",
+   "espn": "367",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+   "color": "ffffff"
+  },
+  "everton": {
+   "name": "Everton",
+   "wiki": "Everton F.C.",
+   "espn": "368",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+   "color": "0606fa"
+  },
+  "sv-waldhof-mannheim": {
+   "name": "Waldhof Mannheim",
+   "wiki": "SV Waldhof Mannheim"
+  },
+  "1-koln": {
+   "name": "1. FC Köln",
+   "wiki": "1. FC Köln"
+  },
+  "borussia-dortmund": {
+   "name": "Borussia Dortmund",
+   "wiki": "Borussia Dortmund",
+   "espn": "124",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png",
+   "color": "ffee00"
+  },
+  "real-tamale-united": {
+   "name": "Real Tamale United",
+   "wiki": "Real Tamale United"
+  },
+  "zurich": {
+   "name": "Zürich",
+   "wiki": "FC Zürich"
+  },
+  "as-dragons-de-l-oueme": {
+   "name": "Dragons l'Ouémé",
+   "wiki": "AS Dragons FC de l'Ouémé"
+  },
+  "chamois-niortais": {
+   "name": "Niort",
+   "wiki": "Chamois Niortais F.C."
+  },
+  "mulhouse": {
+   "name": "Mulhouse",
+   "wiki": "FC Mulhouse"
+  },
+  "lille-osc": {
+   "name": "Lille",
+   "wiki": "Lille OSC",
+   "espn": "166",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/166.png",
+   "color": "c2051b"
+  },
+  "olympique-lyonnais": {
+   "name": "Lyon",
+   "wiki": "Olympique Lyonnais",
+   "espn": "167",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/167.png",
+   "color": "ffffff"
+  },
+  "torino": {
+   "name": "Torino",
+   "wiki": "Torino F.C.",
+   "espn": "239",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/239.png",
+   "color": "9f0000"
+  },
+  "tsv-1860-munich": {
+   "name": "1860 Munich",
+   "wiki": "TSV 1860 Munich"
+  },
+  "al-ain": {
+   "name": "Al Ain",
+   "wiki": "Al Ain FC"
+  },
+  "cremonese": {
+   "name": "Cremonese",
+   "wiki": "US Cremonese",
+   "espn": "4050",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4050.png",
+   "color": "FF0000"
+  },
+  "uc-sampdoria": {
+   "name": "Sampdoria",
+   "wiki": "UC Sampdoria",
+   "espn": "2734",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2734.png",
+   "color": "2234a4"
+  },
+  "kickers-offenbach": {
+   "name": "Kickers Offenbach",
+   "wiki": "Kickers Offenbach"
+  },
+  "sv-werder-bremen": {
+   "name": "Werder Bremen",
+   "wiki": "SV Werder Bremen",
+   "espn": "137",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/137.png",
+   "color": "03915c"
+  },
+  "reipas-lahti": {
+   "name": "Reipas",
+   "wiki": "Reipas Lahti"
+  },
+  "helsingin-jalkapalloklubi": {
+   "name": "HJK",
+   "wiki": "Helsingin Jalkapalloklubi"
+  },
+  "mypa": {
+   "name": "MyPa",
+   "wiki": "MyPa"
+  },
+  "lahti": {
+   "name": "Lahti",
+   "wiki": "FC Lahti"
+  },
+  "hansa-rostock": {
+   "name": "Hansa Rostock",
+   "wiki": "FC Hansa Rostock"
+  },
+  "malmo-ff": {
+   "name": "Malmö FF",
+   "wiki": "Malmö FF"
+  },
+  "fulham": {
+   "name": "Fulham",
+   "wiki": "Fulham F.C.",
+   "espn": "370",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+   "color": "ffffff"
+  },
+  "jk-tallinna-kalev-u21": {
+   "name": "Tallinna Kalev Juunior",
+   "wiki": "JK Tallinna Kalev U21"
+  },
+  "nuorese-calcio": {
+   "name": "Nuorese",
+   "wiki": "Nuorese Calcio"
+  },
+  "s-e-f-torres-1903": {
+   "name": "Torres",
+   "wiki": "S.E.F. Torres 1903"
+  },
+  "s-napoli": {
+   "name": "Napoli",
+   "wiki": "S.S.C. Napoli",
+   "espn": "114",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/114.png",
+   "color": "0677d2"
+  },
+  "parma-calcio-1913": {
+   "name": "Parma",
+   "wiki": "Parma Calcio 1913",
+   "espn": "115",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/115.png",
+   "color": "19161D"
+  },
+  "hogaborgs-bk": {
+   "name": "Högaborgs BK",
+   "wiki": "Högaborgs BK"
+  },
+  "helsingborgs-if": {
+   "name": "Helsingborgs IF",
+   "wiki": "Helsingborgs IF"
+  },
+  "feyenoord": {
+   "name": "Feyenoord",
+   "wiki": "Feyenoord",
+   "espn": "142",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/142.png",
+   "color": "ef2f24"
+  },
+  "celtic": {
+   "name": "Celtic",
+   "wiki": "Celtic F.C.",
+   "espn": "256",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/256.png",
+   "color": "009921"
+  },
+  "raa-if": {
+   "name": "Råå IF",
+   "wiki": "Råå IF"
+  },
+  "a-c-milan": {
+   "name": "AC Milan",
+   "wiki": "A.C. Milan",
+   "espn": "103",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png",
+   "color": "e4002b"
+  },
+  "nk-osijek": {
+   "name": "Osijek",
+   "wiki": "NK Osijek"
+  },
+  "gnk-dinamo-zagreb": {
+   "name": "Dinamo Zagreb",
+   "wiki": "GNK Dinamo Zagreb"
+  },
+  "estudiantes-de-la-plata": {
+   "name": "Estudiantes LP",
+   "wiki": "Estudiantes de La Plata",
+   "espn": "8",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8.png",
+   "color": "C60000"
+  },
+  "asociacion-coronel-brandsen": {
+   "name": "Brandsen",
+   "wiki": "Asociación Coronel Brandsen"
+  }
+ },
+ "players": [
+  {
+   "id": "nedved",
+   "name": "Pavel Nedvěd",
+   "source": "https://en.wikipedia.org/wiki/Pavel_Nedv%C4%9Bd",
+   "nation": "Czech Republic",
+   "position": "MED",
+   "born": "1972-08-30",
+   "clubs": [
+    {
+     "wiki": "FC Viktoria Plzeň",
+     "name": "Škoda Plzeň",
+     "years": "1990–1992",
+     "apps": 0,
+     "goals": 0,
+     "id": "viktoria-plzen"
+    },
+    {
+     "wiki": "Dukla Prague",
+     "name": "Dukla Prague",
+     "years": "1990–1992",
+     "apps": 19,
+     "goals": 3,
+     "id": "dukla-prague"
+    },
+    {
+     "wiki": "AC Sparta Prague",
+     "name": "Sparta Prague",
+     "years": "1992–1996",
+     "apps": 97,
+     "goals": 23,
+     "id": "ac-sparta-prague"
+    },
+    {
+     "wiki": "FC VSS Košice",
+     "name": "1.FC Košice",
+     "years": "1996",
+     "apps": 0,
+     "goals": 0,
+     "id": "vss-kosice"
+    },
+    {
+     "wiki": "SS Lazio",
+     "name": "Lazio",
+     "years": "1996–2001",
+     "apps": 138,
+     "goals": 33,
+     "id": "lazio"
+    },
+    {
+     "wiki": "Juventus FC",
+     "name": "Juventus",
+     "years": "2001–2009",
+     "apps": 247,
+     "goals": 51,
+     "id": "juventus"
+    }
+   ],
+   "leagueGoals": 110,
+   "caps": 91,
+   "nationalGoals": 18,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 1
+  },
+  {
+   "id": "batistuta",
+   "name": "Gabriel Batistuta",
+   "source": "https://en.wikipedia.org/wiki/Gabriel_Batistuta",
+   "nation": "Argentina",
+   "position": "DEL",
+   "born": "1969-02-01",
+   "clubs": [
+    {
+     "wiki": "Newell's Old Boys",
+     "name": "Newell's Old Boys",
+     "years": "1988–1989",
+     "apps": 24,
+     "goals": 7,
+     "id": "newell-s-old-boys"
+    },
+    {
+     "wiki": "Club Atlético River Plate",
+     "name": "River Plate",
+     "years": "1989–1990",
+     "apps": 21,
+     "goals": 4,
+     "id": "atletico-river-plate"
+    },
+    {
+     "wiki": "Boca Juniors",
+     "name": "Boca Juniors",
+     "years": "1990–1991",
+     "apps": 34,
+     "goals": 13,
+     "id": "boca-juniors"
+    },
+    {
+     "wiki": "ACF Fiorentina",
+     "name": "Fiorentina",
+     "years": "1991–2000",
+     "apps": 269,
+     "goals": 168,
+     "id": "fiorentina"
+    },
+    {
+     "wiki": "AS Roma",
+     "name": "Roma",
+     "years": "2000–2003",
+     "apps": 63,
+     "goals": 30,
+     "id": "as-roma"
+    },
+    {
+     "wiki": "Inter Milan",
+     "name": "Inter Milan",
+     "years": "2003",
+     "apps": 12,
+     "goals": 2,
+     "id": "inter-milan"
+    },
+    {
+     "wiki": "Al-Arabi SC (Qatar)",
+     "name": "Al-Arabi",
+     "years": "2003–2005",
+     "apps": 21,
+     "goals": 25,
+     "id": "al-arabi-qatar"
+    }
+   ],
+   "leagueGoals": 249,
+   "caps": 78,
+   "nationalGoals": 56,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 3
+  },
+  {
+   "id": "riquelme",
+   "name": "Juan Román Riquelme",
+   "source": "https://en.wikipedia.org/wiki/Juan_Rom%C3%A1n_Riquelme",
+   "nation": "Argentina",
+   "position": "MED",
+   "born": "1978-06-24",
+   "clubs": [
+    {
+     "wiki": "Boca Juniors",
+     "name": "Boca Juniors",
+     "years": "1996–2002",
+     "apps": 151,
+     "goals": 38,
+     "id": "boca-juniors"
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "2002–2005",
+     "apps": 30,
+     "goals": 3,
+     "id": "barcelona"
+    },
+    {
+     "wiki": "Villarreal CF",
+     "name": "Villarreal",
+     "years": "2003–2005",
+     "apps": 68,
+     "goals": 23,
+     "id": "villarreal"
+    },
+    {
+     "wiki": "Villarreal CF",
+     "name": "Villarreal",
+     "years": "2005–2007",
+     "apps": 38,
+     "goals": 13,
+     "id": "villarreal"
+    },
+    {
+     "wiki": "Boca Juniors",
+     "name": "Boca Juniors",
+     "years": "2007",
+     "apps": 15,
+     "goals": 2,
+     "id": "boca-juniors"
+    },
+    {
+     "wiki": "Boca Juniors",
+     "name": "Boca Juniors",
+     "years": "2007–2014",
+     "apps": 126,
+     "goals": 24,
+     "id": "boca-juniors"
+    },
+    {
+     "wiki": "Argentinos Juniors",
+     "name": "Argentinos Juniors",
+     "years": "2014–2015",
+     "apps": 15,
+     "goals": 3,
+     "id": "argentinos-juniors"
+    }
+   ],
+   "leagueGoals": 106,
+   "caps": 51,
+   "nationalGoals": 17,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "busquets",
+   "name": "Sergio Busquets",
+   "source": "https://en.wikipedia.org/wiki/Sergio_Busquets",
+   "nation": "Spain",
+   "position": "MED",
+   "born": "1988-07-16",
+   "clubs": [
+    {
+     "wiki": "FC Barcelona Atlètic",
+     "name": "Barcelona B",
+     "years": "2007–2008",
+     "apps": 25,
+     "goals": 2,
+     "reserve": true
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "2008–2023",
+     "apps": 481,
+     "goals": 11,
+     "id": "barcelona"
+    },
+    {
+     "wiki": "Inter Miami CF",
+     "name": "Inter Miami",
+     "years": "2023–2025",
+     "apps": 74,
+     "goals": 1,
+     "id": "inter-miami"
+    }
+   ],
+   "leagueGoals": 14,
+   "caps": 143,
+   "nationalGoals": 2,
+   "worldCups": 1,
+   "champions": 3,
+   "ballonDor": 0
+  },
+  {
+   "id": "sneijder",
+   "name": "Wesley Sneijder",
+   "source": "https://en.wikipedia.org/wiki/Wesley_Sneijder",
+   "nation": "Netherlands",
+   "position": "MED",
+   "born": "1984-06-09",
+   "clubs": [
+    {
+     "wiki": "AFC Ajax",
+     "name": "Ajax",
+     "years": "2002–2007",
+     "apps": 126,
+     "goals": 43,
+     "id": "ajax"
+    },
+    {
+     "wiki": "Real Madrid CF",
+     "name": "Real Madrid",
+     "years": "2007–2009",
+     "apps": 52,
+     "goals": 11,
+     "id": "real-madrid"
+    },
+    {
+     "wiki": "Inter Milan",
+     "name": "Inter Milan",
+     "years": "2009–2013",
+     "apps": 76,
+     "goals": 13,
+     "id": "inter-milan"
+    },
+    {
+     "wiki": "Galatasaray S.K. (football)",
+     "name": "Galatasaray",
+     "years": "2013–2017",
+     "apps": 124,
+     "goals": 35,
+     "id": "galatasaray-s-k-football"
+    },
+    {
+     "wiki": "O.G.C. Nice",
+     "name": "Nice",
+     "years": "2017–2018",
+     "apps": 5,
+     "goals": 0,
+     "id": "o-g-c-nice"
+    },
+    {
+     "wiki": "Al-Gharafa Sports Club",
+     "name": "Al-Gharafa",
+     "years": "2018–2019",
+     "apps": 22,
+     "goals": 15,
+     "id": "al-gharafa-sports"
+    }
+   ],
+   "leagueGoals": 117,
+   "caps": 134,
+   "nationalGoals": 31,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "alves",
+   "name": "Dani Alves",
+   "source": "https://en.wikipedia.org/wiki/Dani_Alves",
+   "nation": "Brazil",
+   "position": "DEF",
+   "born": "1983-05-06",
+   "clubs": [
+    {
+     "wiki": "Esporte Clube Bahia",
+     "name": "Bahia",
+     "years": "2001–2003",
+     "apps": 25,
+     "goals": 2,
+     "id": "esporte-clube-bahia"
+    },
+    {
+     "wiki": "Sevilla FC",
+     "name": "Sevilla",
+     "years": "2003–2008",
+     "apps": 175,
+     "goals": 11,
+     "id": "sevilla"
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "2008–2016",
+     "apps": 247,
+     "goals": 14,
+     "id": "barcelona"
+    },
+    {
+     "wiki": "Juventus FC",
+     "name": "Juventus",
+     "years": "2016–2017",
+     "apps": 19,
+     "goals": 2,
+     "id": "juventus"
+    },
+    {
+     "wiki": "Paris Saint-Germain F.C.",
+     "name": "Paris Saint-Germain",
+     "years": "2017–2019",
+     "apps": 48,
+     "goals": 2,
+     "id": "paris-saint-germain"
+    },
+    {
+     "wiki": "São Paulo FC",
+     "name": "São Paulo",
+     "years": "2019–2021",
+     "apps": 76,
+     "goals": 8,
+     "id": "sao-paulo"
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "2021–2022",
+     "apps": 14,
+     "goals": 1,
+     "id": "barcelona"
+    },
+    {
+     "wiki": "Pumas UNAM",
+     "name": "UNAM",
+     "years": "2022–2023",
+     "apps": 13,
+     "goals": 0,
+     "id": "pumas-unam"
+    }
+   ],
+   "leagueGoals": 40,
+   "caps": 126,
+   "nationalGoals": 8,
+   "worldCups": 0,
+   "champions": 3,
+   "ballonDor": 0
+  },
+  {
+   "id": "ballack",
+   "name": "Michael Ballack",
+   "source": "https://en.wikipedia.org/wiki/Michael_Ballack",
+   "nation": "Germany",
+   "position": "MED",
+   "born": "1976-09-26",
+   "clubs": [
+    {
+     "wiki": "Chemnitzer FC II",
+     "name": "Chemnitzer FC II",
+     "years": "1995–1997",
+     "apps": 18,
+     "goals": 5,
+     "reserve": true
+    },
+    {
+     "wiki": "Chemnitzer FC",
+     "name": "Chemnitzer FC",
+     "years": "1995–1997",
+     "apps": 49,
+     "goals": 10,
+     "id": "chemnitzer"
+    },
+    {
+     "wiki": "1. FC Kaiserslautern II",
+     "name": "1. FC Kaiserslautern II",
+     "years": "1997–1998",
+     "apps": 17,
+     "goals": 8,
+     "reserve": true
+    },
+    {
+     "wiki": "1. FC Kaiserslautern",
+     "name": "1. FC Kaiserslautern",
+     "years": "1997–1999",
+     "apps": 46,
+     "goals": 4,
+     "id": "1-kaiserslautern"
+    },
+    {
+     "wiki": "Bayer 04 Leverkusen",
+     "name": "Bayer Leverkusen",
+     "years": "1999–2002",
+     "apps": 79,
+     "goals": 27,
+     "id": "bayer-04-leverkusen"
+    },
+    {
+     "wiki": "FC Bayern Munich",
+     "name": "Bayern Munich",
+     "years": "2002–2006",
+     "apps": 107,
+     "goals": 44,
+     "id": "bayern-munich"
+    },
+    {
+     "wiki": "Chelsea F.C.",
+     "name": "Chelsea",
+     "years": "2006–2010",
+     "apps": 105,
+     "goals": 17,
+     "id": "chelsea"
+    },
+    {
+     "wiki": "Bayer 04 Leverkusen",
+     "name": "Bayer Leverkusen",
+     "years": "2010–2012",
+     "apps": 35,
+     "goals": 2,
+     "id": "bayer-04-leverkusen"
+    }
+   ],
+   "leagueGoals": 117,
+   "caps": 98,
+   "nationalGoals": 42,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "terry",
+   "name": "John Terry",
+   "source": "https://en.wikipedia.org/wiki/John_Terry",
+   "nation": "England",
+   "position": "DEF",
+   "born": "1980-12-07",
+   "clubs": [
+    {
+     "wiki": "Chelsea F.C.",
+     "name": "Chelsea",
+     "years": "1998–2017",
+     "apps": 492,
+     "goals": 41,
+     "id": "chelsea"
+    },
+    {
+     "wiki": "Nottingham Forest F.C.",
+     "name": "Nottingham Forest",
+     "years": "2000",
+     "apps": 6,
+     "goals": 0,
+     "id": "nottingham-forest"
+    },
+    {
+     "wiki": "Aston Villa F.C.",
+     "name": "Aston Villa",
+     "years": "2017–2018",
+     "apps": 32,
+     "goals": 1,
+     "id": "aston-villa"
+    }
+   ],
+   "leagueGoals": 42,
+   "caps": 78,
+   "nationalGoals": 6,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "fabregas",
+   "name": "Cesc Fàbregas",
+   "source": "https://en.wikipedia.org/wiki/Cesc_F%C3%A0bregas",
+   "nation": "Spain",
+   "position": "MED",
+   "born": "1987-05-04",
+   "clubs": [
+    {
+     "wiki": "Arsenal F.C.",
+     "name": "Arsenal",
+     "years": "2003–2011",
+     "apps": 212,
+     "goals": 35,
+     "id": "arsenal"
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "2011–2014",
+     "apps": 96,
+     "goals": 28,
+     "id": "barcelona"
+    },
+    {
+     "wiki": "Chelsea F.C.",
+     "name": "Chelsea",
+     "years": "2014–2019",
+     "apps": 138,
+     "goals": 15,
+     "id": "chelsea"
+    },
+    {
+     "wiki": "AS Monaco FC",
+     "name": "Monaco",
+     "years": "2019–2022",
+     "apps": 54,
+     "goals": 3,
+     "id": "as-monaco"
+    },
+    {
+     "wiki": "AS Monaco Reserves and Academy",
+     "name": "Monaco B",
+     "years": "2022",
+     "apps": 1,
+     "goals": 0,
+     "reserve": true
+    },
+    {
+     "wiki": "Como 1907",
+     "name": "Como",
+     "years": "2022–2023",
+     "apps": 17,
+     "goals": 0,
+     "id": "como-1907"
+    }
+   ],
+   "leagueGoals": 81,
+   "caps": 110,
+   "nationalGoals": 15,
+   "worldCups": 1,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "pique",
+   "name": "Gerard Piqué",
+   "source": "https://en.wikipedia.org/wiki/Gerard_Piqu%C3%A9",
+   "nation": "Spain",
+   "position": "DEF",
+   "born": "1987-02-02",
+   "clubs": [
+    {
+     "wiki": "Manchester United F.C.",
+     "name": "Manchester United",
+     "years": "2004–2008",
+     "apps": 12,
+     "goals": 0,
+     "id": "manchester-united"
+    },
+    {
+     "wiki": "Real Zaragoza",
+     "name": "Zaragoza",
+     "years": "2006–2007",
+     "apps": 22,
+     "goals": 2,
+     "id": "real-zaragoza"
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "2008–2022",
+     "apps": 397,
+     "goals": 29,
+     "id": "barcelona"
+    }
+   ],
+   "leagueGoals": 31,
+   "caps": 102,
+   "nationalGoals": 5,
+   "worldCups": 1,
+   "champions": 4,
+   "ballonDor": 0
+  },
+  {
+   "id": "tevez",
+   "name": "Carlos Tevez",
+   "source": "https://en.wikipedia.org/wiki/Carlos_Tevez",
+   "nation": "Argentina",
+   "position": "DEL",
+   "born": "1984-02-05",
+   "clubs": [
+    {
+     "wiki": "Boca Juniors",
+     "name": "Boca Juniors",
+     "years": "2001–2004",
+     "apps": 75,
+     "goals": 26,
+     "id": "boca-juniors"
+    },
+    {
+     "wiki": "Sport Club Corinthians Paulista",
+     "name": "Corinthians",
+     "years": "2005–2006",
+     "apps": 58,
+     "goals": 38,
+     "id": "sport-corinthians-paulista"
+    },
+    {
+     "wiki": "West Ham United F.C.",
+     "name": "West Ham United",
+     "years": "2006–2009",
+     "apps": 26,
+     "goals": 7,
+     "id": "west-ham-united"
+    },
+    {
+     "wiki": "Manchester United F.C.",
+     "name": "Manchester United",
+     "years": "2007–2009",
+     "apps": 63,
+     "goals": 19,
+     "id": "manchester-united"
+    },
+    {
+     "wiki": "Manchester City F.C.",
+     "name": "Manchester City",
+     "years": "2009–2013",
+     "apps": 113,
+     "goals": 58,
+     "id": "manchester-city"
+    },
+    {
+     "wiki": "Juventus FC",
+     "name": "Juventus",
+     "years": "2013–2015",
+     "apps": 66,
+     "goals": 39,
+     "id": "juventus"
+    },
+    {
+     "wiki": "Boca Juniors",
+     "name": "Boca Juniors",
+     "years": "2015–2016",
+     "apps": 34,
+     "goals": 14,
+     "id": "boca-juniors"
+    },
+    {
+     "wiki": "Shanghai Shenhua F.C.",
+     "name": "Shanghai Shenhua",
+     "years": "2016–2018",
+     "apps": 16,
+     "goals": 4,
+     "id": "shanghai-shenhua"
+    },
+    {
+     "wiki": "Boca Juniors",
+     "name": "Boca Juniors",
+     "years": "2018–2021",
+     "apps": 66,
+     "goals": 22,
+     "id": "boca-juniors"
+    }
+   ],
+   "leagueGoals": 227,
+   "caps": 76,
+   "nationalGoals": 13,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "trezeguet",
+   "name": "David Trezeguet",
+   "source": "https://en.wikipedia.org/wiki/David_Trezeguet",
+   "nation": "France",
+   "position": "DEL",
+   "born": "1977-10-15",
+   "clubs": [
+    {
+     "wiki": "Club Atlético Platense",
+     "name": "Platense",
+     "years": "1994–1995",
+     "apps": 5,
+     "goals": 0,
+     "id": "atletico-platense"
+    },
+    {
+     "wiki": "AS Monaco FC",
+     "name": "Monaco",
+     "years": "1995–2000",
+     "apps": 93,
+     "goals": 52,
+     "id": "as-monaco"
+    },
+    {
+     "wiki": "Juventus FC",
+     "name": "Juventus",
+     "years": "2000–2010",
+     "apps": 245,
+     "goals": 138,
+     "id": "juventus"
+    },
+    {
+     "wiki": "Hércules CF",
+     "name": "Hércules",
+     "years": "2010–2011",
+     "apps": 31,
+     "goals": 12,
+     "id": "hercules"
+    },
+    {
+     "wiki": "Baniyas SC",
+     "name": "Baniyas",
+     "years": "2011",
+     "apps": 3,
+     "goals": 0,
+     "id": "baniyas"
+    },
+    {
+     "wiki": "Club Atlético River Plate",
+     "name": "River Plate",
+     "years": "2012–2013",
+     "apps": 35,
+     "goals": 16,
+     "id": "atletico-river-plate"
+    },
+    {
+     "wiki": "Newell's Old Boys",
+     "name": "Newell's Old Boys",
+     "years": "2013–2014",
+     "apps": 24,
+     "goals": 7,
+     "id": "newell-s-old-boys"
+    },
+    {
+     "wiki": "FC Pune City",
+     "name": "Pune City",
+     "years": "2014",
+     "apps": 9,
+     "goals": 2,
+     "id": "pune-city"
+    }
+   ],
+   "leagueGoals": 227,
+   "caps": 71,
+   "nationalGoals": 34,
+   "worldCups": 1,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "makelele",
+   "name": "Claude Makélélé",
+   "source": "https://en.wikipedia.org/wiki/Claude_Mak%C3%A9l%C3%A9l%C3%A9",
+   "nation": "France",
+   "position": "MED",
+   "born": "1973-02-18",
+   "clubs": [
+    {
+     "wiki": "FC Nantes",
+     "name": "Nantes",
+     "years": "1991–1997",
+     "apps": 169,
+     "goals": 9,
+     "id": "nantes"
+    },
+    {
+     "wiki": "Olympique de Marseille",
+     "name": "Marseille",
+     "years": "1997–1998",
+     "apps": 32,
+     "goals": 2,
+     "id": "olympique-de-marseille"
+    },
+    {
+     "wiki": "RC Celta de Vigo",
+     "name": "Celta Vigo",
+     "years": "1998–2000",
+     "apps": 70,
+     "goals": 3,
+     "id": "celta-de-vigo"
+    },
+    {
+     "wiki": "Real Madrid CF",
+     "name": "Real Madrid",
+     "years": "2000–2003",
+     "apps": 94,
+     "goals": 1,
+     "id": "real-madrid"
+    },
+    {
+     "wiki": "Chelsea F.C.",
+     "name": "Chelsea",
+     "years": "2003–2008",
+     "apps": 144,
+     "goals": 2,
+     "id": "chelsea"
+    },
+    {
+     "wiki": "Paris Saint-Germain F.C.",
+     "name": "Paris Saint-Germain",
+     "years": "2008–2011",
+     "apps": 98,
+     "goals": 1,
+     "id": "paris-saint-germain"
+    }
+   ],
+   "leagueGoals": 18,
+   "caps": 71,
+   "nationalGoals": 0,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "cazorla",
+   "name": "Santi Cazorla",
+   "source": "https://en.wikipedia.org/wiki/Santi_Cazorla",
+   "nation": "Spain",
+   "position": "MED",
+   "born": "1984-12-13",
+   "clubs": [
+    {
+     "wiki": "Villarreal CF B",
+     "name": "Villarreal B",
+     "years": "2003–2004",
+     "apps": 40,
+     "goals": 4,
+     "reserve": true
+    },
+    {
+     "wiki": "Villarreal CF",
+     "name": "Villarreal",
+     "years": "2003–2006",
+     "apps": 54,
+     "goals": 2,
+     "id": "villarreal"
+    },
+    {
+     "wiki": "Recreativo de Huelva",
+     "name": "Recreativo",
+     "years": "2006–2007",
+     "apps": 34,
+     "goals": 5,
+     "id": "recreativo-de-huelva"
+    },
+    {
+     "wiki": "Villarreal CF",
+     "name": "Villarreal",
+     "years": "2007–2011",
+     "apps": 127,
+     "goals": 23,
+     "id": "villarreal"
+    },
+    {
+     "wiki": "Málaga CF",
+     "name": "Málaga",
+     "years": "2011–2012",
+     "apps": 38,
+     "goals": 9,
+     "id": "malaga"
+    },
+    {
+     "wiki": "Arsenal F.C.",
+     "name": "Arsenal",
+     "years": "2012–2018",
+     "apps": 129,
+     "goals": 25,
+     "id": "arsenal"
+    },
+    {
+     "wiki": "Villarreal CF",
+     "name": "Villarreal",
+     "years": "2018–2020",
+     "apps": 70,
+     "goals": 15,
+     "id": "villarreal"
+    },
+    {
+     "wiki": "Al Sadd SC",
+     "name": "Al Sadd",
+     "years": "2020–2023",
+     "apps": 55,
+     "goals": 23,
+     "id": "al-sadd"
+    },
+    {
+     "wiki": "Real Oviedo",
+     "name": "Oviedo",
+     "years": "2023–2026",
+     "apps": 84,
+     "goals": 3,
+     "id": "real-oviedo"
+    }
+   ],
+   "leagueGoals": 109,
+   "caps": 81,
+   "nationalGoals": 15,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "godin",
+   "name": "Diego Godín",
+   "source": "https://en.wikipedia.org/wiki/Diego_God%C3%ADn",
+   "nation": "Uruguay",
+   "position": "DEF",
+   "born": "1986-02-16",
+   "clubs": [
+    {
+     "wiki": "C.A. Cerro",
+     "name": "Cerro",
+     "years": "2003–2006",
+     "apps": 63,
+     "goals": 6,
+     "id": "c-a-cerro"
+    },
+    {
+     "wiki": "Club Nacional de Football",
+     "name": "Nacional",
+     "years": "2006–2007",
+     "apps": 26,
+     "goals": 0,
+     "id": "nacional-de-football"
+    },
+    {
+     "wiki": "Villarreal CF",
+     "name": "Villarreal",
+     "years": "2007–2010",
+     "apps": 91,
+     "goals": 4,
+     "id": "villarreal"
+    },
+    {
+     "wiki": "Atlético Madrid",
+     "name": "Atlético Madrid",
+     "years": "2010–2019",
+     "apps": 277,
+     "goals": 17,
+     "id": "atletico-madrid"
+    },
+    {
+     "wiki": "Inter Milan",
+     "name": "Inter Milan",
+     "years": "2019–2020",
+     "apps": 23,
+     "goals": 1,
+     "id": "inter-milan"
+    },
+    {
+     "wiki": "Cagliari Calcio",
+     "name": "Cagliari",
+     "years": "2020–2022",
+     "apps": 39,
+     "goals": 1,
+     "id": "cagliari-calcio"
+    },
+    {
+     "wiki": "Clube Atlético Mineiro",
+     "name": "Atlético Mineiro",
+     "years": "2022",
+     "apps": 5,
+     "goals": 1,
+     "id": "clube-atletico-mineiro"
+    },
+    {
+     "wiki": "Club Atlético Vélez Sarsfield",
+     "name": "Vélez Sarsfield",
+     "years": "2022–2023",
+     "apps": 19,
+     "goals": 1,
+     "id": "atletico-velez-sarsfield"
+    },
+    {
+     "wiki": ":es:Centro Recreativo Porongos Fútbol Club",
+     "name": "Porongos (es)",
+     "years": "2024",
+     "apps": 14,
+     "goals": 0,
+     "id": "es-centro-recreativo-porongos-futbol"
+    }
+   ],
+   "leagueGoals": 31,
+   "caps": 161,
+   "nationalGoals": 8,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "forlan",
+   "name": "Diego Forlán",
+   "source": "https://en.wikipedia.org/wiki/Diego_Forl%C3%A1n",
+   "nation": "Uruguay",
+   "position": "DEL",
+   "born": "1979-05-19",
+   "clubs": [
+    {
+     "wiki": "Club Atlético Independiente",
+     "name": "Independiente",
+     "years": "1997–2002",
+     "apps": 80,
+     "goals": 37,
+     "id": "atletico-independiente"
+    },
+    {
+     "wiki": "Manchester United F.C.",
+     "name": "Manchester United",
+     "years": "2002–2004",
+     "apps": 63,
+     "goals": 10,
+     "id": "manchester-united"
+    },
+    {
+     "wiki": "Villarreal CF",
+     "name": "Villarreal",
+     "years": "2004–2007",
+     "apps": 106,
+     "goals": 54,
+     "id": "villarreal"
+    },
+    {
+     "wiki": "Atlético Madrid",
+     "name": "Atlético Madrid",
+     "years": "2007–2011",
+     "apps": 134,
+     "goals": 74,
+     "id": "atletico-madrid"
+    },
+    {
+     "wiki": "Inter Milan",
+     "name": "Inter Milan",
+     "years": "2011–2012",
+     "apps": 18,
+     "goals": 2,
+     "id": "inter-milan"
+    },
+    {
+     "wiki": "Sport Club Internacional",
+     "name": "Internacional",
+     "years": "2012–2014",
+     "apps": 34,
+     "goals": 10,
+     "id": "sport-internacional"
+    },
+    {
+     "wiki": "Cerezo Osaka",
+     "name": "Cerezo Osaka",
+     "years": "2014–2015",
+     "apps": 42,
+     "goals": 17,
+     "id": "cerezo-osaka"
+    },
+    {
+     "wiki": "Peñarol",
+     "name": "Peñarol",
+     "years": "2015–2016",
+     "apps": 30,
+     "goals": 8,
+     "id": "penarol"
+    },
+    {
+     "wiki": "Mumbai City FC",
+     "name": "Mumbai City",
+     "years": "2016",
+     "apps": 11,
+     "goals": 5,
+     "id": "mumbai-city"
+    },
+    {
+     "wiki": "Kitchee SC",
+     "name": "Kitchee",
+     "years": "2018",
+     "apps": 7,
+     "goals": 5,
+     "id": "kitchee"
+    }
+   ],
+   "leagueGoals": 222,
+   "caps": 112,
+   "nationalGoals": 36,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "okocha",
+   "name": "Jay-Jay Okocha",
+   "source": "https://en.wikipedia.org/wiki/Jay-Jay_Okocha",
+   "nation": "Nigeria",
+   "position": "MED",
+   "born": "1973-08-14",
+   "clubs": [
+    {
+     "wiki": "Borussia Neunkirchen",
+     "name": "Borussia Neunkirchen",
+     "years": "1990–1992",
+     "apps": 35,
+     "goals": 7,
+     "id": "borussia-neunkirchen"
+    },
+    {
+     "wiki": "Eintracht Frankfurt",
+     "name": "Eintracht Frankfurt",
+     "years": "1992–1996",
+     "apps": 90,
+     "goals": 18,
+     "id": "eintracht-frankfurt"
+    },
+    {
+     "wiki": "Fenerbahçe S.K. (football team)",
+     "name": "Fenerbahçe",
+     "years": "1996–1998",
+     "apps": 62,
+     "goals": 30,
+     "id": "fenerbahce-s-k-football-team"
+    },
+    {
+     "wiki": "Paris Saint-Germain",
+     "name": "Paris Saint-Germain",
+     "years": "1998–2002",
+     "apps": 84,
+     "goals": 12,
+     "id": "paris-saint-germain"
+    },
+    {
+     "wiki": "Bolton Wanderers F.C.",
+     "name": "Bolton Wanderers",
+     "years": "2002–2006",
+     "apps": 124,
+     "goals": 14,
+     "id": "bolton-wanderers"
+    },
+    {
+     "wiki": "Qatar Sports Club",
+     "name": "Qatar SC",
+     "years": "2006–2007",
+     "apps": 41,
+     "goals": 6,
+     "id": "qatar-sports"
+    },
+    {
+     "wiki": "Hull City A.F.C.",
+     "name": "Hull City",
+     "years": "2007–2008",
+     "apps": 18,
+     "goals": 0,
+     "id": "hull-city"
+    }
+   ],
+   "leagueGoals": 87,
+   "caps": 73,
+   "nationalGoals": 14,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "park",
+   "name": "Park Ji-sung",
+   "source": "https://en.wikipedia.org/wiki/Park_Ji-sung",
+   "nation": "South Korea",
+   "position": "MED",
+   "born": "1981-03-30",
+   "clubs": [
+    {
+     "wiki": "Kyoto Sanga FC",
+     "name": "Kyoto Purple Sanga",
+     "years": "2000–2003",
+     "apps": 76,
+     "goals": 11,
+     "id": "kyoto-sanga"
+    },
+    {
+     "wiki": "PSV Eindhoven",
+     "name": "PSV Eindhoven",
+     "years": "2003–2005",
+     "apps": 65,
+     "goals": 13,
+     "id": "psv-eindhoven"
+    },
+    {
+     "wiki": "Manchester United F.C.",
+     "name": "Manchester United",
+     "years": "2005–2012",
+     "apps": 134,
+     "goals": 19,
+     "id": "manchester-united"
+    },
+    {
+     "wiki": "Queens Park Rangers F.C.",
+     "name": "Queens Park Rangers",
+     "years": "2012–2014",
+     "apps": 20,
+     "goals": 0,
+     "id": "queens-park-rangers"
+    },
+    {
+     "wiki": "PSV Eindhoven",
+     "name": "PSV Eindhoven",
+     "years": "2013–2014",
+     "apps": 23,
+     "goals": 2,
+     "id": "psv-eindhoven"
+    }
+   ],
+   "leagueGoals": 45,
+   "caps": 100,
+   "nationalGoals": 13,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "aimar",
+   "name": "Pablo Aimar",
+   "source": "https://en.wikipedia.org/wiki/Pablo_Aimar",
+   "nation": "Argentina",
+   "position": "MED",
+   "born": "1979-11-03",
+   "clubs": [
+    {
+     "wiki": "Club Atlético River Plate",
+     "name": "River Plate",
+     "years": "1996–2000",
+     "apps": 82,
+     "goals": 21,
+     "id": "atletico-river-plate"
+    },
+    {
+     "wiki": "Valencia CF",
+     "name": "Valencia",
+     "years": "2001–2006",
+     "apps": 162,
+     "goals": 27,
+     "id": "valencia"
+    },
+    {
+     "wiki": "Real Zaragoza",
+     "name": "Zaragoza",
+     "years": "2006–2008",
+     "apps": 57,
+     "goals": 5,
+     "id": "real-zaragoza"
+    },
+    {
+     "wiki": "S.L. Benfica",
+     "name": "Benfica",
+     "years": "2008–2013",
+     "apps": 107,
+     "goals": 12,
+     "id": "s-l-benfica"
+    },
+    {
+     "wiki": "Johor Darul Ta'zim F.C.",
+     "name": "Johor Darul Ta'zim",
+     "years": "2013–2014",
+     "apps": 8,
+     "goals": 2,
+     "id": "johor-darul-ta-zim"
+    },
+    {
+     "wiki": "Club Atlético River Plate",
+     "name": "River Plate",
+     "years": "2015",
+     "apps": 1,
+     "goals": 0,
+     "id": "atletico-river-plate"
+    },
+    {
+     "wiki": "Estudiantes de Río Cuarto",
+     "name": "Estudiantes Río Cuarto",
+     "years": "2018",
+     "apps": 1,
+     "goals": 0,
+     "id": "estudiantes-de-rio-cuarto"
+    }
+   ],
+   "leagueGoals": 67,
+   "caps": 52,
+   "nationalGoals": 8,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "guti",
+   "name": "Guti",
+   "source": "https://en.wikipedia.org/wiki/Guti",
+   "nation": "Spain",
+   "position": "MED",
+   "born": "1976-10-31",
+   "clubs": [
+    {
+     "wiki": "Real Madrid C",
+     "name": "Real Madrid C",
+     "years": "1994–1995",
+     "apps": 3,
+     "goals": 0,
+     "reserve": true
+    },
+    {
+     "wiki": "Real Madrid Castilla",
+     "name": "Real Madrid B",
+     "years": "1995–1996",
+     "apps": 26,
+     "goals": 11,
+     "reserve": true
+    },
+    {
+     "wiki": "Real Madrid CF",
+     "name": "Real Madrid",
+     "years": "1995–2010",
+     "apps": 387,
+     "goals": 46,
+     "id": "real-madrid"
+    },
+    {
+     "wiki": "Beşiktaş J.K.",
+     "name": "Beşiktaş",
+     "years": "2010–2011",
+     "apps": 23,
+     "goals": 7,
+     "id": "besiktas-j-k"
+    }
+   ],
+   "leagueGoals": 64,
+   "caps": 13,
+   "nationalGoals": 3,
+   "worldCups": 0,
+   "champions": 3,
+   "ballonDor": 0
+  },
+  {
+   "id": "joaquin",
+   "name": "Joaquín Sánchez",
+   "source": "https://en.wikipedia.org/wiki/Joaqu%C3%ADn_(footballer%2C_born_1981)",
+   "nation": "Spain",
+   "position": "DEL",
+   "born": "1981-07-21",
+   "clubs": [
+    {
+     "wiki": "Betis Deportivo Balompié",
+     "name": "Betis B",
+     "years": "1999–2000",
+     "apps": 27,
+     "goals": 2,
+     "reserve": true
+    },
+    {
+     "wiki": "Real Betis",
+     "name": "Betis",
+     "years": "2000–2006",
+     "apps": 218,
+     "goals": 32,
+     "id": "real-betis"
+    },
+    {
+     "wiki": "Valencia CF",
+     "name": "Valencia",
+     "years": "2006–2011",
+     "apps": 158,
+     "goals": 18,
+     "id": "valencia"
+    },
+    {
+     "wiki": "Málaga CF",
+     "name": "Málaga",
+     "years": "2011–2013",
+     "apps": 57,
+     "goals": 6,
+     "id": "malaga"
+    },
+    {
+     "wiki": "ACF Fiorentina",
+     "name": "Fiorentina",
+     "years": "2013–2015",
+     "apps": 49,
+     "goals": 4,
+     "id": "fiorentina"
+    },
+    {
+     "wiki": "Real Betis",
+     "name": "Betis",
+     "years": "2015–2023",
+     "apps": 227,
+     "goals": 24,
+     "id": "real-betis"
+    }
+   ],
+   "leagueGoals": 86,
+   "caps": 51,
+   "nationalGoals": 4,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "morientes",
+   "name": "Fernando Morientes",
+   "source": "https://en.wikipedia.org/wiki/Fernando_Morientes",
+   "nation": "Spain",
+   "position": "DEL",
+   "born": "1976-04-05",
+   "clubs": [
+    {
+     "wiki": "Albacete Balompié",
+     "name": "Albacete",
+     "years": "1993–1995",
+     "apps": 22,
+     "goals": 5,
+     "id": "albacete-balompie"
+    },
+    {
+     "wiki": "Real Zaragoza",
+     "name": "Zaragoza",
+     "years": "1995–1997",
+     "apps": 66,
+     "goals": 28,
+     "id": "real-zaragoza"
+    },
+    {
+     "wiki": "Real Madrid CF",
+     "name": "Real Madrid",
+     "years": "1997–2005",
+     "apps": 183,
+     "goals": 72,
+     "id": "real-madrid"
+    },
+    {
+     "wiki": "AS Monaco FC",
+     "name": "Monaco",
+     "years": "2003–2004",
+     "apps": 28,
+     "goals": 10,
+     "id": "as-monaco"
+    },
+    {
+     "wiki": "Liverpool F.C.",
+     "name": "Liverpool",
+     "years": "2005–2006",
+     "apps": 41,
+     "goals": 8,
+     "id": "liverpool"
+    },
+    {
+     "wiki": "Valencia CF",
+     "name": "Valencia",
+     "years": "2006–2009",
+     "apps": 66,
+     "goals": 19,
+     "id": "valencia"
+    },
+    {
+     "wiki": "Olympique de Marseille",
+     "name": "Marseille",
+     "years": "2009–2010",
+     "apps": 12,
+     "goals": 1,
+     "id": "olympique-de-marseille"
+    },
+    {
+     "wiki": "DAV Santa Ana",
+     "name": "Santa Ana",
+     "years": "2015",
+     "apps": 3,
+     "goals": 0,
+     "id": "dav-santa-ana"
+    }
+   ],
+   "leagueGoals": 143,
+   "caps": 47,
+   "nationalGoals": 27,
+   "worldCups": 0,
+   "champions": 3,
+   "ballonDor": 0
+  },
+  {
+   "id": "ginola",
+   "name": "David Ginola",
+   "source": "https://en.wikipedia.org/wiki/David_Ginola",
+   "nation": "France",
+   "position": "DEL",
+   "born": "1967-01-25",
+   "clubs": [
+    {
+     "wiki": "Sporting Club Toulon",
+     "name": "Toulon",
+     "years": "1985–1988",
+     "apps": 101,
+     "goals": 6,
+     "id": "sporting-toulon"
+    },
+    {
+     "wiki": "Racing Club de France football Colombes 92",
+     "name": "Racing Paris",
+     "years": "1988–1990",
+     "apps": 61,
+     "goals": 8,
+     "id": "racing-de-france-football-colombes-92"
+    },
+    {
+     "wiki": "Stade Brestois 29",
+     "name": "Brest",
+     "years": "1990–1992",
+     "apps": 50,
+     "goals": 14,
+     "id": "stade-brestois-29"
+    },
+    {
+     "wiki": "Paris Saint-Germain F.C.",
+     "name": "Paris Saint-Germain",
+     "years": "1992–1995",
+     "apps": 115,
+     "goals": 33,
+     "id": "paris-saint-germain"
+    },
+    {
+     "wiki": "Newcastle United F.C.",
+     "name": "Newcastle United",
+     "years": "1995–1997",
+     "apps": 58,
+     "goals": 6,
+     "id": "newcastle-united"
+    },
+    {
+     "wiki": "Tottenham Hotspur F.C.",
+     "name": "Tottenham Hotspur",
+     "years": "1997–2000",
+     "apps": 100,
+     "goals": 13,
+     "id": "tottenham-hotspur"
+    },
+    {
+     "wiki": "Aston Villa F.C.",
+     "name": "Aston Villa",
+     "years": "2000–2002",
+     "apps": 32,
+     "goals": 3,
+     "id": "aston-villa"
+    },
+    {
+     "wiki": "Everton F.C.",
+     "name": "Everton",
+     "years": "2002",
+     "apps": 5,
+     "goals": 0,
+     "id": "everton"
+    }
+   ],
+   "leagueGoals": 83,
+   "caps": 26,
+   "nationalGoals": 8,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "kohler",
+   "name": "Jürgen Kohler",
+   "source": "https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler",
+   "nation": "Germany",
+   "position": "DEF",
+   "born": "1965-10-06",
+   "clubs": [
+    {
+     "wiki": "SV Waldhof Mannheim",
+     "name": "Waldhof Mannheim",
+     "years": "1983–1987",
+     "apps": 95,
+     "goals": 6,
+     "id": "sv-waldhof-mannheim"
+    },
+    {
+     "wiki": "1. FC Köln",
+     "name": "1. FC Köln",
+     "years": "1987–1989",
+     "apps": 57,
+     "goals": 2,
+     "id": "1-koln"
+    },
+    {
+     "wiki": "FC Bayern Munich",
+     "name": "Bayern Munich",
+     "years": "1989–1991",
+     "apps": 55,
+     "goals": 6,
+     "id": "bayern-munich"
+    },
+    {
+     "wiki": "Juventus FC",
+     "name": "Juventus",
+     "years": "1991–1995",
+     "apps": 102,
+     "goals": 8,
+     "id": "juventus"
+    },
+    {
+     "wiki": "Borussia Dortmund",
+     "name": "Borussia Dortmund",
+     "years": "1995–2002",
+     "apps": 191,
+     "goals": 14,
+     "id": "borussia-dortmund"
+    }
+   ],
+   "leagueGoals": 36,
+   "caps": 105,
+   "nationalGoals": 2,
+   "worldCups": 1,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "abedipele",
+   "name": "Abedi Pelé",
+   "source": "https://en.wikipedia.org/wiki/Abedi_Pele",
+   "nation": "Ghana",
+   "position": "MED",
+   "born": "1964-11-05",
+   "clubs": [
+    {
+     "wiki": "Real Tamale United",
+     "name": "Real Tamale United",
+     "years": "1980–1982",
+     "apps": 46,
+     "goals": 21,
+     "id": "real-tamale-united"
+    },
+    {
+     "wiki": "Al Sadd SC",
+     "name": "Al Sadd",
+     "years": "1982–1983",
+     "apps": 8,
+     "goals": 7,
+     "id": "al-sadd"
+    },
+    {
+     "wiki": "FC Zürich",
+     "name": "Zürich",
+     "years": "1984",
+     "apps": 0,
+     "goals": 0,
+     "id": "zurich"
+    },
+    {
+     "wiki": "AS Dragons FC de l'Ouémé",
+     "name": "Dragons l'Ouémé",
+     "years": "1984",
+     "apps": 8,
+     "goals": 11,
+     "id": "as-dragons-de-l-oueme"
+    },
+    {
+     "wiki": "Real Tamale United",
+     "name": "Real Tamale United",
+     "years": "1985",
+     "apps": 19,
+     "goals": 7,
+     "id": "real-tamale-united"
+    },
+    {
+     "wiki": "Chamois Niortais F.C.",
+     "name": "Niort",
+     "years": "1986–1987",
+     "apps": 32,
+     "goals": 14,
+     "id": "chamois-niortais"
+    },
+    {
+     "wiki": "FC Mulhouse",
+     "name": "Mulhouse",
+     "years": "1987",
+     "apps": 16,
+     "goals": 5,
+     "id": "mulhouse"
+    },
+    {
+     "wiki": "Olympique de Marseille",
+     "name": "Marseille",
+     "years": "1987–1993",
+     "apps": 112,
+     "goals": 23,
+     "id": "olympique-de-marseille"
+    },
+    {
+     "wiki": "Lille OSC",
+     "name": "Lille",
+     "years": "1988–1990",
+     "apps": 61,
+     "goals": 16,
+     "id": "lille-osc"
+    },
+    {
+     "wiki": "Olympique Lyonnais",
+     "name": "Lyon",
+     "years": "1993–1994",
+     "apps": 29,
+     "goals": 3,
+     "id": "olympique-lyonnais"
+    },
+    {
+     "wiki": "Torino F.C.",
+     "name": "Torino",
+     "years": "1994–1996",
+     "apps": 49,
+     "goals": 11,
+     "id": "torino"
+    },
+    {
+     "wiki": "TSV 1860 Munich",
+     "name": "1860 Munich",
+     "years": "1996–1998",
+     "apps": 50,
+     "goals": 2,
+     "id": "tsv-1860-munich"
+    },
+    {
+     "wiki": "Al Ain FC",
+     "name": "Al Ain",
+     "years": "1998–2000",
+     "apps": 31,
+     "goals": 28,
+     "id": "al-ain"
+    }
+   ],
+   "leagueGoals": 148,
+   "caps": 77,
+   "nationalGoals": 23,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "vialli",
+   "name": "Gianluca Vialli",
+   "source": "https://en.wikipedia.org/wiki/Gianluca_Vialli",
+   "nation": "Italy",
+   "position": "DEL",
+   "born": "1964-07-09",
+   "clubs": [
+    {
+     "wiki": "US Cremonese",
+     "name": "Cremonese",
+     "years": "1980–1984",
+     "apps": 105,
+     "goals": 23,
+     "id": "cremonese"
+    },
+    {
+     "wiki": "UC Sampdoria",
+     "name": "Sampdoria",
+     "years": "1984–1992",
+     "apps": 223,
+     "goals": 85,
+     "id": "uc-sampdoria"
+    },
+    {
+     "wiki": "Juventus FC",
+     "name": "Juventus",
+     "years": "1992–1996",
+     "apps": 102,
+     "goals": 38,
+     "id": "juventus"
+    },
+    {
+     "wiki": "Chelsea F.C.",
+     "name": "Chelsea",
+     "years": "1996–1999",
+     "apps": 58,
+     "goals": 21,
+     "id": "chelsea"
+    }
+   ],
+   "leagueGoals": 167,
+   "caps": 59,
+   "nationalGoals": 16,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "voller",
+   "name": "Rudi Völler",
+   "source": "https://en.wikipedia.org/wiki/Rudi_V%C3%B6ller",
+   "nation": "Germany",
+   "position": "DEL",
+   "born": "1960-04-13",
+   "clubs": [
+    {
+     "wiki": "Kickers Offenbach",
+     "name": "Kickers Offenbach",
+     "years": "1977–1980",
+     "apps": 73,
+     "goals": 19,
+     "id": "kickers-offenbach"
+    },
+    {
+     "wiki": "TSV 1860 Munich",
+     "name": "1860 Munich",
+     "years": "1980–1982",
+     "apps": 70,
+     "goals": 46,
+     "id": "tsv-1860-munich"
+    },
+    {
+     "wiki": "SV Werder Bremen",
+     "name": "Werder Bremen",
+     "years": "1982–1987",
+     "apps": 137,
+     "goals": 97,
+     "id": "sv-werder-bremen"
+    },
+    {
+     "wiki": "AS Roma",
+     "name": "Roma",
+     "years": "1987–1992",
+     "apps": 142,
+     "goals": 45,
+     "id": "as-roma"
+    },
+    {
+     "wiki": "Olympique de Marseille",
+     "name": "Marseille",
+     "years": "1992–1994",
+     "apps": 58,
+     "goals": 24,
+     "id": "olympique-de-marseille"
+    },
+    {
+     "wiki": "Bayer 04 Leverkusen",
+     "name": "Bayer Leverkusen",
+     "years": "1994–1996",
+     "apps": 62,
+     "goals": 26,
+     "id": "bayer-04-leverkusen"
+    }
+   ],
+   "leagueGoals": 257,
+   "caps": 90,
+   "nationalGoals": 47,
+   "worldCups": 1,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "litmanen",
+   "name": "Jari Litmanen",
+   "source": "https://en.wikipedia.org/wiki/Jari_Litmanen",
+   "nation": "Finland",
+   "position": "MED",
+   "born": "1971-02-20",
+   "clubs": [
+    {
+     "wiki": "Reipas Lahti",
+     "name": "Reipas",
+     "years": "1987–1990",
+     "apps": 86,
+     "goals": 28,
+     "id": "reipas-lahti"
+    },
+    {
+     "wiki": "Helsingin Jalkapalloklubi",
+     "name": "HJK",
+     "years": "1991",
+     "apps": 27,
+     "goals": 16,
+     "id": "helsingin-jalkapalloklubi"
+    },
+    {
+     "wiki": "MyPa",
+     "name": "MyPa",
+     "years": "1992",
+     "apps": 18,
+     "goals": 7,
+     "id": "mypa"
+    },
+    {
+     "wiki": "AFC Ajax",
+     "name": "Ajax",
+     "years": "1992–1999",
+     "apps": 159,
+     "goals": 91,
+     "id": "ajax"
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "1999–2001",
+     "apps": 21,
+     "goals": 3,
+     "id": "barcelona"
+    },
+    {
+     "wiki": "Liverpool F.C.",
+     "name": "Liverpool",
+     "years": "2001–2002",
+     "apps": 26,
+     "goals": 5,
+     "id": "liverpool"
+    },
+    {
+     "wiki": "AFC Ajax",
+     "name": "Ajax",
+     "years": "2002–2004",
+     "apps": 20,
+     "goals": 5,
+     "id": "ajax"
+    },
+    {
+     "wiki": "FC Lahti",
+     "name": "Lahti",
+     "years": "2004",
+     "apps": 11,
+     "goals": 3,
+     "id": "lahti"
+    },
+    {
+     "wiki": "FC Hansa Rostock",
+     "name": "Hansa Rostock",
+     "years": "2005",
+     "apps": 13,
+     "goals": 1,
+     "id": "hansa-rostock"
+    },
+    {
+     "wiki": "Malmö FF",
+     "name": "Malmö FF",
+     "years": "2005–2007",
+     "apps": 10,
+     "goals": 3,
+     "id": "malmo-ff"
+    },
+    {
+     "wiki": "Fulham F.C.",
+     "name": "Fulham",
+     "years": "2008",
+     "apps": 0,
+     "goals": 0,
+     "id": "fulham"
+    },
+    {
+     "wiki": "FC Lahti",
+     "name": "Lahti",
+     "years": "2008–2010",
+     "apps": 40,
+     "goals": 10,
+     "id": "lahti"
+    },
+    {
+     "wiki": "Helsingin Jalkapalloklubi",
+     "name": "HJK",
+     "years": "2011",
+     "apps": 18,
+     "goals": 1,
+     "id": "helsingin-jalkapalloklubi"
+    },
+    {
+     "wiki": "JK Tallinna Kalev U21",
+     "name": "Tallinna Kalev Juunior",
+     "years": "2025–",
+     "apps": 7,
+     "goals": 2,
+     "id": "jk-tallinna-kalev-u21"
+    }
+   ],
+   "leagueGoals": 175,
+   "caps": 137,
+   "nationalGoals": 32,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 1
+  },
+  {
+   "id": "zola",
+   "name": "Gianfranco Zola",
+   "source": "https://en.wikipedia.org/wiki/Gianfranco_Zola",
+   "nation": "Italy",
+   "position": "DEL",
+   "born": "1966-07-05",
+   "clubs": [
+    {
+     "wiki": "Nuorese Calcio",
+     "name": "Nuorese",
+     "years": "1984–1986",
+     "apps": 31,
+     "goals": 10,
+     "id": "nuorese-calcio"
+    },
+    {
+     "wiki": "S.E.F. Torres 1903",
+     "name": "Torres",
+     "years": "1986–1989",
+     "apps": 88,
+     "goals": 21,
+     "id": "s-e-f-torres-1903"
+    },
+    {
+     "wiki": "S.S.C. Napoli",
+     "name": "Napoli",
+     "years": "1989–1993",
+     "apps": 105,
+     "goals": 32,
+     "id": "s-napoli"
+    },
+    {
+     "wiki": "Parma Calcio 1913",
+     "name": "Parma",
+     "years": "1993–1996",
+     "apps": 102,
+     "goals": 49,
+     "id": "parma-calcio-1913"
+    },
+    {
+     "wiki": "Chelsea F.C.",
+     "name": "Chelsea",
+     "years": "1996–2003",
+     "apps": 229,
+     "goals": 59,
+     "id": "chelsea"
+    },
+    {
+     "wiki": "Cagliari Calcio",
+     "name": "Cagliari",
+     "years": "2003–2005",
+     "apps": 74,
+     "goals": 22,
+     "id": "cagliari-calcio"
+    }
+   ],
+   "leagueGoals": 193,
+   "caps": 35,
+   "nationalGoals": 10,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "larsson",
+   "name": "Henrik Larsson",
+   "source": "https://en.wikipedia.org/wiki/Henrik_Larsson",
+   "nation": "Sweden",
+   "position": "DEL",
+   "born": "1971-09-20",
+   "clubs": [
+    {
+     "wiki": "Högaborgs BK",
+     "name": "Högaborgs BK",
+     "years": "1989–1991",
+     "apps": 64,
+     "goals": 23,
+     "id": "hogaborgs-bk"
+    },
+    {
+     "wiki": "Helsingborgs IF",
+     "name": "Helsingborgs IF",
+     "years": "1992–1993",
+     "apps": 56,
+     "goals": 51,
+     "id": "helsingborgs-if"
+    },
+    {
+     "wiki": "Feyenoord",
+     "name": "Feyenoord",
+     "years": "1993–1997",
+     "apps": 101,
+     "goals": 26,
+     "id": "feyenoord"
+    },
+    {
+     "wiki": "Celtic F.C.",
+     "name": "Celtic",
+     "years": "1997–2004",
+     "apps": 221,
+     "goals": 174,
+     "id": "celtic"
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "2004–2006",
+     "apps": 40,
+     "goals": 13,
+     "id": "barcelona"
+    },
+    {
+     "wiki": "Helsingborgs IF",
+     "name": "Helsingborgs IF",
+     "years": "2006–2009",
+     "apps": 84,
+     "goals": 38,
+     "id": "helsingborgs-if"
+    },
+    {
+     "wiki": "Manchester United F.C.",
+     "name": "Manchester United",
+     "years": "2007",
+     "apps": 7,
+     "goals": 1,
+     "id": "manchester-united"
+    },
+    {
+     "wiki": "Råå IF",
+     "name": "Råå IF",
+     "years": "2012",
+     "apps": 1,
+     "goals": 0,
+     "id": "raa-if"
+    },
+    {
+     "wiki": "Högaborgs BK",
+     "name": "Högaborgs BK",
+     "years": "2013",
+     "apps": 1,
+     "goals": 0,
+     "id": "hogaborgs-bk"
+    }
+   ],
+   "leagueGoals": 326,
+   "caps": 106,
+   "nationalGoals": 37,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "kluivert",
+   "name": "Patrick Kluivert",
+   "source": "https://en.wikipedia.org/wiki/Patrick_Kluivert",
+   "nation": "Netherlands",
+   "position": "DEL",
+   "born": "1976-07-01",
+   "clubs": [
+    {
+     "wiki": "AFC Ajax",
+     "name": "Ajax",
+     "years": "1994–1997",
+     "apps": 70,
+     "goals": 39,
+     "id": "ajax"
+    },
+    {
+     "wiki": "A.C. Milan",
+     "name": "AC Milan",
+     "years": "1997–1998",
+     "apps": 27,
+     "goals": 6,
+     "id": "a-c-milan"
+    },
+    {
+     "wiki": "FC Barcelona",
+     "name": "Barcelona",
+     "years": "1998–2004",
+     "apps": 182,
+     "goals": 90,
+     "id": "barcelona"
+    },
+    {
+     "wiki": "Newcastle United F.C.",
+     "name": "Newcastle United",
+     "years": "2004–2005",
+     "apps": 25,
+     "goals": 6,
+     "id": "newcastle-united"
+    },
+    {
+     "wiki": "Valencia CF",
+     "name": "Valencia",
+     "years": "2005–2006",
+     "apps": 10,
+     "goals": 1,
+     "id": "valencia"
+    },
+    {
+     "wiki": "PSV Eindhoven",
+     "name": "PSV",
+     "years": "2006–2007",
+     "apps": 16,
+     "goals": 3,
+     "id": "psv-eindhoven"
+    },
+    {
+     "wiki": "Lille OSC",
+     "name": "Lille",
+     "years": "2007–2008",
+     "apps": 14,
+     "goals": 4,
+     "id": "lille-osc"
+    }
+   ],
+   "leagueGoals": 149,
+   "caps": 79,
+   "nationalGoals": 40,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "suker",
+   "name": "Davor Šuker",
+   "source": "https://en.wikipedia.org/wiki/Davor_%C5%A0uker",
+   "nation": "Croatia",
+   "position": "DEL",
+   "born": "1968-01-01",
+   "clubs": [
+    {
+     "wiki": "NK Osijek",
+     "name": "Osijek",
+     "years": "1984–1989",
+     "apps": 91,
+     "goals": 40,
+     "id": "nk-osijek"
+    },
+    {
+     "wiki": "GNK Dinamo Zagreb",
+     "name": "Dinamo Zagreb",
+     "years": "1989–1991",
+     "apps": 60,
+     "goals": 34,
+     "id": "gnk-dinamo-zagreb"
+    },
+    {
+     "wiki": "Sevilla FC",
+     "name": "Sevilla",
+     "years": "1991–1996",
+     "apps": 153,
+     "goals": 76,
+     "id": "sevilla"
+    },
+    {
+     "wiki": "Real Madrid CF",
+     "name": "Real Madrid",
+     "years": "1996–1999",
+     "apps": 86,
+     "goals": 38,
+     "id": "real-madrid"
+    },
+    {
+     "wiki": "Arsenal F.C.",
+     "name": "Arsenal",
+     "years": "1999–2000",
+     "apps": 22,
+     "goals": 8,
+     "id": "arsenal"
+    },
+    {
+     "wiki": "West Ham United F.C.",
+     "name": "West Ham United",
+     "years": "2000–2001",
+     "apps": 11,
+     "goals": 2,
+     "id": "west-ham-united"
+    },
+    {
+     "wiki": "TSV 1860 Munich",
+     "name": "1860 Munich",
+     "years": "2001–2003",
+     "apps": 25,
+     "goals": 5,
+     "id": "tsv-1860-munich"
+    }
+   ],
+   "leagueGoals": 203,
+   "caps": 68,
+   "nationalGoals": 45,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "veron",
+   "name": "Juan Sebastián Verón",
+   "source": "https://en.wikipedia.org/wiki/Juan_Sebasti%C3%A1n_Ver%C3%B3n",
+   "nation": "Argentina",
+   "position": "MED",
+   "born": "1975-03-09",
+   "clubs": [
+    {
+     "wiki": "Estudiantes de La Plata",
+     "name": "Estudiantes LP",
+     "years": "1994–1996",
+     "apps": 60,
+     "goals": 7,
+     "id": "estudiantes-de-la-plata"
+    },
+    {
+     "wiki": "Boca Juniors",
+     "name": "Boca Juniors",
+     "years": "1996",
+     "apps": 17,
+     "goals": 4,
+     "id": "boca-juniors"
+    },
+    {
+     "wiki": "UC Sampdoria",
+     "name": "Sampdoria",
+     "years": "1996–1998",
+     "apps": 61,
+     "goals": 7,
+     "id": "uc-sampdoria"
+    },
+    {
+     "wiki": "Parma Calcio 1913",
+     "name": "Parma",
+     "years": "1998–1999",
+     "apps": 26,
+     "goals": 1,
+     "id": "parma-calcio-1913"
+    },
+    {
+     "wiki": "SS Lazio",
+     "name": "Lazio",
+     "years": "1999–2001",
+     "apps": 53,
+     "goals": 11,
+     "id": "lazio"
+    },
+    {
+     "wiki": "Manchester United F.C.",
+     "name": "Manchester United",
+     "years": "2001–2003",
+     "apps": 51,
+     "goals": 7,
+     "id": "manchester-united"
+    },
+    {
+     "wiki": "Chelsea F.C.",
+     "name": "Chelsea",
+     "years": "2003–2007",
+     "apps": 7,
+     "goals": 1,
+     "id": "chelsea"
+    },
+    {
+     "wiki": "Inter Milan",
+     "name": "Inter Milan",
+     "years": "2004–2006",
+     "apps": 49,
+     "goals": 3,
+     "id": "inter-milan"
+    },
+    {
+     "wiki": "Estudiantes de La Plata",
+     "name": "Estudiantes LP",
+     "years": "2006–2007",
+     "apps": 30,
+     "goals": 2,
+     "id": "estudiantes-de-la-plata"
+    },
+    {
+     "wiki": "Estudiantes de La Plata",
+     "name": "Estudiantes LP",
+     "years": "2007–2012",
+     "apps": 107,
+     "goals": 18,
+     "id": "estudiantes-de-la-plata"
+    },
+    {
+     "wiki": "Asociación Coronel Brandsen",
+     "name": "Brandsen",
+     "years": "2012",
+     "apps": 28,
+     "goals": 7,
+     "id": "asociacion-coronel-brandsen"
+    },
+    {
+     "wiki": "Estudiantes de La Plata",
+     "name": "Estudiantes LP",
+     "years": "2013–2014",
+     "apps": 21,
+     "goals": 0,
+     "id": "estudiantes-de-la-plata"
+    },
+    {
+     "wiki": "Estudiantes de La Plata",
+     "name": "Estudiantes LP",
+     "years": "2017",
+     "apps": 0,
+     "goals": 0,
+     "id": "estudiantes-de-la-plata"
+    }
+   ],
+   "leagueGoals": 68,
+   "caps": 72,
+   "nationalGoals": 9,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  }
+ ]
+}

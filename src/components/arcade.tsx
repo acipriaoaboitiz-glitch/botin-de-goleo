@@ -21,8 +21,10 @@ import { t } from '../i18n';
 
 /** Marco común: título, volver y espera de los jugadores. */
 export function GameShell({
-  title, kicker, go, children, only, wide,
+  title, kicker, go, children, only, wide, back = 'juegos',
 }: {
+  /** Adónde lleva la flecha */
+  back?: Route;
   /** Más ancho en el ordenador (el draft) */
   wide?: boolean;
   /** Hay juegos que solo tienen sentido con unos jugadores */
@@ -34,7 +36,7 @@ export function GameShell({
   const data = useGamePlayers(mode);
   return (
     <>
-      <GameHero title={title} kicker={kicker} onBack={() => go('juegos')} wide={wide}>
+      <GameHero title={title} kicker={kicker} onBack={() => go(back)} wide={wide}>
         {only !== 'leyendas' && only !== 'todo' && <ModePicker hideLegends={only === 'actual'} />}
         <HelpButton />
       </GameHero>

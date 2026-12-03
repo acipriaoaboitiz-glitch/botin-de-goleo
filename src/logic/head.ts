@@ -67,5 +67,14 @@ export function placeHead([cx, top, head, ratio]: HeadBox) {
   return { width: width * 100, left: (0.5 - cx * width) * 100, top: (TOP - (top * width) / ratio) * 100 };
 }
 
+/** Una foto que es casi solo cabeza: llevada hasta abajo saldría enorme. */
+export const isCloseUp = ([, , head]: HeadBox) => head > 0.5;
+
+/** La de solo cabeza, más recogida y centrada; no llega abajo, así que quien la enseña la funde. */
+export function placeCloseUp([cx, top, head, ratio]: HeadBox) {
+  const width = 0.54 / head;
+  return { width: width * 100, left: (0.5 - cx * width) * 100, top: (TOP - (top * width) / ratio) * 100 };
+}
+
 /** Nombre corto de una foto para la tabla de encuadres: sus dos últimos tramos. */
 export const photoKey = (url: string) => url.split('?')[0].replace(/\/(small|medium)$/, '').split('/').slice(-2).join('/');

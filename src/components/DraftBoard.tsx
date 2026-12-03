@@ -1,10 +1,13 @@
-/* El marcador del draft: la media en su escudo, la química que se va llenando y la puntuación total. */
+/* El marcador del draft: la valoración en su escudo, la química que se va llenando y la puntuación total. */
 import { motion } from 'framer-motion';
 import { t } from '../i18n';
 import { spring } from '../lib/core';
 import { MAX_CHEMISTRY } from '../logic/chemistry';
 import { levelOf, type Level } from '../logic/tiers';
 import { CountUp } from './ui';
+
+/** Los tramos de la barra de química */
+const BARS = 20;
 
 const SHIELD: Record<Level, string> = {
   bronze: 'linear-gradient(160deg, #f2c9a0, #c97d3c 45%, #6b3d17)',
@@ -26,9 +29,9 @@ export function DraftBoard({ rating, chemistry, filled, total }: { rating: numbe
           className="grid size-[4.5rem] place-items-center text-night drop-shadow-[0_6px_10px_rgb(0_0_0/0.6)]"
           style={{ background: SHIELD[levelOf(rating)], clipPath: 'polygon(50% 0, 100% 14%, 100% 68%, 50% 100%, 0 68%, 0 14%)' }}
         >
-          <span className="display -mt-1 text-[2.4rem] italic leading-none"><CountUp value={rating} /></span>
+          <span className="display -mt-1 -translate-x-[0.09em] text-[2.4rem] italic leading-none"><CountUp value={rating} /></span>
         </motion.div>
-        <p className="mt-1 text-[9px] font-extrabold uppercase tracking-widest text-muted">{t('Media')}</p>
+        <p className="mt-1 text-[9px] font-extrabold uppercase tracking-widest text-muted">{t('Valoración')}</p>
       </div>
 
       <div className="min-w-0">
@@ -36,14 +39,14 @@ export function DraftBoard({ rating, chemistry, filled, total }: { rating: numbe
           <p className="text-[10px] font-extrabold uppercase tracking-widest text-volt">{t('Química')}</p>
           <p className="display text-2xl italic text-volt"><CountUp value={chemistry} /><span className="text-sm not-italic text-faint">/{MAX_CHEMISTRY}</span></p>
         </div>
-        {/* Un tramo por cada punto: se encienden en cadena */}
+        {/* Los tramos se encienden en cadena */}
         <div aria-hidden className="mt-1 flex gap-[2px]">
-          {Array.from({ length: MAX_CHEMISTRY }, (_, i) => (
+          {Array.from({ length: BARS }, (_, i) => ({ i, on: i < Math.round((chemistry * BARS) / MAX_CHEMISTRY) })).map(({ i, on }) => (
             <motion.span
               key={i}
-              className={`h-4 min-w-0 flex-1 -skew-x-12 rounded-[1px] ${i < chemistry ? 'bg-volt shadow-[0_0_8px_rgb(0_245_140/0.8)]' : 'bg-white/10'}`}
+              className={`h-4 min-w-0 flex-1 -skew-x-12 rounded-[1px] ${on ? 'bg-volt shadow-[0_0_8px_rgb(0_245_140/0.8)]' : 'bg-white/10'}`}
               initial={false}
-              animate={{ scaleY: i < chemistry ? [1.7, 1] : 1 }}
+              animate={{ scaleY: on ? [1.7, 1] : 1 }}
               transition={{ delay: i * 0.015 }}
             />
           ))}
@@ -52,7 +55,7 @@ export function DraftBoard({ rating, chemistry, filled, total }: { rating: numbe
       </div>
 
       <div className="text-center">
-        <p className="display text-[3rem] italic leading-none text-gold drop-shadow-[0_0_18px_rgb(245_183_59/0.7)]"><CountUp value={rating + chemistry} /></p>
+        <p className="display -translate-x-[0.09em] text-[3rem] italic leading-none text-gold drop-shadow-[0_0_18px_rgb(245_183_59/0.7)]"><CountUp value={rating + chemistry} /></p>
         <p className="mt-1 text-[9px] font-extrabold uppercase tracking-widest text-muted">{t('Total')}</p>
       </div>
     </div>
