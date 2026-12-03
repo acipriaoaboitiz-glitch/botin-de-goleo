@@ -123,10 +123,11 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
             {Array.from({ length: size }, () => {
               const i = index++;
               const placed = slots[i];
-              const tone = marks ? (marks[i] ? 'border-volt bg-volt/20' : 'border-crimson bg-crimson/15') : swap === i ? 'border-gold bg-gold/20' : placed ? 'border-white/20 bg-white/[0.07]' : 'border-dashed border-white/20';
+              const tone = marks ? (marks[i] ? 'border-volt bg-volt/20' : 'border-crimson bg-crimson/15') : swap === i ? 'border-gold bg-gold/20' : placed ? 'border-white/30 bg-white/[0.09]' : 'slot';
               return (
                 <motion.button key={i} type="button" onClick={() => tap(i)} initial={false} animate={marks ? { rotateX: [90, 0] } : { rotateX: 0 }} transition={{ delay: marks ? i * 0.12 : 0 }} className={`flex min-h-[4.6rem] w-1/4 min-w-0 flex-col items-center justify-center rounded-xl border p-1 text-center ${tone}`}>
-                  <b className="display text-xs text-muted">{i + 1}º</b>
+                  <b className={`display ${placed ? 'text-xs' : 'text-2xl'} ${i === 0 ? 'text-gold' : 'text-muted'}`}>{i + 1}º</b>
+                  {placed && <motion.span initial={{ scale: 0, y: -20 }} animate={{ scale: 1, y: 0 }} transition={spring} className="block"><PlayerPortrait player={art(placed)} size={38} bare faceOnly /></motion.span>}
                   {placed && <span className="w-full text-[11px] font-extrabold leading-tight [overflow-wrap:anywhere]">{placed.name}</span>}
                   {marks && placed && <b className="display text-lg text-gold">{value(placed)}</b>}
                 </motion.button>

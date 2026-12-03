@@ -6,7 +6,8 @@ import { Flag as NationFlag } from '../../components/club';
 import { HelpButton, ResultCard } from '../../components/gamekit';
 import { countryName } from '../../i18n/countries';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
-import { Button, ICON, PageHeader, Segmented } from '../../components/ui';
+import { GameHero } from '../../components/arcade';
+import { Button, ICON, Segmented } from '../../components/ui';
 import { useClubs } from '../../data/live/store';
 import { NATION_PLAYERS, withLeaguePlayers, type NationPlayer } from '../../data/nations';
 import { spring } from '../../lib/core';
@@ -104,18 +105,13 @@ export function Naciones({ go }: { go: (r: Route) => void }) {
 
   return (
     <>
-      <PageHeader
-        title={t('Once Naciones')}
-        kicker={status === 'setup' ? t('11 países, 11 jugadores') : t('{n}/11 en el campo', { n: placed })}
-        onBack={() => go('juegos')}
-        right={
-          status === 'playing' && timed ? (
-            <p role="timer" className={`display flex items-center gap-1.5 text-3xl ${left <= 10 ? 'text-crimson' : 'text-volt'}`}>
-              <Timer {...ICON} size={22} /> {left}
-            </p>
-          ) : <HelpButton />
-        }
-      />
+      <GameHero title={t('Once Naciones')} kicker={status === 'setup' ? t('11 países, 11 jugadores') : t('{n}/11 en el campo', { n: placed })} onBack={() => go('juegos')} wide>
+        {status === 'playing' && timed ? (
+          <p role="timer" className={`display flex items-center gap-1.5 text-3xl ${left <= 10 ? 'text-crimson' : 'text-volt'}`}>
+            <Timer {...ICON} size={22} /> {left}
+          </p>
+        ) : <HelpButton />}
+      </GameHero>
 
       {status === 'setup' ? (
         <div className="card mx-auto max-w-md space-y-4 p-5">

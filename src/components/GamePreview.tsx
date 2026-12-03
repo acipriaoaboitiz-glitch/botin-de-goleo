@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export type PreviewKind =
   | 'misterio' | 'apellido' | 'once' | 'impostor' | 'grid' | 'conexiones' | 'top10' | 'mayor'
   | 'penaltis' | 'falta' | 'siete' | 'naciones' | 'carrera' | 'bingo' | 'trayectoria' | 'contrarreloj' | 'quesito' | 'piramide'
-  | 'tres' | 'buscaminas' | 'raro' | 'cartas' | 'pistas' | 'cadena' | 'escudo' | 'draft';
+  | 'tres' | 'buscaminas' | 'raro' | 'cartas' | 'pistas' | 'cadena' | 'escudo' | 'draft' | 'crucigrama';
 
 const DIM = 'rgb(255 255 255 / 0.14)';
 
@@ -232,6 +232,17 @@ function art(kind: PreviewKind, tint: string): ReactNode {
           {[0, 1, 2].map((i) => <Box key={i} x={12 + i * 38} y={14} w={32} h={46} r={5} fill={i === 1 ? tint : DIM} />)}
           {[0, 1, 2].map((i) => <circle key={`c${i}`} cx={28 + i * 38} cy="30" r="8" fill={i === 1 ? '#05070b' : '#f8fafc'} opacity="0.55" />)}
           {[0, 1, 2].map((i) => <Box key={`b${i}`} x={18 + i * 38} y={46} w={20} h={4} r={2} fill="#05070b80" />)}
+        </>
+      );
+    case 'crucigrama':
+      return (
+        <>
+          {[0, 1, 2, 3, 4].map((i) => <Box key={`h${i}`} x={22 + i * 15} y={30} w={13} h={13} r={3} fill={tint} />)}
+          {[0, 1, 3].map((i) => <Box key={`a${i}`} x={37} y={15 + i * 15} w={13} h={13} r={3} fill={i === 1 ? tint : '#e9eef8'} />)}
+          {[1, 2, 3].map((i) => <Box key={`b${i}`} x={82} y={30 + (i - 1) * 15} w={13} h={13} r={3} fill={i === 1 ? tint : '#e9eef8'} />)}
+          <Word x={28.5} y={41} size={12} fill="#05070b">G</Word>
+          <Word x={43.5} y={41} size={12} fill="#05070b">O</Word>
+          <Word x={58.5} y={41} size={12} fill="#05070b">L</Word>
         </>
       );
     case 'naciones':

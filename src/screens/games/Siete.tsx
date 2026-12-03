@@ -7,7 +7,8 @@ import { HelpButton, ResultCard } from '../../components/gamekit';
 import { loadLegends, type GamePlayer } from '../../data/pools';
 import { countryName } from '../../i18n/countries';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
-import { Button, CountUp, ICON, Item, PageHeader, Segmented, Stagger } from '../../components/ui';
+import { GameHero } from '../../components/arcade';
+import { Button, CountUp, ICON, Item, Segmented, Stagger } from '../../components/ui';
 import { FORMATION_NAMES, type FormationName } from '../../data/formations';
 import type { LegendPlayer, LegendSquad } from '../../data/worldcups';
 import { normalize, spring } from '../../lib/core';
@@ -78,12 +79,9 @@ export function Siete({ go }: { go: (r: Route) => void }) {
 
   return (
     <>
-      <PageHeader
-        title={t('Siete de Siete')}
-        kicker={t('Once: {n}/11 · Media {rating}', { n: picks.length, rating: rating || '–' })}
-        onBack={() => go('juegos')}
-        right={<HelpButton />}
-      />
+      <GameHero title={t('Siete de Siete')} kicker={t('Once: {n}/11 · Media {rating}', { n: picks.length, rating: rating || '–' })} onBack={() => go('juegos')} wide>
+        <HelpButton />
+      </GameHero>
 
       {picks.length === 0 && !squad && (
         <div className="mb-4">

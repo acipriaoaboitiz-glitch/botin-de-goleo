@@ -55,6 +55,7 @@ const SECTIONS: { title: string; games: Game[] }[] = [
   {
     title: m('Adivina'),
     games: [
+      { to: 'juegos/crucigrama', art: 'crucigrama', title: m('Crucigrama'), text: m('Nueve nombres que se cruzan'), tint: TINTS.crucigrama, best: 'best-crucigrama', record: (n) => t('{n} puntos', { n }), fresh: true },
       { to: 'juegos/misterio', art: 'misterio', title: m('¿Quién es?'), text: m('Adivina al jugador en 5 intentos'), tint: '#a78bfa', best: 'best-misterio', record: streakRecord },
       { to: 'juegos/quesito', art: 'quesito', title: m('Quesito'), text: m('¿Qué plantilla es?'), tint: TINTS.quesito, best: 'best-quesito', record: streakRecord },
       { to: 'juegos/pistas', art: 'pistas', title: m('Pista a pista'), text: m('Adivina por sus rasgos'), tint: TINTS.pistas, best: 'best-pistas', record: (n) => t('en {n} intentos', { n: 9 - n }), fresh: true },

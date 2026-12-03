@@ -10,6 +10,7 @@ import { m, t } from '../i18n';
 import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { celebrate } from '../lib/fx';
+import { chemistryBoost } from '../logic/chemistry';
 import { goalMinutes, playMatch, ROUNDS, ROUND_COINS, CONSOLATION, type Round, type Score } from '../logic/tournament';
 import { DraftCard } from './DraftCard';
 import { ResultCard } from './gamekit';
@@ -18,6 +19,7 @@ import { Button } from './ui';
 export interface Rival {
   name: string;
   level: number;
+  chemistry: number;
   /** Su mejor jugador y su nivel, para ponerle cara */
   star: GamePlayer;
   starRating: number;
@@ -37,8 +39,9 @@ interface Played {
   theirsAt: number[];
 }
 
-export function DraftTournament({ mine, shape, rivals, wins, out, cups, onResult, onAgain }: {
+export function DraftTournament({ mine, chemistry, shape, rivals, wins, out, cups, onResult, onAgain }: {
   mine: number;
+  chemistry: number;
   shape: string;
   rivals: Rival[];
   /** Rondas ganadas hasta ahora */
@@ -60,9 +63,13 @@ export function DraftTournament({ mine, shape, rivals, wins, out, cups, onResult
   const round = ROUNDS[Math.min(wins, ROUNDS.length - 1)];
   const rival = rivals[Math.min(wins, rivals.length - 1)];
 
+  // En el campo, la química se nota como nivel de más
+  const strength = mine + chemistryBoost(chemistry);
+  const theirs = rival ? rival.level + chemistryBoost(rival.chemistry) : 0;
+
   const kickOff = () => {
     if (!rival || phase === 'playing') return;
-    const score = playMatch(mine, rival.level);
+    const score = playMatch(strength, theirs);
     setMatch({ round, rival, score, mineAt: goalMinutes(score.mine), theirsAt: goalMinutes(score.theirs) });
     setMinute(0);
     reported.current = false;
@@ -128,7 +135,8 @@ export function DraftTournament({ mine, shape, rivals, wins, out, cups, onResult
           <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
             <div className="text-center">
               <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Tu once')} {shape}</p>
-              <p className="display text-5xl leading-none text-volt">{mine}</p>
+              <p className="display text-5xl leading-none text-volt">{strength}</p>
+              <p className="mt-1 text-[10px] font-bold text-muted">{t('Media {rating} · Química {chem}', { rating: mine, chem: chemistry })}</p>
             </div>
             <div className="text-center">
               {live ? (
@@ -142,7 +150,8 @@ export function DraftTournament({ mine, shape, rivals, wins, out, cups, onResult
             </div>
             <div className="text-center">
               <p className="truncate text-[10px] font-extrabold uppercase tracking-widest text-muted">{rival.name}</p>
-              <p className="display text-5xl leading-none text-crimson">{rival.level}</p>
+              <p className="display text-5xl leading-none text-crimson">{theirs}</p>
+              <p className="mt-1 text-[10px] font-bold text-muted">{t('Media {rating} · Química {chem}', { rating: rival.level, chem: rival.chemistry })}</p>
               <div className="mx-auto mt-2 w-[4.5rem]">
                 <DraftCard player={rival.star} rating={rival.starRating} />
               </div>
@@ -174,7 +183,7 @@ export function DraftTournament({ mine, shape, rivals, wins, out, cups, onResult
         <div className="mt-4 text-center">
           <p className="display text-6xl tabular-nums">{match.score.mine}<span className="text-faint"> - </span>{match.score.theirs}</p>
           {match.score.penalties && <p className="mt-1 text-xs font-extrabold uppercase tracking-widest text-gold">{match.score.won ? t('Ganas en los penaltis') : t('Pierdes en los penaltis')}</p>}
-          <p className="mt-1 text-sm text-muted">{t('Tu nivel {mine} · rival {theirs}', { mine, theirs: match.rival.level })}</p>
+          <p className="mt-1 text-sm text-muted">{t('Tu nivel {mine} · rival {theirs}', { mine: strength, theirs: match.rival.level + chemistryBoost(match.rival.chemistry) })}</p>
           {match.score.won && match.round !== 'final' && (
             <>
               <p className="mt-2 text-sm font-bold text-gold">+{ROUND_COINS[match.round]} {t('monedas')}</p>

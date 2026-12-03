@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FORMATIONS, type FormationName, type Slot } from '../data/formations';
 import { teamById } from '../data/teams';
 import { spring } from '../lib/core';
@@ -26,7 +26,27 @@ export interface PitchNode {
   rival?: string;
   /** Sancionado: no jugará */
   out?: boolean;
+  /** Química de 0 a 3 (el draft) */
+  chemistry?: number;
+  /** Elegido para un cambio */
+  selected?: boolean;
+  /** Una carta ya dibujada, en lugar de la miniatura (el draft) */
+  custom?: ReactNode;
 }
+
+/** Una línea de química entre dos huecos */
+export interface PitchLink {
+  from: string;
+  to: string;
+  tone: 'strong' | 'weak' | 'none' | 'empty';
+}
+
+const LINK = {
+  strong: { color: '#00f58c', width: 4, opacity: 0.95 },
+  weak: { color: '#f5b73b', width: 3.5, opacity: 0.85 },
+  none: { color: '#ff2e4c', width: 2.5, opacity: 0.55 },
+  empty: { color: '#ffffff', width: 1.5, opacity: 0.16 },
+};
 
 const SCALES = { rating: [90, 84, 78], points: [10, 6, 3], average: [6, 4, 2] };
 
@@ -78,8 +98,12 @@ function Grass() {
 }
 
 export function TacticalPitch({
-  formation, slots, nodes, onSlot, highlight, active, pulse,
+  formation, slots, nodes, onSlot, highlight, active, pulse, links, tall,
 }: {
+  /** Enlaces de química que se dibujan bajo las cartas */
+  links?: PitchLink[];
+  /** Más alto, para las cartas completas */
+  tall?: boolean;
   formation?: FormationName;
   /** Posiciones propias (alineaciones reales) en lugar de una formación fija */
   slots?: Slot[];
@@ -91,11 +115,13 @@ export function TacticalPitch({
   /** Los huecos vacíos laten: invitan a tocar uno */
   pulse?: boolean;
 }) {
+  const all = slots ?? FORMATIONS[formation ?? '4-3-3'];
   return (
-    <div className="card relative mx-auto aspect-[10/14] w-full max-w-md">
+    <div className={`card relative mx-auto w-full max-w-md ${tall ? 'aspect-[10/15.6]' : 'aspect-[10/14]'}`}>
       <Grass />
+      {links && <Links links={links} slots={all} />}
       {/* De arriba abajo, para que cada fila quede por encima de la anterior */}
-      {[...(slots ?? FORMATIONS[formation ?? '4-3-3'])].sort((a, b) => a.y - b.y).map((slot) => {
+      {[...all].sort((a, b) => a.y - b.y).map((slot) => {
         const node = nodes[slot.id];
         return (
           <motion.div
@@ -103,7 +129,7 @@ export function TacticalPitch({
             initial={false}
             animate={{ left: `${slot.x}%`, top: `${slot.y}%` }}
             transition={spring}
-            className="absolute w-[19.5%] -translate-x-1/2 -translate-y-1/2"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 ${tall ? 'w-[17.6%]' : 'w-[19.5%]'}`}
           >
             <motion.button
               type="button"
@@ -112,7 +138,7 @@ export function TacticalPitch({
               aria-label={node ? `${node.name}, ${t(slot.role)}` : t('Hueco de {role}', { role: t(slot.role) })}
               className="flex w-full flex-col items-center disabled:!cursor-default"
             >
-              {node?.player ? <Card key={node.player.id} node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} active={active === slot.id} pulse={pulse} />}
+              {node?.custom ?? (node?.player ? <Card key={node.player.id} node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} active={active === slot.id} pulse={pulse} />)}
             </motion.button>
           </motion.div>
         );
@@ -121,11 +147,33 @@ export function TacticalPitch({
   );
 }
 
+/** Las líneas entre vecinos, con brillo: de un vistazo se ve dónde hay química. */
+function Links({ links, slots }: { links: PitchLink[]; slots: Slot[] }) {
+  const at = new Map(slots.map((s) => [s.id, s]));
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
+      {links.map((link) => {
+        const a = at.get(link.from);
+        const b = at.get(link.to);
+        if (!a || !b) return null;
+        const look = LINK[link.tone];
+        const line = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: look.color, vectorEffect: 'non-scaling-stroke' as const, strokeLinecap: 'round' as const };
+        return (
+          <motion.g key={`${link.from}-${link.to}-${link.tone}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }}>
+            {link.tone !== 'empty' && <line {...line} strokeWidth={look.width * 3} strokeOpacity={look.opacity * 0.22} />}
+            <line {...line} strokeWidth={look.width} strokeOpacity={look.opacity} />
+          </motion.g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /** Mini-carta: retrato, escudo, camiseta, nombre y rival. */
 function Card({ node, player }: { node: PitchNode; player: PortraitPlayer }) {
   const color = teamById(player.team).colors[0];
   return (
-    <motion.span initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="relative block w-full max-w-[76px]">
+    <motion.span initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: node.selected ? 1.12 : 1, opacity: 1 }} transition={spring} className={`relative block w-full max-w-[76px] rounded-[11px] ${node.selected ? 'ring-2 ring-volt shadow-[0_0_22px_rgb(0_245_140/0.75)]' : ''}`}>
       <span
         className="block overflow-hidden rounded-[11px] p-px"
         style={{
@@ -146,7 +194,11 @@ function Card({ node, player }: { node: PitchNode; player: PortraitPlayer }) {
           </span>
           <span className="display block truncate bg-black/70 px-0.5 py-[3px] text-center text-[11.5px] uppercase">{surname(node.name)}</span>
           <span className="flex h-[15px] items-center justify-center gap-1 bg-black/40 text-[9px] font-bold text-muted">
-            {node.rival ? <>vs <TeamCrest team={node.rival} size={11} /></> : teamById(player.team).code}
+            {node.chemistry !== undefined ? (
+              <span aria-label={`${t('Química')} ${node.chemistry}/3`} className="flex items-center gap-1.5">
+                {[0, 1, 2].map((i) => <span key={i} aria-hidden className={`size-[7px] rotate-45 transition-colors duration-500 ${i < node.chemistry! ? 'bg-volt shadow-[0_0_6px_rgb(0_245_140)]' : 'bg-white/15'}`} />)}
+              </span>
+            ) : node.rival ? <>vs <TeamCrest team={node.rival} size={11} /></> : teamById(player.team).code}
           </span>
         </span>
       </span>

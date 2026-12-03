@@ -158,6 +158,27 @@ body::after {
   transition: border-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Dentro de un juego, las tarjetas y el buscador toman su color */
+.game .card {
+  border-color: color-mix(in srgb, var(--tint) 24%, rgb(255 255 255 / 0.06));
+  border-top-color: color-mix(in srgb, var(--tint) 70%, rgb(255 255 255 / 0.1));
+  background-image: radial-gradient(120% 90% at 50% -20%, color-mix(in srgb, var(--tint) 20%, transparent), transparent 62%), linear-gradient(to bottom, #151d31, #0a0e18);
+}
+/* Casilla por rellenar: que se vea dónde va cada cosa */
+.game .slot {
+  border: 1.5px dashed color-mix(in srgb, var(--tint) 55%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 16%, transparent), color-mix(in srgb, var(--tint) 4%, transparent));
+}
+.game .game-search {
+  border-color: color-mix(in srgb, var(--tint) 45%, transparent);
+  background: rgb(4 7 13 / 0.75);
+}
+.game .game-search:focus {
+  border-color: var(--tint);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tint) 22%, transparent), 0 0 28px -6px var(--tint);
+  outline: none;
+}
+
 /* Brillo direccional en tarjetas y botones táctiles */
 .shine {
   position: relative;

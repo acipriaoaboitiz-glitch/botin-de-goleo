@@ -121,8 +121,8 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
           </li>
         ))}
         {!over && Array.from({ length: Math.min(3, TRIES - guesses.length) }, (_, i) => (
-          <li key={`empty-${i}`} className="grid grid-cols-6 gap-1.5 opacity-40">
-            {COLUMNS.map((c) => <span key={c} className="h-12 rounded-xl border border-dashed border-white/15" />)}
+          <li key={`empty-${i}`} className={`grid grid-cols-6 gap-1.5 ${i ? 'opacity-45' : ''}`}>
+            {COLUMNS.map((c) => <span key={c} className="slot h-12 rounded-xl" />)}
           </li>
         ))}
       </ul>

@@ -33,7 +33,16 @@ const HELP: Record<string, string[]> = {
   pistas: [m('Escribe un jugador: verde si acierta ese rasgo, flecha si el secreto tiene más o menos.'), m('Tienes ocho intentos para dar con el jugador secreto.')],
   cadena: [m('Escribe un jugador que comparta club o país con el último de la cadena. No se repite ninguno.'), m('Un fallo resta tiempo. El club vale más que el país.')],
   escudo: [m('El escudo se va aclarando con cada fallo: adivina el club.'), m('Tienes cinco intentos y cada vez sale una pista más.')],
-  draft: [m('Elige una formación y toca una posición vacía: se abre un sobre con cinco cartas y te quedas con una.'), m('Tienes dos cambios de sobre. Gana el once con más nivel que el rival.')],
+  crucigrama: [
+    m('Escribe el apellido (o el nombre por el que se le conoce) de cada jugador. Las pistas son su bandera, su club y su puesto.'),
+    m('Toca una casilla para escribir; tócala otra vez para cambiar entre horizontal y vertical.'),
+    m('En Normal y Difícil, cada acierto desbloquea pistas de otros.'),
+  ],
+  draft: [
+    m('Elige formación y capitán. Toca cada hueco para abrir su sobre y quédate con una carta.'),
+    m('Compartir club, país o liga da química: de 0 a 3 por titular. Las leyendas siempre tienen 3.'),
+    m('Con el plantel completo juega cuartos, semifinal y final. Puedes cambiar jugadores tocando dos.'),
+  ],
 };
 
 const gameId = currentGame;
@@ -87,15 +96,25 @@ export function ResultCard({
     }
   };
   return (
-    <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={spring} className={`card p-4 text-center ${good ? '!border-volt/50' : ''}`}>
-      <div className="flex justify-center gap-1" aria-label={`${stars}/3`}>
+    <motion.div initial={{ y: 36, opacity: 0, scale: 0.92 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={spring} className={`card p-4 text-center ${good ? '!border-volt/60 shadow-[0_0_44px_-12px_rgb(0_245_140/0.65)]' : '!border-crimson/40'}`}>
+      {/* Al ganar giran unos rayos detrás de las estrellas */}
+      {good && (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute -top-40 left-1/2 -z-0 size-80 rounded-full opacity-60"
+          style={{ x: '-50%', background: 'repeating-conic-gradient(from 0deg, rgb(245 183 59 / 0.45) 0deg 6deg, transparent 6deg 20deg)', maskImage: 'radial-gradient(circle, #000, transparent 68%)' }}
+          animate={{ rotate: 360 }}
+          transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
+        />
+      )}
+      <div className="relative flex items-end justify-center gap-2 pt-1" aria-label={`${stars}/3`}>
         {[0, 1, 2].map((i) => (
-          <motion.span key={i} initial={{ scale: 0, rotate: -90 }} animate={{ scale: i === 1 ? 1.25 : 1, rotate: 0 }} transition={{ ...spring, delay: 0.15 + i * 0.12 }}>
-            <Star size={28} className={i < stars ? 'fill-current text-gold' : 'text-faint'} />
+          <motion.span key={i} initial={{ scale: 0, rotate: -180, y: -30 }} animate={{ scale: 1, rotate: 0, y: i === 1 ? -6 : 0 }} transition={{ ...spring, delay: 0.2 + i * 0.16 }}>
+            <Star size={i === 1 ? 52 : 38} className={i < stars ? 'fill-current text-gold drop-shadow-[0_0_14px_rgb(245_183_59/0.85)]' : 'text-faint'} />
           </motion.span>
         ))}
       </div>
-      <p className={`display mt-2 text-3xl uppercase ${good ? 'text-volt' : 'text-crimson'}`}>{title}</p>
+      <motion.p initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.45 }} className={`display relative mt-2 text-balance text-4xl uppercase italic ${good ? 'text-volt drop-shadow-[0_0_18px_rgb(0_245_140/0.55)]' : 'text-crimson'}`}>{title}</motion.p>
       {children}
       {!!coins && <p className="mt-1 text-sm font-bold text-gold">+{coins} {t('monedas')}</p>}
       <div className="mt-3 flex gap-2">
@@ -135,12 +154,18 @@ export function Hud({ items }: { items: { label: string; value: number | string;
   return (
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
       {items.map((item) => (
-        <div key={item.label} className="card !rounded-2xl px-3 py-1.5 text-center">
-          <p className="truncate text-[10px] font-extrabold uppercase tracking-widest text-muted">{item.label}</p>
-          <p className={`display text-3xl ${TONES[item.tone ?? 'muted']}`}>
+        <div key={item.label} className="card !rounded-2xl px-2 py-2 text-center">
+          <p className="truncate text-[9px] font-extrabold uppercase tracking-widest text-muted">{item.label}</p>
+          <p className={`display text-[2.1rem] italic drop-shadow-[0_0_14px_color-mix(in_srgb,currentColor_55%,transparent)] ${TONES[item.tone ?? 'muted']}`}>
             {typeof item.value === 'number' ? <CountUp value={item.value} /> : item.value}
-            {item.of !== undefined && <span className="text-lg text-faint">/{item.of}</span>}
+            {item.of !== undefined && <span className="text-base not-italic text-faint">/{item.of}</span>}
           </p>
+          {/* Cuánto llevas del total */}
+          {item.of !== undefined && typeof item.value === 'number' && (
+            <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-white/10">
+              <motion.span className={`block h-full rounded-full bg-current ${TONES[item.tone ?? 'muted']}`} initial={false} animate={{ width: `${Math.min(100, (item.value / item.of) * 100)}%` }} transition={spring} />
+            </span>
+          )}
         </div>
       ))}
     </div>

@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { actionOf, KeyMatch, OvrChart, SeasonReel, tierOfOvr } from '../../components/career';
 import { HelpButton, ResultCard } from '../../components/gamekit';
-import { Button, CountUp, ICON, PageHeader, Segmented } from '../../components/ui';
+import { GameHero } from '../../components/arcade';
+import { Button, CountUp, ICON, Segmented } from '../../components/ui';
 import { REAL_ART } from '../../config';
 import { realTrophy, TrophyArt } from '../../data/careerTrophies';
 import { CLUBS, clubById, COUNTRY_CODES, countryLabel, flagOf, MAIN_COUNT } from '../../data/careerWorld';
@@ -77,8 +78,8 @@ export function Carrera({ go }: ScreenProps) {
   const [career, setCareer] = useStored<Career | null>('carrera2', null);
   return (
     <>
-      <PageHeader title={t('Tu carrera')} kicker={t('De la cantera a la leyenda')} onBack={() => go('juegos')} right={<HelpButton />} />
-      <div className="mx-auto max-w-3xl">
+      <GameHero title={t('Tu carrera')} kicker={t('De la cantera a la leyenda')} onBack={() => go('juegos')} wide><HelpButton /></GameHero>
+      <div className="game mx-auto max-w-3xl">
         {!career ? <Create onStart={setCareer} /> : <Play career={career} clubs={CLUBS} onChange={setCareer} />}
       </div>
     </>

@@ -112,7 +112,7 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
               animate={open && !safe ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
               className={`card relative flex aspect-[3/4] min-w-0 flex-col items-center justify-between !rounded-2xl p-1 disabled:!cursor-default ${open ? (safe ? '!border-volt bg-volt/15' : '!border-crimson bg-crimson/20') : ''} ${reveal && !open ? 'opacity-55' : ''}`}
             >
-              <PlayerPortrait player={art(item)} size={50} bare />
+              <PlayerPortrait player={art(item)} size={56} bare faceOnly={!reveal} />
               <span className="display w-full truncate text-center text-[11px] uppercase leading-tight">{item.name.split(' ').slice(-1)[0]}</span>
               {reveal && (
                 <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring} className={`absolute right-0.5 top-0.5 grid size-5 place-items-center rounded-full ${safe ? 'bg-volt text-night' : 'bg-crimson text-white'}`}>

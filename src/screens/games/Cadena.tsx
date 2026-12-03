@@ -7,6 +7,7 @@ import { Flag, PlayerPortrait, TeamCrest } from '../../components/club';
 import { Hud, ResultCard } from '../../components/gamekit';
 import { Button } from '../../components/ui';
 import { countryEs } from '../../data/countries';
+import { teamById } from '../../data/teams';
 import type { GamePlayer } from '../../data/pools';
 import { t } from '../../i18n';
 import { castFrom, fresh, markSeen, useBest, useRarity, useRewards, type useGamePlayers } from '../../lib/arcade';
@@ -100,7 +101,29 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
         <motion.div className="h-full rounded-full bg-gradient-to-r from-volt to-gold" animate={{ width: `${(left / SECONDS) * 100}%` }} transition={{ duration: 0.9, ease: 'linear' }} />
       </div>
 
-      <ul ref={strip} className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto px-1 py-2">
+      {/* El último eslabón, en grande: con él hay que enlazar */}
+      {!over && (
+        <motion.div
+          key={last.id}
+          initial={{ scale: 0.6, opacity: 0, rotateY: 90 }}
+          animate={{ scale: 1, opacity: 1, rotateY: 0 }}
+          transition={spring}
+          className="card relative flex items-center gap-3 !p-3"
+          style={{ backgroundImage: `linear-gradient(110deg, ${teamById(last.team).colors[0]}88, #0b0f19 70%)` }}
+        >
+          <PlayerPortrait player={art(last)} size={104} bare />
+          <span className="min-w-0 flex-1">
+            <span className="display block text-balance text-3xl uppercase italic leading-none [overflow-wrap:anywhere]">{last.name}</span>
+            <span className="mt-2 flex items-center gap-2">
+              <TeamCrest team={last.team} size={34} />
+              {last.nation && <Flag nation={countryEs(last.nation)} size={34} />}
+            </span>
+            <span className="mt-1 block text-[11px] font-bold text-muted">{teamById(last.team).name}</span>
+          </span>
+        </motion.div>
+      )}
+
+      <ul ref={strip} className={`no-scrollbar -mx-1 items-center gap-1 overflow-x-auto px-1 py-2 ${chain.length > 1 ? 'flex' : 'hidden'}`}>
         {chain.map((p, i) => (
           <li key={p.id} className="flex shrink-0 items-center gap-1">
             {i > 0 && (

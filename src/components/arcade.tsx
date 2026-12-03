@@ -1,5 +1,6 @@
 /* Piezas de los minijuegos: cabecera, buscador de jugadores y barra de fuerza. */
-import { useAnimationFrame } from 'framer-motion';
+import { motion, useAnimationFrame } from 'framer-motion';
+import { ArrowLeft, Search } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import type { Route } from '../App';
 import { teamById } from '../data/teams';
@@ -9,11 +10,13 @@ import { normalize } from '../lib/core';
 import { useArt, type FPlayer } from '../lib/fantasy';
 import { inputClass } from './Account';
 import { PlayerPortrait, TeamCrest } from './club';
-import { currentGame, TINTS } from '../data/gameTints';
+import { ART, currentGame, TINTS } from '../data/gameTints';
+import { GamePreview } from './GamePreview';
 import { useStadiumTint } from '../lib/fx';
 import { HelpButton } from './gamekit';
 import { ModePicker } from './ModeChips';
-import { Button, EmptyState, PageHeader, SkeletonCard } from './ui';
+import { Button, EmptyState, ICON, SkeletonCard } from './ui';
+import { spring } from '../lib/core';
 import { t } from '../i18n';
 
 /** Marco común: título, volver y espera de los jugadores. */
@@ -29,20 +32,61 @@ export function GameShell({
   const [chosen] = useGameMode();
   const mode = only === 'leyendas' || only === 'todo' ? only : only === 'actual' && chosen === 'leyendas' ? 'actual' : chosen;
   const data = useGamePlayers(mode);
-  // Las luces del estadio toman el color del juego
-  useStadiumTint(TINTS[currentGame()]);
   return (
     <>
-      <PageHeader title={title} kicker={kicker} onBack={() => go('juegos')} right={<span className="flex gap-2">{only !== 'leyendas' && only !== 'todo' && <ModePicker hideLegends={only === 'actual'} />}<HelpButton /></span>} />
+      <GameHero title={title} kicker={kicker} onBack={() => go('juegos')} wide={wide}>
+        {only !== 'leyendas' && only !== 'todo' && <ModePicker hideLegends={only === 'actual'} />}
+        <HelpButton />
+      </GameHero>
       {data.all.length ? (
         // Al cambiar de liga la partida empieza de cero
-        <div key={data.mode} className={`mx-auto ${wide ? "max-w-4xl" : "max-w-xl"}`}>{children(data)}</div>
+        <motion.div key={data.mode} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.08 }} className={`game mx-auto ${wide ? 'max-w-4xl' : 'max-w-xl'}`}>{children(data)}</motion.div>
       ) : data.error ? (
         <EmptyState art="red" title={t('Sin jugadores')} text={t('No se pudo descargar la lista de jugadores. Revisa tu conexión.')} action={<Button onClick={data.reload}>{t('Reintentar')}</Button>} />
       ) : (
         <SkeletonCard />
       )}
     </>
+  );
+}
+
+/** La portada de cada juego: su color, su dibujo y el título en grande. */
+export function GameHero({ title, kicker, onBack, wide, children }: { title: string; kicker: string; onBack: () => void; wide?: boolean; children: ReactNode }) {
+  const id = currentGame();
+  const tint = TINTS[id] ?? '#00f58c';
+  // Las luces del estadio toman el color del juego
+  useStadiumTint(TINTS[id]);
+  return (
+    <motion.header
+      initial={{ opacity: 0, y: -18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={spring}
+      className={`relative mx-auto mb-3 overflow-hidden rounded-3xl border border-white/[0.1] pc:mb-5 ${wide ? 'max-w-4xl' : 'max-w-xl'}`}
+      style={{
+        background: `linear-gradient(112deg, ${tint}66 0%, ${tint}24 34%, #0b0f19 72%)`,
+        boxShadow: `0 18px 40px -24px ${tint}`,
+      }}
+    >
+      {/* Franjas de césped cortado y el dibujo del juego asomando */}
+      <span aria-hidden className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'repeating-linear-gradient(115deg, #fff 0 22px, transparent 22px 44px)' }} />
+      {ART[id] && (
+        <motion.span aria-hidden className="pointer-events-none absolute -bottom-3 right-14 w-36 opacity-40 pc:right-32 pc:w-48" initial={{ x: 40, rotate: 6 }} animate={{ x: 0, rotate: -7 }} transition={{ ...spring, delay: 0.15 }}>
+          <GamePreview kind={ART[id]} tint={tint} />
+        </motion.span>
+      )}
+      <span aria-hidden className="shine absolute inset-0" />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: `linear-gradient(90deg, ${tint}, ${tint}55 55%, transparent)` }} />
+      <div className="relative flex items-center gap-2.5 p-3 pc:p-5">
+        <button type="button" onClick={onBack} aria-label={t('Volver')} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/20 bg-black/35">
+          <ArrowLeft {...ICON} size={20} />
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className="text-[9px] font-extrabold uppercase leading-tight tracking-[0.1em] pc:text-[11px] pc:tracking-[0.18em]" style={{ color: tint }}>{kicker}</p>
+          <h1 className="display text-balance text-[1.9rem] uppercase italic leading-[0.95] pc:text-5xl" style={{ textShadow: `0 0 26px ${tint}aa, 0 2px 0 rgb(0 0 0 / 0.5)` }}>{title}</h1>
+        </div>
+        <span className="flex shrink-0 gap-2">{children}</span>
+      </div>
+    </motion.header>
   );
 }
 
@@ -70,21 +114,29 @@ export function PlayerSearch({
         if (found.length === 1) pick(found[0]);
       }}
     >
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        autoComplete="off"
-        disabled={disabled}
-        className={`${inputClass} w-full`}
-      />
+      <span className="relative flex">
+        <Search aria-hidden size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[color:var(--tint)]" />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          autoComplete="off"
+          disabled={disabled}
+          className={`${inputClass} game-search w-full !min-h-14 !pl-12 !text-base font-bold`}
+        />
+      </span>
       {found.length > 0 && (
         <ul className="mt-1.5 space-y-1">
           {found.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => pick(p)} className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-surface p-1.5 text-left">
-                {!hideClub && <PlayerPortrait player={art(p)} size={44} bare />}
+              <button
+                type="button"
+                onClick={() => pick(p)}
+                className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.12] bg-surface p-1.5 text-left"
+                style={hideClub ? undefined : { backgroundImage: `linear-gradient(100deg, ${teamById(p.team).colors[0]}55, transparent 55%)` }}
+              >
+                {!hideClub && <PlayerPortrait player={art(p)} size={52} bare />}
                 <span className={`display min-w-0 flex-1 truncate text-lg ${hideClub ? 'px-2 py-2' : ''}`}>{p.name}</span>
                 {!hideClub && <span className="text-[11px] text-muted">{teamById(p.team).code}</span>}
                 {!hideClub && <TeamCrest team={p.team} size={22} />}

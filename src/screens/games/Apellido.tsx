@@ -1,12 +1,12 @@
 /* Apellido: adivina el apellido del futbolista letra a letra. */
 import { motion } from 'framer-motion';
-import { Delete } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
 import { PlayerPortrait, TeamCrest } from '../../components/club';
 import { ResultCard } from '../../components/gamekit';
-import { ICON, Segmented } from '../../components/ui';
+import { TypeInput } from '../../components/TypeInput';
+import { Button, Segmented } from '../../components/ui';
 import { famous } from '../../data/pools';
 import { teamById } from '../../data/teams';
 import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
@@ -25,7 +25,6 @@ export function Apellido({ go }: ScreenProps) {
   );
 }
 
-const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const TONE: Record<Mark, string> = {
   hit: 'bg-volt text-night border-transparent',
   near: 'bg-gold text-night border-transparent',
@@ -127,7 +126,9 @@ function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily:
           {t('Pista: su club')} <TeamCrest team={player.team} size={30} />
         </p>
       )}
-      <div className="space-y-1">
+      <div className="relative space-y-1">
+        {/* Tocar las casillas abre el teclado del dispositivo */}
+        {!over && <TypeInput label={t('Escribe un apellido')} onKey={(key) => handler.current(key)} className="absolute inset-0 z-10" />}
         {Array.from({ length: SURNAME_TRIES }, (_, row) => {
           const guess = guesses[row];
           const text = guess ?? (row === guesses.length && !over ? typed : '');
@@ -140,7 +141,7 @@ function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily:
                   initial={marks ? { rotateX: 90 } : false}
                   animate={{ rotateX: 0 }}
                   transition={{ delay: i * 0.07 }}
-                  className={`display grid aspect-square w-full max-w-9 place-items-center rounded-lg border text-xl ${marks ? TONE[marks[i]] : text[i] ? 'border-white/40' : 'border-white/10'}`}
+                  className={`display grid aspect-square w-full max-w-9 place-items-center rounded-lg border text-xl ${marks ? TONE[marks[i]] : text[i] ? 'border-white/70 bg-white/15' : 'slot'}`}
                 >
                   {text[i] ?? ''}
                 </motion.span>
@@ -162,26 +163,17 @@ function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily:
           <p className="text-sm text-muted">{teamById(player.team).name}</p>
         </ResultCard>
       ) : (
-        <div className="space-y-1">
-          {KEYS.map((row, i) => (
-            <div key={row} className="flex justify-center gap-1">
-              {i === 2 && (
-                <button type="button" onClick={() => press('Enter')} disabled={typed.length !== answer.length} className="h-11 rounded-lg bg-volt px-3 text-xs font-extrabold text-night disabled:opacity-40">
-                  {t('Enviar')}
-                </button>
-              )}
-              {[...row].map((letter) => (
-                <button key={letter} type="button" onClick={() => press(letter)} className={`h-11 min-w-0 flex-1 rounded-lg border text-sm font-extrabold ${known[letter] ? TONE[known[letter]] : 'border-white/10 bg-white/[0.08]'}`}>
-                  {letter}
-                </button>
+        <div className="space-y-2">
+          <Button className="w-full" disabled={typed.length !== answer.length} onClick={() => press('Enter')}>{t('Enviar')}</Button>
+          <p className="text-center text-xs font-bold text-muted">{t('Toca las casillas y escribe con tu teclado.')}</p>
+          {/* Lo que ya se sabe de cada letra probada */}
+          {Object.keys(known).length > 0 && (
+            <ul className="flex flex-wrap justify-center gap-1">
+              {Object.entries(known).sort(([a], [b]) => a.localeCompare(b)).map(([letter, mark]) => (
+                <li key={letter} className={`display grid size-8 place-items-center rounded-lg border text-lg ${TONE[mark]} ${mark === 'miss' ? 'line-through' : ''}`}>{letter}</li>
               ))}
-              {i === 2 && (
-                <button type="button" onClick={() => press('Backspace')} aria-label={t('Borrar')} className="grid h-11 place-items-center rounded-lg border border-white/10 bg-white/[0.08] px-3">
-                  <Delete {...ICON} size={18} />
-                </button>
-              )}
-            </div>
-          ))}
+            </ul>
+          )}
         </div>
       )}
       <p className="text-center text-[11px] text-faint">{t('Verde: en su sitio. Amarillo: está en otro sitio. A partir del tercer intento sale su club.')}</p>

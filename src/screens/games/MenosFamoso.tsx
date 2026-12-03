@@ -99,7 +99,13 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   return (
     <div className="space-y-3">
       <Hud items={[{ label: t('Ronda'), value: Math.min(at + 1, ROUNDS), of: ROUNDS, tone: 'muted' }, { label: t('Puntos'), value: total, of: ROUNDS * 100, tone: 'gold' }]} />
-      <motion.p key={at} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="card p-4 text-center text-lg">{prompt}</motion.p>
+      <motion.div key={at} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={spring} className="card relative grid justify-items-center gap-3 !p-5 text-center">
+        {/* Lo que se pide, a lo grande */}
+        <motion.span initial={{ scale: 2.2, rotate: -25, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ ...spring, delay: 0.15 }} className="relative block drop-shadow-[0_0_30px_color-mix(in_srgb,var(--tint)_80%,transparent)]">
+          {rule.kind === 'club' ? <TeamCrest team={rule.team} size={112} /> : <Flag nation={countryEs(rule.nation)} size={130} />}
+        </motion.span>
+        <p className="relative text-lg">{prompt}</p>
+      </motion.div>
 
       {!answered && <PlayerSearch players={data.all} onPick={pick} hideClub placeholder={t('Escribe un jugador…')} />}
 
