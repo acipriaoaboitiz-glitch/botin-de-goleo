@@ -9,7 +9,7 @@ import premier from '../faces-eng.json';
 import uefaFaces from '../faces-uefa.json';
 import prime from '../legends-prime.json';
 import bundled from '../portraits.json';
-import { pickCutout, SPORTSDB, type SportsDbPlayer } from './sportsdb';
+import { pickCutout, pickRetired, SPORTSDB, type SportsDbPlayer } from './sportsdb';
 
 const index = bundled as {
   players: Record<string, string>;
@@ -95,7 +95,12 @@ interface Wanted {
   id: string;
   name: string;
   team: string;
+  /** Las leyendas y los ídolos se reconocen por la fecha de nacimiento */
+  legend?: { born?: string };
 }
+
+/** Leyenda o ídolo retirado sin foto guardada: se busca por nombre y fecha de nacimiento. */
+const retired = (p: Wanted) => (p.id.startsWith('leg:') || p.id.startsWith('ido:')) && !!p.legend?.born;
 
 const queue = new Map<string, Wanted>();
 const listeners = new Set<() => void>();
@@ -110,7 +115,9 @@ async function work() {
       const response = await fetch(`${SPORTSDB}/searchplayers.php?p=${encodeURIComponent(player.name)}`);
       if (!response.ok) throw new Error(String(response.status));
       const data = (await response.json()) as { player?: SportsDbPlayer[] };
-      found = { ...found, [id]: { url: pickCutout(data.player ?? [], player) ?? '', at: Date.now() } };
+      const list = data.player ?? [];
+      const url = retired(player) ? pickRetired(list, player.name, player.legend!.born!) : pickCutout(list, player);
+      found = { ...found, [id]: { url: url ?? '', at: Date.now() } };
       queue.delete(id);
       try {
         localStorage.setItem(STORAGE, JSON.stringify(found));
@@ -142,8 +149,10 @@ export function useCutout(player: (Wanted & { espn?: string }) | undefined): str
   const saved = useSyncExternalStore(subscribe, () => found[id]);
 
   useEffect(() => {
-    // De otras ligas y leyendas no se busca sobre la marcha: sin su club no hay certeza de que sea él
-    if (!player?.id || known || player.team.includes(':') || player.id.startsWith('leg:') || player.id.startsWith('ido:')) return;
+    // De otras ligas no se busca sobre la marcha: sin su club no hay certeza de que sea él.
+    // Las leyendas y los ídolos sí, con su fecha de nacimiento
+    if (!player?.id || known) return;
+    if (!retired(player) && (player.team.includes(':') || player.id.startsWith('leg:') || player.id.startsWith('ido:'))) return;
     if (saved && (saved.url || Date.now() - saved.at < RETRY_AFTER)) return;
     queue.set(player.id, player);
     void work();

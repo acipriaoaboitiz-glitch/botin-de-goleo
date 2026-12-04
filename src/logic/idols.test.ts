@@ -6,17 +6,17 @@ import { teamById } from '../data/teams';
 import { seeded } from '../lib/core';
 import { openPack, PACKS } from './packs';
 import { positionsOf } from './positions';
-import { drawPack, LEGEND_MIN, ratingsFor } from './ratings';
+import { drawPack, LEGEND_MAX, LEGEND_MIN, ratingsFor } from './ratings';
 
 const squad = (id: string, name: string, idol?: number) => ({ id, name, team: 'x', position: 'MED' as const, played: 1, goals: 0, value: 0, idol }) as unknown as GamePlayer;
 
 describe('los ídolos del draft', () => {
-  it('quedan por debajo de las leyendas', () => {
+  it('van de 93 a 99, y las leyendas de 96 a 99', () => {
     for (const rating of [...Object.values(PAST), ...Object.values(NOW), ...Object.values(DEMOTED)]) {
       expect(rating).toBeGreaterThanOrEqual(IDOL_MIN);
       expect(rating).toBeLessThanOrEqual(IDOL_MAX);
     }
-    expect(IDOL_MAX).toBeLessThan(LEGEND_MIN);
+    expect([IDOL_MIN, IDOL_MAX, LEGEND_MIN, LEGEND_MAX]).toEqual([93, 99, 96, 99]);
   });
 
   it('todos los retirados tienen media y puesto, y ninguno es ya leyenda', async () => {

@@ -24,13 +24,19 @@ const STARS = `
 `;
 
 /** Ninguna leyenda baja de aquí; las que no estén en la lista se quedan en el mínimo */
-export const LEGEND_MIN = 95;
+export const LEGEND_MIN = 96;
+/** Ni la más grande pasa de aquí */
+export const LEGEND_MAX = 99;
 /** Las más grandes, por encima del mínimo */
 const ICONS: Record<string, number> = {
-  pele: 98, maradona: 98, messi: 98, cristiano: 98,
-  cruyff: 97, zidane: 97, ronaldo: 97, beckenbauer: 97, distefano: 97,
-  maldini: 96, ronaldinho: 96, vanbasten: 96, henry: 96, iniesta: 96, xavi: 96, buffon: 96, casillas: 96, gullit: 96,
+  pele: 99, maradona: 99, messi: 99, cristiano: 99,
+  cruyff: 98, zidane: 98, ronaldo: 98, beckenbauer: 98, distefano: 98, puskas: 98, eusebio: 98,
+  maldini: 97, ronaldinho: 97, vanbasten: 97, henry: 97, iniesta: 97, xavi: 97, buffon: 97, casillas: 97, gullit: 97,
+  yashin: 97, gerdmuller: 97, platini: 97, garrincha: 97, baresi: 97, matthaus: 97, romario: 97, charlton: 97, zico: 97,
 };
+
+/** Media de una leyenda por su identificador (sin «leg:») */
+export const iconRating = (id: string) => ICONS[id] ?? LEGEND_MIN;
 
 /** La i turca sin punto no tiene tilde que quitar */
 const plain = (name: string) => normalize(name.replace(/ı/g, 'i'));
@@ -70,7 +76,7 @@ export function ratingsFor(players: GamePlayer[], clubName: (team: string) => st
   const groups = new Map<string, GamePlayer[]>();
   for (const p of players) {
     if (isTopCard(p)) {
-      out.set(p.id, ICONS[p.id.slice(4)] ?? LEGEND_MIN);
+      out.set(p.id, iconRating(p.id.slice(4)));
       continue;
     }
     if (p.idol) {
@@ -137,7 +143,8 @@ function surname(name: string): string {
 export type Odds = [number, number][];
 export const PACK_ODDS: Odds = [[86, 0.1], [80, 0.28], [74, 0.37], [0, 0.25]];
 /** El sobre del capitán: solo figuras */
-export const CAPTAIN_MIN = 85;
+export const CAPTAIN_MIN = 85;
+
 export const CAPTAIN_ODDS: Odds = [[88, 0.45], [CAPTAIN_MIN, 0.55]];
 
 /**
