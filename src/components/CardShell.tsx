@@ -87,6 +87,8 @@ export function CardShell({ metal, special, children }: {
           </g>
           <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={metal === 'legend' || metal === 'idol' || metal === 'xmas' ? 2 : 1.5} />
           <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth="0.5" opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
+          {/* La de Navidad, con el borde de bastón de caramelo */}
+          {metal === 'xmas' && <path d={SHAPE} fill="none" stroke="#d7263d" strokeWidth="2" strokeDasharray="2.4 2.4" />}
           <CardFiligree metal={metal} look={look} id={id} />
         </svg>
         {metal === 'goat' && (

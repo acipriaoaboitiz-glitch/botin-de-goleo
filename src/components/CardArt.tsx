@@ -56,6 +56,23 @@ const LEGEND_RAYS = rays(40, 24.5, 28);
 const vee = (y: number, inset: number) =>
   `M${1 + inset} ${y}C${2.5 + inset} ${y + 6} ${6 + inset} ${y + 8} ${11 + inset * 0.8} ${y + 9}C${20 + inset * 0.5} ${y + 11.4} 27 ${y + 14.6} 32 ${y + 18.4}C37 ${y + 14.6} ${44 - inset * 0.5} ${y + 11.4} ${53 - inset * 0.8} ${y + 9}C${58 - inset} ${y + 8} ${61.5 - inset} ${y + 6} ${63 - inset} ${y}`;
 
+/** El abeto de la carta de Navidad: cuatro pisos de ramas y el tronco */
+const XMAS_TREE =
+  'M39.5 6L48 19H44.5L53 30H48.5L57.5 41H52.5L62 52H43V57H36V52H17L26.5 41H21.5L30.5 30H26L34.5 19H31Z';
+/** Las luces del abeto: posición y color */
+const XMAS_LIGHTS: [number, number, string][] = [
+  [33, 21.2, '#ff4d5e'], [39.5, 22.6, '#ffd84a'], [46, 20.8, '#4dd2ff'],
+  [29, 31.6, '#ffd84a'], [36, 33.4, '#4dd2ff'], [43, 33.4, '#ff4d5e'], [50, 31, '#7dff9a'],
+  [25, 41.8, '#4dd2ff'], [32, 43.8, '#ff4d5e'], [47, 43.8, '#ffd84a'], [54, 41, '#ff4d5e'],
+  [21, 51.6, '#ff4d5e'], [58, 51, '#4dd2ff'],
+];
+/** Copos que caen: posición y tamaño */
+const XMAS_SNOW: [number, number, number][] = [
+  [5, 12, 0.6], [11, 18, 0.45], [4, 30, 0.5], [12, 36, 0.4], [6, 56, 0.55], [14, 63, 0.4], [3, 66, 0.45],
+  [60, 25, 0.5], [55, 33, 0.4], [61, 40, 0.55], [52, 62, 0.45], [60, 66, 0.5], [25, 10, 0.4], [50, 12, 0.45],
+  [20, 26, 0.35], [57, 59, 0.35], [9, 70, 0.4], [28, 4, 0.5], [47, 4, 0.4],
+];
+
 /** Lo que va dentro de la silueta, detrás de todo */
 export function CardTexture({ metal, look, id }: { metal: Metal; look: Look; id: string }) {
   const style = STYLES[metal];
@@ -112,31 +129,54 @@ export function CardTexture({ metal, look, id }: { metal: Metal; look: Look; id:
 
       {style === 'xmas' && (
         <>
-          {/* Luz cálida tras la cara y una guirnalda de estrellas */}
-          <circle cx="39" cy="29" r="21" fill={look.shine} opacity="0.13" />
-          <g fill="none" stroke={light}>
-            <circle cx="39" cy="29" r="19.5" strokeWidth="0.5" opacity="0.7" />
-            <circle cx="39" cy="29" r="22.4" strokeWidth="1.2" strokeDasharray="0.3 2.6" strokeLinecap="round" opacity="0.85" />
+          {/* Un abeto enorme detrás del jugador, con su estrella, luces de colores y bolas */}
+          <path d={XMAS_TREE} fill="#0f5a32" opacity="0.92" />
+          <path d={XMAS_TREE} fill="none" stroke="#3fbf73" strokeWidth="0.4" opacity="0.7" />
+          <g fill="none" stroke="#f7d774" strokeWidth="0.35" opacity="0.9">
+            <path d="M31 20C36 23 43 23 48 19" />
+            <path d="M27 30C34 34 45 34 52 29" />
+            <path d="M23 40C32 45 47 45 56 39" />
+            <path d="M19 50C30 56 49 56 60 49" />
           </g>
-          {/* Copos grandes */}
-          <g stroke="#fff" strokeWidth="0.45" strokeLinecap="round" opacity="0.75">
-            {[[10, 22, 3.2], [56, 50, 2.6], [8, 46, 2], [20, 12, 1.6], [58, 22, 1.8]].map(([x, y, r], i) => (
+          {XMAS_LIGHTS.map(([x, y, c], i) => (
+            <g key={i}>
+              <circle cx={x} cy={y} r="1.6" fill={c} opacity="0.35" />
+              <circle cx={x} cy={y} r="0.75" fill={c} />
+            </g>
+          ))}
+          <path d="M39.5 1.6L40.6 4.4L43.6 4.5L41.3 6.3L42.1 9.2L39.5 7.5L36.9 9.2L37.7 6.3L35.4 4.5L38.4 4.4Z" fill="#ffd84a" stroke="#fff6c4" strokeWidth="0.3" />
+          <circle cx="39.5" cy="5.6" r="5" fill="#ffd84a" opacity="0.25" />
+          {/* Nieve que cae */}
+          <g fill="#fff">
+            {XMAS_SNOW.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} opacity={0.55 + (i % 3) * 0.15} />)}
+          </g>
+          <g stroke="#fff" strokeWidth="0.4" strokeLinecap="round" opacity="0.85">
+            {[[9, 46, 2.4], [58, 52, 2], [14, 7, 1.8]].map(([x, y, r], i) => (
               <path key={i} d={`M${x} ${y - r}V${y + r}M${x - r * 0.87} ${y - r / 2}L${x + r * 0.87} ${y + r / 2}M${x - r * 0.87} ${y + r / 2}L${x + r * 0.87} ${y - r / 2}`} />
             ))}
           </g>
-          {/* Nieve sobre los hombros de la carta */}
-          <path d="M-2 0H66V11C61 13.4 58 10.4 54 12.4C50 14.4 47 11 43 12.2C39 13.4 36 10.2 32 11.4C28 12.6 25 10 21 12C17 14 14 10.8 10 12.6C6 14.4 3 11.8 -2 13.2Z" fill="#fff" />
-          <path d="M-2 13.2C3 11.8 6 14.4 10 12.6C14 10.8 17 14 21 12C25 10 28 12.6 32 11.4C36 10.2 39 13.4 43 12.2C47 11 50 14.4 54 12.4C58 10.4 61 13.4 66 11" fill="none" stroke="#b9d8f5" strokeWidth="0.7" />
-          {/* Acebo en la esquina: dos hojas y tres bayas */}
-          <g transform="translate(54.5 16.5) rotate(-24) scale(0.8)">
-            <path d="M0 0C2 -2.4 5 -2.8 7.6 -1.4C6.4 -0.6 6.6 0.6 7.6 1.4C5 2.8 2 2.4 0 0Z" fill="#1f7a43" stroke="#0b3b20" strokeWidth="0.25" />
-            <path d="M0 0C-2 -2.4 -5 -2.8 -7.6 -1.4C-6.4 -0.6 -6.6 0.6 -7.6 1.4C-5 2.8 -2 2.4 0 0Z" fill="#26904f" stroke="#0b3b20" strokeWidth="0.25" />
-            <circle cx="0" cy="-1.3" r="1.25" fill="#e01b2f" />
-            <circle cx="1.3" cy="0.6" r="1.15" fill="#c8102e" />
-            <circle cx="-1.2" cy="0.7" r="1.1" fill="#ff3a4c" />
+          {/* Bolas que cuelgan del hombro derecho */}
+          <g>
+            <path d="M57 3V15M61 3V10" stroke="#f7d774" strokeWidth="0.25" />
+            <circle cx="57" cy="17" r="2.4" fill="#d7263d" stroke="#ffd2d7" strokeWidth="0.3" />
+            <path d="M55.2 16.3C56 15.3 57.4 15 58.4 15.6" fill="none" stroke="#fff" strokeWidth="0.35" opacity="0.8" />
+            <rect x="56.3" y="14.1" width="1.4" height="0.9" fill="#f7d774" />
+            <circle cx="61" cy="11.6" r="1.8" fill="#f7d774" stroke="#fff6c4" strokeWidth="0.3" />
+            <rect x="60.4" y="9.4" width="1.2" height="0.8" fill="#d9b44a" />
           </g>
-          {/* Una cinta dorada cruzada, como la de un regalo */}
-          <path d="M-3 70C14 60 34 74 67 50V54C36 78 14 65 -3 75Z" fill={`url(#${id}s)`} opacity="0.5" />
+          {/* Nieve sobre los hombros de la carta */}
+          <path d="M-2 0H66V6C61 8.4 58 5.4 54 7.4C50 9.4 47 6 43 7.2C39 8.4 36 5.2 32 6.4C28 7.6 25 5 21 7C17 9 14 5.8 10 7.6C6 9.4 3 6.8 -2 8.2Z" fill="#fff" />
+          <path d="M-2 8.2C3 6.8 6 9.4 10 7.6C14 5.8 17 9 21 7C25 5 28 7.6 32 6.4C36 5.2 39 8.4 43 7.2C47 6 50 9.4 54 7.4C58 5.4 61 8.4 66 6" fill="none" stroke="#b9d8f5" strokeWidth="0.6" />
+          {/* Acebo a los dos lados del pico */}
+          {[[9, 75, 20], [55, 75, -20]].map(([x, y, turn], i) => (
+            <g key={i} transform={`translate(${x} ${y}) rotate(${turn}) scale(0.75)`}>
+              <path d="M0 0C2 -2.4 5 -2.8 7.6 -1.4C6.4 -0.6 6.6 0.6 7.6 1.4C5 2.8 2 2.4 0 0Z" fill="#1f7a43" stroke="#0b3b20" strokeWidth="0.25" />
+              <path d="M0 0C-2 -2.4 -5 -2.8 -7.6 -1.4C-6.4 -0.6 -6.6 0.6 -7.6 1.4C-5 2.8 -2 2.4 0 0Z" fill="#26904f" stroke="#0b3b20" strokeWidth="0.25" />
+              <circle cx="0" cy="-1.3" r="1.25" fill="#e01b2f" />
+              <circle cx="1.3" cy="0.6" r="1.15" fill="#c8102e" />
+              <circle cx="-1.2" cy="0.7" r="1.1" fill="#ff3a4c" />
+            </g>
+          ))}
         </>
       )}
 
