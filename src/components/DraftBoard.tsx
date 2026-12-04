@@ -17,7 +17,31 @@ const SHIELD: Record<Level, string> = {
   top: 'linear-gradient(160deg, #ffd9de, #ff4d6a 45%, #8a1226)',
 };
 
-export function DraftBoard({ rating, chemistry, filled, total }: { rating: number; chemistry: number; filled: number; total: number }) {
+export function DraftBoard({ rating, chemistry, filled, total, compact }: { rating: number; chemistry: number; filled: number; total: number; /** En una sola franja, sobre el campo a pantalla completa */ compact?: boolean }) {
+  if (compact) {
+    return (
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 rounded-2xl border border-white/[0.1] bg-white/[0.05] px-2.5 py-1.5 pc:gap-5 pc:px-4">
+        <span aria-label={`${t('Valoración')} ${rating}`} className="grid size-11 place-items-center text-night pc:size-14" style={{ background: SHIELD[levelOf(rating)], clipPath: 'polygon(50% 0, 100% 14%, 100% 68%, 50% 100%, 0 68%, 0 14%)' }}>
+          <span className="display -mt-0.5 -translate-x-[0.09em] text-[1.5rem] italic leading-none pc:text-[2rem]"><CountUp value={rating} /></span>
+        </span>
+        <div className="min-w-0">
+          <div className="flex items-baseline justify-between gap-1.5 text-[11px] font-extrabold uppercase pc:gap-2 pc:text-sm pc:tracking-wider">
+            <span className="truncate text-volt">{t('Química')} <CountUp value={chemistry} /><span className="hidden pc:inline">/{MAX_CHEMISTRY}</span></span>
+            <span className="shrink-0 text-ink">{filled}/{total}</span>
+          </div>
+          <div aria-hidden className="mt-1.5 flex gap-[2px]">
+            {Array.from({ length: BARS }, (_, i) => ({ i, on: i < Math.round((chemistry * BARS) / MAX_CHEMISTRY) })).map(({ i, on }) => (
+              <span key={i} className={`h-2.5 min-w-0 flex-1 -skew-x-12 rounded-[1px] pc:h-3.5 ${on ? 'bg-volt shadow-[0_0_8px_rgb(0_245_140/0.8)]' : 'bg-white/25'}`} />
+            ))}
+          </div>
+        </div>
+        <div className="text-center">
+          <p className="display -translate-x-[0.09em] text-[1.9rem] italic leading-none text-gold drop-shadow-[0_0_14px_rgb(245_183_59/0.7)] pc:text-[2.6rem]"><CountUp value={rating + chemistry} /></p>
+          <p className="text-[8px] font-extrabold uppercase tracking-widest text-muted">{t('Total')}</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="@container">
     <div className="card grid grid-cols-[auto_1fr_auto] items-center gap-3 !p-3 @[30rem]:gap-7 @[30rem]:!p-6">

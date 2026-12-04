@@ -22,12 +22,12 @@ export const modeHelp = (mode: GameMode) =>
   mode === 'actual' ? t('Todos los jugadores actuales de las siete ligas.') : mode === 'leyendas' ? t('Solo las leyendas de la historia.') : t('Solo jugadores de {league}.', { league: modeLabel(mode) });
 
 /** Las opciones en fila, con el indicador que se desliza. */
-export function ModeChips({ hideLegends }: { hideLegends?: boolean }) {
+export function ModeChips({ hideLegends, line }: { hideLegends?: boolean; /** Todas en una sola línea: si no caben, se desliza */ line?: boolean }) {
   const [mode, setMode] = useGameMode();
   const id = useId();
   const options: GameMode[] = ['actual', ...GAME_LEAGUES, ...(hideLegends ? [] : ['leyendas'])];
   return (
-    <div role="group" aria-label={t('Jugadores')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 pc:mx-0 pc:flex-wrap pc:px-0">
+    <div role="group" aria-label={t('Jugadores')} className={`no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 pc:mx-0 pc:px-0 ${line ? 'justify-start pc:gap-1.5 pc:[justify-content:safe_center]' : 'pc:flex-wrap'}`}>
       {options.map((o) => {
         const on = o === mode;
         const color = modeColor(o);

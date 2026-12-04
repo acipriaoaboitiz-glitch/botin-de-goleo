@@ -38,7 +38,7 @@ const HELP: Record<string, string[]> = {
   ],
   siete: [m('El dado elige una selección de un Mundial. Fichas a uno y vuelves a tirar.'), m('Con el once completo, intenta ganar los 7 partidos.')],
   naciones: [m('Saldrán 11 países uno a uno. Escribe un jugador de cada uno hasta completar un 4-3-3.')],
-  'tres-en-raya': [m('Toca una casilla y escribe un jugador que cumpla las dos condiciones: así la marcas.'), m('Si fallas, pierdes el turno. Haz una línea de tres antes que el rival.')],
+  'tres-en-raya': [m('Toca una casilla y escribe un jugador que cumpla las dos condiciones: así la marcas.'), m('Solo: rellena las nueve antes de gastar los cinco fallos.'), m('En duelo, quien falla pierde el turno y gana quien haga tres en raya.')],
   buscaminas: [m('Hay 16 jugadores y solo algunos cumplen lo que se pide. Toca uno: si vale, sumas; si no, es una mina.'), m('Puedes cobrar cuando quieras. Cada acierto seguido vale más.')],
   'menos-famoso': [m('Escribe un jugador que cumpla lo que se pide. Cuanto menos conocido, más puntos.'), m('Cinco rondas. Si no cumple, no puntúa.')],
   cartas: [m('Cada uno tiene ocho cartas. Cuando eliges, comparáis el dato: gana el más alto.'), m('Ganas la partida con más rondas ganadas que el rival.')],
@@ -52,7 +52,7 @@ const HELP: Record<string, string[]> = {
   ],
   draft: [
     m('Elige formación y capitán. Toca cada hueco para abrir su sobre y quédate con una carta.'),
-    m('Las líneas dan la química: verde si comparten país y liga, naranja si solo una de las dos y roja si ninguna. Las Leyendas y los Ídolos van en verde con cualquiera. Cuenta también el puesto, hasta 100.'),
+    m('Las líneas dan la química: verde si son del mismo club o comparten país y liga, naranja si solo comparten país o liga y roja si nada. Las Leyendas y los Ídolos van en verde con cualquiera. Cuenta también el puesto, hasta 100.'),
     m('Cambia jugadores tocando dos o arrastrándolos. Con los 22 fichados, finaliza el draft y juega cuartos, semifinal y final.'),
   ],
 };

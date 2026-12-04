@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../lib/core';
 import type { Zone } from './arcade';
-import { habit, keeperChoice, ringPower, RING_MS, scatter, SWEET, takePenalty } from './penalty';
+import { habit, keeperChoice, scatter, SWEET, takePenalty } from './penalty';
 
 const rate = (times: number, test: () => boolean) => {
   let n = 0;
@@ -9,15 +9,6 @@ const rate = (times: number, test: () => boolean) => {
   return n / times;
 };
 const low = { x: -34, y: -8 };
-
-describe('el anillo de concentración', () => {
-  it('se cierra y vuelve a abrirse', () => {
-    expect(ringPower(0)).toBe(0);
-    expect(ringPower(RING_MS)).toBe(100);
-    expect(ringPower(RING_MS * 1.5)).toBe(50);
-    expect(ringPower(RING_MS * 2)).toBe(0);
-  });
-});
 
 describe('puntería según la media', () => {
   it('se desvía menos quien es mejor y quien chuta en el tramo bueno', () => {

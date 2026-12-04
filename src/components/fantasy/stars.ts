@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-/** Las estrellas de cada club: son las únicas cartas que se ven distintas. */
+/** Las estrellas de cada club: su carta lleva una estrella. */
 export const StarsContext = createContext<ReadonlySet<string>>(new Set());
 
 /** La media de cada jugador, para el color de su carta */

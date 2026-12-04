@@ -32,7 +32,9 @@ export interface Move {
 
 export interface Who {
   team: string;
-  player?: FPlayer;
+  /** Colores sueltos, para equipos que no están en la lista (Tu carrera) */
+  colors?: [string, string];
+  player?: Pick<FPlayer, 'name' | 'number'>;
 }
 
 /** Alto del lienzo respecto al ancho */
@@ -57,8 +59,8 @@ function picture(src: string | undefined) {
 }
 
 /** La equipación del club, con su dibujo real si lo hay */
-function lookOf({ team, player }: Who, role: 'kicker' | 'keeper' | 'wall'): Look {
-  const [main, second] = teamById(team).colors;
+function lookOf({ team, colors, player }: Who, role: 'kicker' | 'keeper' | 'wall'): Look {
+  const [main, second] = colors ?? teamById(team).colors;
   const skin = '#c68e6c';
   const hair = '#2a1c14';
   const name = (player?.name ?? '').trim().split(/\s+/).at(-1)?.toUpperCase().slice(0, 11);
@@ -66,7 +68,7 @@ function lookOf({ team, player }: Who, role: 'kicker' | 'keeper' | 'wall'): Look
     const shirt = keeperShirt(team);
     return { shirt, sleeve: shirt, shorts: '#111827', socks: shirt, number: player?.number ?? 1, keeper: true, skin, hair };
   }
-  const real = realKit(team);
+  const real = colors ? undefined : realKit(team);
   const shirt = real?.body ?? main;
   const trim = second.toLowerCase() === shirt.toLowerCase() ? (isLight(shirt) ? '#111827' : '#f8fafc') : second;
   return {

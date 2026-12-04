@@ -72,6 +72,31 @@ export function Button({ children, onClick, variant = 'volt', disabled, type = '
   );
 }
 
+/** Acción que se confirma con un segundo toque. */
+export function Confirm({
+  children, confirm, onConfirm, variant = 'ghost', disabled, className,
+}: { children: ReactNode; confirm: string; onConfirm: () => void; variant?: 'volt' | 'ghost' | 'danger'; disabled?: boolean; className?: string }) {
+  const [asked, setAsked] = useState(false);
+  return (
+    <Button
+      variant={variant}
+      disabled={disabled}
+      className={className}
+      onClick={() => {
+        if (!asked) {
+          setAsked(true);
+          setTimeout(() => setAsked(false), 4000);
+        } else {
+          setAsked(false);
+          onConfirm();
+        }
+      }}
+    >
+      {asked ? confirm : children}
+    </Button>
+  );
+}
+
 /* ---------------------------------------------------------------- Selector con indicador deslizante */
 
 export function Segmented<T extends string>({

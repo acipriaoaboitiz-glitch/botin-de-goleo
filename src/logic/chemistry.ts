@@ -10,6 +10,7 @@ export interface Mate {
   id: string;
   nation: string | null;
   league: string;
+  club: string;
   /** Leyenda o ídolo: enlaza en verde con cualquiera */
   wild: boolean;
   /** Cómo le sienta el hueco donde juega */
@@ -22,11 +23,11 @@ export const MAX_PLAYER = 10;
 export type Link = 'strong' | 'weak' | 'none';
 
 /**
- * Cómo se llevan dos que juegan cerca: verde si comparten país y liga, naranja si solo una de las dos
- * y roja si ninguna. Con una leyenda o un ídolo de por medio, siempre verde.
+ * Cómo se llevan dos que juegan cerca: verde si son del mismo club o comparten país y liga, naranja si
+ * solo una de esas dos y roja si ninguna. Con una leyenda o un ídolo de por medio, siempre verde.
  */
 export function linkBetween(a: Mate, b: Mate): Link {
-  if (a.wild || b.wild) return 'strong';
+  if (a.wild || b.wild || a.club === b.club) return 'strong';
   const shared = Number(!!a.nation && a.nation === b.nation) + Number(a.league === b.league);
   return shared === 2 ? 'strong' : shared === 1 ? 'weak' : 'none';
 }
