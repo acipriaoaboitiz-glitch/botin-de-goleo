@@ -130,7 +130,8 @@ export function CardTexture({ metal, look, id }: { metal: Metal; look: Look; id:
       {style === 'xmas' && (
         <>
           {/* Un abeto enorme detrás del jugador, con su estrella, luces de colores y bolas */}
-          <path d={XMAS_TREE} fill="#0f5a32" opacity="0.92" />
+          <circle cx="39.5" cy="32" r="26" fill="#ffd84a" opacity="0.08" />
+          <path d={XMAS_TREE} fill="#0d4f2c" opacity="0.82" />
           <path d={XMAS_TREE} fill="none" stroke="#3fbf73" strokeWidth="0.4" opacity="0.7" />
           <g fill="none" stroke="#f7d774" strokeWidth="0.35" opacity="0.9">
             <path d="M31 20C36 23 43 23 48 19" />
@@ -138,14 +139,20 @@ export function CardTexture({ metal, look, id }: { metal: Metal; look: Look; id:
             <path d="M23 40C32 45 47 45 56 39" />
             <path d="M19 50C30 56 49 56 60 49" />
           </g>
+          {/* Las luces parpadean a destiempo, como las de verdad */}
           {XMAS_LIGHTS.map(([x, y, c], i) => (
             <g key={i}>
-              <circle cx={x} cy={y} r="1.6" fill={c} opacity="0.35" />
-              <circle cx={x} cy={y} r="0.75" fill={c} />
+              <circle cx={x} cy={y} r="1.9" fill={c} opacity="0.35">
+                <animate attributeName="opacity" values="0.45;0.08;0.45" dur={`${1.6 + (i % 4) * 0.35}s`} begin={`${(i * 0.37) % 1.5}s`} repeatCount="indefinite" />
+              </circle>
+              <circle cx={x} cy={y} r="0.8" fill={c} />
+              <circle cx={x - 0.25} cy={y - 0.25} r="0.25" fill="#fff" opacity="0.9" />
             </g>
           ))}
           <path d="M39.5 1.6L40.6 4.4L43.6 4.5L41.3 6.3L42.1 9.2L39.5 7.5L36.9 9.2L37.7 6.3L35.4 4.5L38.4 4.4Z" fill="#ffd84a" stroke="#fff6c4" strokeWidth="0.3" />
-          <circle cx="39.5" cy="5.6" r="5" fill="#ffd84a" opacity="0.25" />
+          <circle cx="39.5" cy="5.6" r="5" fill="#ffd84a" opacity="0.25">
+            <animate attributeName="r" values="4;6;4" dur="2.4s" repeatCount="indefinite" />
+          </circle>
           {/* Nieve que cae */}
           <g fill="#fff">
             {XMAS_SNOW.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} opacity={0.55 + (i % 3) * 0.15} />)}
@@ -255,14 +262,33 @@ export function CardTexture({ metal, look, id }: { metal: Metal; look: Look; id:
         {hero && <path d={vee(67.4, 0)} strokeWidth="0.25" opacity="0.55" />}
       </g>
 
-      {/* La placa del nombre: oscura, con filo y un reflejo arriba */}
-      <path d="M6 53.4H58L62.5 61.2L58 69.4H6L1.5 61.2Z" fill="#05030a" opacity={hero ? 0.52 : 0.22} />
+      {/* La placa del nombre: oscura, con filo y un reflejo arriba; en Navidad, una cinta de terciopelo */}
+      {style === 'xmas' && (
+        <defs>
+          <linearGradient id={`${id}v`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#b0162c" />
+            <stop offset="0.5" stopColor="#7d0b1d" />
+            <stop offset="1" stopColor="#4a0611" />
+          </linearGradient>
+        </defs>
+      )}
+      <path d="M6 53.4H58L62.5 61.2L58 69.4H6L1.5 61.2Z" fill={style === 'xmas' ? `url(#${id}v)` : '#05030a'} opacity={style === 'xmas' ? 0.96 : hero ? 0.52 : 0.22} />
       <path d="M6 53.4H58M6 69.4H58" fill="none" stroke={`url(#${id}s)`} strokeWidth={hero ? 0.8 : 0.35} />
       {hero && (
         <>
           <path d="M6 53.4L1.5 61.2L6 69.4M58 53.4L62.5 61.2L58 69.4" fill="none" stroke={light} strokeWidth="0.6" />
           <path d="M8 55.3H56L59.4 61.2L56 67.5H8L4.6 61.2Z" fill="none" stroke={accent} strokeWidth="0.2" opacity="0.6" />
           <path d="M10 54H30L27 68.8H7Z" fill="#fff" opacity="0.07" />
+        </>
+      )}
+      {style === 'xmas' && (
+        <>
+          {/* El lazo dorado del regalo, en la punta izquierda de la cinta */}
+          <g transform="translate(5.2 61.2)">
+            <path d="M0 0C-2.6 -3.6 -5.4 -2.6 -4.6 0C-5.4 2.6 -2.6 3.6 0 0Z" fill="#f2c94c" stroke="#8a6410" strokeWidth="0.25" />
+            <path d="M0 0C2.6 -3.6 5.4 -2.6 4.6 0C5.4 2.6 2.6 3.6 0 0Z" fill="#ffd96b" stroke="#8a6410" strokeWidth="0.25" />
+            <circle r="1.1" fill="#e8b833" stroke="#8a6410" strokeWidth="0.25" />
+          </g>
         </>
       )}
     </>

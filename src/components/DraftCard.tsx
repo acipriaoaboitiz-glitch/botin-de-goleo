@@ -124,6 +124,8 @@ export function DraftCard({ player, rating, captain }: { player: GamePlayer; rat
           )}
         </span>
       </span>
+      {/* El sello de la promo, en el pico (donde va el brazalete si es capitán) */}
+      {xmas && !captain && <span className="absolute inset-x-0 block text-center text-[2.6px] font-black uppercase leading-none tracking-[0.25em] text-[#ffe9a8]" style={{ top: 81.6 }}>{t('Navidad')}</span>}
       {captain && <span aria-label={t('Capitán')} className="display absolute grid size-[8px] place-items-center rounded-full bg-gold text-[6px] leading-none text-night" style={{ left: 28, top: 80.2 }}>C</span>}
     </CardShell>
   );
