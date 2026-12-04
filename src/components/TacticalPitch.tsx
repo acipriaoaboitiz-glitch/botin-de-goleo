@@ -131,7 +131,7 @@ export function TacticalPitch({
         return (
           <motion.div
             key={slot.id}
-            data-drop={drop ? slot.id : undefined}
+            data-drop={drop && node ? slot.id : undefined}
             initial={false}
             animate={{ left: `${slot.x}%`, top: `${slot.y}%` }}
             transition={spring}

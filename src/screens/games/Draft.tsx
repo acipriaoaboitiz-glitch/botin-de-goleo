@@ -188,7 +188,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                 transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 300, damping: 25, delay: i * 0.05 }}
               >
                 {on && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl border-2 border-volt shadow-[0_0_30px_rgb(0_245_140/0.9)]" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />}
-                {revealed >= pack.length - i ? (
+                {revealed > i ? (
                   <motion.button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); if (performance.now() - ready.current > 220) onPick(p); }}
@@ -205,7 +205,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                 ) : (
                   <Back />
                 )}
-                {revealed >= pack.length - i && !taken && (
+                {revealed > i && !taken && (
                   <span className="mt-1.5 flex h-4 items-center justify-center gap-1">
                     {seat(p) && <span aria-hidden className="size-2 rounded-full" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }} />}
                     {gain > 0 && <span aria-label={`${t('Química')} +${gain}`} className="display text-[13px] leading-none text-volt">+{gain}</span>}
@@ -308,9 +308,9 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   }, [torn, target]);
 
   /** Salen a escena las leyendas y, si es la mejor del sobre, una gran figura */
-  const showpiece = (p: GamePlayer, i: number) => isTopCard(p) || (i === 0 && !!walkoutOf(rating(p), false));
-  /** Se destapan de derecha a izquierda, para que la mejor salga la última: el hueco de la que toca en el turno `n` */
-  const turn = (n: number) => pack.length - 1 - n;
+  const showpiece = (p: GamePlayer, i: number) => isTopCard(p) || (i === pack.length - 1 && !!walkoutOf(rating(p), false));
+  /** Se destapan de izquierda a derecha; la mejor está a la derecha y sale la última */
+  const turn = (n: number) => n;
 
   // Las cartas se dan la vuelta de una en una; las grandes salen antes a escena
   useEffect(() => {
@@ -341,8 +341,10 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** Cinco cartas para ese hueco, de mayor a menor media; a veces cuela una leyenda. */
   const dealPack = (key: string) => {
     const wants = wantsFor(key);
-    // El capitán siempre es bueno: en los puestos con pocas figuras, salen las del puesto más parecido
-    const from = key === 'captain' ? pool.filter((p) => rating(p) >= CAPTAIN_MIN) : pool;
+    // El capitán siempre es bueno: en los puestos con pocas figuras, salen las del puesto más parecido
+
+    const from = key === 'captain' ? pool.filter((p) => rating(p) >= CAPTAIN_MIN) : pool;
+
     const cards = drawOptions(from, rating, wants, used, key === 'captain' ? CAPTAIN_ODDS : PACK_ODDS, 0.22, Math.random, key === 'captain' ? 0.3 : 0.18);
     // Casi siempre asoma alguien que enlaza con lo que ya tienes
     const mates = Object.values(picks);
@@ -352,8 +354,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       const friend = drawOptions(linked, rating, [wants[0]], new Set([...used, ...cards.map((c) => c.id)]))[0];
       if (friend) cards[spare[Math.floor(Math.random() * spare.length)]] = friend;
     }
-    // A igual media, la leyenda delante
-    return shuffle(cards).sort((a, b) => rating(b) - rating(a) || Number(isTopCard(b)) - Number(isTopCard(a)));
+    // De menos a más: se destapan de izquierda a derecha y la mejor (a igual media, la leyenda) queda a la derecha, para el final
+    return shuffle(cards).sort((a, b) => rating(a) - rating(b) || Number(isTopCard(a)) - Number(isTopCard(b)));
   };
 
   /** Abrir el sobre de un hueco: la primera vez se reparte, y las siguientes salen las mismas cartas. */
@@ -518,7 +520,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     const a = playerAt(from);
     const b = playerAt(to);
     setSwap(undefined);
-    if (!a || from === to) return;
+    // Solo se cambian dos jugadores: a un hueco sin abrir no se puede mover a nadie
+    if (!a || !b || from === to) return;
     const nextPicks = { ...picks };
     const nextExtras = { ...extras };
     const put = (at: string, p?: GamePlayer) => {
@@ -543,8 +546,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     if (!swap || swap === key) return setSwap(swap ? undefined : key);
     move(swap, key);
   };
-  /** Un hueco libre: con alguien elegido, se muda ahí; si no, se abre su sobre */
-  const empty = (key: string) => (swap ? move(swap, key) : open(key));
+  /** Un hueco libre: se abre su sobre. Si había alguien elegido para cambiar, solo se suelta */
+  const empty = (key: string) => (swap ? setSwap(undefined) : open(key));
   const carried = drag ? playerAt(drag.from) : undefined;
 
   const nodesOf = (lineup: Record<string, GamePlayer>, lead?: string) => {
@@ -581,7 +584,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
         <DraftBoard rating={mine} chemistry={links.total} filled={filled} total={total} />
         {!!captain && (
           <p role="status" className="mt-3 text-center text-sm font-bold text-volt pc:text-left pc:text-base">
-            {swap ? t('Toca otro jugador o un hueco para ponerlo ahí.') : done ? t('Toca o arrastra jugadores para cambiarlos.') : t('Toca un hueco para abrir su sobre.')}
+            {swap ? t('Toca otro jugador para cambiarlos.') : done ? t('Toca o arrastra jugadores para cambiarlos.') : t('Toca un hueco para abrir su sobre.')}
             {!swap && !done && filled > 1 && <span className="mt-0.5 block text-[11px] text-muted">{t('Mantén un jugador y arrástralo para cambiarlo de sitio.')}</span>}
           </p>
         )}
@@ -749,7 +752,7 @@ function Depth({ label, cards, blanks, keys, target, onOpen, onTap, onGrab, sele
       {/* Del mismo tamaño que las cartas del campo: así no hay que bajar tanto */}
       <ul data-row className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pc:grid pc:grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] pc:gap-3 pc:overflow-visible grande:grid-cols-7">
         {Array.from({ length: count }, (_, i) => cards[i]).map((p, i) => (
-          <li key={keys[i]} data-drop={onOpen ? keys[i] : undefined} className="w-16 shrink-0 pc:w-auto pc:max-w-28">
+          <li key={keys[i]} data-drop={onOpen && p ? keys[i] : undefined} className="w-16 shrink-0 pc:w-auto pc:max-w-28">
             {p ? (
               <motion.button
                 key={p.id}
