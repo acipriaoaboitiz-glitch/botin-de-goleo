@@ -1,10 +1,11 @@
-ambiente.mp3, gol.mp3, uy.mp3, boton.wav, carta.wav, sobre.wav y fichaje.wav los fabrica
-scripts/sonidos.py (síntesis propia, sin grabaciones de nadie).
+boton.mp3, carta.mp3, sobre.mp3, fichaje.mp3, acierto.mp3, error.mp3 y logro.mp3
+  uisfx, tema «minimal» (press, swipe, reward, success, check, error, achievement), CC0
+  https://github.com/romainsimon/uisfx
 
 El resto son grabaciones de Wikimedia Commons. Cambios en los MP3: recortados, en mono, con el
 volumen ajustado y fundidos.
 
-parada.mp3
+gol.mp3, parada.mp3
   "WWS FootballAustriavs.Sweden", Work With Sounds / Torsten Nilsson, CC BY 4.0
   https://commons.wikimedia.org/wiki/File:WWS_FootballAustriavs.Sweden.ogg
   https://creativecommons.org/licenses/by/4.0/
