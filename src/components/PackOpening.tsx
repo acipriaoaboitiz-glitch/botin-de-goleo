@@ -24,8 +24,9 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
   rating: (p: GamePlayer) => number;
   onClose: () => void;
 }) {
-  const best = cards[0];
-  const big = !!walkoutOf(rating(best), isTopCard(best));
+  // La que sale a escena: la carta de Navidad si la hay; si no, la mejor
+  const best = cards.find((p) => p.promo) ?? cards[0];
+  const big = !!best.promo || !!walkoutOf(rating(best), isTopCard(best));
   const [step, setStep] = useState<'tearing' | 'walkout' | 'cards'>('tearing');
   const [seen, setSeen] = useState(best);
   const back = cards.reduce((total, p) => total + (repeated.has(p.id) ? spare(rating(p), isTopCard(p)) : 0), 0);

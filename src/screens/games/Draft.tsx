@@ -294,7 +294,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   }, [torn, target]);
 
   /** Salen a escena las leyendas y, si es la mejor del sobre, una gran figura */
-  const showpiece = (p: GamePlayer, i: number) => isTopCard(p) || (i === pack.length - 1 && !!walkoutOf(rating(p), false));
+  const showpiece = (p: GamePlayer, i: number) => isTopCard(p) || !!p.promo || (i === pack.length - 1 && !!walkoutOf(rating(p), false));
   /** Se destapan de izquierda a derecha; la mejor está a la derecha y sale la última */
   const turn = (n: number) => n;
 

@@ -3,6 +3,7 @@
  * juegos de fútbol; los demás se calculan comparándolos con los de su liga y su puesto (lo que
  * juegan, lo que marcan o lo que valen), con un empujón para los de clubes grandes.
  */
+import { baseId, promoActive, promoRating } from '../data/promo';
 import { fame, groupOf, isTopCard, type GamePlayer } from '../data/pools';
 import { normalize, shuffle, type Rng } from '../lib/core';
 
@@ -83,6 +84,8 @@ export function ratingsFor(players: GamePlayer[], clubName: (team: string) => st
       out.set(p.id, p.idol);
       continue;
     }
+    // Las de la promo salen de la media del jugador, al final
+    if (p.promo) continue;
     const key = `${groupOf(p)}|${p.position}`;
     groups.set(key, [...(groups.get(key) ?? []), p]);
   }
@@ -100,6 +103,10 @@ export function ratingsFor(players: GamePlayer[], clubName: (team: string) => st
       const share = worth ? (worth(p) + played(p) + p.played / most) / 3 : (played(p) + p.played / most) / 2;
       out.set(p.id, knownRating(p.name, p.position) ?? computedRating(share, groupOf(p), clubName(p.team)));
     }
+  }
+  for (const p of players) {
+    const base = p.promo ? out.get(baseId(p.id)) : undefined;
+    if (base) out.set(p.id, promoRating(base));
   }
   return out;
 }
@@ -151,14 +158,18 @@ export const CAPTAIN_ODDS: Odds = [[88, 0.45], [CAPTAIN_MIN, 0.55]];
  * Un sobre: una carta por puesto pedido, de un tramo sorteado, sin repetir y sin leyendas ni
  * ídolos; con `legend` de probabilidad, una se cambia por una leyenda, y con `idol`, otra por un ídolo.
  */
-export function drawPack<T extends { id: string; position: string; idol?: number }>(
+/** Mientras dura la promo, la probabilidad de que una carta de un sobre sea de Navidad */
+export const PROMO_CHANCE = 0.2;
+
+export function drawPack<T extends { id: string; position: string; idol?: number; promo?: string }>(
   pool: T[], rating: (p: T) => number, roles: string[], used: Set<string>, odds: Odds = PACK_ODDS, legend = 0, rng: Rng = Math.random,
   match: (p: T, role: string) => boolean = (p, role) => p.position === role,
   idol = 0,
 ): T[] {
-  const taken = new Set(used);
-  const kindOf = (p: T) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : 'normal');
-  const free = (role: string, kind: ReturnType<typeof kindOf>) => pool.filter((p) => !taken.has(p.id) && kindOf(p) === kind && match(p, role));
+  // Un jugador y su carta de Navidad son el mismo: nunca salen los dos
+  const taken = new Set([...used].map(baseId));
+  const kindOf = (p: T) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : p.promo ? 'promo' : 'normal');
+  const free = (role: string, kind: ReturnType<typeof kindOf>) => pool.filter((p) => !taken.has(baseId(p.id)) && kindOf(p) === kind && match(p, role));
   const cards: T[] = [];
   /** Lo que se pidió para cada carta que ha salido */
   const wanted: string[] = [];
@@ -171,7 +182,7 @@ export function drawPack<T extends { id: string; position: string; idol?: number
     const within = options.filter((p) => rating(p) >= odds[at][0] && (at === 0 || rating(p) < odds[at - 1][0]));
     // Si en ese tramo no queda nadie, el mejor puñado de lo que haya
     const card = shuffle(within.length ? within : [...options].sort((a, b) => rating(b) - rating(a)).slice(0, 15), rng)[0];
-    taken.add(card.id);
+    taken.add(baseId(card.id));
     cards.push(card);
     wanted.push(role);
   }
@@ -186,6 +197,17 @@ export function drawPack<T extends { id: string; position: string; idol?: number
       if (isTopCard(cards[at])) continue;
       const found = shuffle(free(wanted[at], 'idol'), rng)[0];
       if (found) {
+        cards[at] = found;
+        break;
+      }
+    }
+  }
+  if (promoActive() && cards.length && rng() < PROMO_CHANCE) {
+    for (const at of shuffle(cards.map((_, i) => i), rng)) {
+      if (isTopCard(cards[at]) || cards[at].idol) continue;
+      const found = shuffle(free(wanted[at], 'promo'), rng)[0];
+      if (found) {
+        taken.add(baseId(found.id));
         cards[at] = found;
         break;
       }

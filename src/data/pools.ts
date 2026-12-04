@@ -27,6 +27,8 @@ export interface GamePlayer extends FPlayer {
   legend?: Legend;
   /** Carta de «Ídolo» del draft, con su media (ver data/idols.ts) */
   idol?: number;
+  /** Carta de una promo (la de Navidad): su identificador es el del jugador con un prefijo (ver data/promo.ts) */
+  promo?: 'xmas';
 }
 
 export const isLegend = (id: string) => id.startsWith('leg:');

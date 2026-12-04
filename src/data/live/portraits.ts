@@ -77,7 +77,9 @@ export const creditOf = (id: string): PrimePhoto | undefined => (ERA[id]?.src ? 
 
 /** Igual, también para las leyendas (su identificador empieza por "leg:"). Quien solo tiene la de su época, con esa. */
 export const photoOf = (id: string): string | undefined =>
-  (id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(id)) ?? ERA[id]?.src;
+  (id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(id)) ?? ERA[id]?.src
+  // Leyendas e ídolos cuya foto se ha encontrado en este móvil
+  ?? ((id.startsWith('leg:') || id.startsWith('ido:')) && found[id]?.url ? found[id].url : undefined);
 
 const STORAGE = 'botin:v1:portraits';
 const RETRY_AFTER = 7 * 86_400_000;
@@ -140,6 +142,30 @@ const subscribe = (l: () => void) => {
     listeners.delete(l);
   };
 };
+
+let version = 0;
+listeners.add(() => version++);
+
+/** Cambia cada vez que llega un retrato nuevo: para volver a mirar quién tiene cara. */
+export const usePortraitVersion = () => useSyncExternalStore(subscribe, () => version);
+
+/**
+ * Busca, poco a poco y una sola vez, la foto de las leyendas y los ídolos que aún no la tienen
+ * guardada; según llegan, entran en los juegos que solo usan jugadores con cara.
+ */
+export function useRetiredFaces(players: { id: string; name: string; team: string; legend?: { born?: string } }[]) {
+  useEffect(() => {
+    let added = false;
+    for (const p of players) {
+      if (!retired(p) || photoOf(p.id)) continue;
+      const saved = found[p.id];
+      if (saved && Date.now() - saved.at < RETRY_AFTER) continue;
+      queue.set(p.id, p);
+      added = true;
+    }
+    if (added) void work();
+  }, [players]);
+}
 
 /** Dirección del retrato recortado, o undefined si no hay. */
 export function useCutout(player: (Wanted & { espn?: string }) | undefined): string | undefined {

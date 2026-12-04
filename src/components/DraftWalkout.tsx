@@ -24,6 +24,7 @@ import { positionsOf } from '../logic/positions';
 const LOOKS = {
   idol: { bg: '#14040f', beams: ['rgb(255 120 30 / 0.55)', 'rgb(255 90 190 / 0.4)', 'rgb(255 200 120 / 0.3)'], rays: 'rgb(255 150 90 / 0.5)', glow: '#ff9a55', title: 'linear-gradient(90deg,#ff7ad0,#ffd29a,#ff7a1f)', confetti: ['#ff7a1f', '#ff3d8b', '#ffd29a', '#ffffff'] },
   legend: { bg: '#05030f', beams: ['rgb(138 92 255 / 0.55)', 'rgb(0 229 255 / 0.45)', 'rgb(255 107 240 / 0.3)'], rays: 'rgb(125 243 255 / 0.5)', glow: '#7df3ff', title: 'linear-gradient(90deg,#ff6bf0,#7df3ff,#8a5cff)', confetti: ['#8a5cff', '#00e5ff', '#ff6bf0', '#ffffff'] },
+  xmas: { bg: '#07140c', beams: ['rgb(215 38 61 / 0.55)', 'rgb(255 233 168 / 0.4)', 'rgb(40 160 90 / 0.35)'], rays: 'rgb(255 236 180 / 0.5)', glow: '#ffe9a8', title: 'linear-gradient(90deg,#ff4d5e,#fff6dc,#3ccf7a)', confetti: ['#d7263d', '#ffffff', '#2fa866', '#ffd766'] },
   star: { bg: '#0c0802', beams: ['rgb(245 183 59 / 0.55)', 'rgb(255 240 200 / 0.35)', 'rgb(255 140 40 / 0.3)'], rays: 'rgb(255 214 120 / 0.5)', glow: '#ffd978', title: 'linear-gradient(90deg,#f5b73b,#fff6d8,#f5b73b)', confetti: ['#f5b73b', '#fff1cc', '#ff9d2e', '#ffffff'] },
 };
 
@@ -39,7 +40,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
   const still = useReducedMotion() || settings.saver;
   const legend = isTopCard(player);
   const tier = walkoutOf(rating, legend) ?? 'flash';
-  const look = LOOKS[legend ? 'legend' : player.idol ? 'idol' : 'star'];
+  const look = LOOKS[legend ? 'legend' : player.idol ? 'idol' : player.promo ? 'xmas' : 'star'];
   const { at, hold } = TIMING[tier];
   const CARD = at.length;
   const [step, setStep] = useState(still ? CARD : 0);
@@ -151,7 +152,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
         <span className="absolute inset-0 flex flex-col items-center justify-center px-4">
           <motion.span className="block" initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.2 }}>
             <span className="display block whitespace-nowrap bg-clip-text px-2 text-5xl uppercase italic text-transparent pc:text-7xl" style={{ backgroundImage: look.title, filter: `drop-shadow(0 0 20px ${look.glow})` }}>
-              ★ {tier === 'legend' ? t('¡Leyenda!') : player.idol ? t('¡Ídolo!') : tier === 'star' ? t('¡Figura!') : t('¡Crack!')} ★
+              ★ {tier === 'legend' ? t('¡Leyenda!') : player.idol ? t('¡Ídolo!') : player.promo ? t('¡Navidad!') : tier === 'star' ? t('¡Figura!') : t('¡Crack!')} ★
             </span>
           </motion.span>
           <motion.span className="relative mt-5 block w-56 pc:w-64" initial={still ? false : tier === 'legend' ? { rotateY: 720, scale: 0.6, y: -380 } : tier === 'star' ? { rotateY: 360, scale: 0.25, y: 60 } : { rotateY: 180, scale: 0.7, y: 0 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ duration: tier === 'legend' ? 1.15 : tier === 'star' ? 0.8 : 0.42, ease: 'easeOut' }}>

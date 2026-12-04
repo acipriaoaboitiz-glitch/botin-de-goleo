@@ -5,11 +5,11 @@
  */
 import type { Metal } from './CardShell';
 
-type Style = 'bronze' | 'silver' | 'platinum' | 'gold' | 'top' | 'idol' | 'legend';
+type Style = 'bronze' | 'silver' | 'platinum' | 'gold' | 'top' | 'idol' | 'legend' | 'xmas';
 
 const STYLES: Record<Metal, Style> = {
   bronze: 'bronze', silver: 'silver', platinum: 'platinum', gold: 'gold', top: 'top',
-  idol: 'idol', legend: 'legend', plain: 'platinum', onyx: 'gold', goat: 'legend',
+  idol: 'idol', legend: 'legend', xmas: 'xmas', plain: 'platinum', onyx: 'gold', goat: 'legend',
 };
 
 interface Look {
@@ -34,6 +34,9 @@ function texture(style: Style, c: string) {
       return { w: 3.4, h: 3.4, seen: 0.16, turn: -35, art: <path d="M.5 0V3.4" {...line} /> };
     case 'idol':
       return { w: 2.6, h: 2.6, seen: 0.34, turn: 30, art: <circle cx="1.3" cy="1.3" r=".5" fill={c} /> };
+    case 'xmas':
+      // Copos pequeños repartidos
+      return { w: 7, h: 7, seen: 0.32, art: <path d="M2 1.2V2.8M1.2 2H2.8M5.2 4.6V5.8M4.6 5.2H5.8" {...line} strokeLinecap="round" /> };
     case 'legend':
       return { w: 4.6, h: 7, seen: 0.17, art: <path d="M2.3 0L4.6 3.5L2.3 7L0 3.5Z" {...line} /> };
   }
@@ -56,7 +59,7 @@ const vee = (y: number, inset: number) =>
 /** Lo que va dentro de la silueta, detrás de todo */
 export function CardTexture({ metal, look, id }: { metal: Metal; look: Look; id: string }) {
   const style = STYLES[metal];
-  const hero = style === 'idol' || style === 'legend';
+  const hero = style === 'idol' || style === 'legend' || style === 'xmas';
   const tile = texture(style, look.shine);
   const [light, , accent] = look.rim;
   return (
@@ -104,6 +107,36 @@ export function CardTexture({ metal, look, id }: { metal: Metal; look: Look; id:
               </g>
             ))}
           </g>
+        </>
+      )}
+
+      {style === 'xmas' && (
+        <>
+          {/* Luz cálida tras la cara y una guirnalda de estrellas */}
+          <circle cx="39" cy="29" r="21" fill={look.shine} opacity="0.13" />
+          <g fill="none" stroke={light}>
+            <circle cx="39" cy="29" r="19.5" strokeWidth="0.5" opacity="0.7" />
+            <circle cx="39" cy="29" r="22.4" strokeWidth="1.2" strokeDasharray="0.3 2.6" strokeLinecap="round" opacity="0.85" />
+          </g>
+          {/* Copos grandes */}
+          <g stroke="#fff" strokeWidth="0.45" strokeLinecap="round" opacity="0.75">
+            {[[10, 22, 3.2], [56, 50, 2.6], [8, 46, 2], [20, 12, 1.6], [58, 22, 1.8]].map(([x, y, r], i) => (
+              <path key={i} d={`M${x} ${y - r}V${y + r}M${x - r * 0.87} ${y - r / 2}L${x + r * 0.87} ${y + r / 2}M${x - r * 0.87} ${y + r / 2}L${x + r * 0.87} ${y - r / 2}`} />
+            ))}
+          </g>
+          {/* Nieve sobre los hombros de la carta */}
+          <path d="M-2 0H66V11C61 13.4 58 10.4 54 12.4C50 14.4 47 11 43 12.2C39 13.4 36 10.2 32 11.4C28 12.6 25 10 21 12C17 14 14 10.8 10 12.6C6 14.4 3 11.8 -2 13.2Z" fill="#fff" />
+          <path d="M-2 13.2C3 11.8 6 14.4 10 12.6C14 10.8 17 14 21 12C25 10 28 12.6 32 11.4C36 10.2 39 13.4 43 12.2C47 11 50 14.4 54 12.4C58 10.4 61 13.4 66 11" fill="none" stroke="#b9d8f5" strokeWidth="0.7" />
+          {/* Acebo en la esquina: dos hojas y tres bayas */}
+          <g transform="translate(54.5 16.5) rotate(-24) scale(0.8)">
+            <path d="M0 0C2 -2.4 5 -2.8 7.6 -1.4C6.4 -0.6 6.6 0.6 7.6 1.4C5 2.8 2 2.4 0 0Z" fill="#1f7a43" stroke="#0b3b20" strokeWidth="0.25" />
+            <path d="M0 0C-2 -2.4 -5 -2.8 -7.6 -1.4C-6.4 -0.6 -6.6 0.6 -7.6 1.4C-5 2.8 -2 2.4 0 0Z" fill="#26904f" stroke="#0b3b20" strokeWidth="0.25" />
+            <circle cx="0" cy="-1.3" r="1.25" fill="#e01b2f" />
+            <circle cx="1.3" cy="0.6" r="1.15" fill="#c8102e" />
+            <circle cx="-1.2" cy="0.7" r="1.1" fill="#ff3a4c" />
+          </g>
+          {/* Una cinta dorada cruzada, como la de un regalo */}
+          <path d="M-3 70C14 60 34 74 67 50V54C36 78 14 65 -3 75Z" fill={`url(#${id}s)`} opacity="0.5" />
         </>
       )}
 
@@ -199,7 +232,7 @@ export function CardTexture({ metal, look, id }: { metal: Metal; look: Look; id:
 /** El remate del marco, por encima del borde: filetes en los hombros y los costados */
 export function CardFiligree({ metal, look, id }: { metal: Metal; look: Look; id: string }) {
   const style = STYLES[metal];
-  const hero = style === 'idol' || style === 'legend';
+  const hero = style === 'idol' || style === 'legend' || style === 'xmas';
   return (
     <g fill="none" stroke={`url(#${id}r)`} strokeLinecap="round">
       <path d="M3 14V9.6C8.5 9.6 14 8.6 18.5 5M61 14V9.6C55.5 9.6 50 8.6 45.5 5" strokeWidth="0.5" />

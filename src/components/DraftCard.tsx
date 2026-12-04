@@ -75,7 +75,8 @@ export function DraftCard({ player, rating, captain }: { player: GamePlayer; rat
   const others = sideSpots(positions);
   const legend = isTopCard(player);
   const idol = !!player.idol;
-  const metal = legend ? 'legend' : idol ? 'idol' : levelOf(rating);
+  const xmas = player.promo === 'xmas';
+  const metal = legend ? 'legend' : idol ? 'idol' : xmas ? 'xmas' : levelOf(rating);
   const league = COMPETITIONS.some((c) => c.code === groupOf(player));
   const look = LOOKS[metal];
   const art = useArt();
@@ -83,7 +84,7 @@ export function DraftCard({ player, rating, captain }: { player: GamePlayer; rat
   const nation = player.nation ? countryEs(player.nation) : undefined;
   const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
-    <CardShell metal={metal} special={metal === 'gold' || metal === 'top' || idol || legend}>
+    <CardShell metal={metal} special={(metal === 'gold' && rating >= 86) || idol || legend || xmas}>
       {/* La cara, fundida por abajo bajo el nombre. Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
       <span className="absolute block [mask-image:linear-gradient(to_bottom,black_80%,transparent_99%)]" style={{ left: 15, top: 7, width: 48, height: 48 }}>
         {/* Algunas fotos antiguas acaban en un corte recto: los lados se funden */}

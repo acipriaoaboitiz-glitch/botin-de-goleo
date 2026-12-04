@@ -1,7 +1,7 @@
 /* Lo que comparten los minijuegos: de dónde salen los jugadores, monedas y récords. */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { COMPETITIONS, competitionByCode } from '../data/competitions';
-import { photoOf } from '../data/live/portraits';
+import { photoOf, usePortraitVersion, useRetiredFaces } from '../data/live/portraits';
 import { fame, groupOf, loadLegends, loadSquads, OTHER_LEAGUES, type GamePlayer } from '../data/pools';
 import { rarity } from '../logic/modes';
 import { currentStreak, NO_REWARDS, reward, type Rewards } from '../logic/arcade';
@@ -71,7 +71,10 @@ export function useGamePlayers(chosen?: Mode) {
     if (!ready?.players || (spain && !server && !list.error)) return [];
     return [...(server ?? []).filter((p) => p.active), ...ready.players];
   }, [ready, server, spain, list.error]);
-  const faces = useMemo(() => all.filter((p) => !!photoOf(p.id)), [all]);
+  // Las leyendas sin foto guardada la buscan una vez; según llega, entran con los demás
+  useRetiredFaces(all);
+  const portraits = usePortraitVersion();
+  const faces = useMemo(() => all.filter((p) => !!photoOf(p.id)), [all, portraits]);
 
   return {
     mode,

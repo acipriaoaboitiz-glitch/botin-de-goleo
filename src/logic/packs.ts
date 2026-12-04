@@ -4,6 +4,7 @@
  * Además de los de siempre hay sobres de tiempo limitado, que van cambiando con el reloj del móvil.
  */
 import { groupOf, isTopCard, type GamePlayer } from '../data/pools';
+import { baseId, promoActive } from '../data/promo';
 import { m } from '../i18n';
 import { shuffle, type Rng } from '../lib/core';
 import { drawPack, type Odds } from './ratings';
@@ -26,6 +27,8 @@ export interface PackType {
   sure?: number;
   /** Con un ídolo seguro */
   sureIdol?: boolean;
+  /** Con una carta de la promo (Navidad) segura */
+  surePromo?: boolean;
   /** Solo jugadores de estos puestos */
   positions?: string[];
   /** Solo jugadores de esta liga */
@@ -57,7 +60,7 @@ export const RUNNER: PackType = {
 export const SEMI: PackType = { ...PACKS.find((p) => p.id === 'silver')!, id: 'semi', name: m('Premio de semifinalista'), price: 0 };
 
 /** Las cartas de un sobre. El de leyenda prefiere una que no tengas. */
-export function openPack<T extends { id: string; position: string; idol?: number }>(
+export function openPack<T extends { id: string; position: string; idol?: number; promo?: string }>(
   pack: PackType, pool: T[], rating: (p: T) => number, owned: Set<string>, rng: Rng = Math.random,
 ): T[] {
   if (pack.positions) pool = pool.filter((p) => pack.positions!.includes(p.position));
@@ -80,6 +83,13 @@ export function openPack<T extends { id: string; position: string; idol?: number
     // Sale por la peor que no sea leyenda
     const out = cards.reduce((low, p, i) => (!isTopCard(p) && (low < 0 || rating(p) < rating(cards[low])) ? i : low), -1);
     if (idol && out >= 0) cards[out] = idol;
+  }
+  if (pack.surePromo && !cards.some((p) => p.promo)) {
+    const inside = new Set(cards.map((c) => baseId(c.id)));
+    const [promo] = shuffle(pool.filter((p) => !!p.promo && !inside.has(baseId(p.id))), rng);
+    // Sale por la peor normal
+    const out = cards.reduce((low, p, i) => (!isTopCard(p) && !p.idol && (low < 0 || rating(p) < rating(cards[low])) ? i : low), -1);
+    if (promo && out >= 0) cards[out] = promo;
   }
   // De mayor a menor media; a igual media, la leyenda delante
   return cards.sort((a, b) => rating(b) - rating(a) || Number(isTopCard(b)) - Number(isTopCard(a)));
@@ -140,8 +150,10 @@ export function specials(now: Date = new Date()): Special[] {
       limit: 2, period: `weekend:${week}`, open: weekend, until: (weekend ? nextMonday : friday).getTime(),
     },
     {
-      id: 'month', tag: m('Edición del mes'), name: monthName(mo), detail: m('Cinco cartas, una de 88 o más y muchas opciones de figura'), price: 450, cards: 5,
-      odds: [[88, 0.15], [86, 0.35], [80, 0.5]], legend: 0.25, idol: 0.5, sure: 88, foil: mo === 11 ? ['#f87171', '#0f5132'] : ['#f9a8d4', '#1e3a8a'],
+      id: 'month', tag: promoActive(now) ? m('Promo de Navidad') : m('Edición del mes'), name: monthName(mo),
+      detail: promoActive(now) ? m('Cinco cartas y una carta de Navidad segura') : m('Cinco cartas, una de 88 o más y muchas opciones de figura'), price: 450, cards: 5,
+      odds: [[88, 0.15], [86, 0.35], [80, 0.5]], legend: 0.25, idol: 0.5, sure: promoActive(now) ? undefined : 88, surePromo: promoActive(now),
+      foil: promoActive(now) ? ['#f87171', '#0f5132'] : ['#f9a8d4', '#1e3a8a'],
       limit: 3, period: `month:${y}-${mo}`, open: true, until: new Date(y, mo + 1, 1).getTime(),
     },
   ];

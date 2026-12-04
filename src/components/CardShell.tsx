@@ -17,7 +17,7 @@ const SHAPE = 'M32 0.8C37 3.6 43 4 48 2.6C52 6.6 57 7.6 63.2 7.4V72C63.2 77 60.5
 /** El interior del marco: lo que va en la carta se recorta aquí y no se sale nunca */
 const INSIDE = 'M32 2.4C37 5 43 5.4 47.6 4.1C51.6 7.9 56.4 8.9 61.8 8.8V71.7C61.8 76.3 59.3 78.4 54.6 79.7C43.8 82.2 37 85.2 32 89.6C27 85.2 20.2 82.2 9.4 79.7C4.7 78.4 2.2 76.3 2.2 71.7V8.8C7.6 8.9 12.4 7.9 16.4 4.1C21 5.4 27 5 32 2.4Z';
 
-export type Metal = Level | 'idol' | 'legend' | 'plain' | 'onyx' | 'goat';
+export type Metal = Level | 'idol' | 'legend' | 'xmas' | 'plain' | 'onyx' | 'goat';
 
 /** Cada categoría: el borde, el fondo de arriba a abajo, el brillo y la tinta */
 export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string }> = {
@@ -27,6 +27,7 @@ export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string
   gold: { rim: ['#fff6cc', '#c8901c', '#ffe79a'], fill: ['#f3cf6c', '#b98a24', '#5c420c'], shine: '#fff2b8', ink: '#fffbea' },
   top: { rim: ['#ffe3e6', '#d02542', '#ffb0bb'], fill: ['#d42c4a', '#7c1128', '#2d050e'], shine: '#ffc2cb', ink: '#fff0f2' },
   idol: { rim: ['#ffe9c7', '#ff5a1f', '#ff7ad0'], fill: ['#ff8a1f', '#b81d6b', '#2a0830'], shine: '#ffd29a', ink: '#fff6ec' },
+  xmas: { rim: ['#fff8e1', '#d4a017', '#ffffff'], fill: ['#d7263d', '#8e0e22', '#0c3b24'], shine: '#ffe9a8', ink: '#ffffff' },
   legend: { rim: ['#eaffff', '#7d4dff', '#6ef6ff'], fill: ['#5b2fd6', '#2a127a', '#0a0530'], shine: '#8ff4ff', ink: '#f1fdff' },
   onyx: { rim: ['#fff2b8', '#b8860b', '#ffe27a'], fill: ['#453a28', '#1b150b', '#050402'], shine: '#ffd766', ink: '#ffe9a8' },
   goat: { rim: ['#ffffff', '#ff7ad9', '#7af7ff'], fill: ['#d253b4', '#4d34b8', '#07152f'], shine: '#ffffff', ink: '#ffffff' },
@@ -84,7 +85,7 @@ export function CardShell({ metal, special, children }: {
             <path d="M14 66L66 -2h4L19 66Z" fill="#fff" opacity="0.06" />
             <CardTexture metal={metal} look={look} id={id} />
           </g>
-          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={metal === 'legend' || metal === 'idol' ? 2 : 1.5} />
+          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={metal === 'legend' || metal === 'idol' || metal === 'xmas' ? 2 : 1.5} />
           <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth="0.5" opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
           <CardFiligree metal={metal} look={look} id={id} />
         </svg>
