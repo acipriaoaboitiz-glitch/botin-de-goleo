@@ -50,8 +50,8 @@ export const baseId = (id: string) => (isPromoId(id) ? id.slice(PREFIX.length) :
 /** Del 1 de diciembre al 6 de enero, día de Reyes */
 export const promoActive = (now: Date = new Date()) => now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
 
-/** Cuánto sube la media: mucho a los de abajo y poco a los de arriba (65 → +7, 80 → +4, 90 → +2) */
-export const promoBoost = (base: number) => Math.max(1, Math.min(8, Math.round((99 - base) * 0.22)));
+/** Cuánto sube la media, poco: más a los de abajo que a los de arriba (65 → +4, 75 → +3, 85 → +2, 90 → +1) */
+export const promoBoost = (base: number) => Math.max(1, Math.min(4, Math.round((99 - base) * 0.12)));
 export const promoRating = (base: number) => Math.min(99, base + promoBoost(base));
 
 const ordinary = (p: GamePlayer) => !isLegend(p.id) && !p.id.startsWith('ido:') && !p.idol && !p.promo;

@@ -17,6 +17,7 @@ import { COMPETITIONS } from '../data/competitions';
 import { countryEs } from '../data/countries';
 import { TINTS } from '../data/gameTints';
 import { groupOf, isTopCard, type GamePlayer } from '../data/pools';
+import { baseId } from '../data/promo';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
 import { castFrom, today, useBest, useGamePlayers, useRewards } from '../lib/arcade';
@@ -147,6 +148,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
   return (
     <>
       <p className="mb-3 text-center text-xs text-muted">{t('Las monedas se ganan jugando: minijuegos y torneos del draft. No se compran con dinero.')}</p>
+      <PromoShowcase pool={pool} rating={rating} />
       <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-gold"><Clock {...ICON} size={14} />{t('Tiempo limitado')}</h2>
       <ul className="grid grid-cols-2 gap-2.5 pc:grid-cols-4">
         {limited.map((s) => {
@@ -193,6 +195,49 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
         })}
       </ul>
       {opened && <PackOpening {...opened} rating={rating} onClose={() => setOpened(undefined)} />}
+    </>
+  );
+}
+
+/** Todas las cartas de la promo de Navidad, a la vista: con su cara, la media de siempre y la de Navidad */
+function PromoShowcase({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
+  const [open, setOpen] = useState(false);
+  const promo = useMemo(() => pool.filter((p) => p.promo).sort((a, b) => rating(b) - rating(a)), [pool, rating]);
+  const byId = useMemo(() => new Map(pool.map((p) => [p.id, p])), [pool]);
+  if (!promo.length) return null;
+  const before = (p: GamePlayer) => {
+    const base = byId.get(baseId(p.id));
+    return base ? rating(base) : undefined;
+  };
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="mb-4 flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-[#d4a017]/60 p-3 text-left shadow-[0_0_26px_-12px_#d7263d]" style={{ backgroundImage: 'linear-gradient(135deg, #8e0e22, #3a0a12 55%, #0c3b24)' }}>
+        <span className="flex shrink-0 -space-x-5">
+          {promo.slice(0, 3).map((p) => (
+            <span key={p.id} className="block w-12"><DraftCard player={p} rating={rating(p)} /></span>
+          ))}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="display block text-lg uppercase leading-tight text-white">{t('Promo de Navidad')}</span>
+          <span className="block text-[11px] leading-snug text-white/75">{t('Ver las {n} cartas de la promo', { n: promo.length })}</span>
+        </span>
+        <ChevronRight {...ICON} size={18} className="text-white/80" />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Promo de Navidad')}>
+        <ul className="grid grid-cols-3 gap-x-2 gap-y-3 pc:grid-cols-6">
+          {promo.map((p) => {
+            const was = before(p);
+            return (
+              <li key={p.id} className="flex flex-col items-center">
+                <DraftCard player={p} rating={rating(p)} />
+                {was !== undefined && (
+                  <span className="mt-1 text-[11px] font-bold tabular-nums text-muted">{was} → <span className="text-gold">{rating(p)}</span> <span className="text-volt">+{rating(p) - was}</span></span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
     </>
   );
 }

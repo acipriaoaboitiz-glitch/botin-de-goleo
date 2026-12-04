@@ -7,7 +7,7 @@ const player = (i: number, value = 0) => ({ id: `p${i}`, name: `Jugador ${i}`, t
 
 describe('la promo de Navidad', () => {
   it('sube más a los de media baja que a los de arriba, sin pasar de 99', () => {
-    expect([65, 75, 80, 85, 90, 95, 98].map(promoBoost)).toEqual([7, 5, 4, 3, 2, 1, 1]);
+    expect([65, 75, 80, 85, 90, 95, 98].map(promoBoost)).toEqual([4, 3, 2, 2, 1, 1, 1]);
     expect(promoRating(98)).toBe(99);
     expect(promoRating(70)).toBeGreaterThan(70);
   });
