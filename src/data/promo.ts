@@ -1,6 +1,6 @@
 /*
  * La promo de Navidad, como las promos del FIFA: una carta navideña para futbolistas actuales y
- * conocidos de las grandes ligas, de figuras a jugadores de culto, con la media subida (más cuanto
+ * conocidos de todas las ligas, unas pocas figuras y muchos de media tabla y de culto, con la media subida (más cuanto
  * más baja sea). Las cartas existen siempre, para que quien
  * las consiga las conserve; solo salen en los sobres mientras dura el evento.
  */
@@ -15,23 +15,32 @@ const PREFIX = 'nav:';
 const ENOUGH = 24;
 const COUNT = 44;
 
-/** El equipo de la promo: futbolistas en activo, de las figuras a los de culto, de todas las ligas */
+/**
+ * El equipo de la promo, como en el FIFA: unas pocas figuras y, sobre todo, jugadores conocidos de
+ * clubes de media tabla, veteranos y de culto, de todas las ligas.
+ */
 export const PROMO_SQUAD = [
-  // LaLiga
-  'Lamine Yamal', 'Pedri', 'Raphinha', 'Vinícius Júnior', 'Kylian Mbappé', 'Jude Bellingham', 'Federico Valverde', 'Arda Güler',
-  'Thibaut Courtois', 'Julián Álvarez', 'Antoine Griezmann', 'Jan Oblak', 'Nico Williams', 'Oihan Sancet', 'Mikel Oyarzabal',
-  'Iago Aspas', 'Isco', 'Álex Baena', 'Dani Olmo', 'Fermín López', 'Pau Cubarsí', 'Frenkie de Jong',
+  // LaLiga: figuras
+  'Lamine Yamal', 'Vinícius Júnior', 'Kylian Mbappé', 'Pedri', 'Julián Álvarez',
+  // LaLiga: el resto
+  'Iago Aspas', 'Isco', 'Nico Williams', 'Oihan Sancet', 'Mikel Oyarzabal', 'Álex Baena', 'Fermín López', 'Ayoze Pérez',
+  'Gerard Moreno', 'Brais Méndez', 'Ante Budimir', 'Takefusa Kubo', 'Giuliano Simeone', 'Pablo Fornals', 'Dani Parejo',
   // Premier
-  'Erling Haaland', 'Mohamed Salah', 'Bukayo Saka', 'Cole Palmer', 'Declan Rice', 'Martin Ødegaard', 'Bruno Fernandes',
-  'Alexander Isak', 'Florian Wirtz', 'Phil Foden', 'Virgil van Dijk', 'Morgan Rogers',
+  'Erling Haaland', 'Mohamed Salah', 'Bukayo Saka', 'Cole Palmer',
+  'Bryan Mbeumo', 'Morgan Gibbs-White', 'Kaoru Mitoma', 'Chris Wood', 'Jordan Pickford', 'Dominic Solanke', 'James Maddison',
+  'Yoane Wissa', 'Antoine Semenyo',
   // Serie A
-  'Lautaro Martínez', 'Nicolò Barella', 'Rafael Leão', 'Kenan Yildiz', 'Scott McTominay', 'Mike Maignan', 'Christian Pulisic',
+  'Lautaro Martínez', 'Rafael Leão',
+  'Paulo Dybala', 'Moise Kean', 'Nico Paz', 'Riccardo Orsolini', 'Mattia Zaccagni', 'Federico Dimarco', 'Albert Gudmundsson',
   // Bundesliga
-  'Harry Kane', 'Jamal Musiala', 'Michael Olise', 'Joshua Kimmich', 'Serhou Guirassy',
+  'Harry Kane', 'Jamal Musiala',
+  'Patrik Schick', 'Andrej Kramarić', 'Vincenzo Grifo', 'Deniz Undav', 'Edin Džeko',
   // Ligue 1
-  'Ousmane Dembélé', 'Vitinha', 'Achraf Hakimi', 'Désiré Doué', 'Khvicha Kvaratskhelia', 'Bradley Barcola',
+  'Ousmane Dembélé', 'Khvicha Kvaratskhelia',
+  'Florian Thauvin', 'Amine Gouiri', 'Ludovic Ajorque',
   // Turquía y Arabia
-  'Victor Osimhen', 'Cristiano Ronaldo',
+  'Cristiano Ronaldo', 'Victor Osimhen',
+  'Mason Greenwood', "N'Golo Kanté", 'Leroy Sané', 'Sadio Mané', 'Salem Al-Dawsari', 'Kerem Aktürkoğlu', 'João Félix',
 ];
 
 export const isPromoId = (id: string) => id.startsWith(PREFIX);
