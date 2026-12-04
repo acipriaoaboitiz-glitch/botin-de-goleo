@@ -8,7 +8,7 @@ import { FastForward, Gift, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { GamePlayer } from '../data/pools';
 import { m, t } from '../i18n';
-import { play, stadium } from '../lib/audio';
+import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { celebrate, vibrate } from '../lib/fx';
 import { chemistryBoost } from '../logic/chemistry';
@@ -90,9 +90,6 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
   const reported = useRef(false);
   const top = useRef<HTMLElement>(null);
 
-  // Desde el saque inicial se oye la grada
-  const quiet = phase === 'ready';
-  useEffect(() => (quiet ? undefined : stadium()), [quiet]);
 
   const round = ROUNDS[Math.min(wins, ROUNDS.length - 1)];
   const rival = rivals[Math.min(wins, rivals.length - 1)];
@@ -109,7 +106,6 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
     setSkipped(false);
     reported.current = false;
     setPhase('playing');
-    play('whistle');
   };
 
   // Al sacar de centro, el partido se pone a la vista
@@ -138,14 +134,10 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
     if (phase !== 'playing' || skipped || !match) return;
     const now = match.story.events.filter((e) => e.minute === minute);
     const goal = now.find((e) => e.kind === 'goal');
+    // En el draft no hay estadio: los goles se avisan con un toque, como un botón
     if (goal) {
-      play(goal.mine ? 'goal' : 'miss');
+      play(goal.mine ? 'sparkle' : 'wrong');
       vibrate(goal.mine ? [60, 40, 120] : 40);
-    } else if (now.some((e) => e.kind === 'save')) play(now.some((e) => e.kind === 'save' && e.mine) ? 'denied' : 'save');
-    else if (now.some((e) => e.kind === 'post' || e.kind === 'miss')) {
-      play('kick');
-      // Si el que falla eres tú, la grada se queja
-      if (now.some((e) => (e.kind === 'post' || e.kind === 'miss') && e.mine)) play('miss');
     }
   }, [minute]);
 
@@ -155,9 +147,8 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
     reported.current = true;
     const timer = setTimeout(() => {
       setPhase('played');
-      play('whistle');
       onResult(match.round, match.score.won);
-      if (match.score.won) celebrate('goal', match.round === 'final');
+      if (match.score.won) celebrate('flare', match.round === 'final');
     }, goalNow ? 1700 : 600);
     return () => clearTimeout(timer);
   }, [phase, minute, match]);

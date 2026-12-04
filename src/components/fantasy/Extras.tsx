@@ -24,7 +24,7 @@ export function DailyReward({ leagueId, token }: { leagueId: string; token: stri
   const { claimed, streak, amount } = data.daily;
   const claim = () => void run(async () => {
     await rpc('botin_daily', { p_token: token, p_league: leagueId });
-    celebrate('goal');
+    celebrate('flare');
     invalidate();
   });
   return (
@@ -59,7 +59,7 @@ export function ShieldControl({ player, leagueId, token }: { player: FPlayer; le
   const resting = data.resting.includes(player.id);
   const put = () => void run(async () => {
     await rpc('botin_shield', { p_token: token, p_league: leagueId, p_player: player.id });
-    play('save');
+    play('pick');
     invalidate();
   });
   return (

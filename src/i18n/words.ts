@@ -201,7 +201,6 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Audio": ["Audio", "Audioa", "Audio", "Audio", "Audio"],
   "Volumen general": ["Master volume", "Bolumen orokorra", "Volume général", "Gesamtlautstärke", "Volume generale"],
   "Efectos de sonido": ["Sound effects", "Soinu-efektuak", "Effets sonores", "Soundeffekte", "Effetti sonori"],
-  "Música de fondo": ["Background music", "Atzeko musika", "Musique de fond", "Hintergrundmusik", "Musica di sottofondo"],
   "Vibración": ["Vibration", "Bibrazioa", "Vibration", "Vibration", "Vibrazione"],
   "No disponible en este móvil": ["Not available on this phone", "Mugikor honetan ez dago erabilgarri", "Indisponible sur ce téléphone", "Auf diesem Handy nicht verfügbar", "Non disponibile su questo telefono"],
   "Idioma": ["Language", "Hizkuntza", "Langue", "Sprache", "Lingua"],

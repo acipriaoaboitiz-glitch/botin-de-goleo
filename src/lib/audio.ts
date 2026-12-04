@@ -1,19 +1,21 @@
 /*
- * La grada, el abucheo, el silbato, el chut, los aplausos y los toques de botones y cartas son
- * grabaciones cortas (autores en data/sounds.ts). Los avisos de los juegos se fabrican con Web Audio,
- * igual que el repuesto de una grabación que no ha llegado: con un compresor y una sala pequeña.
- * El contexto se crea con el primer toque, como exigen los navegadores.
+ * La grada que anima, el gol, el «uyyy» y los toques de botones y cartas los fabrica
+ * scripts/sonidos.py; el silbato, el chut, la parada y los aplausos son grabaciones (autores en
+ * data/sounds.ts). Los avisos se fabrican aquí con Web Audio, igual que el repuesto de una
+ * grabación que no ha llegado. El contexto se crea con el primer toque, como exigen los navegadores.
+ *
+ * La grada solo suena en los partidos (penaltis, faltas...). En el draft, el fantasy y la porra no
+ * hay estadio: solo los toques, y el rugido de gol cuando sale una carta grande.
  */
 import { getSettings } from './settings';
 import { onStored } from './storage';
 
 export type Sound =
   | 'tap' | 'whistle' | 'goal' | 'correct' | 'wrong' | 'card' | 'pick' | 'rumble' | 'flare' | 'reveal'
-  | 'kick' | 'save' | 'miss' | 'denied' | 'applause';
+  | 'kick' | 'save' | 'miss' | 'denied' | 'applause' | 'sparkle';
 
 let ctx: AudioContext | undefined;
 let sfxBus: GainNode | undefined;
-let musicBus: GainNode | undefined;
 /** Envío a la reverberación: lo que tenga que sonar con un poco de sala */
 let roomSend: GainNode | undefined;
 let noiseBuffer: AudioBuffer | undefined;
@@ -26,7 +28,7 @@ const FILES = {
   silbato: new URL('../assets/sonidos/silbato.mp3', import.meta.url).href,
   chut: new URL('../assets/sonidos/chut.mp3', import.meta.url).href,
   aplausos: new URL('../assets/sonidos/aplausos.mp3', import.meta.url).href,
-  abucheo: new URL('../assets/sonidos/abucheo.mp3', import.meta.url).href,
+  uy: new URL('../assets/sonidos/uy.mp3', import.meta.url).href,
   boton: new URL('../assets/sonidos/boton.wav', import.meta.url).href,
   carta: new URL('../assets/sonidos/carta.wav', import.meta.url).href,
   sobre: new URL('../assets/sonidos/sobre.wav', import.meta.url).href,
@@ -44,23 +46,21 @@ let bed: { bus: GainNode; stop: () => void } | undefined;
 function levels() {
   const s = getSettings();
   const master = s.muted ? 0 : s.volume / 100;
-  return { sfx: master * (s.sfx / 100), music: master * (s.music / 100) };
+  return { sfx: master * (s.sfx / 100) };
 }
 
 /** Aplica los volúmenes y enciende o apaga el ambiente. */
 export function syncAudio() {
-  if (!ctx || !sfxBus || !musicBus) return;
-  const { sfx, music } = levels();
+  if (!ctx || !sfxBus) return;
+  const { sfx } = levels();
   sfxBus.gain.setTargetAtTime(sfx, ctx.currentTime, 0.02);
-  musicBus.gain.setTargetAtTime(music * 0.5, ctx.currentTime, 0.4);
   syncCrowd();
 }
 
-/** La grada de fondo: en un partido va con los efectos; fuera de él, solo si se ha subido el ambiente en Ajustes. */
+/** La grada de fondo: solo durante un partido, con el volumen de los efectos. */
 function syncCrowd() {
-  const { sfx, music } = levels();
-  const match = fans > 0 && sfx > 0;
-  const bus = match ? sfxBus! : music > 0 ? musicBus! : undefined;
+  const { sfx } = levels();
+  const bus = fans > 0 && sfx > 0 ? sfxBus! : undefined;
   if (bed && bed.bus !== bus) {
     bed.stop();
     bed = undefined;
@@ -73,7 +73,7 @@ function syncCrowd() {
   source.buffer = buffer;
   source.loop = true;
   g.gain.value = 0;
-  g.gain.setTargetAtTime(match ? 0.5 : 1, ctx!.currentTime, 0.8);
+  g.gain.setTargetAtTime(0.42, ctx!.currentTime, 0.8);
   source.connect(g).connect(bus);
   source.start();
   bed = {
@@ -180,9 +180,7 @@ export function unlockAudio() {
     limiter.release.value = 0.2;
     limiter.connect(ctx.destination);
     sfxBus = ctx.createGain();
-    musicBus = ctx.createGain();
     sfxBus.connect(limiter);
-    musicBus.connect(limiter);
     const room = ctx.createConvolver();
     room.buffer = impulse(ctx, 1);
     roomSend = ctx.createGain();
@@ -207,7 +205,7 @@ export function unlockAudio() {
       pink[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
       b6 = w * 0.115926;
     }
-    (['silbato', 'chut', 'gol', 'parada', 'aplausos', 'abucheo', 'boton', 'carta', 'sobre', 'fichaje'] as const).forEach(load);
+    (['silbato', 'chut', 'gol', 'parada', 'aplausos', 'uy', 'boton', 'carta', 'sobre', 'fichaje'] as const).forEach(load);
     onStored(syncAudio);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) void ctx?.suspend();
@@ -293,7 +291,7 @@ const C3 = 130.8, DS4 = 311.1, G4 = 392, A4 = 440, C5 = 523.3, E5 = 659.3, G5 = 
 
 const SOUNDS: Record<Sound, () => void> = {
   // Un botón
-  tap: () => click('boton', 0.35, () => tone(620, 0, 0.055, 0.07, 'sine', 460, 0, { attack: 0.004 })),
+  tap: () => click('boton', 0.3, () => tone(620, 0, 0.055, 0.07, 'sine', 460, 0, { attack: 0.004 })),
   // Silbato de árbitro: dos pitidos, el corto y el largo
   whistle: () => {
     if (sample('silbato', 0.25)) {
@@ -314,13 +312,15 @@ const SOUNDS: Record<Sound, () => void> = {
   },
   // El golpeo al balón
   kick: () => {
+    // En un partido la grada contiene el aliento y sube con el disparo
+    if (fans > 0) noise(0, 0.9, 0.09, 500, 900, { type: 'bandpass', q: 0.6, pink: true, wet: 0.4, attack: 0.5 });
     if (sample('chut', 0.85)) return;
     tone(130, 0, 0.13, 0.45, 'sine', 55, 0.08, { attack: 0.003 });
     noise(0, 0.04, 0.16, 1100, 500, { type: 'lowpass', q: 0.7, attack: 0.002 });
   },
-  // Gol o gran carta: el rugido de la grada; sin él, una fanfarria corta
+  // Gol o gran carta: el estadio que estalla; sin la grabación, una fanfarria corta
   goal: () => {
-    if (sample('gol', 0.75)) return;
+    if (sample('gol', 0.8)) return;
     pluck(C5, 0, 0.14, 0.3);
     pluck(E5, 0.11, 0.14, 0.3);
     pluck(G5, 0.22, 0.14, 0.3);
@@ -335,14 +335,14 @@ const SOUNDS: Record<Sound, () => void> = {
   applause: () => {
     sample('aplausos', 0.7);
   },
-  // Te la paran: el golpe en los guantes y la grada que te abuchea
+  // Te la paran: el golpe en los guantes y el «uyyy» de la grada
   denied: () => {
     tone(115, 0, 0.14, 0.4, 'sine', 60, 0.08, { attack: 0.003 });
-    if (!sample('abucheo', 0.65, 0.08)) pluck(DS4, 0.1, 0.1, 0.4);
+    if (!sample('uy', 0.7, 0.06)) pluck(DS4, 0.1, 0.1, 0.4);
   },
-  // La mandas fuera o te marcan: abucheo; sin él, dos notas que bajan
+  // La mandas fuera o te marcan: «uyyy», nunca abucheos; sin él, dos notas que bajan
   miss: () => {
-    if (sample('abucheo', 0.65)) return;
+    if (sample('uy', 0.6)) return;
     pluck(G4, 0, 0.13, 0.3);
     pluck(DS4, 0.16, 0.13, 0.5);
   },
@@ -356,7 +356,7 @@ const SOUNDS: Record<Sound, () => void> = {
     tone(165, 0.13, 0.2, 0.16, 'triangle', 150);
   },
   // Carta que se destapa o se mueve: un chasquido muy corto, para que cinco seguidas no cansen
-  card: () => click('carta', 0.35, () => tone(440, 0, 0.11, 0.11, 'sine', 700, 0.08, { attack: 0.006 })),
+  card: () => click('carta', 0.3, () => tone(440, 0, 0.11, 0.11, 'sine', 700, 0.08, { attack: 0.006 })),
   // Jugador fichado
   pick: () => click('fichaje', 0.45, () => pluck(E5, 0, 0.14)),
   // La presentación de la plantilla: un fondo grave que crece y el acorde de entrada
@@ -365,9 +365,12 @@ const SOUNDS: Record<Sound, () => void> = {
     tone(55, 0, 1.7, 0.18, 'sine', 65, 0.15, { attack: 0.7 });
   },
   flare: () => {
-    sample('aplausos', 0.55);
     [C5, G5, C6, E6].forEach((note, i) => pluck(note, i * 0.07, 0.1, 0.7, 0.35));
     tone(C3, 0, 0.8, 0.2, 'sine', undefined, 0.2, { attack: 0.05 });
+  },
+  // Algo bueno fuera del estadio (fantasy, avisos): un brillo corto, sin grada
+  sparkle: () => {
+    [G5, C6, E6].forEach((note, i) => pluck(note, i * 0.06, 0.09, 0.5, 0.3));
   },
   // Se abre el sobre
   reveal: () => click('sobre', 0.55, () => pluck(C5, 0, 0.12)),

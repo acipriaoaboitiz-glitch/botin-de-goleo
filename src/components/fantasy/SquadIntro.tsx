@@ -116,18 +116,17 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
 
   const tear = () => {
     unlockAudio();
-    play('flare');
+    play('sparkle');
     vibrate([40, 30, 80]);
     setPhase('cards');
   };
   /** Todos al campo, línea a línea */
   const deploy = () => {
     stop();
-    play('whistle');
     setPhase('pitch');
     lines.forEach((_, i) => later(i * LINE_MS + 150, () => { play('card'); vibrate(20); }));
     later(lines.length * LINE_MS + 500, () => { setPhase('bench'); play('reveal'); });
-    later(lines.length * LINE_MS + 1500, () => { setPhase('ready'); play('goal'); confetti([VOLT, '#38bdf8', GOLD]); });
+    later(lines.length * LINE_MS + 1500, () => { setPhase('ready'); play('flare'); confetti([VOLT, '#38bdf8', GOLD]); });
   };
   const advance = () => {
     if (at + 1 < parade.length) {

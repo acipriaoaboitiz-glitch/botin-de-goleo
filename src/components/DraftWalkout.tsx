@@ -59,7 +59,6 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
     }
     if (step !== CARD) return;
     play('goal');
-    play('applause');
     vibrate([60, 50, 60, 50, 160]);
     if (!still) confetti(look.confetti);
     const again = tier === 'legend' && !still ? setTimeout(() => confetti(look.confetti), 900) : undefined;
