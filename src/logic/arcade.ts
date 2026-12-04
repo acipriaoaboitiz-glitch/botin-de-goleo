@@ -16,7 +16,7 @@ export const NO_REWARDS: Rewards = { coins: 0, streak: 0, day: '' };
 /** Un nivel cada 100 monedas ganadas. */
 export const levelOf = (coins: number) => 1 + Math.floor(coins / 100);
 
-const previousDay = (day: string) => {
+export const previousDay = (day: string) => {
   const date = new Date(`${day}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() - 1);
   return date.toISOString().slice(0, 10);

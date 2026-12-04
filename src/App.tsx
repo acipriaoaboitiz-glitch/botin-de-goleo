@@ -3,6 +3,7 @@ import { GalleryVerticalEnd, Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type Lu
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Alerts, Toasts } from './components/Alerts';
 import { ClubProvider } from './components/ClubSheet';
+import { DailyStreak } from './components/DailyStreak';
 import { Dock, QuickPanel } from './components/hud/Dock';
 import { Rail } from './components/hud/Rail';
 import { TelemetryProvider } from './components/hud/telemetry';
@@ -241,6 +242,7 @@ export default function App() {
           </ClubProvider>
         </div>
         <Welcome key={`entrada-${settings.lang}`} />
+        <DailyStreak key={`racha-${settings.lang}`} route={route} go={go} />
         <Toasts />
         <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </div>
