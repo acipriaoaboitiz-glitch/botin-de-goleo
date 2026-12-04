@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GamePlayer } from '../data/pools';
-import { baseId, promoActive, promoBoost, promoPicks, promoRating, withPromo } from '../data/promo';
+import { baseId, PROMO_SQUAD, promoActive, promoBoost, promoPicks, promoRating, withPromo } from '../data/promo';
 import { levelOf } from './tiers';
 
 const player = (i: number, value = 0) => ({ id: `p${i}`, name: `Jugador ${i}`, team: 'x', position: 'MED', played: 10, goals: i % 7, value }) as unknown as GamePlayer;
@@ -19,13 +19,17 @@ describe('la promo de Navidad', () => {
     expect(promoActive(new Date(2026, 10, 30))).toBe(false);
   });
 
-  it('elige siempre a los mismos, de todos los niveles, y les da carta aparte', () => {
+  it('son futbolistas actuales y conocidos, como una promo de verdad', () => {
+    const pool = [...Array.from({ length: 100 }, (_, i) => player(i)), ...PROMO_SQUAD.map((name, i) => ({ ...player(500 + i), name }))];
+    const picks = promoPicks(pool, '2026');
+    expect(picks.map((p) => p.name)).toEqual(PROMO_SQUAD);
+  });
+
+  it('sin la lista, completa al azar y siempre con los mismos', () => {
     const pool = Array.from({ length: 300 }, (_, i) => player(i, i * 1000));
     const picks = promoPicks(pool, '2026');
     expect(picks).toHaveLength(44);
     expect(promoPicks([...pool].reverse(), '2026').map((p) => p.id)).toEqual(picks.map((p) => p.id));
-    // No solo los más valiosos
-    expect(picks.filter((p) => p.value < 150_000).length).toBeGreaterThan(10);
     const out = withPromo(pool, picks);
     expect(out).toHaveLength(344);
     const card = out.find((p) => p.promo)!;
