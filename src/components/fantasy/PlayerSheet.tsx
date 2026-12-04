@@ -10,7 +10,7 @@ import { average, money, useArt, type FPlayer, type PlayerGame } from '../../lib
 import { rpc } from '../../lib/server';
 import { useRemote } from '../../lib/useRemote';
 import { PlayerPortrait, TeamCrest } from '../club';
-import { Button, ICON, LiveBadge, Sheet, SkeletonRows } from '../ui';
+import { ICON, LiveBadge, Sheet, SkeletonRows } from '../ui';
 import { locale, t } from '../../i18n';
 import { PriceChart } from './Extras';
 import { FutMini } from './FutMini';
@@ -49,31 +49,6 @@ export function PlayerRow({
       </div>
       {children}
     </li>
-  );
-}
-
-/** Acción que se confirma con un segundo toque. */
-export function Confirm({
-  children, confirm, onConfirm, variant = 'ghost', disabled, className,
-}: { children: ReactNode; confirm: string; onConfirm: () => void; variant?: 'volt' | 'ghost' | 'danger'; disabled?: boolean; className?: string }) {
-  const [asked, setAsked] = useState(false);
-  return (
-    <Button
-      variant={variant}
-      disabled={disabled}
-      className={className}
-      onClick={() => {
-        if (!asked) {
-          setAsked(true);
-          setTimeout(() => setAsked(false), 4000);
-        } else {
-          setAsked(false);
-          onConfirm();
-        }
-      }}
-    >
-      {asked ? confirm : children}
-    </Button>
   );
 }
 

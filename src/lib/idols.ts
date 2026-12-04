@@ -22,8 +22,8 @@ export function useIdols(data: { all: GamePlayer[]; faces: GamePlayer[] }) {
   }, [ready]);
 
   return useMemo(() => {
-    if (!past) return { all: data.all, faces: data.faces };
+    if (!past) return { all: data.all, faces: data.faces, ready: false };
     const dress = (list: GamePlayer[]) => atHome(withIdols(list, past), data.all);
-    return { all: dress(data.all), faces: dress(data.faces) };
+    return { all: dress(data.all), faces: dress(data.faces), ready: true };
   }, [data.all, data.faces, past]);
 }

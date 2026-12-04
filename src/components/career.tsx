@@ -1,23 +1,25 @@
 /* El espectáculo de la carrera: temporada a temporada, el partido clave y la gráfica. */
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { play } from '../lib/audio';
+import { play, stadium } from '../lib/audio';
 import { spring } from '../lib/core';
 import { money } from '../lib/fantasy';
-import { celebrate, confetti } from '../lib/fx';
+import { celebrate, confetti, vibrate } from '../lib/fx';
 import { useSettings } from '../lib/settings';
-import type { Zone } from '../logic/arcade';
-import { takePenalty, zoneOf, type Spot } from '../logic/penalty';
+import { useStored } from '../lib/storage';
+import type { PenaltyResult, Zone } from '../logic/arcade';
+import { PENALTY_STAGE, stop, strike, verdictOf, type PenaltyMove } from '../logic/penaltyPlay';
+import type { Swipe } from '../logic/shot3d';
 import { END_AGE, marketValue, START_AGE, type Position, type Season, type Trophy } from '../logic/career';
-import { rivalShot } from '../logic/shootout';
 import { m, t } from '../i18n';
 import { rarityOf } from '../logic/rarity';
-import { AimRing } from './AimRing';
 import { PowerMeter } from './arcade';
 import { EvolvingCard } from './CareerCard';
-import { BallArt, Figure, pctX, pctY, place, Stadium, VIEW, VIEWBOX } from './SetPiece';
+import { Verdict } from './pitch3d/hud';
+import { Pitch3D } from './pitch3d/Pitch3D';
+import { BallArt, Figure, place, Stadium, VIEWBOX } from './SetPiece';
 import { Button, CountUp } from './ui';
 
 /** La media año a año, de los 16 a los 38. La línea se dibuja sola. */
@@ -151,124 +153,161 @@ export type Action = 'tiro' | 'pase' | 'entrada' | 'parada';
 export const actionOf = (position: Position): Action =>
   position === 'POR' ? 'parada' : ['DC', 'EI', 'ED'].includes(position) ? 'tiro' : ['MCO', 'MC', 'MI', 'MD'].includes(position) ? 'pase' : 'entrada';
 
-const TEXT: Record<Action, { ask: string; button: string; win: string; lose: string }> = {
-  tiro: { ask: m('Penalti decisivo: pon la mira y chuta cuando el anillo pise la franja dorada.'), button: m('¡Chutar!'), win: m('¡Gol! El título es vuestro.'), lose: m('No entra. Se escapa el título.') },
+const TEXT: Record<Exclude<Action, 'tiro' | 'parada'>, { ask: string; button: string; win: string; lose: string }> = {
   pase: { ask: m('Último pase: para la barra en la zona marcada.'), button: m('¡Pasar!'), win: m('¡Asistencia de oro! Sois campeones.'), lose: m('El pase se queda corto.') },
   entrada: { ask: m('Van solos hacia tu portería: entra en el momento justo.'), button: m('¡Entrar!'), win: m('¡Corte providencial! Sois campeones.'), lose: m('Llegas tarde y encajáis.') },
-  parada: { ask: m('Penalti en contra en el último minuto: ¿adónde te tiras?'), button: '', win: m('¡Paradón! Sois campeones.'), lose: m('Gol. Se escapa el título.') },
 };
-const ZONES: Zone[] = [1, 0].flatMap((row) => [0, 1, 2].map((col) => ({ col, row }) as Zone));
-const spot = (z: Zone) => ({ x: [-33, 0, 33][z.col], y: z.row === 1 ? -30 : -10 });
+const PENALTY: Record<'tiro' | 'parada', { ask: string; win: string; lose: string }> = {
+  tiro: { ask: m('Penalti decisivo: todo está en tu bota.'), win: m('¡Gol! El título es vuestro.'), lose: m('No entra. Se escapa el título.') },
+  parada: { ask: m('Penalti en contra en el último minuto: ¿adónde te tiras?'), win: m('¡Paradón! Sois campeones.'), lose: m('Gol. Se escapa el título.') },
+};
 /** El rival de la final viste de oscuro */
 const FOE: [string, string] = ['#b3172f', '#0b0f19'];
 
+interface Match {
+  title: string;
+  onDone: (won: boolean) => void;
+  /** Tu club y sus colores */
+  club: string;
+  colors: [string, string];
+  name: string;
+  number: number;
+  rating: number;
+  /** Cómo acaba, si no se está jugando un título */
+  endings?: [win: string, lose: string];
+}
+
 /** Una jugada que decides tú. Se resuelve una sola vez y avisa de si salió bien. */
-export function KeyMatch({ action, title, onDone, colors, number, rating }: { action: Action; title: string; onDone: (won: boolean) => void; colors: [string, string]; number: number; rating: number }) {
-  /** Dónde apuntas el penalti, y la fuerza que marca el anillo en cada instante */
-  const [aim, setAim] = useState<Spot>();
-  const power = useRef(0);
-  const goal = useRef<HTMLDivElement>(null);
-  const [shot, setShot] = useState<{ won: boolean; ball: { x: number; y: number }; keeper: Zone }>();
-  const done = useRef(false);
-  const meter = action === 'pase' || action === 'entrada';
+export function KeyMatch({ action, ...match }: Match & { action: Action }) {
+  return action === 'tiro' || action === 'parada' ? <Penalty kicking={action === 'tiro'} {...match} /> : <Timing action={action} {...match} />;
+}
 
-  const finish = (won: boolean, ball: { x: number; y: number }, keeper: Zone) => {
-    if (done.current) return;
-    done.current = true;
-    setShot({ won, ball, keeper });
-    if (won) {
-      celebrate('goal', true);
-      confetti();
-    } else play('wrong');
-  };
-  const shoot = () => {
-    if (!aim || done.current) return;
-    // El mismo penalti que en la tanda: tu media decide cuánto se desvía
-    const result = takePenalty({ aim, power: power.current, rating, keeperRating: 82, history: [] });
-    play('kick');
-    const saved = result.result === 'parada';
-    const ball = saved ? { x: result.end.x * 0.85, y: Math.min(-6, result.end.y + 2) } : result.end;
-    // Si para, el portero tiene que llegar donde está el balón
-    finish(result.result === 'gol', ball, saved ? zoneOf(result.end) : result.keeper);
-  };
-  /** Un toque en la portería pone la mira; otro encima, dispara */
-  const mark = (e: PointerEvent<HTMLDivElement>) => {
-    const box = goal.current!.getBoundingClientRect();
-    const x = ((e.clientX - box.left) / box.width) * VIEW.w + VIEW.x;
-    const y = ((e.clientY - box.top) / box.height) * VIEW.h + VIEW.y;
-    const p = { x: Math.max(-45, Math.min(45, x)), y: Math.max(-36, Math.min(-4, y)) };
-    if (aim && Math.hypot(p.x - aim.x, p.y - aim.y) < 11) return shoot();
-    play('tap');
-    setAim(p);
-  };
-  const timing = (power: number) => {
-    const won = power >= 55 && power <= 85;
-    finish(won, { x: won ? 6 : 42, y: won ? -22 : 20 }, { col: won ? 1 : 0, row: 0 });
-  };
-  const dive = (zone: Zone) => {
-    const result = rivalShot(zone);
-    finish(result.result !== 'gol', result.result === 'fuera' ? { x: spot(result.aim).x, y: -47 } : spot(result.aim), zone);
-  };
-
+/** El cartel de la jugada, encima de lo que se juega */
+function Frame({ title, ask, children }: { title: string; ask: string; children: ReactNode }) {
   return (
     <motion.section initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="card !border-gold/60 p-3 text-center">
       <motion.p animate={{ opacity: [1, 0.5, 1] }} transition={{ repeat: 3, duration: 0.7 }} className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-crimson">● {t('Minuto 90')}</motion.p>
       <h3 className="display text-2xl uppercase text-gold">{title}</h3>
-      <p className="text-xs text-muted">{t(TEXT[action].ask)}</p>
+      <p className="text-xs text-muted">{ask}</p>
+      {children}
+    </motion.section>
+  );
+}
+
+/** El penalti, igual que en el juego de Penaltis: se chuta deslizando y se para tocando */
+function Penalty({ kicking, title, onDone, club, colors, name, number, rating, endings }: Match & { kicking: boolean }) {
+  useEffect(() => stadium(), []);
+  const [history, setHistory] = useStored<Zone[]>('penaltis-tiros', []);
+  const [shot, setShot] = useState<{ result: PenaltyResult; move: PenaltyMove; power?: number }>();
+  const [landed, setLanded] = useState(false);
+  const won = !!shot && (shot.result === 'gol') === kicking;
+  const text = PENALTY[kicking ? 'tiro' : 'parada'];
+  const [win, lose] = endings ?? [t(text.win), t(text.lose)];
+  const me = { team: club, colors, player: { name, number } };
+  const foe = { team: 'rival', colors: FOE, player: { name: '', number: kicking ? 1 : 9 } };
+
+  const kick = (swipe: Swipe, width: number) => {
+    if (shot) return;
+    const mine = strike({ swipe, width, rating, keeperRating: 82, history });
+    setHistory([...history, mine.zone].slice(-20));
+    setShot(mine);
+    play('kick');
+    vibrate(25);
+  };
+  const dive = (point: { x: number; y: number }) => {
+    if (shot) return;
+    setShot(stop(point));
+    play('kick');
+  };
+  const land = () => {
+    if (!shot || landed) return;
+    setLanded(true);
+    if (won) {
+      celebrate(kicking ? 'goal' : 'save', true);
+      confetti();
+    } else play('wrong');
+  };
+
+  return (
+    <Frame title={title} ask={t(text.ask)}>
+      <div className="mx-auto mt-2 w-full max-w-md">
+        <Pitch3D
+          stage={PENALTY_STAGE}
+          move={shot?.move}
+          taker={kicking ? me : foe}
+          goalie={kicking ? foe : me}
+          onSwipe={kicking && !shot ? kick : undefined}
+          onTap={!kicking && !shot ? dive : undefined}
+          onDone={land}
+          label={kicking ? t('Dónde chutas') : t('Dónde te tiras')}
+        >
+          {landed && shot && <Verdict text={t(verdictOf(shot.move.flight, shot.result))} tone={won ? 'good' : 'bad'} />}
+          {shot?.power !== undefined && (
+            <span className="display pointer-events-none absolute bottom-2 left-2 rounded-lg bg-[#05070b]/85 px-2 py-1 text-xs uppercase text-muted">
+              {t('Potencia')} <b className={shot.power > 88 ? 'text-crimson' : shot.power >= 62 && shot.power <= 82 ? 'text-volt' : 'text-gold'}>{shot.power}</b>
+            </span>
+          )}
+        </Pitch3D>
+      </div>
+      <div className="mt-2">
+        {landed ? (
+          <>
+            <p role="status" className={`display mb-2 text-2xl uppercase italic ${won ? 'text-volt' : 'text-crimson'}`}>{won ? win : lose}</p>
+            <Button className="w-full" onClick={() => onDone(won)}>{t('Continuar')}</Button>
+          </>
+        ) : (
+          <p className="text-sm font-bold">{kicking ? t('Desliza desde el balón y suelta donde quieras meterla.') : t('Toca adónde te tiras')}</p>
+        )}
+      </div>
+    </Frame>
+  );
+}
+
+/** El pase o la entrada: hay que parar la barra a tiempo */
+function Timing({ action, title, onDone, colors, number }: Match & { action: 'pase' | 'entrada' }) {
+  const [won, setWon] = useState<boolean>();
+  const shot = won !== undefined;
+  const timing = (power: number) => {
+    if (shot) return;
+    const good = power >= 55 && power <= 85;
+    setWon(good);
+    if (good) {
+      celebrate('goal', true);
+      confetti();
+    } else play('wrong');
+  };
+  const text = TEXT[action];
+
+  return (
+    <Frame title={title} ask={t(text.ask)}>
       <div className="mx-auto mt-2 w-full max-w-md">
         <Stadium
           colors={[colors[0], FOE[0]]}
           overlay={shot && (
-            <motion.p role="status" initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.5 }} className={`display absolute inset-x-3 bottom-3 z-40 rounded-2xl border-2 bg-night/90 px-2 py-1.5 text-2xl uppercase italic ${shot.won ? 'border-volt text-volt shadow-[0_0_30px_rgb(0_245_140/0.7)]' : 'border-crimson text-crimson'}`}>
-              {t(shot.won ? TEXT[action].win : TEXT[action].lose)}
+            <motion.p role="status" initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.5 }} className={`display absolute inset-x-3 bottom-3 z-40 rounded-2xl border-2 bg-night/90 px-2 py-1.5 text-2xl uppercase italic ${won ? 'border-volt text-volt shadow-[0_0_30px_rgb(0_245_140/0.7)]' : 'border-crimson text-crimson'}`}>
+              {t(won ? text.win : text.lose)}
             </motion.p>
           )}
         >
-          {/* En una parada, el portero eres tú */}
-          <motion.div className="pointer-events-none absolute" initial={false} animate={place(shot ? [-24, 0, 24][shot.keeper.col] : 0, shot?.keeper.row ? -8 : 0.5, 18)} transition={{ ...spring, delay: shot ? 0.3 : 0 }}>
-            <motion.span className="block" animate={shot && !meter ? { rotate: [-1, 0, 1][shot.keeper.col] * (shot.keeper.row ? 42 : 72) } : { rotate: 0 }} transition={{ delay: 0.3 }}>
-              <Figure team="final" colors={action === 'parada' ? colors : FOE} number={action === 'parada' ? number : 1} pose={!shot || meter ? 'ready' : shot.keeper.col === 0 ? 'left' : shot.keeper.col === 2 ? 'right' : 'up'} keeper />
-            </motion.span>
+          <motion.div className="pointer-events-none absolute" initial={false} animate={place(shot ? (won ? 24 : 0) : 0, 0.5, 18)} transition={{ ...spring, delay: shot ? 0.3 : 0 }}>
+            <Figure team="final" colors={FOE} number={1} pose="ready" keeper />
           </motion.div>
           <motion.div className="pointer-events-none absolute z-10" initial={false} animate={shot ? place(-4.5, 31, 19) : place(-13, 39, 22)} transition={{ duration: 0.3 }}>
-            <Figure team="final" colors={action === 'parada' ? FOE : colors} number={action === 'parada' ? 9 : number} pose={shot ? 'run' : 'ready'} back />
+            <Figure team="final" colors={colors} number={number} pose={shot ? 'run' : 'ready'} back />
           </motion.div>
-          {meter && (
-            <motion.div className="pointer-events-none absolute z-10" initial={false} animate={shot ? place(shot.won ? 8 : 36, shot.won ? 8 : 38, 16) : place(26, 18, 15)} transition={{ ...spring, delay: shot ? 0.25 : 0 }}>
-              <Figure team="final" colors={action === 'pase' ? colors : FOE} number={action === 'pase' ? 9 : 10} pose={shot ? 'run' : 'ready'} />
-            </motion.div>
-          )}
+          <motion.div className="pointer-events-none absolute z-10" initial={false} animate={shot ? place(won ? 8 : 36, won ? 8 : 38, 16) : place(26, 18, 15)} transition={{ ...spring, delay: shot ? 0.25 : 0 }}>
+            <Figure team="final" colors={action === 'pase' ? colors : FOE} number={action === 'pase' ? 9 : 10} pose={shot ? 'run' : 'ready'} />
+          </motion.div>
           <svg viewBox={VIEWBOX} aria-hidden className="pointer-events-none absolute inset-0 z-20 size-full overflow-visible">
-            <motion.g initial={false} animate={{ x: shot ? shot.ball.x : 0, y: shot ? shot.ball.y : 24.5, scale: shot ? 0.65 : 1, rotate: shot ? 720 : 0 }} transition={shot ? { delay: 0.3, duration: 0.45, ease: 'easeOut' } : { duration: 0 }}>
+            <motion.g initial={false} animate={{ x: shot ? (won ? 6 : 42) : 0, y: shot ? (won ? -22 : 20) : 24.5, scale: shot ? 0.65 : 1, rotate: shot ? 720 : 0 }} transition={shot ? { delay: 0.3, duration: 0.45, ease: 'easeOut' } : { duration: 0 }}>
               <BallArt r={5} />
             </motion.g>
-            {action === 'tiro' && !shot && aim && <AimRing key={`${aim.x} ${aim.y}`} at={aim} rating={rating} power={power} />}
           </svg>
-          {action === 'tiro' && !shot && <div ref={goal} role="button" tabIndex={-1} aria-label={t('Dónde chutas')} onPointerDown={mark} className="absolute inset-0 z-30 cursor-crosshair touch-none" />}
-          {action === 'parada' && !shot && (
-            <div className="absolute z-30 grid grid-cols-3 grid-rows-2 gap-1" style={{ left: `${pctX(-49)}%`, right: `${100 - pctX(49)}%`, top: `${pctY(-39)}%`, bottom: `${100 - pctY(-0.5)}%` }}>
-              {ZONES.map((z) => {
-                return (
-                  <button key={`${z.col}${z.row}`} type="button" aria-label={`${t('Zona')} ${z.row ? 4 + z.col : 1 + z.col}`} onClick={() => dive(z)} className="grid !min-h-0 !min-w-0 place-items-center rounded-xl border-2 border-white/15">
-                    <span aria-hidden className="size-2.5 rounded-full bg-white/70" />
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </Stadium>
       </div>
       <div className="mt-2">
-        {shot ? (
-          <Button className="w-full" onClick={() => onDone(shot.won)}>{t('Continuar')}</Button>
-        ) : meter ? (
-          <PowerMeter onStop={timing} label={t(TEXT[action].button)} />
-        ) : action === 'tiro' && aim ? (
-          <Button className="!min-h-14 w-full" onClick={shoot}>{t(TEXT[action].button)}</Button>
-        ) : (
-          <p className="text-sm font-bold">{t('Toca la portería.')}</p>
-        )}
+        {shot ? <Button className="w-full" onClick={() => onDone(!!won)}>{t('Continuar')}</Button> : <PowerMeter onStop={timing} label={t(text.button)} />}
       </div>
-    </motion.section>
+    </Frame>
   );
 }

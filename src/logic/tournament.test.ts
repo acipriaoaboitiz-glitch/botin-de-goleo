@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { goalMinutes, matchStory, playMatch } from './tournament';
+import { goalMinutes, matchStory, playMatch, prizeFor } from './tournament';
 
 /** Un generador con semilla, para que la prueba no dependa del azar */
 const seeded = (seed: number) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
   return seed / 4294967296;
 };
+
+describe('premios del torneo', () => {
+  it('cuanto más lejos, mejor premio, y en cuartos solo monedas', () => {
+    expect(prizeFor('quarter', false)).toBeUndefined();
+    expect(prizeFor('quarter', true)).toBeUndefined();
+    expect(prizeFor('semi', false)).toBe('semi');
+    expect(prizeFor('semi', true)).toBeUndefined();
+    expect(prizeFor('final', false)).toBe('runner');
+    expect(prizeFor('final', true)).toBe('champion');
+  });
+});
 
 describe('partido del torneo', () => {
   it('el de más nivel gana casi siempre, pero no siempre', () => {

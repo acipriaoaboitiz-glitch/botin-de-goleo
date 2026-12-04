@@ -71,40 +71,61 @@ const surname = (name: string) => {
   return parts.length > 1 ? parts.slice(1).join(' ') : name;
 };
 
-/** Césped oscuro con franjas de corte y líneas iluminadas. */
-function Grass() {
+/**
+ * Césped con franjas de corte y líneas iluminadas: oscuro, o a plena luz en el draft. Cuando el campo va
+ * a lo ancho del ordenador (`wide`), el borde y el medio campo se estiran con él, pero el círculo y las áreas
+ * se dibujan aparte, sin deformarse.
+ */
+function Grass({ bright, wide }: { bright?: boolean; wide?: boolean }) {
+  const [base, odd, even] = bright ? ['#14603a', '#1b7a48', '#15663d'] : ['#08170f', '#0d2417', '#0a1d13'];
+  const ink = { fill: 'none', stroke: '#fff', strokeOpacity: bright ? 0.5 : 0.15, strokeWidth: 0.6 };
+  const even_ = wide ? 'pc:[stroke-width:2.5px] pc:[vector-effect:non-scaling-stroke]' : undefined;
+  const areas = (
+    <>
+      <circle cx="50" cy="70" r="12" />
+      <path d="M24 3v18h52V3M38 3v7h24V3M24 137v-18h52v18M38 137v-7h24v7" />
+      <path d="M41 21a11 11 0 0 0 18 0M41 119a11 11 0 0 1 18 0" />
+    </>
+  );
   return (
+    <>
     <svg viewBox="0 0 100 140" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
-      <rect width="100" height="140" fill="#08170f" />
+      <rect width="100" height="140" fill={base} />
       {Array.from({ length: 12 }, (_, i) => (
-        <rect key={i} y={(i * 140) / 12} width="100" height={140 / 12} fill={i % 2 ? '#0d2417' : '#0a1d13'} />
+        <rect key={i} y={(i * 140) / 12} width="100" height={140 / 12} fill={i % 2 ? odd : even} />
       ))}
       <radialGradient id="floodlight" cx="0.5" cy="0" r="0.9">
-        <stop offset="0" stopColor="#cfe0ff" stopOpacity="0.15" />
+        <stop offset="0" stopColor="#e8f4ff" stopOpacity={bright ? 0.24 : 0.15} />
         <stop offset="1" stopColor="#cfe0ff" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75">
         <stop offset="0.6" stopColor="#000" stopOpacity="0" />
-        <stop offset="1" stopColor="#000" stopOpacity="0.55" />
+        <stop offset="1" stopColor="#000" stopOpacity={bright ? 0.3 : 0.55} />
       </radialGradient>
       <rect width="100" height="140" fill="url(#floodlight)" />
-      <g fill="none" stroke="#fff" strokeOpacity="0.15" strokeWidth="0.6">
-        <rect x="3" y="3" width="94" height="134" />
-        <path d="M3 70h94" />
-        <circle cx="50" cy="70" r="12" />
-        <path d="M24 3v18h52V3M38 3v7h24V3M24 137v-18h52v18M38 137v-7h24v7" />
-        <path d="M41 21a11 11 0 0 0 18 0M41 119a11 11 0 0 1 18 0" />
+      <g {...ink}>
+        <rect x="3" y="3" width="94" height="134" className={even_} />
+        <path d="M3 70h94" className={even_} />
+        <g className={wide ? 'pc:hidden' : undefined}>{areas}</g>
       </g>
       <rect width="100" height="140" fill="url(#vignette)" />
     </svg>
+    {wide && (
+      <svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 hidden size-full pc:block" aria-hidden>
+        <g {...ink}>{areas}</g>
+      </svg>
+    )}
+    </>
   );
 }
 
 export function TacticalPitch({
-  formation, slots, nodes, onSlot, highlight, active, pulse, links, tall, drop,
+  formation, slots, nodes, onSlot, highlight, active, pulse, links, tall, fill, drop,
 }: {
-  /** Los huecos admiten una carta arrastrada */
-  drop?: boolean;
+  /** Ocupa todo el alto que le dejen (el draft a pantalla completa): las cartas crecen con él sin pisarse */
+  fill?: boolean;
+  /** Los huecos admiten una carta arrastrada: los ocupados o, con 'all', todos */
+  drop?: boolean | 'all';
   /** Enlaces de química que se dibujan bajo las cartas */
   links?: PitchLink[];
   /** Más alto, para las cartas completas */
@@ -122,20 +143,20 @@ export function TacticalPitch({
 }) {
   const all = slots ?? FORMATIONS[formation ?? '4-3-3'];
   return (
-    <div className={`card relative mx-auto w-full max-w-md ${tall ? 'aspect-[10/15.6]' : 'aspect-[10/14]'}`}>
-      <Grass />
-      {links && <Links links={links} slots={all} />}
+    <div className={`card relative ${fill ? 'h-full w-[min(100cqw,96cqh)] shrink-0 [container-type:size] pc:w-[100cqw]' : `mx-auto w-full max-w-md ${tall ? 'aspect-[10/15.6]' : 'aspect-[10/14]'}`}`}>
+      <Grass bright={tall} wide={fill} />
+      {links && <Links links={links} slots={all} bright={tall} />}
       {/* De arriba abajo, para que cada fila quede por encima de la anterior */}
       {[...all].sort((a, b) => a.y - b.y).map((slot) => {
         const node = nodes[slot.id];
         return (
           <motion.div
             key={slot.id}
-            data-drop={drop && node ? slot.id : undefined}
+            data-drop={drop === 'all' || (drop && node) ? slot.id : undefined}
             initial={false}
             animate={{ left: `${slot.x}%`, top: `${slot.y}%` }}
             transition={spring}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 ${tall ? 'w-[17.6%]' : 'w-[19.5%]'}`}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 ${fill ? 'w-[min(19cqw,12.6cqh)]' : tall ? 'w-[17.6%]' : 'w-[19.5%]'}`}
           >
             <motion.button
               type="button"
@@ -144,7 +165,7 @@ export function TacticalPitch({
               aria-label={node ? `${node.name}, ${slotLabel(slot)}` : t('Hueco de {role}', { role: slotLabel(slot) })}
               className="flex w-full flex-col items-center disabled:!cursor-default"
             >
-              {node?.custom ?? (node?.player ? <Card key={node.player.id} node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} active={active === slot.id} pulse={pulse} />)}
+              {node?.custom ?? (node?.player ? <Card key={node.player.id} node={node} player={node.player} /> : <Chip node={node} slot={slot} empty={!!onSlot} highlight={highlight} active={active === slot.id} pulse={pulse} bright={tall} />)}
             </motion.button>
           </motion.div>
         );
@@ -154,7 +175,7 @@ export function TacticalPitch({
 }
 
 /** Las líneas entre vecinos, con brillo: de un vistazo se ve dónde hay química. */
-function Links({ links, slots }: { links: PitchLink[]; slots: Slot[] }) {
+function Links({ links, slots, bright }: { links: PitchLink[]; slots: Slot[]; bright?: boolean }) {
   const at = new Map(slots.map((s) => [s.id, s]));
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
@@ -162,10 +183,13 @@ function Links({ links, slots }: { links: PitchLink[]; slots: Slot[] }) {
         const a = at.get(link.from);
         const b = at.get(link.to);
         if (!a || !b) return null;
-        const look = LINK[link.tone];
+        // A plena luz, los huecos por llenar también se ven
+        const look = bright && link.tone === 'empty' ? { ...LINK.empty, width: 2, opacity: 0.42 } : LINK[link.tone];
         const line = { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: look.color, vectorEffect: 'non-scaling-stroke' as const, strokeLinecap: 'round' as const };
         return (
           <motion.g key={`${link.from}-${link.to}-${link.tone}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }}>
+            {/* Sobre césped claro, un filo oscuro separa los colores */}
+            {bright && link.tone !== 'empty' && <line {...line} stroke="#03140b" strokeWidth={look.width + 3.5} strokeOpacity={0.75} />}
             {link.tone !== 'empty' && <line {...line} strokeWidth={look.width * 3} strokeOpacity={look.opacity * 0.22} />}
             <line {...line} strokeWidth={look.width} strokeOpacity={look.opacity} />
           </motion.g>
@@ -213,17 +237,19 @@ function Card({ node, player }: { node: PitchNode; player: PortraitPlayer }) {
 }
 
 /** Hueco vacío, o jugador sin foto posible (selecciones históricas). */
-function Chip({ node, slot, empty, highlight, active, pulse }: { node?: PitchNode; slot: Slot; empty: boolean; highlight?: string; active?: boolean; pulse?: boolean }) {
+function Chip({ node, slot, empty, highlight, active, pulse, bright }: { node?: PitchNode; slot: Slot; empty: boolean; highlight?: string; active?: boolean; pulse?: boolean; bright?: boolean }) {
+  /** El hueco del draft: grande y macizo, para verlo y tocarlo sin dudar */
+  const big = bright && empty && !node;
   return (
     <>
       <span
-        className={`relative grid place-items-center rounded-full border-2 backdrop-blur ${node || empty ? 'size-11' : 'aspect-square w-full max-w-11 [container-type:inline-size]'} ${
+        className={`relative grid place-items-center rounded-full border-2 backdrop-blur ${big ? 'size-[3.25rem] border-[3px] pc:size-16' : node || empty ? 'size-11' : 'aspect-square w-full max-w-11 [container-type:inline-size]'} ${
           node
             ? 'border-white/40 bg-raised'
             : active
               ? 'scale-125 border-volt bg-volt/30 text-volt shadow-[0_0_22px_rgb(0_245_140/0.7)]'
               : pulse
-                ? 'animate-pulse border-volt/70 bg-volt/10 text-volt motion-reduce:animate-none'
+                ? big ? 'border-volt bg-night/85 text-volt shadow-[0_0_18px_rgb(0_245_140/0.55)]' : 'animate-pulse border-volt/70 bg-volt/10 text-volt motion-reduce:animate-none'
                 : highlight === slot.role
                   ? 'border-volt bg-volt/20 text-volt'
                   : 'border-dashed border-white/25 bg-black/30 text-white/50'
@@ -235,7 +261,7 @@ function Chip({ node, slot, empty, highlight, active, pulse }: { node?: PitchNod
           // Sin foto posible (jugadores de la historia): su inicial
           <span className="display text-[17px] uppercase">{surname(node.name).charAt(0)}</span>
         ) : empty ? (
-          <Plus {...ICON} size={18} />
+          <Plus {...ICON} size={big ? 28 : 18} strokeWidth={big ? 3 : ICON.strokeWidth} />
         ) : (
           <span className="text-[length:min(10px,27cqw)] font-extrabold">{slotLabel(slot)}</span>
         )}
@@ -243,7 +269,7 @@ function Chip({ node, slot, empty, highlight, active, pulse }: { node?: PitchNod
       </span>
       {/* En un hueco que no se puede tocar, el puesto ya va dentro del círculo */}
       {(node || empty) && (
-        <span className="display mt-1 max-w-[118%] truncate rounded-full border border-white/10 bg-night/85 px-1.5 py-0.5 text-[12px] font-bold">
+        <span className={`display mt-1 max-w-[118%] truncate rounded-full border font-bold ${big ? 'border-white/40 bg-night px-2.5 py-0.5 text-[14px] text-white pc:text-[16px]' : 'border-white/10 bg-night/85 px-1.5 py-0.5 text-[12px]'}`}>
           {node ? surname(node.name) : slotLabel(slot)}
         </span>
       )}

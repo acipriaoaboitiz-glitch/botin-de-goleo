@@ -1,6 +1,6 @@
 /* Filtro de competición: se desliza con el dedo y la elegida queda a la vista. */
 import { motion } from 'framer-motion';
-import { Globe2, Star } from 'lucide-react';
+import { Globe2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { COMPETITIONS, leagueLogo, type Competition } from '../data/competitions';
 import { t } from '../i18n';
@@ -26,7 +26,7 @@ export function LeagueLogo({ competition, size = 24 }: { competition: Competitio
 export function LeagueCarousel({ value, onChange, modes, allLabel }: {
   value: string;
   onChange: (code: string) => void;
-  /** Además de las ligas, "Todas" y "Leyendas" */
+  /** Además de las ligas, "Todas" */
   modes?: boolean;
   allLabel?: string;
 }) {
@@ -36,7 +36,6 @@ export function LeagueCarousel({ value, onChange, modes, allLabel }: {
     ...(modes
       ? [
           { code: 'todo', name: allLabel ?? t('Todo'), color: '#00f58c', icon: <Globe2 size={20} className="text-volt" /> },
-          { code: 'leyendas', name: t('Leyendas'), color: '#f5b73b', icon: <Star size={20} className="text-gold" fill="currentColor" /> },
         ]
       : []),
     ...COMPETITIONS.map((c) => ({ code: c.code, name: c.name, color: c.color, icon: <LeagueLogo competition={c} /> })),

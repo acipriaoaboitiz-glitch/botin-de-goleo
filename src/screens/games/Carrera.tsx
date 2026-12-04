@@ -50,7 +50,7 @@ const OFFER: Record<Offer['kind'], { title: string; action: string }> = {
 };
 const MOMENT: Record<Moment['id'], { text: string; risky: string; safe: string; good: string; bad: string }> = {
   lesion: { text: m('Te lesionas antes de la final.'), risky: m('Jugar infiltrado'), safe: m('Recuperarme bien'), good: m('Partidazo: sales a hombros.'), bad: m('Recaes y pierdes ritmo.') },
-  penalti: { text: m('Penalti en el último minuto.'), risky: m('Tirarlo a lo Panenka'), safe: m('Que lo tire otro'), good: m('¡Golazo! Ya eres ídolo.'), bad: m('La atrapa el portero. Meses duros.') },
+  penalti: { text: m('Penalti en el último minuto.'), risky: m('Tirarlo yo'), safe: m('Que lo tire otro'), good: m('¡Golazo! Ya eres ídolo.'), bad: m('Fallas el penalti. Meses duros.') },
   agente: { text: m('Un agente promete llevarte a lo más alto.'), risky: m('Firmar con él'), safe: m('Seguir con los míos'), good: m('Te abre puertas y creces.'), bad: m('Todo era humo.') },
   capitan: { text: m('El vestuario te propone como capitán.'), risky: m('Aceptar el brazalete'), safe: m('Aún no'), good: m('El liderazgo te hace mejor.'), bad: m('La presión te pesa.') },
   concentracion: { text: m('Puedes hacer una pretemporada extra por tu cuenta.'), risky: m('Ir a por todas'), safe: m('Entrenar como siempre'), good: m('Vuelves como un avión.'), bad: m('Te pasas de carga.') },
@@ -94,7 +94,9 @@ export function Carrera({ go }: ScreenProps) {
 
 function Create({ onStart }: { onStart: (c: Career) => void }) {
   const [name, setName] = useState('');
-  const [number, setNumber] = useState(10);
+  /** El dorsal se escribe libre: puede quedarse vacío mientras se teclea */
+  const [dorsal, setDorsal] = useState('10');
+  const number = Number(dorsal) || 10;
   const [foot, setFoot] = useState<Career['foot']>('derecha');
   const [nation, setNation] = useState('ES');
   const [position, setPosition] = useState<Position>('DC');
@@ -117,7 +119,7 @@ function Create({ onStart }: { onStart: (c: Career) => void }) {
           </motion.div>
           <RarityShelf />
           <input value={name} maxLength={14} onChange={(e) => setName(e.target.value)} placeholder={t('Apellido')} aria-label={t('Apellido')} className={field} />
-          <input type="number" min={1} max={99} value={number} onChange={(e) => setNumber(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} aria-label={t('Dorsal')} className={field} />
+          <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} value={dorsal} onFocus={(e) => e.target.select()} onChange={(e) => setDorsal(e.target.value.replace(/\D/g, '').slice(0, 2))} onBlur={() => setDorsal(String(number))} placeholder={t('Dorsal')} aria-label={t('Dorsal')} className={field} />
           <Segmented<Career['foot']> label={t('Pierna buena')} value={foot} onChange={setFoot} options={[{ id: 'izquierda', label: t('Zurdo') }, { id: 'derecha', label: t('Diestro') }]} />
         </section>
         <section className="card p-3">
@@ -162,6 +164,8 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
   const [tab, setTab] = useState<'historial' | 'vitrina' | 'evolucion'>('historial');
   // Las temporadas que se están enseñando; ya están guardadas
   const [reel, setReel] = useState<number>();
+  /** Has decidido tirar tú el penalti */
+  const [taking, setTaking] = useState(false);
   const over = retired(career);
   const [, offerBest] = useBest('carrera');
   const { award } = useRewards();
@@ -199,12 +203,15 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
       award(Math.min(150, Math.round(legacy(next) / 10)));
     }
   };
-  const answer = (risky: boolean) => {
+  const answer = (risky: boolean, played?: boolean) => {
     const moment = current!.moment!;
-    const result = decide(career, moment, risky, Math.random);
+    // El penalti no se sortea: se tira
+    if (risky && moment.id === 'penalti' && played === undefined) return setTaking(true);
+    const result = decide(career, moment, risky, Math.random, played);
+    setTaking(false);
     setStage({ ...current!, moment: undefined });
     setNews(result.good === undefined ? '' : t(result.good ? MOMENT[moment.id].good : MOMENT[moment.id].bad));
-    play(result.good === false ? 'wrong' : 'correct');
+    if (played === undefined) play(result.good === false ? 'wrong' : 'correct');
     onChange(result.career);
   };
   const finishKey = (won: boolean) => {
@@ -215,11 +222,14 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
   };
   const reset = () => {
     setReel(undefined);
+    setTaking(false);
     setStage(null);
     setNews('');
     onChange(null);
   };
 
+  /** Tú, tal como sales a la jugada */
+  const player = { club: career.club, colors: kitOf(career.club), name: career.name, number: career.number, rating: career.ovr };
   const stat = (label: string, value: number) => (
     <div className="rounded-xl bg-black/30 py-1.5">
       <p className="text-[9px] font-extrabold uppercase tracking-widest text-muted">{label}</p>
@@ -289,15 +299,17 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
           <p className="text-xs text-muted">{t('Puntos de leyenda · media máxima {n} · {c} clubes', { n: x.peak, c: x.clubs })}</p>
         </ResultCard>
       ) : reel !== undefined ? null : current?.final ? (
-        <KeyMatch key={`${career.age}-${current.final}`} action={actionOf(career.position)} title={`${t('Final')} · ${cupName(current.final)}`} onDone={finishKey} colors={kitOf(career.club)} number={career.number} rating={career.ovr} />
+        <KeyMatch key={`${career.age}-${current.final}`} action={actionOf(career.position)} title={`${t('Final')} · ${cupName(current.final)}`} onDone={finishKey} {...player} />
+      ) : current?.moment && taking ? (
+        <KeyMatch key={`${career.age}-penalti`} action="tiro" title={t(MOMENT.penalti.text)} endings={[t(MOMENT.penalti.good), t(MOMENT.penalti.bad)]} onDone={(scored) => answer(true, scored)} {...player} />
       ) : current?.moment ? (
         <motion.section initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="card !border-gold/50 p-4 text-center">
           <p className="display text-2xl uppercase">{t(MOMENT[current.moment.id].text)}</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" onClick={() => answer(true)} className="rounded-2xl border border-volt/50 bg-volt/10 p-3">
               <b className="block text-sm">{t(MOMENT[current.moment.id].risky)}</b>
-              <span className="mt-1 block text-xs font-extrabold text-volt">+{current.moment.win} · {Math.round(current.moment.odds * 100)}%</span>
-              <span className="block text-xs font-extrabold text-crimson">{current.moment.lose} · {Math.round((1 - current.moment.odds) * 100)}%</span>
+              <span className="mt-1 block text-xs font-extrabold text-volt">+{current.moment.win}{current.moment.id !== 'penalti' && ` · ${Math.round(current.moment.odds * 100)}%`}</span>
+              <span className="block text-xs font-extrabold text-crimson">{current.moment.lose}{current.moment.id !== 'penalti' && ` · ${Math.round((1 - current.moment.odds) * 100)}%`}</span>
             </button>
             <button type="button" onClick={() => answer(false)} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
               <b className="block text-sm">{t(MOMENT[current.moment.id].safe)}</b>

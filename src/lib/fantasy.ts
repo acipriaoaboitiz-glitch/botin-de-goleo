@@ -26,6 +26,8 @@ export interface FPlayer {
   assists: number;
   minutes: number;
   suspended: boolean;
+  /** Partidos que le quedan de sanción, si se saben */
+  suspendedGames?: number;
   active: boolean;
   /** Nacionalidad según ESPN, en inglés */
   nation: string | null;

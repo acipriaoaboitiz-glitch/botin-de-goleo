@@ -8,9 +8,9 @@ import { normalize, shuffle, type Rng } from '../lib/core';
 
 /** «media Nombre, Nombre»; «Nombre|MED» cuando dos se llaman igual y juegan en puestos distintos */
 const STARS = `
-91 Kylian Mbappé, Mohamed Salah
+91 Kylian Mbappé, Lamine Yamal, Mohamed Salah
 90 Rodri|MED, Erling Haaland, Jude Bellingham, Ousmane Dembélé, Virgil van Dijk
-89 Lamine Yamal, Vinícius Júnior, Raphinha, Pedri, Harry Kane, Achraf Hakimi, Vitinha|MED, Gianluigi Donnarumma, Alisson, Alisson Becker, Thibaut Courtois, Joshua Kimmich, Florian Wirtz
+89 Vinícius Júnior, Raphinha, Pedri, Harry Kane, Achraf Hakimi, Vitinha|MED, Gianluigi Donnarumma, Alisson, Alisson Becker, Thibaut Courtois, Joshua Kimmich, Florian Wirtz
 88 Bukayo Saka, Jamal Musiala, Lautaro Martínez, Federico Valverde, Jan Oblak, Gabriel Magalhães, Khvicha Kvaratskhelia, Alexander Isak, Robert Lewandowski, Martin Ødegaard, Michael Olise
 87 William Saliba, Declan Rice, Julián Álvarez, Nuno Mendes, João Neves, Rúben Dias, Alessandro Bastoni, Cole Palmer, Mike Maignan, Yann Sommer, Marquinhos|DEF, Frenkie de Jong, Antonio Rüdiger, Trent Alexander-Arnold, Kevin De Bruyne, Bruno Fernandes, Nicolò Barella, Victor Osimhen, Gregor Kobel, David Raya
 86 Phil Foden, Rodrygo, Luis Díaz, Alexis Mac Allister, Désiré Doué, Fabián Ruiz, Bradley Barcola, Dani Olmo, Jules Koundé, Pau Cubarsí, Marc-André ter Stegen, Joško Gvardiol, Ibrahima Konaté, Hakan Çalhanoğlu, Emiliano Martínez, Manuel Neuer, Marcus Thuram, Ryan Gravenberch, Bernardo Silva, Alphonso Davies, Jonathan Tah, Viktor Gyökeres, Omar Marmoush, Serhou Guirassy, Scott McTominay, Dayot Upamecano, Moisés Caicedo, Alejandro Grimaldo

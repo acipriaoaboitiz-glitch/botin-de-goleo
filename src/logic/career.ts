@@ -198,9 +198,10 @@ export const MOMENTS: Moment[] = [
 ];
 
 /** La arriesgada puede salir bien o mal; la prudente no cambia nada. */
-export function decide(career: Career, moment: Moment, risky: boolean, rng: Rng): { career: Career; good?: boolean } {
+export function decide(career: Career, moment: Moment, risky: boolean, rng: Rng, played?: boolean): { career: Career; good?: boolean } {
   if (!risky) return { career };
-  const good = rng() < moment.odds;
+  // Lo que se juega con las manos (el penalti) ya viene resuelto
+  const good = played ?? rng() < moment.odds;
   const delta = good ? moment.win : moment.lose;
   return { career: { ...career, ovr: improve(career.ovr, delta, rng) }, good };
 }

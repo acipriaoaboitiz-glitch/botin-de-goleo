@@ -3,7 +3,7 @@ import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, shapeParts } from '../data/formations'
 import { chemistry, chemistryBoost, linkBetween, MAX_CHEMISTRY, neighbours, type Mate } from './chemistry';
 
 let id = 0;
-const mate = (nation: string, league: string, wild = false): Mate => ({ id: String(id++), nation, league, wild });
+const mate = (nation: string, league: string, wild = false, club = `c${id}`): Mate => ({ id: String(id++), nation, league, club, wild });
 
 describe('química del draft', () => {
   /** Tres en fila: el del centro toca a los otros dos */
@@ -35,6 +35,11 @@ describe('química del draft', () => {
     expect(linkBetween(mate('x', '1'), mate('y', '1'))).toBe('weak');
     expect(linkBetween(mate('x', '1'), mate('x', '2'))).toBe('weak');
     expect(linkBetween(mate('x', '1'), mate('y', '2'))).toBe('none');
+  });
+
+  it('dos del mismo club van en verde aunque sean de países distintos', () => {
+    expect(linkBetween(mate('x', '1', false, 'rma'), mate('y', '1', false, 'rma'))).toBe('strong');
+    expect(linkBetween(mate('x', '1', false, 'rma'), mate('y', '1', false, 'bar'))).toBe('weak');
   });
 
   it('una leyenda o un ídolo va en verde con cualquiera', () => {

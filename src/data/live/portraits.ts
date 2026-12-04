@@ -75,9 +75,9 @@ export const cutoutOf = (id: string): string | undefined => {
 /** La foto de Wikimedia solo se acredita si es la que se está enseñando. */
 export const creditOf = (id: string): PrimePhoto | undefined => (ERA[id]?.src ? undefined : primeOf(id));
 
-/** Igual, también para las leyendas (su identificador empieza por "leg:"). */
+/** Igual, también para las leyendas (su identificador empieza por "leg:"). Quien solo tiene la de su época, con esa. */
 export const photoOf = (id: string): string | undefined =>
-  id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(id);
+  (id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(id)) ?? ERA[id]?.src;
 
 const STORAGE = 'botin:v1:portraits';
 const RETRY_AFTER = 7 * 86_400_000;
