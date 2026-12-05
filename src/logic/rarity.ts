@@ -4,8 +4,8 @@ export const RARITIES = [
   { id: 'silver', from: 60, metal: 'silver', color: '#cbd5e1' },
   { id: 'gold', from: 70, metal: 'gold', color: '#f5b73b' },
   { id: 'onyx', from: 77, metal: 'onyx', color: '#ffd766' },
-  { id: 'star', from: 83, metal: 'platinum', color: '#34e0a1' },
-  { id: 'elite', from: 87, metal: 'top', color: '#ff4d6a' },
+  { id: 'star', from: 83, metal: 'gold', color: '#f5b73b' },
+  { id: 'elite', from: 87, metal: 'gold', color: '#f5b73b' },
   { id: 'legend', from: 91, metal: 'legend', color: '#a78bfa' },
   { id: 'goat', from: 95, metal: 'goat', color: '#ff8ad4' },
 ] as const;

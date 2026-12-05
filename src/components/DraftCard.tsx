@@ -1,6 +1,6 @@
 /*
- * La carta del draft: el metal según su nivel (fuego si es un ídolo, violeta si es una leyenda), la media grande, la cara
- * centrada, el nombre y abajo país, liga y club.
+ * La carta del draft: el metal según su nivel (fuego si es un ídolo, violeta si es una leyenda, hielo y
+ * nieve si es de Navidad y el suyo cada promo: ver promoSkins.ts), la media grande, la cara centrada, el nombre y abajo país, liga y club.
  */
 import { useLayoutEffect, useRef } from 'react';
 import { competitionByCode, COMPETITIONS } from '../data/competitions';
@@ -15,6 +15,7 @@ import { levelOf } from '../logic/tiers';
 import { CardShell, LOOKS } from './CardShell';
 import { Flag, PlayerCrest, PlayerPortrait } from './club';
 import { LeagueLogo } from './LeagueCarousel';
+import { PROMO_SKINS } from './promoSkins';
 
 /** El tamaño de la letra para que el nombre quepa entero */
 export const nameSize = (name: string) => (name.length > 13 ? 7.5 : name.length > 10 ? 9 : name.length > 8 ? 11 : 12.5);
@@ -58,7 +59,8 @@ export function DraftCard({ player, rating }: { player: GamePlayer; rating: numb
   const others = sideSpots(positions);
   const legend = isTopCard(player);
   const idol = !!player.idol;
-  const metal = legend ? 'legend' : idol ? 'idol' : levelOf(rating);
+  const promo = !!player.promo;
+  const metal = legend ? 'legend' : idol ? 'idol' : player.campaign ? PROMO_SKINS[player.campaign].metal : levelOf(rating);
   const league = COMPETITIONS.some((c) => c.code === groupOf(player));
   const look = LOOKS[metal];
   const art = useArt();
@@ -66,7 +68,7 @@ export function DraftCard({ player, rating }: { player: GamePlayer; rating: numb
   const nation = player.nation ? countryEs(player.nation) : undefined;
   const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
-    <CardShell metal={metal} special={metal === 'gold' || metal === 'top' || idol || legend}>
+    <CardShell metal={metal} special={metal === 'gold' || promo || idol || legend}>
       {/* La cara, fundida por abajo bajo el nombre */}
       <span className="absolute block [mask-image:linear-gradient(to_bottom,black_80%,transparent_99%)]" style={{ left: others.length ? 12.5 : 15, top: 8, width: 48, height: 48 }}>
         {/* Algunas fotos antiguas acaban en un corte recto: los lados se funden */}

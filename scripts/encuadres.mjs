@@ -13,6 +13,9 @@ const OUT = new URL('../src/data/faces-frame.json', import.meta.url);
 const HAND = {
   // Diego Moreira: las trenzas llegan a los hombros y la foto salía de cintura para arriba
   'cutout/p5zb8c1795643163.png': [0.488, 0.04, 0.25, 1],
+  // Gift Orban y Elye Wahi: el pelo suelto confundía la medida y salían de cuerpo entero
+  'cutout/32thdm1759246131.png': [0.483, 0.006, 0.27, 1],
+  'cutout/uuqh371762287642.png': [0.51, 0.015, 0.25, 1],
 };
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 

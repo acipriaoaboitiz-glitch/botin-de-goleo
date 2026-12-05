@@ -51,7 +51,7 @@ const LINK = {
 const SCALES = { rating: [90, 84, 78], points: [10, 6, 3], average: [6, 4, 2] };
 
 /** El nivel de una carta lleva el color de su categoría */
-const LEVEL_COLOR = { top: '#FF4D6A', gold: '#F5B73B', platinum: '#34E0A1', silver: '#CBD5E1', bronze: '#D08A52' };
+const LEVEL_COLOR = { gold: '#F5B73B', silver: '#CBD5E1', bronze: '#D08A52' };
 
 function scoreColor(score: number, kind: keyof typeof SCALES): string {
   if (kind === 'rating') return LEVEL_COLOR[levelOf(score)];

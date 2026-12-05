@@ -18,6 +18,7 @@ import { spring } from '../lib/core';
 import { confetti, vibrate } from '../lib/fx';
 import { Flag, PlayerCrest } from './club';
 import { DraftCard } from './DraftCard';
+import { PROMO_SKINS } from './promoSkins';
 import { SPOT_LABEL } from '../data/formations';
 import { positionsOf } from '../logic/positions';
 
@@ -39,7 +40,8 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
   const still = useReducedMotion() || settings.saver;
   const legend = isTopCard(player);
   const tier = walkoutOf(rating, legend) ?? 'flash';
-  const look = LOOKS[legend ? 'legend' : player.idol ? 'idol' : 'star'];
+  const promo = player.campaign ? PROMO_SKINS[player.campaign] : undefined;
+  const look = legend ? LOOKS.legend : player.idol ? LOOKS.idol : promo?.walk ?? LOOKS.star;
   const { at, hold } = TIMING[tier];
   const CARD = at.length;
   const [step, setStep] = useState(still ? CARD : 0);
@@ -68,6 +70,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
   }, [step]);
 
   const word = t('Leyenda').toUpperCase();
+  const cheer = tier === 'legend' ? t('¡Leyenda!') : player.idol ? t('¡Ídolo!') : promo ? t(promo.cheer) : tier === 'star' ? t('¡Figura!') : t('¡Crack!');
   const announce = [
     ...(tier === 'legend' ? [
       <span key="palabra" className="display flex whitespace-nowrap text-6xl italic pc:text-8xl">
@@ -151,8 +154,8 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
       {step === CARD && (
         <span className="absolute inset-0 flex flex-col items-center justify-center px-4">
           <motion.span className="block" initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.2 }}>
-            <span className="display block whitespace-nowrap bg-clip-text px-2 text-5xl uppercase italic text-transparent pc:text-7xl" style={{ backgroundImage: look.title, filter: `drop-shadow(0 0 20px ${look.glow})` }}>
-              ★ {tier === 'legend' ? t('¡Leyenda!') : player.idol ? t('¡Ídolo!') : tier === 'star' ? t('¡Figura!') : t('¡Crack!')} ★
+            <span className={`display block whitespace-nowrap bg-clip-text px-2 uppercase italic text-transparent pc:text-7xl ${cheer.length > 12 ? 'text-4xl' : 'text-5xl'}`} style={{ backgroundImage: look.title, filter: `drop-shadow(0 0 20px ${look.glow})` }}>
+              ★ {cheer} ★
             </span>
           </motion.span>
           <motion.span className="relative mt-5 block w-56 pc:w-64" initial={still ? false : tier === 'legend' ? { rotateY: 720, scale: 0.6, y: -380 } : tier === 'star' ? { rotateY: 360, scale: 0.25, y: 60 } : { rotateY: 180, scale: 0.7, y: 0 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ duration: tier === 'legend' ? 1.15 : tier === 'star' ? 0.8 : 0.42, ease: 'easeOut' }}>

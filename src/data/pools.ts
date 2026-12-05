@@ -4,6 +4,7 @@
  * Se descargan solo cuando se piden.
  */
 import type { FPlayer } from '../lib/fantasy';
+import type { PromoKind } from '../logic/promo';
 import type { Role } from './formations';
 import { registerTeams, teamById, teamIdByName, type Team } from './teams';
 
@@ -27,6 +28,10 @@ export interface GamePlayer extends FPlayer {
   legend?: Legend;
   /** Carta de «Ídolo» del draft, con su media (ver data/idols.ts) */
   idol?: number;
+  /** Carta de promo del draft, con su media (ver data/promos.ts) */
+  promo?: number;
+  /** De qué promo es */
+  campaign?: PromoKind;
 }
 
 export const isLegend = (id: string) => id.startsWith('leg:');

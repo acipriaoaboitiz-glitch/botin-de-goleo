@@ -12,9 +12,7 @@ const BARS = 20;
 const SHIELD: Record<Level, string> = {
   bronze: 'linear-gradient(160deg, #f2c9a0, #c97d3c 45%, #6b3d17)',
   silver: 'linear-gradient(160deg, #ffffff, #b8c4d6 45%, #5d6b82)',
-  platinum: 'linear-gradient(160deg, #d9fff0, #34e0a1 45%, #127a5a)',
   gold: 'linear-gradient(160deg, #fff3c4, #f5b73b 45%, #9a6a12)',
-  top: 'linear-gradient(160deg, #ffd9de, #ff4d6a 45%, #8a1226)',
 };
 
 export function DraftBoard({ rating, chemistry, filled, total }: { rating: number; chemistry: number; filled: number; total: number }) {

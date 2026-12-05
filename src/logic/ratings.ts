@@ -5,6 +5,7 @@
  */
 import { fame, groupOf, isTopCard, type GamePlayer } from '../data/pools';
 import { normalize, shuffle, type Rng } from '../lib/core';
+import { personId, type PromoKind } from './promo';
 
 /** «media Nombre, Nombre»; «Nombre|MED» cuando dos se llaman igual y juegan en puestos distintos */
 const STARS = `
@@ -69,6 +70,10 @@ export function ratingsFor(players: GamePlayer[], clubName: (team: string) => st
   const out = new Map<string, number>();
   const groups = new Map<string, GamePlayer[]>();
   for (const p of players) {
+    if (p.promo) {
+      out.set(p.id, p.promo);
+      continue;
+    }
     if (isTopCard(p)) {
       out.set(p.id, ICONS[p.id.slice(4)] ?? LEGEND_MIN);
       continue;
@@ -137,21 +142,28 @@ function surname(name: string): string {
 export type Odds = [number, number][];
 export const PACK_ODDS: Odds = [[86, 0.1], [80, 0.28], [74, 0.37], [0, 0.25]];
 /** El sobre del capitán: solo figuras */
-export const CAPTAIN_MIN = 85;
+export const CAPTAIN_MIN = 85;
 export const CAPTAIN_ODDS: Odds = [[88, 0.45], [CAPTAIN_MIN, 0.55]];
 
 /**
- * Un sobre: una carta por puesto pedido, de un tramo sorteado, sin repetir y sin leyendas ni
- * ídolos; con `legend` de probabilidad, una se cambia por una leyenda, y con `idol`, otra por un ídolo.
+ * El Once del Año es de 95 para arriba: fuera de su sobre, solo una de cada diez veces que toca
+ * carta de promo puede ser de él.
  */
-export function drawPack<T extends { id: string; position: string; idol?: number }>(
+export const ONCE_CHANCE = 0.1;
+
+/**
+ * Un sobre: una carta por puesto pedido, de un tramo sorteado, sin repetir y sin cartas especiales;
+ * con `legend` de probabilidad, una se cambia por una leyenda, con `idol`, otra por un ídolo, y con
+ * `promo`, otra por una de promo. Nadie sale dos veces, ni con cartas distintas.
+ */
+export function drawPack<T extends { id: string; position: string; idol?: number; promo?: number; campaign?: PromoKind }>(
   pool: T[], rating: (p: T) => number, roles: string[], used: Set<string>, odds: Odds = PACK_ODDS, legend = 0, rng: Rng = Math.random,
   match: (p: T, role: string) => boolean = (p, role) => p.position === role,
-  idol = 0,
+  idol = 0, promo = 0,
 ): T[] {
-  const taken = new Set(used);
-  const kindOf = (p: T) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : 'normal');
-  const free = (role: string, kind: ReturnType<typeof kindOf>) => pool.filter((p) => !taken.has(p.id) && kindOf(p) === kind && match(p, role));
+  const taken = new Set([...used].map(personId));
+  const kindOf = (p: T) => (p.promo ? 'promo' : isTopCard(p) ? 'legend' : p.idol ? 'idol' : 'normal');
+  const free = (role: string, kind: ReturnType<typeof kindOf>) => pool.filter((p) => !taken.has(personId(p.id)) && kindOf(p) === kind && match(p, role));
   const cards: T[] = [];
   /** Lo que se pidió para cada carta que ha salido */
   const wanted: string[] = [];
@@ -164,25 +176,38 @@ export function drawPack<T extends { id: string; position: string; idol?: number
     const within = options.filter((p) => rating(p) >= odds[at][0] && (at === 0 || rating(p) < odds[at - 1][0]));
     // Si en ese tramo no queda nadie, el mejor puñado de lo que haya
     const card = shuffle(within.length ? within : [...options].sort((a, b) => rating(b) - rating(a)).slice(0, 15), rng)[0];
-    taken.add(card.id);
+    taken.add(personId(card.id));
     cards.push(card);
     wanted.push(role);
   }
   if (cards.length && rng() < legend) {
     const at = Math.floor(rng() * cards.length);
     const icon = shuffle(free(wanted[at], 'legend'), rng)[0];
-    if (icon) cards[at] = icon;
+    if (icon) {
+      taken.add(personId(icon.id));
+      cards[at] = icon;
+    }
   }
-  if (idol && cards.length && rng() < idol) {
-    // No de todos los puestos hay ídolo: se prueba hueco por hueco
+  // De ídolos y de promo no hay en todos los puestos: se prueba hueco por hueco, sin pisar otra especial
+  const slip = (kind: 'idol' | 'promo', chance: number) => {
+    if (!chance || !cards.length || rng() >= chance) return;
+    // En su propio sobre no hay otra promo; mezclado con las demás, el Once se hace de rogar
+    const once = kind === 'promo' && pool.some((p) => p.promo && p.campaign !== 'once') ? rng() < ONCE_CHANCE : undefined;
     for (const at of shuffle(cards.map((_, i) => i), rng)) {
-      if (isTopCard(cards[at])) continue;
-      const found = shuffle(free(wanted[at], 'idol'), rng)[0];
+      if (kindOf(cards[at]) !== 'normal') continue;
+      const all = free(wanted[at], kind);
+      const elite = all.filter((p) => p.campaign === 'once');
+      // Si le toca al Once pero en ese hueco no hay nadie de él, sale otra promo
+      const from = once === undefined ? all : once && elite.length ? elite : all.filter((p) => p.campaign !== 'once');
+      const found = shuffle(from, rng)[0];
       if (found) {
+        taken.add(personId(found.id));
         cards[at] = found;
         break;
       }
     }
-  }
+  };
+  slip('idol', idol);
+  slip('promo', promo);
   return cards;
 }

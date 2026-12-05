@@ -343,10 +343,11 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     const wants = wantsFor(key);
     // El capitán siempre es bueno: en los puestos con pocas figuras, salen las del puesto más parecido
     const from = key === 'captain' ? pool.filter((p) => rating(p) >= CAPTAIN_MIN) : pool;
-    const cards = drawOptions(from, rating, wants, used, key === 'captain' ? CAPTAIN_ODDS : PACK_ODDS, 0.22, Math.random, key === 'captain' ? 0.3 : 0.18);
+    const captains = key === 'captain';
+    const cards = drawOptions(from, rating, wants, used, captains ? CAPTAIN_ODDS : PACK_ODDS, 0.22, Math.random, captains ? 0.3 : 0.18, captains ? 0.5 : 0.35);
     // Casi siempre asoma alguien que enlaza con lo que ya tienes
     const mates = Object.values(picks);
-    const spare = cards.flatMap((c, i) => (isTopCard(c) || c.idol ? [] : [i]));
+    const spare = cards.flatMap((c, i) => (isTopCard(c) || c.idol || c.promo ? [] : [i]));
     if (spare.length && mates.length && slots.some((s) => s.id === key) && Math.random() < 0.55) {
       const linked = pool.filter((p) => mates.some((x) => (!!p.nation && x.nation === p.nation) || groupOf(x) === groupOf(p)));
       const friend = drawOptions(linked, rating, [wants[0]], new Set([...used, ...cards.map((c) => c.id)]))[0];
@@ -371,7 +372,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** Un rival: el mejor de un sobre de `pick` cartas para cada puesto, y su banquillo y su reserva. */
   const rivalSquad = (pick: number, skip: Set<string>) => {
     const best = (want: Want) => {
-      const options = drawOptions(pool, rating, Array<Want>(pick).fill(want), skip, PACK_ODDS, pick > 2 ? 0.35 : 0, Math.random, pick > 2 ? 0.2 : 0);
+      const options = drawOptions(pool, rating, Array<Want>(pick).fill(want), skip, PACK_ODDS, pick > 2 ? 0.35 : 0, Math.random, pick > 2 ? 0.2 : 0, pick > 2 ? 0.25 : 0);
       const top = options.sort((a, b) => rating(b) - rating(a))[0];
       if (top) skip.add(top.id);
       return top;

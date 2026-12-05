@@ -13,21 +13,224 @@ export const CARD_H = 92;
 /** Hombros redondeados, costados rectos y el pico de abajo */
 const SHAPE = 'M32 0.8C37 3.6 43 4 48 2.6C52 6.6 57 7.6 63.2 7.4V72C63.2 77 60.5 79.5 55 81C44 83.5 37 86.5 32 91.2C27 86.5 20 83.5 9 81C3.5 79.5 0.8 77 0.8 72V7.4C7 7.6 12 6.6 16 2.6C21 4 27 3.6 32 0.8Z';
 
-export type Metal = Level | 'idol' | 'legend' | 'plain' | 'onyx' | 'goat';
+export type Metal = Level | 'idol' | 'legend' | 'once' | 'xmas' | 'scorer' | 'young' | 'plain' | 'onyx' | 'goat';
+
+type Motif = 'frost' | 'blades' | 'sapphire' | 'aurora';
 
 /** Cada categoría: el borde, el fondo de arriba a abajo, el brillo y la tinta */
-export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string }> = {
+export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string; /** El dibujo de las cartas de promo y su color */ art?: { motif: Motif; color: string }; /** Lo que engorda el borde */ edge?: number }> = {
   bronze: { rim: ['#ffd9b0', '#a4602c', '#f0b583'], fill: ['#8a5730', '#5b361c', '#2a190d'], shine: '#ffcf9e', ink: '#ffe7d1' },
   silver: { rim: ['#ffffff', '#7f8ea8', '#e6edf9'], fill: ['#8d9bb4', '#55627a', '#252d3d'], shine: '#e8f0ff', ink: '#ffffff' },
-  platinum: { rim: ['#d6ffee', '#149a72', '#a8ffdc'], fill: ['#14976f', '#0b5a45', '#052619'], shine: '#9dffd9', ink: '#eafff6' },
   gold: { rim: ['#fff6cc', '#c8901c', '#ffe79a'], fill: ['#f3cf6c', '#b98a24', '#5c420c'], shine: '#fff2b8', ink: '#fffbea' },
-  top: { rim: ['#ffe3e6', '#d02542', '#ffb0bb'], fill: ['#d42c4a', '#7c1128', '#2d050e'], shine: '#ffc2cb', ink: '#fff0f2' },
   idol: { rim: ['#ffe9c7', '#ff5a1f', '#ff7ad0'], fill: ['#ff8a1f', '#b81d6b', '#2a0830'], shine: '#ffd29a', ink: '#fff6ec' },
   legend: { rim: ['#eaffff', '#7d4dff', '#6ef6ff'], fill: ['#5b2fd6', '#2a127a', '#0a0530'], shine: '#8ff4ff', ink: '#f1fdff' },
+  xmas: { rim: ['#ffffff', '#7cc9f0', '#ffffff'], fill: ['#7fd3f5', '#1d5f9e', '#061a38'], shine: '#e6f8ff', ink: '#ffffff', art: { motif: 'frost', color: '#ffffff' } },
+  scorer: { rim: ['#ffffff', '#ff2d8f', '#ffc4e6'], fill: ['#3b0a2a', '#16040f', '#040104'], shine: '#b3125f', ink: '#ffffff', art: { motif: 'blades', color: '#ff7cc6' } },
+  once: { rim: ['#fff3b0', '#e3a30f', '#ffe27a'], fill: ['#1d3fae', '#0a1a5e', '#030824'], shine: '#5d8bff', ink: '#ffe9a0', art: { motif: 'sapphire', color: '#ffd35a' }, edge: 1.35 },
+  young: { rim: ['#ff6ad5', '#ffe66b', '#4de8ff'], fill: ['#33238a', '#150f45', '#05040f'], shine: '#9fe9ff', ink: '#ffffff', art: { motif: 'aurora', color: '#ffffff' } },
   onyx: { rim: ['#fff2b8', '#b8860b', '#ffe27a'], fill: ['#453a28', '#1b150b', '#050402'], shine: '#ffd766', ink: '#ffe9a8' },
   goat: { rim: ['#ffffff', '#ff7ad9', '#7af7ff'], fill: ['#d253b4', '#4d34b8', '#07152f'], shine: '#ffffff', ink: '#ffffff' },
   plain: { rim: ['#cfe0ff', '#2f4a80', '#00f58c'], fill: ['#31508f', '#18274a', '#0a1020'], shine: '#9ec2ff', ink: '#ffffff' },
 };
+
+/** El gran copo de la carta de Navidad: su centro, detrás de la cara, y lo que miden sus brazos */
+const FLAKE = { x: 39, y: 29, r: 27 };
+const around = (x: number, y: number, length: number, degrees: number): [number, number] => [x + length * Math.cos((degrees * Math.PI) / 180), y + length * Math.sin((degrees * Math.PI) / 180)];
+const stroke = (a: [number, number], b: [number, number]) => `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`;
+const ARMS = [-90, -30, 30, 90, 150, 210];
+const SPOKES = ARMS.map((arm) => stroke([FLAKE.x, FLAKE.y], around(FLAKE.x, FLAKE.y, FLAKE.r, arm))).join('');
+const BARBS = ARMS.flatMap((arm) => [[0.45, 0.22], [0.7, 0.16]].flatMap(([out, long]) => {
+  const fork = around(FLAKE.x, FLAKE.y, FLAKE.r * out, arm);
+  return [-55, 55].map((turn) => stroke(fork, around(fork[0], fork[1], FLAKE.r * long, arm + turn)));
+})).join('');
+const HEART = `M${ARMS.map((arm) => around(FLAKE.x, FLAKE.y, FLAKE.r * 0.3, arm).map((n) => n.toFixed(2)).join(' ')).join('L')}Z`;
+const TIPS = ARMS.map((arm) => {
+  const end = around(FLAKE.x, FLAKE.y, FLAKE.r, arm);
+  const [a, b, c, d] = [around(...end, 2.2, arm), around(...end, 1.1, arm + 90), around(...end, 2.2, arm + 180), around(...end, 1.1, arm - 90)];
+  return `M${[a, b, c, d].map((p) => p.map((n) => n.toFixed(2)).join(' ')).join('L')}Z`;
+}).join('');
+/** Nieve fina, solo en la mitad de arriba: [x, y, radio] */
+const SPECKS: [number, number, number][] = [[13, 9.5, 0.5], [24, 14, 0.35], [53, 11, 0.6], [58.5, 34, 0.45], [6, 40, 0.5], [20, 7.5, 0.3], [59, 47, 0.35], [10, 46, 0.3]];
+
+/** Los copos pequeños, que caen por delante: [x, y, radio, cuánto se ve]. Solo por arriba y los lados, sin tapar media, puestos ni nombre */
+const FLAKES: [number, number, number, number][] = [
+  [11, 10, 2.5, 0.95], [21.5, 9.2, 1.6, 0.75], [29.5, 7.2, 2, 0.85], [49.5, 8.4, 1.5, 0.7], [56, 10.6, 2.1, 0.95],
+  [25.5, 18.5, 1.5, 0.65], [57, 24, 2.3, 0.85], [55.5, 38.5, 2.8, 0.95], [26, 41.5, 1.9, 0.8],
+  [7.2, 49.8, 2.5, 0.95], [18, 49.2, 1.5, 0.7], [50.5, 47, 2, 0.85], [59.3, 50, 1.4, 0.7], [4.6, 42.5, 1.4, 0.65],
+];
+/** Un copo de seis brazos, cada uno con sus dos ramitas */
+const flake = (x: number, y: number, r: number) => ARMS.map((arm) => {
+  const fork = around(x, y, r * 0.55, arm);
+  return stroke([x, y], around(x, y, r, arm)) + stroke(fork, around(...fork, r * 0.38, arm - 50)) + stroke(fork, around(...fork, r * 0.38, arm + 50));
+}).join('');
+
+function Flurry() {
+  return (
+    <g fill="none" stroke="#fff" strokeWidth="0.55" strokeLinecap="round">
+      {FLAKES.map(([x, y, r, seen]) => <path key={`${x}-${y}`} d={flake(x, y, r)} opacity={seen} />)}
+    </g>
+  );
+}
+
+/** El dibujo de las cartas de promo se apaga antes del nombre: abajo, nada */
+function Fade({ id }: { id: string }) {
+  return (
+    <>
+      <linearGradient id={`${id}s`} gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="52">
+        <stop offset="0" stopColor="#fff" />
+        <stop offset="1" stopColor="#000" />
+      </linearGradient>
+      <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="0" y="0" width={CARD_W} height={CARD_H}>
+        <rect width={CARD_W} height={CARD_H} fill={`url(#${id}s)`} />
+      </mask>
+    </>
+  );
+}
+
+const path = (points: number[][]) => points.map((p) => p.map((n) => n.toFixed(2)).join(' ')).join('L');
+
+/** Once del Año: zafiro tallado en facetas y, a los dos lados, líneas de oro que se abren hacia arriba */
+const COLS = [-6, 9, 23, 41, 55, 70];
+const ROWS = [-6, 9, 23, 38, 54];
+/** Un desorden que siempre sale igual */
+const noise = (a: number, b: number) => {
+  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+const vertex = (c: number, r: number) => [
+  COLS[c] + (c > 0 && c < COLS.length - 1 ? (noise(c, r) - 0.5) * 9 : 0),
+  ROWS[r] + (r > 0 && r < ROWS.length - 1 ? (noise(r + 7, c + 3) - 0.5) * 9 : 0),
+];
+const FACETS = ROWS.slice(1).flatMap((_, r) => COLS.slice(1).flatMap((__, c) => {
+  const [a, b, d, e] = [vertex(c, r), vertex(c + 1, r), vertex(c + 1, r + 1), vertex(c, r + 1)];
+  const halves = (r + c) % 2 ? [[a, b, e], [b, d, e]] : [[a, b, d], [a, d, e]];
+  return halves.map((corners, i) => ({ d: `M${path(corners)}Z`, light: noise(c * 3 + i, r * 5 + 1) - 0.5 }));
+}));
+/** Las líneas de oro de un lado (el otro es su espejo): [grosor, cuánto se ve] */
+const SWEEPS: [number, number][] = [[1.5, 1], [0.35, 0.7], [0.75, 0.65]];
+const sweep = (k: number) => `M32 ${58 - k * 2.6}C${17 - k * 2} ${50 - k * 4.6} ${5 - k} ${37 - k * 5.2} -3 ${18 - k * 6.2}`;
+
+function Sapphire({ color, id }: { color: string; id: string }) {
+  return (
+    <g>
+      <Fade id={id} />
+      <linearGradient id={`${id}o`} gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="22" y2="0">
+        <stop offset="0" stopColor="#b9790a" />
+        <stop offset="0.55" stopColor="#fff4b8" />
+        <stop offset="1" stopColor="#d99a12" />
+      </linearGradient>
+      <radialGradient id={`${id}t`} gradientUnits="userSpaceOnUse" cx="32" cy="-2" r="30">
+        <stop offset="0" stopColor={color} stopOpacity="0.5" />
+        <stop offset="1" stopColor={color} stopOpacity="0" />
+      </radialGradient>
+      <g mask={`url(#${id}m)`}>
+        {FACETS.map(({ d, light }) => <path key={d} d={d} fill={light > 0 ? '#8fb4ff' : '#000'} fillOpacity={Math.abs(light) * 0.62} stroke="#a9c4ff" strokeWidth="0.18" strokeOpacity="0.3" />)}
+        <rect width={CARD_W} height="34" fill={`url(#${id}t)`} />
+        {['', 'matrix(-1 0 0 1 64 0)'].map((mirror) => (
+          <g key={mirror} transform={`${mirror} translate(0 3)`} fill="none" strokeLinecap="round">
+            {SWEEPS.map(([width, seen], k) => <path key={k} d={sweep(k)} stroke={`url(#${id}o)`} strokeWidth={width} opacity={seen} />)}
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+/** Goleadores: cuchillas de luz en diagonal que suben hacia la derecha */
+const SLANT = 0.62;
+const RISE = 62;
+/** [dónde arranca abajo, ancho, color, cuánto se ve] */
+const BLADES: [number, number, string, number][] = [
+  [-33, 11, '#ff2d8f', 0.85], [-18, 1.6, '#ff9ad2', 0.9], [-8, 16, '#ff1480', 1], [10.5, 1.1, '#ffd9ee', 1],
+  [17, 4, '#ff4fa8', 0.8], [29, 13, '#ff2d8f', 1], [44.5, 0.8, '#ffffff', 0.9], [49, 5, '#ff8cc8', 0.85],
+];
+
+function Blades({ id }: { id: string }) {
+  return (
+    <g>
+      <Fade id={id} />
+      <g mask={`url(#${id}m)`}>
+        {BLADES.map(([x, wide, color, seen], i) => {
+          // El color va de nada, en un filo, a pleno en el otro
+          const across = wide / (1 + SLANT * SLANT);
+          return (
+            <g key={x} opacity={seen}>
+              <linearGradient id={`${id}k${i}`} gradientUnits="userSpaceOnUse" x1={x} y1="56" x2={x + across} y2={56 + across * SLANT}>
+                <stop offset="0" stopColor={color} stopOpacity="0" />
+                <stop offset="1" stopColor={color} />
+              </linearGradient>
+              <path d={`M${path([[x, 56], [x + wide, 56], [x + wide + RISE * SLANT, 56 - RISE], [x + RISE * SLANT, 56 - RISE]])}Z`} fill={`url(#${id}k${i})`} />
+              <path d={`M${path([[x + wide, 56], [x + wide + RISE * SLANT, 56 - RISE]])}`} stroke="#fff" strokeWidth="0.35" opacity="0.7" />
+            </g>
+          );
+        })}
+      </g>
+    </g>
+  );
+}
+
+/** Jóvenes Promesas: una aurora de colores, en ondas que cruzan la carta, con hilos de luz */
+const ALONG = Array.from({ length: 37 }, (_, i) => -4 + i * 2);
+const crest = (base: number, phase: number) => ALONG.map((x) => [x, base - x * 0.42 + 5 * Math.sin(x / 10.5 + phase)]);
+/** [color, altura, grosor, desfase] */
+const AURORA: [string, number, number, number][] = [['#ffe34d', 19, 5, 5], ['#ff4fd8', 33, 11, 0.4], ['#4de8ff', 51, 10, 2], ['#8a5bff', 66, 13, 3.6]];
+const RIBBON = AURORA.map(([color, base, thick, phase]) => {
+  const top = crest(base, phase);
+  const bottom = top.map(([x, y]) => [x, y + thick + 3 * Math.sin(x / 8 + phase * 1.7)]).reverse();
+  return { color, d: `M${path([...top, ...bottom])}Z`, edge: `M${path(top)}` };
+});
+const THREADS = Array.from({ length: 25 }, (_, i) => `M${path(crest(2 + i * 2.7, i * 0.23))}`).join('');
+
+function Aurora({ id }: { id: string }) {
+  return (
+    <g>
+      <Fade id={id} />
+      <linearGradient id={`${id}h`} gradientUnits="userSpaceOnUse" x1="0" y1="48" x2="64" y2="4">
+        <stop offset="0" stopColor="#ff6ad5" />
+        <stop offset="0.35" stopColor="#ffe66b" />
+        <stop offset="0.65" stopColor="#4de8ff" />
+        <stop offset="1" stopColor="#b38bff" />
+      </linearGradient>
+      <g mask={`url(#${id}m)`}>
+        {RIBBON.map(({ color, d, edge }) => (
+          <g key={color}>
+            <path d={d} fill={color} opacity="0.5" />
+            <path d={edge} fill="none" stroke={color} strokeWidth="0.7" />
+          </g>
+        ))}
+        <path d={THREADS} fill="none" stroke={`url(#${id}h)`} strokeWidth="0.25" opacity="0.65" />
+      </g>
+    </g>
+  );
+}
+
+/** El hielo de la carta de Navidad: facetas en las esquinas de arriba y un copo que se apaga antes del nombre. Abajo, nada */
+function Frost({ color, id }: { color: string; id: string }) {
+  return (
+    <g>
+      <Fade id={id} />
+      <path d="M0 0H27L0 30Z" fill="#fff" opacity="0.07" />
+      <path d="M0 0H12L0 47Z" fill="#fff" opacity="0.07" />
+      <path d="M64 0H45L64 22Z" fill="#fff" opacity="0.08" />
+      <path d="M64 0H55L64 40Z" fill="#fff" opacity="0.06" />
+      <g mask={`url(#${id}m)`} stroke={color} strokeLinecap="round" fill="none">
+        <path d={SPOKES} strokeWidth="0.9" opacity="0.5" />
+        <path d={BARBS} strokeWidth="0.6" opacity="0.45" />
+        <path d={HEART} strokeWidth="0.45" opacity="0.4" strokeLinejoin="round" />
+        <path d={TIPS} fill={color} stroke="none" opacity="0.6" />
+      </g>
+      {SPECKS.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#fff" opacity="0.7" />)}
+    </g>
+  );
+}
+
+/** El dibujo de cada promo, detrás de la cara */
+function Back({ motif, color, id }: { motif: Motif; color: string; id: string }) {
+  if (motif === 'blades') return <Blades id={id} />;
+  if (motif === 'sapphire') return <Sapphire color={color} id={id} />;
+  if (motif === 'aurora') return <Aurora id={id} />;
+  return <Frost color={color} id={id} />;
+}
 
 /** Cuánto hay que agrandar lo dibujado para llenar su hueco. */
 function useScale() {
@@ -75,14 +278,19 @@ export function CardShell({ metal, special, children, above }: {
           <path d={SHAPE} fill={`url(#${id}f)`} />
           <g clipPath={`url(#${id}c)`}>
             <rect width={CARD_W} height={CARD_H} fill={`url(#${id}g)`} />
-            {special && Array.from({ length: 14 }, (_, i) => (
+            {special && !look.art && Array.from({ length: 14 }, (_, i) => (
               <path key={i} d="M42 27L39 -50h6Z" fill={look.shine} opacity="0.13" transform={`rotate(${(i * 360) / 14} 42 27)`} />
             ))}
-            <path d="M-4 60L44 -4h11L7 60Z" fill="#fff" opacity="0.07" />
-            <path d="M14 66L66 -2h4L19 66Z" fill="#fff" opacity="0.06" />
+            {(!look.art || look.art.motif === 'frost') && (
+              <>
+                <path d="M-4 60L44 -4h11L7 60Z" fill="#fff" opacity="0.07" />
+                <path d="M14 66L66 -2h4L19 66Z" fill="#fff" opacity="0.06" />
+              </>
+            )}
+            {look.art && <Back motif={look.art.motif} color={look.art.color} id={id} />}
           </g>
-          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth="1.5" />
-          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth="0.5" opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
+          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={1.5 * (look.edge ?? 1)} />
+          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={0.5 * (look.edge ?? 1)} opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
         </svg>
         {metal === 'goat' && (
           <motion.span
@@ -94,6 +302,12 @@ export function CardShell({ metal, special, children, above }: {
           />
         )}
         {children}
+        {/* Los copos de Navidad caen por delante; las otras promos no llevan nada encima */}
+        {look.art?.motif === 'frost' && (
+          <svg viewBox={`0 0 ${CARD_W} ${CARD_H}`} className="pointer-events-none absolute inset-0 size-full" aria-hidden>
+            <Flurry />
+          </svg>
+        )}
         {special && (
           <span aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden" style={{ clipPath: `path('${SHAPE}')` }}>
             <motion.span

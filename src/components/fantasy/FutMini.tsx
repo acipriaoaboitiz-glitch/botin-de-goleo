@@ -49,7 +49,7 @@ export function FutMini({ player, captain, score, side, label, metal, legend }: 
   return (
     <CardShell
       metal={kind}
-      special={star || legend || kind === 'gold' || kind === 'top'}
+      special={star || legend || kind === 'gold'}
       above={captain && <span aria-label={t('Capitán')} className="display absolute -top-2 left-1/2 z-30 grid size-[18px] -translate-x-1/2 place-items-center rounded-full border border-night bg-volt text-[11px] text-night shadow-[0_0_10px_rgb(0_245_140/0.9)]">C</span>}
     >
       <span className="absolute block [mask-image:linear-gradient(to_bottom,black_80%,transparent_99%)]" style={{ left: 15, top: 8, width: 48, height: 48 }}>

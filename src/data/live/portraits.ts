@@ -7,6 +7,7 @@ import eraFaces from '../era-faces.json';
 import clubFaces from '../faces-club.json';
 import premier from '../faces-eng.json';
 import uefaFaces from '../faces-uefa.json';
+import { personId } from '../../logic/promo';
 import prime from '../legends-prime.json';
 import bundled from '../portraits.json';
 import { pickCutout, SPORTSDB, type SportsDbPlayer } from './sportsdb';
@@ -29,8 +30,16 @@ export const faceOf = (espn: string): string | undefined => {
 const UEFA = 'https://img.uefa.com/imgml/TP/players/1/2027/324x324';
 const uefa = uefaFaces as Record<string, number>;
 const club = clubFaces as Record<string, string>;
+/**
+ * Fotos 2026-27 de la UEFA que solo están en la carpeta de su competición, comprobadas a mano por
+ * nombre y fecha de nacimiento: Kramarić y Grifo.
+ */
+const ELSEWHERE: Record<string, string> = {
+  '139520': 'https://img.uefa.com/imgml/TP/players/14/2027/324x324/1906416.jpg',
+  '179571': 'https://img.uefa.com/imgml/TP/players/2019/2027/324x324/250066467.jpg',
+};
 /** La foto 2026-27, si la hay (`npm run retratos-uefa` y `retratos-clubes`). */
-const current = (espn: string): string | undefined => (uefa[espn] ? `${UEFA}/${uefa[espn]}.jpg` : club[espn]);
+const current = (espn: string): string | undefined => (uefa[espn] ? `${UEFA}/${uefa[espn]}.jpg` : club[espn] ?? ELSEWHERE[espn]);
 /** Las plantillas de Wikipedia no llevan número de ESPN: se reconocen por la foto que tenían. */
 const renewed = new Map(Object.keys({ ...club, ...uefa }).map((espn) => [index.players[`espn:${espn}`], current(espn)!]));
 renewed.delete(undefined as unknown as string);
@@ -77,7 +86,7 @@ export const creditOf = (id: string): PrimePhoto | undefined => (ERA[id]?.src ? 
 
 /** Igual, también para las leyendas (su identificador empieza por "leg:"). */
 export const photoOf = (id: string): string | undefined =>
-  id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(id);
+  id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(personId(id));
 
 const STORAGE = 'botin:v1:portraits';
 const RETRY_AFTER = 7 * 86_400_000;

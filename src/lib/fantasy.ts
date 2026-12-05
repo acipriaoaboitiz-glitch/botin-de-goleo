@@ -5,6 +5,7 @@ import { FORMATIONS, type FormationName, type Role } from '../data/formations';
 import { matchByName } from '../data/live/league';
 import { usePlayers } from '../data/live/useLeague';
 import type { PortraitPlayer } from '../components/club';
+import { personId } from '../logic/promo';
 import type { PointLine } from '../logic/stats';
 import { rpc } from './server';
 import { useSession } from './session';
@@ -136,7 +137,8 @@ export function useArt() {
       // Leyendas e ídolos retirados no están en ninguna plantilla: van con su propio identificador
       if (p.id.startsWith('leg:') || p.id.startsWith('ido:')) return { id: p.id, name: p.name, team: p.team, idol: p.idol };
       const found = matchByName(players.filter((x) => x.team === p.team), p.name);
-      return { id: found?.id ?? `espn:${p.id}`, espn: p.id, name: p.name, team: p.team, no: p.number ?? undefined, idol: p.idol };
+      const espn = personId(p.id);
+      return { id: found?.id ?? `espn:${espn}`, espn, name: p.name, team: p.team, no: p.number ?? undefined, idol: p.idol };
     },
     [players],
   );

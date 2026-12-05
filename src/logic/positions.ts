@@ -7,6 +7,7 @@
 import data from '../data/positions.json';
 import { LINE_OF, type Role, type Spot } from '../data/formations';
 import { isLegend } from '../data/pools';
+import { personId } from './promo';
 
 /** El puesto de quien no se sabe más que la línea */
 const PLAIN: Record<Role, Spot> = { POR: 'POR', DEF: 'DFC', MED: 'MC', DEL: 'DC' };
@@ -50,6 +51,11 @@ const FIXED: Record<string, string> = {
   '257390': 'EI,DC', // Luis Díaz
 };
 
+/** Cartas que juegan en un puesto distinto al de la de siempre: Mbappé, de extremo en el Once del Año */
+const CARDS: Record<string, string> = {
+  'onc:231388': 'EI,DC',
+};
+
 /** Un delantero no lleva en la carta un puesto de más atrás: ese queda como uno que también juega */
 export function upFront(found: Positions, line: Role): Positions {
   if (line !== 'DEL' || LINE_OF[found.main] === 'DEL') return found;
@@ -69,9 +75,10 @@ const cache = new Map<string, Positions>();
 export function positionsOf(player: { id: string; position: Role }): Positions {
   let found = cache.get(player.id);
   if (!found) {
-    const legend = isLegend(player.id);
-    const past = player.id.startsWith('ido:');
-    const text = legend ? LEGENDS[player.id.slice(4)] : past ? IDOLS[player.id.slice(4)] : FIXED[player.id] ?? (data as Record<string, string>)[player.id];
+    const id = personId(player.id);
+    const legend = isLegend(id);
+    const past = id.startsWith('ido:');
+    const text = CARDS[player.id] ?? (legend ? LEGENDS[id.slice(4)] : past ? IDOLS[id.slice(4)] : FIXED[id] ?? (data as Record<string, string>)[id]);
     found = parsePositions(text ?? PLAIN[player.position]);
     if (!legend && !past) found = upFront(found, player.position);
     cache.set(player.id, found);

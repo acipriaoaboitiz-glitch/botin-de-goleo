@@ -26,6 +26,8 @@ import { spring } from '../lib/core';
 import { useStadiumTint } from '../lib/fx';
 import { useStored } from '../lib/storage';
 import { openPack, PACKS, spare, type PackType } from '../logic/packs';
+import { PROMOS } from '../logic/promo';
+import { PROMO_SKINS } from '../components/promoSkins';
 import { ratingsFor } from '../logic/ratings';
 
 type Tab = 'play' | 'packs' | 'cards';
@@ -156,6 +158,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
                 <span aria-hidden className={`relative block h-28 w-[4.8rem] overflow-hidden rounded-lg border border-white/50 ${off ? 'opacity-45 saturate-50' : ''}`} style={{ background: `linear-gradient(145deg, ${pack.foil[0]}, ${pack.foil[1]} 55%, ${pack.foil[0]})`, boxShadow: off ? undefined : `0 0 24px -4px ${pack.foil[0]}` }}>
                   <span className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(60deg, #fff 0 2px, transparent 2px 12px)' }} />
                   <span className="absolute inset-x-0 top-0 h-3 border-b border-dashed border-white/60 bg-white/20" />
+                  {pack.only && <span className="absolute inset-0" style={PROMO_SKINS[pack.only].pack} />}
                   <img src="./icon.svg" alt="" className="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-xl" />
                   {!off && <span className="shine absolute inset-0" />}
                 </span>
@@ -178,8 +181,8 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
 
 const LEGENDS = 'leyendas';
 const IDOLS = 'idolos';
-/** En el álbum los ídolos van aparte, no con su club */
-const albumOf = (p: GamePlayer) => (p.idol ? IDOLS : groupOf(p));
+/** En el álbum los ídolos y las promos van aparte, no con su club */
+const albumOf = (p: GamePlayer) => p.campaign ?? (p.idol ? IDOLS : groupOf(p));
 
 /** Tu colección: por ligas y por clubes, con lo que tienes en color y lo que falta apagado. */
 function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
@@ -190,7 +193,7 @@ function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
   const [seen, setSeen] = useState<GamePlayer>();
   const mine = pool.filter((p) => owned.has(p.id));
   const best = [...mine].sort((a, b) => rating(b) - rating(a)).slice(0, 12);
-  const groups = [...COMPETITIONS.map((c) => ({ id: c.code, name: c.name })), { id: IDOLS, name: t('Ídolos') }, { id: LEGENDS, name: t('Leyendas') }];
+  const groups: { id: string; name: string }[] = [...PROMOS.map((id) => ({ id, name: t(PROMO_SKINS[id].album) })), ...COMPETITIONS.map((c) => ({ id: c.code, name: c.name })), { id: IDOLS, name: t('Ídolos') }, { id: LEGENDS, name: t('Leyendas') }];
   const inLeague = pool.filter((p) => albumOf(p) === league);
   const clubs = [...new Set(inLeague.map((p) => p.team))]
     .map((id) => {
@@ -250,7 +253,7 @@ function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
         })}
       </div>
 
-      {league === LEGENDS || league === IDOLS ? grid(inLeague) : (
+      {league === LEGENDS || league === IDOLS || (PROMOS as string[]).includes(league) ? grid(inLeague) : (
         <ul className="grid gap-2 pc:grid-cols-2">
           {clubs.map((c) => (
             <li key={c.id}>
