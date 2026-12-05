@@ -1,11 +1,12 @@
-boton.mp3, carta.mp3, sobre.mp3, fichaje.mp3, acierto.mp3, error.mp3 y logro.mp3
-  uisfx, tema «minimal» (press, swipe, reward, success, check, error, achievement), CC0
+carta.mp3, sobre.mp3, fichaje.mp3, acierto.mp3, error.mp3 y logro.mp3
+  uisfx, tema «minimal» (swipe, reward, success, check, error, achievement), CC0
   https://github.com/romainsimon/uisfx
 
 El resto son grabaciones de Wikimedia Commons. Cambios en los MP3: recortados, en mono, con el
 volumen ajustado y fundidos.
 
-chut.mp3  (este recorte se comparte con la misma licencia, CC BY-SA 3.0)
+chut.mp3, boton.mp3  (estos recortes se comparten con la misma licencia, CC BY-SA 3.0;
+  el del botón, además, filtrado y subido de tono)
   "Soccer kick effect", Frogfriend99, CC BY-SA 3.0
   https://commons.wikimedia.org/wiki/File:Soccer_kick_effect.ogg
   https://creativecommons.org/licenses/by-sa/3.0/

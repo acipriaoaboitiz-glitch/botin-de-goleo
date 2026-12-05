@@ -1,6 +1,6 @@
 /*
- * El silbato y el chut son grabaciones; los toques de botones, cartas, sobres y avisos son de la
- * librería uisfx (CC0). Autores en data/sounds.ts. Sin grada, ni rugidos ni aplausos: nada que
+ * El silbato, el chut y el toque de los botones (un trocito grave del mismo golpeo) son
+ * grabaciones; los de cartas, sobres y avisos son de la librería uisfx (CC0). Autores en data/sounds.ts. Sin grada, ni rugidos ni aplausos: nada que
  * suene a estadio. Lo demás se fabrica aquí con Web Audio, igual que el repuesto de una grabación
  * que no ha llegado. El contexto se crea con el primer toque, como exigen los navegadores.
  */
@@ -206,7 +206,7 @@ const C3 = 130.8, DS4 = 311.1, G4 = 392, A4 = 440, C5 = 523.3, E5 = 659.3, G5 = 
 
 const SOUNDS: Record<Sound, () => void> = {
   // Un botón
-  tap: () => click('boton', 0.3, () => tone(620, 0, 0.055, 0.07, 'sine', 460, 0, { attack: 0.004 })),
+  tap: () => click('boton', 0.4, () => tone(620, 0, 0.055, 0.07, 'sine', 460, 0, { attack: 0.004 })),
   // Silbato de árbitro: dos pitidos, el corto y el largo
   whistle: () => {
     if (sample('silbato', 0.25)) {
