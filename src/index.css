@@ -3,7 +3,7 @@
 @theme {
   /* Las variantes de pantalla son `pc`, `grande` y `ancho` (más abajo) */
   --breakpoint-*: initial;
-  --color-night: #05070b;
+  --color-night: #07090e;
   --color-surface: #0c111b;
   --color-raised: #131a29;
   --color-volt: #00f58c;
@@ -18,7 +18,7 @@
 
 /* `pc`: pantalla ancha. `grande` y `ancho`: caben más columnas */
 @custom-variant pc (@media (min-width: 700px));
-/* `lg`: solo para el armazón (barra lateral flotante en vez de dock) */
+/* `lg`: solo para el armazón (consola arriba en vez del abanico del pulgar) */
 @custom-variant lg (@media (min-width: 1024px));
 @custom-variant grande (@media (min-width: 1100px));
 @custom-variant ancho (@media (min-width: 1440px));
@@ -80,83 +80,126 @@ body {
   overflow: hidden;
   transform: translateZ(0);
 }
-/* Desde `lg` el menú flota a la izquierda: cabecera y contenido le dejan sitio (más si está fijado abierto).
-   Por debajo, el dock flota abajo y es el contenido el que deja el hueco */
-@media (min-width: 1024px) {
-  .app-shell > header,
-  .app-shell > .app-leagues,
-  .app-shell > main {
-    padding-left: 7rem;
-    transition:
-      padding-left 0.25s ease,
-      grid-template-rows 0.25s ease,
-      opacity 0.2s ease;
-  }
-  .app-shell[data-pinned='true'] > header,
-  .app-shell[data-pinned='true'] > .app-leagues,
-  .app-shell[data-pinned='true'] > main {
-    padding-left: 17.625rem;
-  }
-}
+/* ---------------------------------------------------------------- El menú */
 
-/* El cristal del menú: oscuro y translúcido, con un canto de 1 px y el brillo arriba */
-.hud-glass {
-  border: 1px solid rgb(255 255 255 / 0.09);
-  background: linear-gradient(180deg, rgb(24 33 52 / 0.74), rgb(5 8 15 / 0.82));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 16px 40px rgb(0 0 0 / 0.62);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  backdrop-filter: blur(24px) saturate(150%);
+/* El color de la pantalla en la que estás; cambia con un fundido */
+@property --section {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff5a36;
 }
-.hud-glass::before {
+#app-frame {
+  transition: --section 0.55s ease;
+}
+/* Su luz, difusa: abajo junto al pulgar en el móvil, arriba bajo la consola en el ordenador */
+.ambient {
+  background:
+    radial-gradient(80% 34% at 50% 103%, color-mix(in srgb, var(--section) 30%, transparent), transparent 70%),
+    radial-gradient(55% 22% at 82% -3%, color-mix(in srgb, var(--section) 16%, transparent), transparent 72%);
+}
+@media (min-width: 1024px) {
+  .ambient {
+    background:
+      radial-gradient(70% 38% at 50% -6%, color-mix(in srgb, var(--section) 30%, transparent), transparent 72%),
+      radial-gradient(45% 35% at 100% 105%, color-mix(in srgb, var(--section) 14%, transparent), transparent 70%);
+  }
+}
+/* El cristal del menú: el canto brilla desde arriba a la izquierda y devuelve un reflejo abajo */
+.edge {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(165deg, rgb(26 34 52 / 0.9), rgb(8 11 19 / 0.94)) padding-box,
+    linear-gradient(135deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08) 28%, rgb(255 255 255 / 0.05) 66%, color-mix(in srgb, var(--section) 65%, transparent)) border-box;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 14px 34px rgb(0 0 0 / 0.55);
+}
+/* La consola lleva además una línea de luz con el color de la pantalla */
+.edge-lit::after {
   content: '';
   position: absolute;
-  inset: -1px 14% auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(0 245 140 / 0.65), rgb(255 255 255 / 0.75), rgb(245 183 59 / 0.65), transparent);
+  inset: auto 12% -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--section), transparent);
+  box-shadow: 0 0 16px var(--section);
   pointer-events: none;
 }
-/* Lo que flota sobre el contenido (la barra abierta y sus globos) va casi opaco, para que se lea */
-.hud-glass.hud-solid,
-nav.hud-glass[data-open='true'] {
-  background: linear-gradient(180deg, rgb(20 28 45 / 0.96), rgb(6 9 16 / 0.97));
+.deck-tab:hover {
+  background: color-mix(in srgb, var(--tab) 10%, transparent);
 }
-/* Donde estás: la píldora, con el color del club o la liga y una luz en el canto */
-.hud-pill {
-  border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 28%, transparent), color-mix(in srgb, var(--tint) 7%, transparent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 22px -9px var(--tint);
+/* La pestaña abierta: un foco de su color que cae desde arriba */
+.deck-light {
+  border: 1px solid color-mix(in srgb, var(--section) 55%, transparent);
+  background:
+    linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.1) 50%, transparent 62%),
+    radial-gradient(80% 120% at 50% -10%, color-mix(in srgb, var(--section) 48%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--section) 20%, transparent), color-mix(in srgb, var(--section) 5%, transparent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 0 26px -10px var(--section);
 }
-.hud-pill::after {
+.deck-light::after {
   content: '';
   position: absolute;
-  inset: auto 30% -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--tint);
-  box-shadow: 0 0 8px var(--tint);
+  inset: auto 22% 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--section);
+  box-shadow: 0 0 10px var(--section);
 }
-.hud-pill-side::after {
-  inset: 28% auto 28% -1px;
-  width: 2px;
-  height: auto;
+.deck-quick {
+  background:
+    linear-gradient(140deg, color-mix(in srgb, var(--section) 34%, #0b101c), #0b101c 75%) padding-box,
+    linear-gradient(135deg, rgb(255 255 255 / 0.6), color-mix(in srgb, var(--section) 70%, transparent) 55%, rgb(255 255 255 / 0.15)) border-box;
 }
-/* El botón de jugar: de esmeralda a oro, separado del cristal */
-.hud-orb {
-  background: linear-gradient(140deg, #6dffc0 0%, #00e582 32%, #b6d65a 66%, #f5b73b 100%);
-  box-shadow: 0 0 0 4px rgb(6 9 16 / 0.92), inset 0 1px 1px rgb(255 255 255 / 0.75), inset 0 -3px 6px rgb(90 50 0 / 0.35), 0 10px 24px rgb(0 0 0 / 0.55);
+/* El disparador del móvil y su abanico */
+.shield {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--section) 55%, transparent)) drop-shadow(0 8px 10px rgb(0 0 0 / 0.65));
 }
-.hud-orb-glow {
-  z-index: -1;
-  background: conic-gradient(from 200deg, #00f58c, #f5b73b, #00f58c);
-  filter: blur(11px);
-  opacity: 0.5;
-  animation: breathe 2.8s ease-in-out infinite alternate;
+.fan-veil {
+  background:
+    radial-gradient(95% 52% at 50% 104%, color-mix(in srgb, var(--section) 46%, transparent), transparent 72%),
+    rgb(7 9 14 / 0.84);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
-@keyframes breathe {
-  to {
-    opacity: 0.8;
-    transform: scale(1.08);
-  }
+.bubble {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--tab) 24%, #121a2b), #090d17 80%) padding-box,
+    linear-gradient(140deg, rgb(255 255 255 / 0.8), var(--tab) 42%, rgb(255 255 255 / 0.1) 75%, var(--tab)) border-box;
+  box-shadow: 0 0 20px -6px var(--tab), 0 8px 18px rgb(0 0 0 / 0.55);
+}
+.bubble-on {
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--tab) 55%, #fff), var(--tab) 60%) padding-box,
+    linear-gradient(140deg, #fff, var(--tab)) border-box;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tab) 28%, transparent), 0 0 26px -4px var(--tab);
+}
+/* La pizarra táctica */
+.board {
+  background:
+    radial-gradient(75% 55% at 50% 0%, color-mix(in srgb, var(--section) 28%, transparent), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 8%, transparent 8% 16%),
+    #07090e;
+}
+.board-card {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tab) 26%, transparent), transparent 60%) padding-box,
+    linear-gradient(165deg, rgb(24 32 50 / 0.96), rgb(8 11 19 / 0.97)) padding-box,
+    linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.07) 32%, rgb(255 255 255 / 0.05) 66%, color-mix(in srgb, var(--tab) 75%, transparent)) border-box;
+  box-shadow: 0 16px 30px rgb(0 0 0 / 0.5);
+  transition: transform 0.18s ease-out;
+}
+.board-card-on {
+  box-shadow: 0 0 0 1px var(--tab), 0 0 34px -10px var(--tab), 0 16px 30px rgb(0 0 0 / 0.5);
+}
+/* El destello que sigue al ratón */
+.board-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.18), transparent 45%);
+  opacity: var(--glare, 0);
+  transition: opacity 0.25s ease;
+  pointer-events: none;
 }
 /* Toda pulsación del menú se hunde un poco */
 .press {
@@ -412,13 +455,22 @@ body::after {
 [data-saver] .skeleton::after,
 [data-saver] .goal-tag,
 [data-saver] .gold-flash,
-[data-saver] .hud-orb-glow,
 [data-saver] .animate-ping,
 [data-saver] .animate-pulse {
   animation: none;
 }
 [data-saver] body::after {
   display: none;
+}
+/* Con ahorro o menos movimiento: sin desenfoque, sin fundidos de color y sin cartas que giran */
+[data-saver] .fan-veil {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(7 9 14 / 0.95);
+}
+[data-saver] #app-frame,
+[data-saver] .board-card {
+  transition: none;
 }
 :focus-visible {
   outline: 2px solid var(--color-volt);
@@ -434,10 +486,13 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::before,
   .gold-flash,
-  .hud-orb-glow,
   .skeleton::after,
   .goal-tag {
     animation: none;
+  }
+  #app-frame,
+  .board-card {
+    transition: none;
   }
   .shine::after {
     display: none;

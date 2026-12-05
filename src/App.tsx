@@ -1,16 +1,15 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { GalleryVerticalEnd, Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import { Alerts, Toasts } from './components/Alerts';
 import { ClubProvider } from './components/ClubSheet';
 import { DailyStreak } from './components/DailyStreak';
-import { Dock, QuickPanel } from './components/hud/Dock';
-import { Rail } from './components/hud/Rail';
 import { TelemetryProvider } from './components/hud/telemetry';
 import { KitsSheet, type KitChoice } from './components/kits';
 import { LeagueCarousel } from './components/LeagueCarousel';
+import { Navigation } from './components/nav/Navigation';
+import { useSwipe } from './components/nav/useGestures';
 import { SettingsSheet } from './components/SettingsSheet';
-import { TopBar } from './components/TopBar';
 import { Welcome } from './components/Welcome';
 import { SkeletonCard } from './components/ui';
 import { Threads } from './components/Threads';
@@ -18,12 +17,12 @@ import { useMode } from './lib/arcade';
 import { spring } from './lib/core';
 import { useTapFeedback } from './lib/fx';
 import { useSettings } from './lib/settings';
-import { useStored } from './lib/storage';
 import { Club } from './screens/Club';
 import { Fantasy } from './screens/Fantasy';
 import { Games } from './screens/Games';
 import { Liga } from './screens/Liga';
 import { Porra } from './screens/Porra';
+import { ACCENTS, sectionOf } from './logic/navigation';
 import { m, t } from './i18n';
 
 export type Route =
@@ -131,8 +130,6 @@ export default function App() {
   const [settings] = useSettings();
   const scroller = useRef<HTMLElement>(null);
   const [mode, setMode] = useMode();
-  const [pinned, setPinned] = useStored('menu-fijo', false);
-  const [quick, setQuick] = useState(false);
   const [search, setSearch] = useState({ asked: false, open: false });
   const [kit, setKit] = useState<KitChoice>();
   /** En el móvil, la cabecera se encoge al bajar */
@@ -167,6 +164,8 @@ export default function App() {
   const go = (r: Route) => {
     window.location.hash = `/${r}`;
   };
+  // En el móvil, el dedo de lado pasa de pantalla
+  useSwipe(scroller, route, go);
   const Screen = SCREENS[route];
   const before = useRef(route);
   const slide = useRef(0);
@@ -181,16 +180,18 @@ export default function App() {
   return (
     <MotionConfig reducedMotion={settings.saver ? 'always' : 'user'}>
       {/* Armazón de app nativa: solo se desplaza el contenido */}
-      <div id="app-frame">
+      <div id="app-frame" style={{ '--section': ACCENTS[sectionOf(route)] } as CSSProperties}>
         <Threads />
+        {/* La luz de la pantalla en la que estás */}
+        <div aria-hidden className="ambient pointer-events-none absolute inset-0 -z-10" />
         {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos */}
-        <div key={settings.lang} className="app-shell contents" data-pinned={pinned}>
+        <div key={settings.lang} className="contents">
           <ClubProvider>
           <TelemetryProvider>
-            <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} onSearch={openSearch} onGo={go} compact={compact} />
-            {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" */}
+            <Navigation route={route} go={go} compact={compact} onSearch={openSearch} onKit={() => setKit({})} onSettings={() => setSettingsOpen(true)} />
+            {/* El selector de liga, fijo arriba. La porra no tiene "Todas" */}
             {(section === 'liga' || section === 'porra') && (
-              <div className={`app-leagues grid min-w-0 shrink-0 border-b border-white/[0.06] bg-night/50 transition-[grid-template-rows,opacity] ${compact ? 'invisible grid-rows-[0fr] opacity-0 lg:visible lg:grid-rows-[1fr] lg:opacity-100' : 'grid-rows-[1fr]'}`}>
+              <div className={`grid min-w-0 shrink-0 border-b border-white/[0.06] bg-night/50 transition-[grid-template-rows,opacity] ${compact ? 'invisible grid-rows-[0fr] opacity-0 lg:visible lg:grid-rows-[1fr] lg:opacity-100' : 'grid-rows-[1fr]'}`}>
                 <div className="min-h-0 min-w-0 overflow-hidden">
                   <LeagueCarousel
                     key={section}
@@ -203,7 +204,7 @@ export default function App() {
               </div>
             )}
             <motion.main layoutScroll ref={scroller} onScroll={onScroll} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-              <div className={`mx-auto w-full px-4 pb-[calc(env(safe-area-inset-bottom)+7rem)] pt-4 pc:px-8 pc:pt-7 lg:pb-8 ${widthOf(route)}`}>
+              <div className={`mx-auto w-full px-4 pb-[calc(env(safe-area-inset-bottom)+6.5rem)] pt-4 pc:px-8 pc:pt-7 lg:pb-8 ${widthOf(route)}`}>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={route}
@@ -219,16 +220,6 @@ export default function App() {
                 </AnimatePresence>
               </div>
             </motion.main>
-            <Rail active={section as Route} onSelect={go} pinned={pinned} onPin={() => setPinned(!pinned)} onKit={() => setKit({})} />
-            <Dock active={section as Route} onSelect={go} onOrb={() => setQuick(true)} />
-            <QuickPanel
-              open={quick}
-              onClose={() => setQuick(false)}
-              go={go}
-              onSearch={openSearch}
-              onKit={() => setKit({})}
-              onSettings={() => setSettingsOpen(true)}
-            />
           </TelemetryProvider>
           {search.asked && (
             <Suspense fallback={null}>

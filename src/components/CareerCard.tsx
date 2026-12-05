@@ -1,6 +1,6 @@
 /*
- * Tu futbolista, en la misma carta que el draft y el fantasy pero sin cara: media, puesto, apellido,
- * país y club, y el dorsal en el pico de abajo. El color es el de su rareza.
+ * Tu futbolista, en la misma carta que el draft y el fantasy pero sin cara: media, puesto y dorsal
+ * en la esquina, apellido, país y club. El color es el de su rareza.
  * Cuanto más sube la media más rara es, y el salto se celebra con la carta girando.
  */
 import { motion } from 'framer-motion';
@@ -21,14 +21,15 @@ export const RARITY_NAMES: Record<Rarity['id'], string> = {
 /** De oro para arriba llevan rayos y destello */
 const shiny = (ovr: number) => rarityIndex(ovr) >= 2;
 
-/** La esquina de siempre: la media grande, un filete y el puesto. */
-function Corner({ ovr, position }: { ovr: number; position?: string }) {
+/** La esquina de siempre: la media grande, un filete, el puesto y, debajo, el dorsal. */
+function Corner({ ovr, position, number }: { ovr: number; position?: string; number?: number }) {
   const look = LOOKS[rarityOf(ovr).metal];
   return (
     <span className="absolute flex w-[19px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 5, top: 12, color: look.ink }}>
       <b className="display flex h-[17px] items-center text-[18px] italic leading-none">{ovr}</b>
       <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
       {position && <b className="display text-[8.5px] uppercase leading-none">{position}</b>}
+      {number !== undefined && <b className="display mt-[2px] text-[7.5px] italic leading-none opacity-80">#{number}</b>}
     </span>
   );
 }
@@ -48,21 +49,17 @@ export function CareerCard({ name, number, ovr, position, flag, badge }: {
   const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
     <CardShell metal={rarity.metal} special={shiny(ovr)} showcase>
-      {/* Colocada como las demás cartas, pero con el centro libre */}
-      <Corner ovr={ovr} position={position} />
-      <span className="absolute inset-x-[6px] block text-center" style={{ top: 55 }}>
+      {/* Colocada como las demás cartas, pero sin cara: el centro queda limpio, con el brillo de la rareza */}
+      <Corner ovr={ovr} position={position} number={number} />
+      <span className="absolute inset-x-[6px] block text-center" style={{ top: 54 }}>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
         <span className="display block truncate px-0.5 uppercase italic leading-[14px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color: look.ink, fontSize: nameSize(shown) - 1.5 }}>{shown}</span>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
-        {/* País y club, en la misma fila que en las demás cartas */}
+        {/* País y club, en la misma fila que en las demás cartas; abajo, el pico queda limpio */}
         <span className="mt-[2px] flex h-[11px] items-center justify-center gap-[4px]">
           {flag}
           {badge}
         </span>
-      </span>
-      {/* El dorsal, pequeño, en el pico de abajo */}
-      <span className="display absolute block w-[20px] text-center text-[7.5px] leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.75)]" style={{ left: 22, top: 78.5, color: look.ink }}>
-        {number}
       </span>
     </CardShell>
   );

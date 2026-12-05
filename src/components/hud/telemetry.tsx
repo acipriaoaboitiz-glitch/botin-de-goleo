@@ -1,7 +1,7 @@
 /*
  * Lo que está pasando ahora mismo, para el menú: partidos en juego de las siete
  * ligas, cuándo cierra la porra, cómo va tu fantasy y tu racha. Se calcula una
- * sola vez y lo leen la barra, el dock y la cinta de marcadores.
+ * sola vez y lo leen el menú y la cinta de marcadores.
  */
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { COMPETITIONS, LALIGA } from '../../data/competitions';

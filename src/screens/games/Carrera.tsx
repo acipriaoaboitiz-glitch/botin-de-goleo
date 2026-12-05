@@ -19,7 +19,7 @@ import { money } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
 import { rarityOf } from '../../logic/rarity';
 import {
-  advance, decide, keyTrophy, legacy, marketValue, MOMENTS, newCareer, offers, playKeyMatch, prospects, retired, totals,
+  advance, decide, keyTrophy, legacy, marketValue, MOMENTS, newCareer, offers, playKeyMatch, prospects, retired, SPARK_LIMIT, totals,
   type Career, type Club, type Moment, type Offer, type Pace, type Position, type Trophy,
 } from '../../logic/career';
 import { currentLang, m, t } from '../../i18n';
@@ -217,7 +217,9 @@ function Play({ career, clubs, onChange }: { career: Career; clubs: Club[]; onCh
   const finishKey = (won: boolean) => {
     const trophy = current!.final!;
     setStage({ ...current!, final: undefined });
-    setNews(won ? `${t('¡Has ganado!')} ${CUPS[trophy].icon} ${cupName(trophy)}` : '');
+    // La racha se nota en la media: que se sepa que ganar la jugada sirve para algo
+    const spark = career.ovr < SPARK_LIMIT ? ` · ${t('En racha: ahora subirás más')}` : '';
+    setNews(won ? `${t('¡Has ganado!')} ${CUPS[trophy].icon} ${cupName(trophy)}${spark}` : '');
     onChange(playKeyMatch(career, trophy, won));
   };
   const reset = () => {

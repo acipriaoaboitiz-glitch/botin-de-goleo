@@ -2,7 +2,7 @@
 import type { Route } from '../../App';
 import { t } from '../../i18n';
 import { timeLeft } from '../../lib/porra';
-import { shortTime, type Telemetry } from './telemetry';
+import { shortTime, type Telemetry } from '../hud/telemetry';
 
 export interface NavStatus {
   /** Chapita sobre el icono */

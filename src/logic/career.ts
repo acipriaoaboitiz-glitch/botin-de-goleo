@@ -51,6 +51,10 @@ export interface Career {
 export const START_AGE = 16;
 export const MAX_OVR = 99;
 export const END_AGE = 38;
+/** Media que se gana de más, por temporada, por cada punto de buena forma */
+const SPARK = 0.2;
+/** A partir de esta media la buena forma ya no basta para crecer más */
+export const SPARK_LIMIT = 86;
 
 export const newCareer = (who: Pick<Career, 'name' | 'number' | 'foot' | 'nation' | 'position' | 'pace'>): Career => ({
   ...who, age: START_AGE, ovr: 50, club: '', caps: 0, intl: 0, seasons: [], form: 0,
@@ -103,7 +107,7 @@ export function offers(career: Career, clubs: Club[], rng: Rng): Offer[] {
  * que el anterior, y llegar a 99 es casi imposible. Bajar cuesta lo de siempre.
  */
 export function improve(ovr: number, change: number, rng: Rng): number {
-  const ease = change <= 0 ? 1 : ovr >= 96 ? 0.3 : ovr >= 93 ? 0.4 : ovr >= 89 ? 0.45 : ovr >= 84 ? 0.6 : ovr >= 78 ? 0.85 : 1;
+  const ease = change <= 0 ? 1 : ovr >= 96 ? 0.22 : ovr >= 93 ? 0.3 : ovr >= 89 ? 0.38 : ovr >= 84 ? 0.65 : ovr >= 78 ? 0.95 : 1;
   // Las fracciones se sortean: así un avance pequeño no se pierde ni se regala
   return clamp(Math.floor(ovr + change * ease + rng()), 45, MAX_OVR);
 }
@@ -113,7 +117,7 @@ const ASSISTS: Record<Position, number> = { DC: 0.15, EI: 0.28, ED: 0.28, MCO: 0
 
 function growth(age: number, played: number, rng: Rng): number {
   // De joven se aprende aunque se juegue poco
-  const minutes = clamp(played / 30, age <= 21 ? 0.75 : 0.45, 1.2);
+  const minutes = clamp(played / 30, age <= 21 ? 0.8 : 0.5, 1.2);
   if (age <= 20) return between(rng, 2.5, 7.5) * minutes;
   if (age <= 23) return between(rng, 1, 5.5) * minutes;
   if (age <= 28) return between(rng, -0.6, 3) * minutes;
@@ -143,7 +147,9 @@ export function playSeason(career: Career, club: Club, rng: Rng): { season: Seas
   const quality = Math.pow(clamp((career.ovr + career.form) / 80, 0.4, 1.25), 3);
   const goals = Math.round(games * GOALS[career.position] * quality * between(rng, 0.6, 1.4));
   const assists = Math.round(games * ASSISTS[career.position] * quality * between(rng, 0.6, 1.4));
-  const ovr = improve(career.ovr, growth(career.age, games, rng), rng);
+  // Si vienes de ganar la jugada decisiva, creces más; ya cerca de la cima eso no basta
+  const spark = career.ovr < SPARK_LIMIT ? Math.max(0, career.form) * SPARK : 0;
+  const ovr = improve(career.ovr, growth(career.age, games, rng) + spark, rng);
 
   const trophies: Trophy[] = [];
   const boost = games > 20 ? clamp(edge / 200, -0.05, 0.08) : 0;

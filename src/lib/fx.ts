@@ -64,16 +64,17 @@ export function celebrate(sound: Sound = 'correct', big = false) {
   if (big) confetti();
 }
 
-/** Cada botón suena y vibra al tocarlo, sin tener que cablearlos uno a uno. */
+/** Cada botón suena y vibra al tocarlo, sin tener que cablearlos uno a uno. Los del menú (`data-nav`), con su propio clic. */
 export function useTapFeedback() {
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
       unlockAudio();
       const button = (e.target as HTMLElement).closest?.('button, [role="switch"]');
       if (!button || (button as HTMLButtonElement).disabled) return;
-      vibrate(10);
+      const menu = !!button.closest('[data-nav]');
+      vibrate(menu ? 12 : 10);
       // El primer toque aún está despertando el audio
-      requestAnimationFrame(() => play('tap'));
+      requestAnimationFrame(() => play(menu ? 'nav' : 'tap'));
     };
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);

@@ -9,7 +9,7 @@ import { onStored } from './storage';
 
 export type Sound =
   | 'tap' | 'whistle' | 'goal' | 'correct' | 'wrong' | 'card' | 'pick' | 'rumble' | 'flare' | 'reveal'
-  | 'kick' | 'save' | 'miss' | 'denied' | 'sparkle';
+  | 'kick' | 'save' | 'miss' | 'denied' | 'sparkle' | 'nav';
 
 let ctx: AudioContext | undefined;
 let sfxBus: GainNode | undefined;
@@ -205,6 +205,11 @@ function click(name: Clip, gain: number, made: () => void) {
 const C3 = 130.8, DS4 = 311.1, G4 = 392, A4 = 440, C5 = 523.3, E5 = 659.3, G5 = 784, B5 = 987.8, C6 = 1046.5, E6 = 1318.5;
 
 const SOUNDS: Record<Sound, () => void> = {
+  // El menú: un clic grave y seco con un brillo muy corto encima, fabricado aquí mismo
+  nav: () => {
+    tone(150, 0, 0.085, 0.3, 'sine', 58, 0, { attack: 0.002 });
+    tone(1180, 0, 0.022, 0.045, 'triangle', 760, 0, { attack: 0.001 });
+  },
   // Un botón
   tap: () => click('boton', 0.4, () => tone(620, 0, 0.055, 0.07, 'sine', 460, 0, { attack: 0.004 })),
   // Silbato de árbitro: dos pitidos, el corto y el largo
