@@ -6,7 +6,7 @@
  * titulares se dan química por país y liga. Las leyendas salen con su propia puesta en escena.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronUp, Trash2, X } from 'lucide-react';
+import { Check, ChevronUp, Target, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../../App';
@@ -18,6 +18,7 @@ import { CardBack, DraftCard } from '../../components/DraftCard';
 import { DraftFinish } from '../../components/DraftFinish';
 import { DraftTournament, type Played, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
+import { DraftMissions, MISSIONS_KEY, MissionStrip, useMissions } from '../../components/DraftMissions';
 import { DraftWalkout } from '../../components/DraftWalkout';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { HelpButton } from '../../components/gamekit';
@@ -26,17 +27,18 @@ import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, type DraftShape, type Role, type Slot 
 import { Depth, PICK, PitchCard, TeamScreen } from '../../components/squadPieces';
 import { groupOf, isTopCard, type GamePlayer } from '../../data/pools';
 import { t } from '../../i18n';
-import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
+import { castFrom, today, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { useIdols } from '../../lib/idols';
 import { teamById } from '../../data/teams';
 import { readStored, useStored, writeStored } from '../../lib/storage';
 import { shuffle, spring } from '../../lib/core';
-import { celebrate, vibrate } from '../../lib/fx';
+import { celebrate, toast, vibrate } from '../../lib/fx';
 import { play } from '../../lib/audio';
 import { useCardDrag } from '../../lib/dragCards';
 import { linkBetween, neighbours } from '../../logic/chemistry';
 import { BENCH, drawOptions, RESERVE, walkoutOf, type Want } from '../../logic/draft';
 import { FIT_COLOR, type Fit } from '../../logic/positions';
+import { claim, NO_MISSIONS, type MissionLog, type Side } from '../../logic/missions';
 import { benchKey, chemistryOf, fitIn, levelOfSquad, lineup, reserveKey } from '../../logic/squad';
 import { CAPTAIN_MIN, CAPTAIN_ODDS, PACK_ODDS, ratingsFor } from '../../logic/ratings';
 import { CONSOLATION, prizeFor, ROUND_COINS, ROUNDS, type Round } from '../../logic/tournament';
@@ -60,7 +62,7 @@ const RIVAL_RESERVE: Role[] = ['DEF', 'MED', 'DEL', 'DEL'];
 const PICKED_MS = 700;
 
 /** El sobre abierto sobre el campo: cinco cartas en una fila que se destapan de una en una; la que tocas entra en el equipo. */
-function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn, rating, bonus, seat, onPick, onSkip, onClose }: {
+function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn, rating, bonus, wanted, seat, onPick, onSkip, onClose }: {
   kicker: string;
   title: string;
   count: number;
@@ -73,6 +75,8 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
   rating: (p: GamePlayer) => number;
   /** Química que ganaría el once con cada carta */
   bonus?: (p: GamePlayer) => number;
+  /** La carta cuenta para la misión del país de hoy */
+  wanted?: (p: GamePlayer) => boolean;
   /** El hueco del campo donde iría cada carta (en el banquillo y la reserva, ninguno) */
   seat: (p: GamePlayer) => Slot | undefined;
   onPick: (p: GamePlayer) => void;
@@ -159,6 +163,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   <span className="mt-1.5 flex h-4 items-center justify-center gap-1">
                     {seat(p) && <span aria-hidden className="size-2 rounded-full" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }} />}
                     {gain > 0 && <span aria-label={`${t('Química')} +${gain}`} className="display text-[13px] leading-none text-volt">+{gain}</span>}
+                    {wanted?.(p) && <Target {...ICON} size={13} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
                   </span>
                 )}
               </motion.li>
@@ -252,6 +257,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const [, setSemi] = useSemiPrizes();
   const [, offerBest] = useBest('draft');
   const { award } = useRewards();
+  const quests = useMissions();
   const close = useRef<ReturnType<typeof setTimeout>>(undefined);
   const result = useRef<HTMLDivElement>(null);
 
@@ -262,7 +268,27 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const pack = target ? packs[target] ?? [] : [];
   const used = new Set([...Object.values(picks), ...Object.values(extras), ...rivals.flatMap((r) => r.players), ...Object.values(packs).flat()].map((p) => p.id));
 
+  const subsOf = (list: Record<string, GamePlayer>) => [...BENCH.map((_, i) => list[benchKey(i)]), ...Array.from({ length: RESERVE }, (_, i) => list[reserveKey(i)])].filter(Boolean);
+  /** Lo que las misiones del día miran de este draft */
+  const sideNow = (): Side => ({
+    nations: slots.flatMap((s) => (picks[s.id] ? [picks[s.id].nation] : [])),
+    chemistry: chemistryOf(picks, slots).total,
+    rating: levelOfSquad(picks, slots, captain, subsOf(extras), rating),
+  });
+
   useEffect(() => () => clearTimeout(close.current), []);
+  // Con el draft finalizado se cobran las misiones que cumpla (también si luego se hacen cambios)
+  useEffect(() => {
+    if (!finished || !cast.ready) return;
+    // Se lee y se apunta de una vez: así nunca se paga dos veces
+    const got = claim(readStored<MissionLog>(MISSIONS_KEY, NO_MISSIONS), today(), sideNow());
+    if (!got.coins) return;
+    writeStored(MISSIONS_KEY, got.log);
+    award(got.coins);
+    const all = got.fresh.includes('all');
+    toast(all ? t('¡Pleno de misiones!') : t('¡Misión cumplida!'), t('+{n} monedas', { n: got.coins }), 'gold');
+    celebrate('correct', all);
+  }, [finished, cast.ready, picks, extras, captain]);
   // Se guarda cada cambio; el torneo ya terminado (copa o eliminado) no: al volver se empieza otro
   useEffect(() => {
     const cards = [...Object.values(picks), ...Object.values(extras), ...Object.values(packs).flat()];
@@ -398,7 +424,6 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   };
 
   const level = (xi: Record<string, GamePlayer>, lead: string | undefined, subs: GamePlayer[]) => levelOfSquad(xi, slots, lead, subs, rating);
-  const subsOf = (list: Record<string, GamePlayer>) => [...BENCH.map((_, i) => list[benchKey(i)]), ...Array.from({ length: RESERVE }, (_, i) => list[reserveKey(i)])].filter(Boolean);
   const begin = () => {
     setRivals(buildRivals());
     setMatch(undefined);
@@ -640,6 +665,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
           torn={torn}
           rating={rating}
           bonus={slots.some((s) => s.id === target) && !picks[target] ? (p) => chemistryOf({ ...picks, [target]: p }, slots).total - links.total : undefined}
+          // Solo en los huecos del once, mientras la misión del país siga sin cobrar
+          wanted={(target === 'captain' || slots.some((s) => s.id === target)) && !quests.done.includes('nation') ? (p) => p.nation === quests.missions[0].nation : undefined}
           onPick={choose}
           // Al saltar la apertura no se salta a las leyendas
           onSkip={() => {
@@ -700,6 +727,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
           </motion.div>
         )}
 
+        <MissionStrip side={sideNow()} />
+
         <div className="relative min-h-0 flex-1 px-1.5 pb-1.5">
           <div className="flex size-full justify-center [container-type:size]">{pitch(true)}</div>
         </div>
@@ -747,6 +776,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       <div ref={result} className="pc:col-start-2">
         <DraftTournament mine={mine} chemistry={links.total} shape={shape} squad={slots.flatMap((s) => (picks[s.id] ? [starter(picks[s.id])] : []))} rivals={rivals} wins={wins} out={out} cups={cups} pending={match} onKickOff={setMatch} onResult={onResult} onAgain={again} />
       </div>
+
+      <DraftMissions side={sideNow()} className="pc:col-start-2" />
 
       {overlays}
     </div>

@@ -11,6 +11,10 @@ const OUT = new URL('../src/data/faces-frame.json', import.meta.url);
 
 /** Encuadres puestos a mano, donde la medida se equivoca: no se vuelven a medir ni con --todo */
 const HAND = {
+  // Weah: sin medir salía demasiado cerca y la barbilla quedaba bajo el nombre
+  'cutout/0pfcow1640301905.png': [0.5, 0.1, 0.36, 1],
+  // Rijkaard: el pelo tan ancho confundía la medida y en la carta solo se le veían los ojos
+  'cutout/ukigv81711199892.png': [0.49, 0.136, 0.5, 1],
   // Diego Moreira: las trenzas llegan a los hombros y la foto salía de cintura para arriba
   'cutout/p5zb8c1795643163.png': [0.488, 0.04, 0.25, 1],
   // Gift Orban y Elye Wahi: el pelo suelto confundía la medida y salían de cuerpo entero

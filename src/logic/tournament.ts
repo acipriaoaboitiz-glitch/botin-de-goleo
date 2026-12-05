@@ -5,9 +5,9 @@ export const ROUNDS = ['quarter', 'semi', 'final'] as const;
 export type Round = (typeof ROUNDS)[number];
 
 /** Monedas por ganar cada ronda; la final, además, da la copa. */
-export const ROUND_COINS: Record<Round, number> = { quarter: 20, semi: 40, final: 150 };
+export const ROUND_COINS: Record<Round, number> = { quarter: 30, semi: 60, final: 200 };
 /** Monedas por quedar eliminado */
-export const CONSOLATION = 10;
+export const CONSOLATION = 15;
 
 /** El premio en cartas según dónde acabes: caer en cuartos no da ninguno */
 export type Prize = 'champion' | 'runner' | 'semi';

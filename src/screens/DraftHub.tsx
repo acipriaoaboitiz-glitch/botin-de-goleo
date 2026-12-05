@@ -9,6 +9,7 @@ import type { ScreenProps } from '../App';
 import { PlayerCrest, TeamCrest } from '../components/club';
 import { originOf } from '../components/origin';
 import { CardSpots, DraftCard } from '../components/DraftCard';
+import { DraftMissions } from '../components/DraftMissions';
 import { DraftRewards } from '../components/DraftRewards';
 import { LegendSheet } from '../components/LegendSheet';
 import { PackOpening } from '../components/PackOpening';
@@ -95,6 +96,7 @@ function PlayTab({ go }: Pick<ScreenProps, 'go'>) {
         <span className="relative mt-2 block text-sm text-muted">{t('Formación, capitán, un sobre por puesto y un torneo de tres rondas.')}</span>
         <span className="display relative mt-4 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-volt px-5 text-xl uppercase text-night"><Play {...ICON} size={18} />{saved ? t('Continuar') : t('Empezar')}</span>
       </motion.button>
+      <DraftMissions />
       <div className="grid grid-cols-2 gap-2 text-center">
         <span className="card !p-3">
           <span className="display block text-3xl">{best || '—'}</span>
@@ -149,7 +151,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
 
   return (
     <>
-      <p className="mb-3 text-center text-xs text-muted">{t('Las monedas se ganan jugando: minijuegos y torneos del draft. No se compran con dinero.')}</p>
+      <p className="mb-3 text-center text-xs text-muted">{t('Las monedas se ganan jugando: minijuegos, torneos y misiones del draft. No se compran con dinero.')}</p>
       <PromoShowcase pool={pool} rating={rating} />
       <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-gold"><Clock {...ICON} size={14} />{t('Tiempo limitado')}</h2>
       <ul className="grid grid-cols-2 gap-2.5 pc:grid-cols-4">

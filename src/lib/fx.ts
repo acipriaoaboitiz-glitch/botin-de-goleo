@@ -90,6 +90,9 @@ export interface Toast {
   tone: 'volt' | 'gold';
 }
 
+/** Lo que dura un aviso en pantalla: lo justo para leerlo. Los de goles y porra quedan en la campana */
+export const TOAST_MS = 3000;
+
 let toasts: Toast[] = [];
 let next = 1;
 const listeners = new Set<() => void>();
@@ -99,7 +102,7 @@ export function toast(title: string, text: string, tone: Toast['tone'] = 'volt')
   const id = next++;
   toasts = [...toasts.slice(-2), { id, title, text, tone }];
   emit();
-  setTimeout(() => dismiss(id), 6000);
+  setTimeout(() => dismiss(id), TOAST_MS);
 }
 
 export function dismiss(id: number) {
