@@ -11,7 +11,7 @@ import { famous, type GamePlayer } from '../../data/pools';
 import { teamById } from '../../data/teams';
 import { m, t } from '../../i18n';
 import { castFrom, fresh, markSeen, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
-import { play, stadium } from '../../lib/audio';
+import { play } from '../../lib/audio';
 import { shuffle } from '../../lib/core';
 import { celebrate, vibrate } from '../../lib/fx';
 import { cardName, ratingsFor } from '../../logic/ratings';
@@ -55,7 +55,6 @@ const TEXT: Record<ShotResult, string> = {
 };
 
 function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
-  useEffect(() => stadium(), []);
   const [players, setPlayers] = useState(() => cast(castFrom(data)));
   const [who, setWho] = useState(0);
   const [round, setRound] = useState(next);
@@ -72,13 +71,8 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const cam = useMemo(() => freeKickCam(kick.ball, kick.goalZ), [kick]);
 
   const over = taken.length === SHOTS && landed;
-  // Cada ronda arranca con el silbato y se despide con aplausos
+  // Cada ronda arranca con el silbato
   useEffect(() => play('whistle'), [players]);
-  useEffect(() => {
-    if (!over) return;
-    const timer = setTimeout(() => play('applause'), 1100);
-    return () => clearTimeout(timer);
-  }, [over]);
   // La siguiente falta llega sola
   useEffect(() => {
     if (!landed || taken.length >= SHOTS) return;

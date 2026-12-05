@@ -159,7 +159,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
           </motion.span>
           <motion.span className="relative mt-5 block w-56 pc:w-64" initial={still ? false : tier === 'legend' ? { rotateY: 720, scale: 0.6, y: -380 } : tier === 'star' ? { rotateY: 360, scale: 0.25, y: 60 } : { rotateY: 180, scale: 0.7, y: 0 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ duration: tier === 'legend' ? 1.15 : tier === 'star' ? 0.8 : 0.42, ease: 'easeOut' }}>
             <span className="block" style={{ filter: `drop-shadow(0 0 34px ${look.glow})` }}>
-              <DraftCard player={player} rating={rating} />
+              <DraftCard player={player} rating={rating} showcase />
             </span>
           </motion.span>
           <motion.span className="display mt-5 block text-center text-3xl uppercase" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>{player.name}</motion.span>

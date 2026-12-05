@@ -13,6 +13,7 @@ import { SettingsSheet } from './components/SettingsSheet';
 import { TopBar } from './components/TopBar';
 import { Welcome } from './components/Welcome';
 import { SkeletonCard } from './components/ui';
+import { Threads } from './components/Threads';
 import { useMode } from './lib/arcade';
 import { spring } from './lib/core';
 import { useTapFeedback } from './lib/fx';
@@ -181,11 +182,12 @@ export default function App() {
     <MotionConfig reducedMotion={settings.saver ? 'always' : 'user'}>
       {/* Armazón de app nativa: solo se desplaza el contenido */}
       <div id="app-frame">
+        <Threads />
         {/* Al cambiar de idioma se vuelve a montar todo con los textos nuevos */}
         <div key={settings.lang} className="app-shell contents" data-pinned={pinned}>
           <ClubProvider>
           <TelemetryProvider>
-            <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} onSearch={openSearch} compact={compact} />
+            <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} onSearch={openSearch} onGo={go} compact={compact} />
             {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" */}
             {(section === 'liga' || section === 'porra') && (
               <div className={`app-leagues grid min-w-0 shrink-0 border-b border-white/[0.06] bg-night/50 transition-[grid-template-rows,opacity] ${compact ? 'invisible grid-rows-[0fr] opacity-0 lg:visible lg:grid-rows-[1fr] lg:opacity-100' : 'grid-rows-[1fr]'}`}>

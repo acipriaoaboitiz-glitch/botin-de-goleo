@@ -211,7 +211,7 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
         ) : marked ? (
           <div className="mx-auto mt-6 flex max-w-sm flex-col items-center">
             <motion.span className="block w-52 pc:w-64" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring}>
-              <DraftCard player={marked} rating={rating(marked)} />
+              <DraftCard player={marked} rating={rating(marked)} showcase />
             </motion.span>
             <p className="display mt-4 text-3xl uppercase leading-tight">{marked.name}</p>
             <p className="mt-0.5 flex items-center justify-center gap-1.5 text-xs text-muted">

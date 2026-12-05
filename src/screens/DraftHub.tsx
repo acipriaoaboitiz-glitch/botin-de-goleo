@@ -394,7 +394,7 @@ function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
         <Sheet open={!!seen} onClose={() => setSeen(undefined)} title={seen?.name ?? ''}>
           {seen && (
             <div className="flex flex-col items-center py-2 text-center">
-              <span className="w-48"><DraftCard player={seen} rating={rating(seen)} /></span>
+              <span className="w-48"><DraftCard player={seen} rating={rating(seen)} showcase /></span>
               <span className="mt-3 flex items-center gap-1.5 text-sm text-muted">
                 <PlayerCrest player={seen} size={18} />{originOf(seen)}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}
               </span>

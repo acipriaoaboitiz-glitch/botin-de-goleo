@@ -9,7 +9,7 @@ export function vibrate(pattern: number | number[]) {
   if (canVibrate() && getSettings().haptics) navigator.vibrate(pattern);
 }
 
-const quiet = () => getSettings().saver || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const quiet = () => getSettings().saver || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Lluvia de confeti con la API de animaciones; se limpia sola. */
 export function confetti(colors = ['#00f58c', '#f5b73b', '#f8fafc', '#38bdf8']) {
@@ -71,7 +71,7 @@ export function useTapFeedback() {
       unlockAudio();
       const button = (e.target as HTMLElement).closest?.('button, [role="switch"]');
       if (!button || (button as HTMLButtonElement).disabled) return;
-      vibrate(8);
+      vibrate(10);
       // El primer toque aún está despertando el audio
       requestAnimationFrame(() => play('tap'));
     };

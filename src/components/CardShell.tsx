@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Level } from '../logic/tiers';
 import { CardFiligree, CardTexture } from './CardArt';
+import { Bevel, Brushed, Glare, Reflection, useTilt } from './CardSheen';
 
 export const CARD_W = 64;
 export const CARD_H = 92;
@@ -257,76 +258,87 @@ export function useScale() {
   return [ref, scale] as const;
 }
 
-export function CardShell({ metal, special, children }: {
+export function CardShell({ metal, special, showcase, children }: {
   metal: Metal;
   /** Con rayos detrás y un destello de vez en cuando */
   special?: boolean;
+  /** Se enseña en grande y sola: la luz se mece y, con ratón, se inclina */
+  showcase?: boolean;
   children: ReactNode;
 }) {
   const look = LOOKS[metal];
   const [ref, scale] = useScale();
   const id = useId().replace(/:/g, '');
+  const tilt = useTilt(!!showcase);
+  /** Cepillado, solo el metal liso: leyendas, ídolos y promos tienen su dibujo */
+  const brushed = !look.art && metal !== 'legend' && metal !== 'idol' && metal !== 'goat';
   return (
-    <span ref={ref} className="relative block w-full select-none [-webkit-touch-callout:none] [&_img]:pointer-events-none" style={{ aspectRatio: `${CARD_W} / ${CARD_H}` }}>
-      <span className="absolute left-0 top-0 block origin-top-left" style={{ width: CARD_W, height: CARD_H, transform: `scale(${scale})` }}>
-        <svg viewBox={`0 0 ${CARD_W} ${CARD_H}`} className="absolute inset-0 size-full" aria-hidden>
-          <defs>
-            <linearGradient id={`${id}f`} x1="0.1" y1="0" x2="0.4" y2="1">
-              {look.fill.map((c, i) => <stop key={i} offset={i / 2} stopColor={c} />)}
-            </linearGradient>
-            <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1">
-              {look.rim.map((c, i) => <stop key={i} offset={i / 2} stopColor={c} />)}
-            </linearGradient>
-            <radialGradient id={`${id}g`} cx="0.66" cy="0.3" r="0.55">
-              <stop offset="0" stopColor={look.shine} stopOpacity="0.75" />
-              <stop offset="1" stopColor={look.shine} stopOpacity="0" />
-            </radialGradient>
-            <clipPath id={`${id}c`}><path d={SHAPE} /></clipPath>
-          </defs>
-          <path d={SHAPE} fill={`url(#${id}f)`} />
-          <g clipPath={`url(#${id}c)`}>
-            <rect width={CARD_W} height={CARD_H} fill={`url(#${id}g)`} />
-            {special && !look.art && Array.from({ length: 14 }, (_, i) => (
-              <path key={i} d="M42 27L39 -50h6Z" fill={look.shine} opacity="0.13" transform={`rotate(${(i * 360) / 14} 42 27)`} />
-            ))}
-            {(!look.art || look.art.motif === 'frost') && (
-              <>
-                <path d="M-4 60L44 -4h11L7 60Z" fill="#fff" opacity="0.07" />
-                <path d="M14 66L66 -2h4L19 66Z" fill="#fff" opacity="0.06" />
-              </>
-            )}
-            {look.art ? <Back motif={look.art.motif} color={look.art.color} id={id} /> : <CardTexture metal={metal as PlainMetal} look={look} id={id} />}
-          </g>
-          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={metal === 'legend' || metal === 'idol' ? 2 : 1.5 * (look.edge ?? 1)} />
-          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={0.5 * (look.edge ?? 1)} opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
-          {!look.art && <CardFiligree metal={metal as PlainMetal} look={look} id={id} />}
-        </svg>
-        {metal === 'goat' && (
-          <motion.span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay"
-            style={{ clipPath: `path('${SHAPE}')`, backgroundImage: 'linear-gradient(115deg, #ff2d8f, #ffe03d, #2dffa8, #2dd4ff, #9d4dff, #ff2d8f)', backgroundSize: '300% 300%' }}
-            animate={{ backgroundPosition: ['0% 0%', '100% 100%'] }}
-            transition={{ duration: 3, repeat: Infinity, repeatType: 'mirror', ease: 'linear' }}
-          />
-        )}
-        <span className="absolute inset-0 block" style={{ clipPath: `path('${INSIDE}')` }}>{children}</span>
-        {/* Los copos de Navidad caen por delante; las otras promos no llevan nada encima */}
-        {look.art?.motif === 'frost' && (
-          <svg viewBox={`0 0 ${CARD_W} ${CARD_H}`} className="pointer-events-none absolute inset-0 size-full" aria-hidden>
-            <Flurry />
+    <span ref={ref} {...tilt.frame} className="relative block w-full select-none [-webkit-touch-callout:none] [&_img]:pointer-events-none" style={{ aspectRatio: `${CARD_W} / ${CARD_H}` }}>
+      <span ref={tilt.body} className="absolute inset-0 block transition-transform duration-200 ease-out">
+        <span className="absolute left-0 top-0 block origin-top-left" style={{ width: CARD_W, height: CARD_H, transform: `scale(${scale})` }}>
+          <svg viewBox={`0 0 ${CARD_W} ${CARD_H}`} className="absolute inset-0 size-full" aria-hidden>
+            <defs>
+              <linearGradient id={`${id}f`} x1="0.1" y1="0" x2="0.4" y2="1">
+                {look.fill.map((c, i) => <stop key={i} offset={i / 2} stopColor={c} />)}
+              </linearGradient>
+              <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1">
+                {look.rim.map((c, i) => <stop key={i} offset={i / 2} stopColor={c} />)}
+              </linearGradient>
+              <radialGradient id={`${id}g`} cx="0.66" cy="0.3" r="0.55">
+                <stop offset="0" stopColor={look.shine} stopOpacity="0.75" />
+                <stop offset="1" stopColor={look.shine} stopOpacity="0" />
+              </radialGradient>
+              <clipPath id={`${id}c`}><path d={SHAPE} /></clipPath>
+            </defs>
+            <path d={SHAPE} fill={`url(#${id}f)`} />
+            <g clipPath={`url(#${id}c)`}>
+              <rect width={CARD_W} height={CARD_H} fill={`url(#${id}g)`} />
+              {special && !look.art && Array.from({ length: 14 }, (_, i) => (
+                <path key={i} d="M42 27L39 -50h6Z" fill={look.shine} opacity="0.13" transform={`rotate(${(i * 360) / 14} 42 27)`} />
+              ))}
+              {look.art?.motif === 'frost' && (
+                <>
+                  <path d="M-4 60L44 -4h11L7 60Z" fill="#fff" opacity="0.07" />
+                  <path d="M14 66L66 -2h4L19 66Z" fill="#fff" opacity="0.06" />
+                </>
+              )}
+              {look.art ? <Back motif={look.art.motif} color={look.art.color} id={id} /> : <CardTexture metal={metal as PlainMetal} look={look} id={id} />}
+              {brushed && <Brushed id={id} />}
+              <Reflection id={id} sway={showcase} />
+            </g>
+            <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={metal === 'legend' || metal === 'idol' ? 2 : 1.5 * (look.edge ?? 1)} />
+            <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={0.5 * (look.edge ?? 1)} opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
+            {!look.art && <CardFiligree metal={metal as PlainMetal} look={look} id={id} />}
+            <Bevel id={id} shape={SHAPE} width={0.75 * (look.edge ?? 1)} />
           </svg>
-        )}
-        {special && (
-          <span aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden" style={{ clipPath: `path('${SHAPE}')` }}>
+          {metal === 'goat' && (
             <motion.span
-              className="absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
-              initial={{ x: '-140%' }}
-              animate={{ x: '300%' }}
-              transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 2.8, ease: 'easeInOut' }}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay"
+              style={{ clipPath: `path('${SHAPE}')`, backgroundImage: 'linear-gradient(115deg, #ff2d8f, #ffe03d, #2dffa8, #2dd4ff, #9d4dff, #ff2d8f)', backgroundSize: '300% 300%' }}
+              animate={{ backgroundPosition: ['0% 0%', '100% 100%'] }}
+              transition={{ duration: 3, repeat: Infinity, repeatType: 'mirror', ease: 'linear' }}
             />
-          </span>
-        )}
+          )}
+          <span className="absolute inset-0 block" style={{ clipPath: `path('${INSIDE}')` }}>{children}</span>
+          {/* Los copos de Navidad caen por delante; las otras promos no llevan nada encima */}
+          {look.art?.motif === 'frost' && (
+            <svg viewBox={`0 0 ${CARD_W} ${CARD_H}`} className="pointer-events-none absolute inset-0 size-full" aria-hidden>
+              <Flurry />
+            </svg>
+          )}
+          {special && (
+            <span aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden" style={{ clipPath: `path('${SHAPE}')` }}>
+              <motion.span
+                className="absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                initial={{ x: '-140%' }}
+                animate={{ x: '300%' }}
+                transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 2.8, ease: 'easeInOut' }}
+              />
+            </span>
+          )}
+          {showcase && <Glare shape={SHAPE} />}
+        </span>
       </span>
     </span>
   );

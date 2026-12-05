@@ -1,11 +1,12 @@
-/* El menú del móvil: barra flotante con el botón del centro y su panel de accesos. Con aire: sin
-   globos de aviso (salvo partidos en juego) y sin nada que sobresalga. */
+/* El menú del móvil: barra de cristal flotante, con la píldora que se desliza hasta la pestaña
+   abierta y el botón de jugar elevado en el centro (abre el panel de accesos). Con aire: sin globos
+   de aviso, salvo los partidos en juego. */
 import { motion } from 'framer-motion';
-import { Dices, Gamepad2, LayoutGrid, Radar, Search, Settings as Gear, Shirt, Star, Trophy, Wallet, type LucideIcon } from 'lucide-react';
+import { Dices, Gamepad2, LayoutGrid, Play, Search, Settings as Gear, Shirt, Star, Trophy, Wallet, type LucideIcon } from 'lucide-react';
 import { TABS, type Route } from '../../App';
 import { t } from '../../i18n';
 import { today, useMode } from '../../lib/arcade';
-import { seeded, spring } from '../../lib/core';
+import { seeded } from '../../lib/core';
 import { GAMES } from '../../screens/Games';
 import { ICON, Sheet } from '../ui';
 import { statusOf } from './nav';
@@ -14,41 +15,37 @@ import { useTelemetry } from './telemetry';
 
 /** Dos a cada lado: los juegos y el menú están en el panel del botón del centro */
 const SIDES: Route[][] = [['liga', 'porra'], ['draft', 'fantasy']];
+/** El muelle de la píldora: llega rápido y se asienta con un rebote corto */
+const slide = { type: 'spring', stiffness: 430, damping: 32, mass: 0.8 } as const;
 
 export function Dock({ active, onSelect, onOrb }: { active: Route; onSelect: (r: Route) => void; onOrb: () => void }) {
   const data = useTelemetry();
+  /** Minijuegos y Menú no tienen pestaña abajo: se entra por el centro, y es él quien se enciende */
+  const centred = !SIDES.flat().includes(active);
 
   const item = (id: Route) => {
     const { label, short, icon: Icon } = TABS.find((x) => x.id === id)!;
     const on = id === active;
     const status = statusOf(id, data);
     return (
-      <motion.button
+      <button
         key={id}
         type="button"
-        whileTap={{ scale: 0.94 }}
         onClick={() => onSelect(id)}
         aria-current={on ? 'page' : undefined}
         aria-label={`${t(label)}. ${status.detail}`}
-        className={`relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-bold ${on ? 'text-ink' : 'text-muted'}`}
+        className={`press relative flex h-[68px] min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-bold ${on ? 'text-ink' : 'text-muted'}`}
       >
-        <span className="relative grid h-7 w-12 place-items-center">
-          {on && (
-            <motion.span
-              layoutId="dock-pill"
-              transition={spring}
-              className="absolute inset-0 rounded-full"
-              style={{ background: 'color-mix(in srgb, var(--tint) 24%, transparent)' }}
-            />
-          )}
-          <Icon {...ICON} size={22} className="relative" />
+        {on && <motion.span aria-hidden layoutId="dock-pill" transition={slide} className="hud-pill absolute inset-x-0.5 inset-y-1.5 rounded-[20px]" />}
+        <span className="relative grid h-6 w-12 place-items-center">
+          <Icon {...ICON} size={22} className={on ? 'drop-shadow-[0_0_8px_var(--tint)]' : ''} />
           {status.alive && status.badge && (
-            <span className="display absolute -right-1 -top-1.5 rounded-full bg-crimson px-1 text-[11px] text-white">{status.badge}</span>
+            <span className="display absolute -right-0.5 -top-1.5 rounded-full bg-crimson px-1 text-[11px] text-white">{status.badge}</span>
           )}
           {status.alive && <LiveDot />}
         </span>
-        <span className="max-w-full truncate">{t(short ?? label)}</span>
-      </motion.button>
+        <span className="relative max-w-full truncate px-0.5">{t(short ?? label)}</span>
+      </button>
     );
   };
 
@@ -57,22 +54,23 @@ export function Dock({ active, onSelect, onOrb }: { active: Route; onSelect: (r:
     <motion.nav
       aria-label={t('Principal')}
       onPanEnd={(_, info) => info.offset.y < -40 && onOrb()}
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 mx-auto grid max-w-md touch-none grid-cols-5 items-center rounded-[28px] border border-white/[0.14] bg-[#0B101B]/90 px-1 shadow-[0_16px_40px_rgba(0,0,0,0.75)] backdrop-blur-2xl lg:hidden"
+      className="hud-glass fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.6rem)] z-40 mx-auto grid max-w-md touch-none grid-cols-5 items-center rounded-[26px] px-1 lg:hidden"
     >
       {SIDES[0].map(item)}
-      <span className="relative flex justify-center">
-        <motion.button
+      <span className="relative flex h-[68px] items-end justify-center pb-1.5">
+        <button
           type="button"
-          whileTap={{ scale: 0.94 }}
           onClick={onOrb}
           aria-label={t('Abrir acceso rápido')}
           aria-haspopup="dialog"
-          className="relative grid size-12 place-items-center rounded-full"
+          className="press group flex h-full w-full flex-col items-center justify-end"
         >
-          <span aria-hidden className="orb-ring absolute inset-0 rounded-full" />
-          <span aria-hidden className="absolute inset-[3px] rounded-full bg-[#0B101B]" style={{ backgroundImage: 'radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--tint) 55%, transparent), transparent 75%)' }} />
-          <Radar {...ICON} size={22} className="relative text-ink" />
-        </motion.button>
+          <span className="hud-orb absolute -top-5 grid size-[60px] place-items-center rounded-full text-night">
+            <span aria-hidden className="hud-orb-glow absolute -inset-1.5 rounded-full" />
+            <Play size={24} strokeWidth={2.4} fill="currentColor" aria-hidden className="relative translate-x-[1.5px]" />
+          </span>
+          <span aria-hidden className={`display text-[13px] uppercase leading-none tracking-wide ${centred ? 'text-volt' : 'text-ink'}`}>{t('Jugar')}</span>
+        </button>
       </span>
       {SIDES[1].map(item)}
     </motion.nav>
@@ -117,11 +115,10 @@ export function QuickPanel({ open, onClose, go, onSearch, onKit, onSettings }: {
             className={tile.wide ? 'col-span-2' : ''}
             variants={{ hidden: { opacity: 0, y: 18, scale: 0.94 }, show: { opacity: 1, y: 0, scale: 1 } }}
           >
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.94 }}
               onClick={then(tile.run)}
-              className="gloss flex h-full min-h-24 w-full flex-col justify-between gap-2 rounded-3xl border border-white/[0.1] p-3 text-left"
+              className="press gloss flex h-full min-h-24 w-full flex-col justify-between gap-2 rounded-3xl border border-white/[0.1] p-3 text-left"
               style={{ backgroundImage: `linear-gradient(150deg, ${tile.color}38, ${tile.color}08 70%)` }}
             >
               <tile.icon {...ICON} size={24} style={{ color: tile.color }} />
@@ -129,7 +126,7 @@ export function QuickPanel({ open, onClose, go, onSearch, onKit, onSettings }: {
                 <span className="display block text-lg uppercase leading-tight">{tile.title}</span>
                 <span className="block truncate text-[11px] font-bold text-muted">{tile.detail}</span>
               </span>
-            </motion.button>
+            </button>
           </motion.li>
         ))}
       </motion.ul>

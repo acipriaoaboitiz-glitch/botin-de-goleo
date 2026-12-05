@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { play, stadium } from '../lib/audio';
+import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { money } from '../lib/fantasy';
 import { celebrate, confetti, vibrate } from '../lib/fx';
@@ -196,7 +196,6 @@ function Frame({ title, ask, children }: { title: string; ask: string; children:
 
 /** El penalti, igual que en el juego de Penaltis: se chuta deslizando y se para tocando */
 function Penalty({ kicking, title, onDone, club, colors, name, number, rating, endings }: Match & { kicking: boolean }) {
-  useEffect(() => stadium(), []);
   const [history, setHistory] = useStored<Zone[]>('penaltis-tiros', []);
   const [shot, setShot] = useState<{ result: PenaltyResult; move: PenaltyMove; power?: number }>();
   const [landed, setLanded] = useState(false);

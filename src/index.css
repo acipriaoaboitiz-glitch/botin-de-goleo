@@ -99,15 +99,71 @@ body {
   }
 }
 
-/* El anillo que gira alrededor del orbe */
-.orb-ring {
-  background: conic-gradient(var(--tint), transparent 35%, var(--color-gold) 55%, transparent 80%, var(--tint));
-  animation: orbit 3.5s linear infinite;
+/* El cristal del menú: oscuro y translúcido, con un canto de 1 px y el brillo arriba */
+.hud-glass {
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: linear-gradient(180deg, rgb(24 33 52 / 0.74), rgb(5 8 15 / 0.82));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 16px 40px rgb(0 0 0 / 0.62);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
 }
-@keyframes orbit {
+.hud-glass::before {
+  content: '';
+  position: absolute;
+  inset: -1px 14% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(0 245 140 / 0.65), rgb(255 255 255 / 0.75), rgb(245 183 59 / 0.65), transparent);
+  pointer-events: none;
+}
+/* Lo que flota sobre el contenido (la barra abierta y sus globos) va casi opaco, para que se lea */
+.hud-glass.hud-solid,
+nav.hud-glass[data-open='true'] {
+  background: linear-gradient(180deg, rgb(20 28 45 / 0.96), rgb(6 9 16 / 0.97));
+}
+/* Donde estás: la píldora, con el color del club o la liga y una luz en el canto */
+.hud-pill {
+  border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 28%, transparent), color-mix(in srgb, var(--tint) 7%, transparent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 22px -9px var(--tint);
+}
+.hud-pill::after {
+  content: '';
+  position: absolute;
+  inset: auto 30% -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tint);
+  box-shadow: 0 0 8px var(--tint);
+}
+.hud-pill-side::after {
+  inset: 28% auto 28% -1px;
+  width: 2px;
+  height: auto;
+}
+/* El botón de jugar: de esmeralda a oro, separado del cristal */
+.hud-orb {
+  background: linear-gradient(140deg, #6dffc0 0%, #00e582 32%, #b6d65a 66%, #f5b73b 100%);
+  box-shadow: 0 0 0 4px rgb(6 9 16 / 0.92), inset 0 1px 1px rgb(255 255 255 / 0.75), inset 0 -3px 6px rgb(90 50 0 / 0.35), 0 10px 24px rgb(0 0 0 / 0.55);
+}
+.hud-orb-glow {
+  z-index: -1;
+  background: conic-gradient(from 200deg, #00f58c, #f5b73b, #00f58c);
+  filter: blur(11px);
+  opacity: 0.5;
+  animation: breathe 2.8s ease-in-out infinite alternate;
+}
+@keyframes breathe {
   to {
-    transform: rotate(1turn);
+    opacity: 0.8;
+    transform: scale(1.08);
   }
+}
+/* Toda pulsación del menú se hunde un poco */
+.press {
+  transition: scale 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.press:active {
+  scale: 0.95;
 }
 
 /* Focos de estadio: dos haces desde las torres y el resplandor del club */
@@ -133,6 +189,36 @@ body::before {
   }
   to {
     filter: brightness(1.18);
+  }
+}
+
+/* Los hilos del fondo: negros, sobre un velo de luz para que se recorten en la noche */
+.threads {
+  --thread: #000;
+  --thread-line: 0.9;
+  --thread-soft: 0.17;
+  background: radial-gradient(95% 55% at 62% 52%, color-mix(in srgb, var(--tint) 7%, rgb(125 150 210 / 0.13)), transparent 75%);
+}
+.threads-drift-0 {
+  animation: threads-a 19s ease-in-out infinite alternate;
+}
+.threads-drift-1 {
+  animation: threads-b 27s ease-in-out infinite alternate;
+}
+@keyframes threads-a {
+  from { transform: translate3d(-3%, 1.2%, 0) rotate(-1deg); }
+  to { transform: translate3d(3%, -1.6%, 0) rotate(1.4deg); }
+}
+@keyframes threads-b {
+  from { transform: translate3d(2.6%, 2%, 0) rotate(1.6deg); }
+  to { transform: translate3d(-2.6%, -2%, 0) rotate(-1.6deg); }
+}
+[data-saver] .threads svg {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .threads svg {
+    animation: none;
   }
 }
 
@@ -219,6 +305,23 @@ body::after {
 .shine:active::after {
   transform: translateX(120%);
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* El reflejo de las cartas que se enseñan en grande se mece despacio */
+@keyframes card-sway {
+  from { transform: translateX(-9px); }
+  to { transform: translateX(9px); }
+}
+.card-sway {
+  animation: card-sway 4.5s ease-in-out infinite alternate;
+}
+[data-saver] .card-sway {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-sway {
+    animation: none;
+  }
 }
 
 /* Etiqueta de gol */
@@ -309,7 +412,7 @@ body::after {
 [data-saver] .skeleton::after,
 [data-saver] .goal-tag,
 [data-saver] .gold-flash,
-[data-saver] .orb-ring,
+[data-saver] .hud-orb-glow,
 [data-saver] .animate-ping,
 [data-saver] .animate-pulse {
   animation: none;
@@ -331,7 +434,7 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::before,
   .gold-flash,
-  .orb-ring,
+  .hud-orb-glow,
   .skeleton::after,
   .goal-tag {
     animation: none;

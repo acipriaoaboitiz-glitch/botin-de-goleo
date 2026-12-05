@@ -939,6 +939,7 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Sin partidos a la vista": ["No matches in sight", "Ez dago partidarik ikusgai", "Aucun match en vue", "Keine Spiele in Sicht", "Nessuna partita in vista"],
   "{n} en directo": ["{n} live", "{n} zuzenean", "{n} en direct", "{n} live", "{n} in diretta"],
   "Sin partidos ahora": ["No matches right now", "Orain ez dago partidarik", "Aucun match en ce moment", "Gerade keine Spiele", "Nessuna partita ora"],
+  "Jornada en juego": ["Matchday live", "Jardunaldia jokoan", "Journée en cours", "Spieltag läuft", "Giornata in corso"],
   "Sin cierres a la vista": ["No deadlines in sight", "Ez dago itxierarik ikusgai", "Aucune clôture en vue", "Kein Tippschluss in Sicht", "Nessuna chiusura in vista"],
   "{points} pts en directo": ["{points} pts live", "{points} puntu zuzenean", "{points} pts en direct", "{points} Pkt. live", "{points} pt in diretta"],
   "Tu equipo y el mercado": ["Your team and the market", "Zure taldea eta merkatua", "Ton équipe et le mercato", "Dein Team und der Markt", "La tua squadra e il mercato"],

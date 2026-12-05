@@ -47,7 +47,7 @@ export function CareerCard({ name, number, ovr, position, flag, badge }: {
   const shown = cardName(name) || t('Apellido');
   const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
-    <CardShell metal={rarity.metal} special={shiny(ovr)}>
+    <CardShell metal={rarity.metal} special={shiny(ovr)} showcase>
       {/* Colocada como las demás cartas, pero con el centro libre */}
       <Corner ovr={ovr} position={position} />
       <span className="absolute inset-x-[6px] block text-center" style={{ top: 55 }}>
