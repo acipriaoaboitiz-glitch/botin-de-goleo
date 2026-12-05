@@ -132,6 +132,8 @@ export interface PortraitPlayer {
   espn?: string;
   /** Carta de ídolo: sin foto enseña su escudo */
   idol?: number;
+  /** Leyendas e ídolos retirados: con la fecha de nacimiento se busca su foto */
+  legend?: { born?: string };
 }
 
 /** Dónde está la cabeza en cada foto (`npm run encuadres`) */

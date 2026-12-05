@@ -3,15 +3,16 @@
  * juegos de fútbol; los demás se calculan comparándolos con los de su liga y su puesto (lo que
  * juegan, lo que marcan o lo que valen), con un empujón para los de clubes grandes.
  */
+import { promoActive, promoRating, type Promo } from '../data/promo';
 import { fame, groupOf, isTopCard, type GamePlayer } from '../data/pools';
 import { normalize, shuffle, type Rng } from '../lib/core';
-import { personId, type PromoKind } from './promo';
+import { personId } from './promo';
 
 /** «media Nombre, Nombre»; «Nombre|MED» cuando dos se llaman igual y juegan en puestos distintos */
 const STARS = `
-91 Kylian Mbappé, Mohamed Salah
+91 Kylian Mbappé, Lamine Yamal, Mohamed Salah
 90 Rodri|MED, Erling Haaland, Jude Bellingham, Ousmane Dembélé, Virgil van Dijk
-89 Lamine Yamal, Vinícius Júnior, Raphinha, Pedri, Harry Kane, Achraf Hakimi, Vitinha|MED, Gianluigi Donnarumma, Alisson, Alisson Becker, Thibaut Courtois, Joshua Kimmich, Florian Wirtz
+89 Vinícius Júnior, Raphinha, Pedri, Harry Kane, Achraf Hakimi, Vitinha|MED, Gianluigi Donnarumma, Alisson, Alisson Becker, Thibaut Courtois, Joshua Kimmich, Florian Wirtz
 88 Bukayo Saka, Jamal Musiala, Lautaro Martínez, Federico Valverde, Jan Oblak, Gabriel Magalhães, Khvicha Kvaratskhelia, Alexander Isak, Robert Lewandowski, Martin Ødegaard, Michael Olise
 87 William Saliba, Declan Rice, Julián Álvarez, Nuno Mendes, João Neves, Rúben Dias, Alessandro Bastoni, Cole Palmer, Mike Maignan, Yann Sommer, Marquinhos|DEF, Frenkie de Jong, Antonio Rüdiger, Trent Alexander-Arnold, Kevin De Bruyne, Bruno Fernandes, Nicolò Barella, Victor Osimhen, Gregor Kobel, David Raya
 86 Phil Foden, Rodrygo, Luis Díaz, Alexis Mac Allister, Désiré Doué, Fabián Ruiz, Bradley Barcola, Dani Olmo, Jules Koundé, Pau Cubarsí, Marc-André ter Stegen, Joško Gvardiol, Ibrahima Konaté, Hakan Çalhanoğlu, Emiliano Martínez, Manuel Neuer, Marcus Thuram, Ryan Gravenberch, Bernardo Silva, Alphonso Davies, Jonathan Tah, Viktor Gyökeres, Omar Marmoush, Serhou Guirassy, Scott McTominay, Dayot Upamecano, Moisés Caicedo, Alejandro Grimaldo
@@ -25,13 +26,19 @@ const STARS = `
 `;
 
 /** Ninguna leyenda baja de aquí; las que no estén en la lista se quedan en el mínimo */
-export const LEGEND_MIN = 95;
+export const LEGEND_MIN = 96;
+/** Ni la más grande pasa de aquí */
+export const LEGEND_MAX = 99;
 /** Las más grandes, por encima del mínimo */
 const ICONS: Record<string, number> = {
-  pele: 98, maradona: 98, messi: 98, cristiano: 98,
-  cruyff: 97, zidane: 97, ronaldo: 97, beckenbauer: 97, distefano: 97,
-  maldini: 96, ronaldinho: 96, vanbasten: 96, henry: 96, iniesta: 96, xavi: 96, buffon: 96, casillas: 96, gullit: 96,
+  pele: 99, maradona: 99, messi: 99, cristiano: 99,
+  cruyff: 98, zidane: 98, ronaldo: 98, beckenbauer: 98, distefano: 98, puskas: 98, eusebio: 98,
+  maldini: 97, ronaldinho: 97, vanbasten: 97, henry: 97, iniesta: 97, xavi: 97, buffon: 97, casillas: 97, gullit: 97,
+  yashin: 97, gerdmuller: 97, platini: 97, garrincha: 97, baresi: 97, matthaus: 97, romario: 97, charlton: 97, zico: 97,
 };
+
+/** Media de una leyenda por su identificador (sin «leg:») */
+export const iconRating = (id: string) => ICONS[id] ?? LEGEND_MIN;
 
 /** La i turca sin punto no tiene tilde que quitar */
 const plain = (name: string) => normalize(name.replace(/ı/g, 'i'));
@@ -70,18 +77,20 @@ export function ratingsFor(players: GamePlayer[], clubName: (team: string) => st
   const out = new Map<string, number>();
   const groups = new Map<string, GamePlayer[]>();
   for (const p of players) {
-    if (p.promo) {
-      out.set(p.id, p.promo);
+    if (p.promoOvr) {
+      out.set(p.id, p.promoOvr);
       continue;
     }
     if (isTopCard(p)) {
-      out.set(p.id, ICONS[p.id.slice(4)] ?? LEGEND_MIN);
+      out.set(p.id, iconRating(p.id.slice(4)));
       continue;
     }
     if (p.idol) {
       out.set(p.id, p.idol);
       continue;
     }
+    // Las de Navidad salen de la media del jugador, al final
+    if (p.promo) continue;
     const key = `${groupOf(p)}|${p.position}`;
     groups.set(key, [...(groups.get(key) ?? []), p]);
   }
@@ -99,6 +108,10 @@ export function ratingsFor(players: GamePlayer[], clubName: (team: string) => st
       const share = worth ? (worth(p) + played(p) + p.played / most) / 3 : (played(p) + p.played / most) / 2;
       out.set(p.id, knownRating(p.name, p.position) ?? computedRating(share, groupOf(p), clubName(p.team)));
     }
+  }
+  for (const p of players) {
+    const base = p.promo === 'xmas' ? out.get(personId(p.id)) : undefined;
+    if (base) out.set(p.id, promoRating(base));
   }
   return out;
 }
@@ -143,6 +156,7 @@ export type Odds = [number, number][];
 export const PACK_ODDS: Odds = [[86, 0.1], [80, 0.28], [74, 0.37], [0, 0.25]];
 /** El sobre del capitán: solo figuras */
 export const CAPTAIN_MIN = 85;
+
 export const CAPTAIN_ODDS: Odds = [[88, 0.45], [CAPTAIN_MIN, 0.55]];
 
 /**
@@ -151,18 +165,23 @@ export const CAPTAIN_ODDS: Odds = [[88, 0.45], [CAPTAIN_MIN, 0.55]];
  */
 export const ONCE_CHANCE = 0.1;
 
+/** Mientras dura la promo, la probabilidad de que una carta de un sobre sea de Navidad */
+export const PROMO_CHANCE = 0.2;
+
 /**
  * Un sobre: una carta por puesto pedido, de un tramo sorteado, sin repetir y sin cartas especiales;
  * con `legend` de probabilidad, una se cambia por una leyenda, con `idol`, otra por un ídolo, y con
- * `promo`, otra por una de promo. Nadie sale dos veces, ni con cartas distintas.
+ * `promo`, otra por una de las promos de lista fija. La de Navidad entra sola mientras dura.
+ * Nadie sale dos veces, ni con cartas distintas.
  */
-export function drawPack<T extends { id: string; position: string; idol?: number; promo?: number; campaign?: PromoKind }>(
+export function drawPack<T extends { id: string; position: string; idol?: number; promo?: Promo }>(
   pool: T[], rating: (p: T) => number, roles: string[], used: Set<string>, odds: Odds = PACK_ODDS, legend = 0, rng: Rng = Math.random,
   match: (p: T, role: string) => boolean = (p, role) => p.position === role,
   idol = 0, promo = 0,
 ): T[] {
+  // Un jugador y sus cartas de promo son el mismo: nunca salen dos
   const taken = new Set([...used].map(personId));
-  const kindOf = (p: T) => (p.promo ? 'promo' : isTopCard(p) ? 'legend' : p.idol ? 'idol' : 'normal');
+  const kindOf = (p: T) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : p.promo ? 'promo' : 'normal');
   const free = (role: string, kind: ReturnType<typeof kindOf>) => pool.filter((p) => !taken.has(personId(p.id)) && kindOf(p) === kind && match(p, role));
   const cards: T[] = [];
   /** Lo que se pidió para cada carta que ha salido */
@@ -192,13 +211,14 @@ export function drawPack<T extends { id: string; position: string; idol?: number
   const slip = (kind: 'idol' | 'promo', chance: number) => {
     if (!chance || !cards.length || rng() >= chance) return;
     // En su propio sobre no hay otra promo; mezclado con las demás, el Once se hace de rogar
-    const once = kind === 'promo' && pool.some((p) => p.promo && p.campaign !== 'once') ? rng() < ONCE_CHANCE : undefined;
+    const listed = (p: T) => !!p.promo && p.promo !== 'xmas';
+    const once = kind === 'promo' && pool.some((p) => listed(p) && p.promo !== 'once') ? rng() < ONCE_CHANCE : undefined;
     for (const at of shuffle(cards.map((_, i) => i), rng)) {
       if (kindOf(cards[at]) !== 'normal') continue;
-      const all = free(wanted[at], kind);
-      const elite = all.filter((p) => p.campaign === 'once');
+      const all = free(wanted[at], kind).filter((p) => kind !== 'promo' || listed(p));
+      const elite = all.filter((p) => p.promo === 'once');
       // Si le toca al Once pero en ese hueco no hay nadie de él, sale otra promo
-      const from = once === undefined ? all : once && elite.length ? elite : all.filter((p) => p.campaign !== 'once');
+      const from = once === undefined ? all : once && elite.length ? elite : all.filter((p) => p.promo !== 'once');
       const found = shuffle(from, rng)[0];
       if (found) {
         taken.add(personId(found.id));
@@ -209,5 +229,17 @@ export function drawPack<T extends { id: string; position: string; idol?: number
   };
   slip('idol', idol);
   slip('promo', promo);
+  // Sin cartas de Navidad no se sortea: así no cambia nada en los demás sorteos
+  if (promoActive() && cards.length && pool.some((p) => p.promo === 'xmas') && rng() < PROMO_CHANCE) {
+    for (const at of shuffle(cards.map((_, i) => i), rng)) {
+      if (kindOf(cards[at]) !== 'normal') continue;
+      const found = shuffle(free(wanted[at], 'promo').filter((p) => p.promo === 'xmas'), rng)[0];
+      if (found) {
+        taken.add(personId(found.id));
+        cards[at] = found;
+        break;
+      }
+    }
+  }
   return cards;
 }

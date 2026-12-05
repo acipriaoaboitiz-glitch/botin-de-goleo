@@ -4,18 +4,18 @@
  */
 import type { CSSProperties } from 'react';
 import { m } from '../i18n';
-import type { PromoKind } from '../logic/promo';
-import type { Metal } from './CardShell';
+import type { Promo } from '../data/promo';
+import type { PromoMetal } from './CardShell';
 
 export interface WalkLook { bg: string; beams: string[]; rays: string; glow: string; title: string; confetti: string[] }
 
-export const PROMO_SKINS: Record<PromoKind, { metal: Metal; album: string; cheer: string; pack: CSSProperties; walk: WalkLook }> = {
+export const PROMO_SKINS: Record<Promo, { metal: PromoMetal; album: string; cheer: string; pack: CSSProperties; walk: WalkLook }> = {
   once: {
     metal: 'once', album: m('Once del Año'), cheer: m('¡Once del Año!'),
     pack: { backgroundImage: 'repeating-radial-gradient(circle at 50% 115%, transparent 0 9px, #ffd35a 9px 10.5px)', opacity: 0.65 },
     walk: { bg: '#020618', beams: ['rgb(60 110 255 / 0.6)', 'rgb(255 211 90 / 0.45)', 'rgb(255 245 200 / 0.3)'], rays: 'rgb(255 215 100 / 0.5)', glow: '#ffd35a', title: 'linear-gradient(90deg,#e8a914,#fff6cc,#e8a914)', confetti: ['#ffd35a', '#fff6cc', '#3a66e0', '#ffffff'] },
   },
-  navidad: {
+  xmas: {
     metal: 'xmas', album: m('Navidad'), cheer: m('¡Navidad!'),
     pack: { backgroundImage: 'radial-gradient(circle at 20% 30%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 75% 22%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 15% 72%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 82% 64%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 55% 86%, #fff 0 2.5px, transparent 3px)', opacity: 0.8 },
     walk: { bg: '#03101f', beams: ['rgb(120 205 255 / 0.55)', 'rgb(255 255 255 / 0.35)', 'rgb(245 183 59 / 0.35)'], rays: 'rgb(200 240 255 / 0.5)', glow: '#bfeaff', title: 'linear-gradient(90deg,#bfeaff,#ffffff,#f5c65b)', confetti: ['#ffffff', '#bfeaff', '#f5b73b', '#4fb8e8'] },

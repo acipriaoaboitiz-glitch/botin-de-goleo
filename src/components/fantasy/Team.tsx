@@ -17,9 +17,9 @@ import { invalidate } from '../../lib/useRemote';
 import { ErrorNote, inputClass, useAction } from '../Account';
 import { TeamCrest } from '../club';
 import { Flash } from '../TacticalPitch';
-import { Button, CountUp, ICON, Segmented, Sheet } from '../ui';
+import { Button, Confirm, CountUp, ICON, Segmented, Sheet } from '../ui';
 import { LiveLines, ShieldControl } from './Extras';
-import { Confirm, PlayerRow, PlayerSheet } from './PlayerSheet';
+import { PlayerRow, PlayerSheet } from './PlayerSheet';
 import { millions } from './FutMini';
 import { SquadPitch } from './SquadPitch';
 import { t } from '../../i18n';
@@ -226,7 +226,7 @@ function Editor({ data, fixtures, editRound, leagueId, token }: Props & { editRo
         onMove={drop}
       />
       <p className="text-center text-xs font-bold text-volt">{t('Arrastra una carta para cambiarla o tócala para ver su ficha.')}</p>
-      <p className="text-center text-xs text-muted">{t('La estrella de cada club lleva el marco dorado.')}</p>
+      <p className="text-center text-xs text-muted">{t('La carta de la estrella de cada club lleva una estrella.')}</p>
       </div>
       <div className="space-y-3">
       <section className="card p-3">

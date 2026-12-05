@@ -3,6 +3,7 @@ import { GalleryVerticalEnd, Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type Lu
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Alerts, Toasts } from './components/Alerts';
 import { ClubProvider } from './components/ClubSheet';
+import { DailyStreak } from './components/DailyStreak';
 import { Dock, QuickPanel } from './components/hud/Dock';
 import { Rail } from './components/hud/Rail';
 import { TelemetryProvider } from './components/hud/telemetry';
@@ -25,7 +26,7 @@ import { Porra } from './screens/Porra';
 import { m, t } from './i18n';
 
 export type Route =
-  | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club' | 'draft' | 'draft/jugar'
+  | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club' | 'draft' | 'draft/jugar' | 'draft/equipo'
   | 'juegos/misterio' | 'juegos/mayor-menor' | 'juegos/grid' | 'juegos/penaltis' | 'juegos/falta' | 'juegos/once'
   | 'juegos/siete' | 'juegos/naciones'
   | 'juegos/apellido' | 'juegos/impostor' | 'juegos/conexiones' | 'juegos/top10'
@@ -76,6 +77,7 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
   'juegos/escudo': game(() => import('./screens/games/Escudo'), 'Escudo'),
   draft: game(() => import('./screens/DraftHub'), 'DraftHub'),
   'draft/jugar': game(() => import('./screens/games/Draft'), 'Draft'),
+  'draft/equipo': game(() => import('./screens/MyTeam'), 'MyTeam'),
   'juegos/crucigrama': game(() => import('./screens/games/Crucigrama'), 'Crucigrama'),
 };
 
@@ -184,7 +186,7 @@ export default function App() {
           <ClubProvider>
           <TelemetryProvider>
             <TopBar onProfile={() => go('club')} onSettings={() => setSettingsOpen(true)} onSearch={openSearch} compact={compact} />
-            {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" ni "Leyendas" */}
+            {/* El selector de liga, fijo bajo la cabecera. La porra no tiene "Todas" */}
             {(section === 'liga' || section === 'porra') && (
               <div className={`app-leagues grid min-w-0 shrink-0 border-b border-white/[0.06] bg-night/50 transition-[grid-template-rows,opacity] ${compact ? 'invisible grid-rows-[0fr] opacity-0 lg:visible lg:grid-rows-[1fr] lg:opacity-100' : 'grid-rows-[1fr]'}`}>
                 <div className="min-h-0 min-w-0 overflow-hidden">
@@ -240,6 +242,7 @@ export default function App() {
           </ClubProvider>
         </div>
         <Welcome key={`entrada-${settings.lang}`} />
+        <DailyStreak key={`racha-${settings.lang}`} route={route} go={go} />
         <Toasts />
         <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </div>

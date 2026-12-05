@@ -1,11 +1,12 @@
 /*
- * La silueta de las cartas de colección, la comparten el draft, el fantasy y tu carrera: el metal
+ * La silueta de las cartas de colección, la comparten el draft y tu carrera: el metal
  * según el nivel, los rayos de las especiales y su destello. Lo de dentro se coloca en una carta
  * de 64×92 y se escala entero, así guarda las proporciones en cualquier hueco.
  */
 import { motion } from 'framer-motion';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Level } from '../logic/tiers';
+import { CardFiligree, CardTexture } from './CardArt';
 
 export const CARD_W = 64;
 export const CARD_H = 92;
@@ -13,7 +14,14 @@ export const CARD_H = 92;
 /** Hombros redondeados, costados rectos y el pico de abajo */
 const SHAPE = 'M32 0.8C37 3.6 43 4 48 2.6C52 6.6 57 7.6 63.2 7.4V72C63.2 77 60.5 79.5 55 81C44 83.5 37 86.5 32 91.2C27 86.5 20 83.5 9 81C3.5 79.5 0.8 77 0.8 72V7.4C7 7.6 12 6.6 16 2.6C21 4 27 3.6 32 0.8Z';
 
-export type Metal = Level | 'idol' | 'legend' | 'once' | 'xmas' | 'scorer' | 'young' | 'plain' | 'onyx' | 'goat';
+/** El interior del marco: lo que va en la carta se recorta aquí y no se sale nunca */
+const INSIDE = 'M32 2.4C37 5 43 5.4 47.6 4.1C51.6 7.9 56.4 8.9 61.8 8.8V71.7C61.8 76.3 59.3 78.4 54.6 79.7C43.8 82.2 37 85.2 32 89.6C27 85.2 20.2 82.2 9.4 79.7C4.7 78.4 2.2 76.3 2.2 71.7V8.8C7.6 8.9 12.4 7.9 16.4 4.1C21 5.4 27 5 32 2.4Z';
+
+/** Las cartas de promo llevan su propio dibujo, aquí abajo (ver también promoSkins.ts) */
+export type PromoMetal = 'once' | 'xmas' | 'scorer' | 'young';
+/** Las demás, la trama y los filetes de CardArt */
+export type PlainMetal = Level | 'idol' | 'legend' | 'plain' | 'onyx' | 'goat';
+export type Metal = PlainMetal | PromoMetal;
 
 type Motif = 'frost' | 'blades' | 'sapphire' | 'aurora';
 
@@ -21,7 +29,9 @@ type Motif = 'frost' | 'blades' | 'sapphire' | 'aurora';
 export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string; /** El dibujo de las cartas de promo y su color */ art?: { motif: Motif; color: string }; /** Lo que engorda el borde */ edge?: number }> = {
   bronze: { rim: ['#ffd9b0', '#a4602c', '#f0b583'], fill: ['#8a5730', '#5b361c', '#2a190d'], shine: '#ffcf9e', ink: '#ffe7d1' },
   silver: { rim: ['#ffffff', '#7f8ea8', '#e6edf9'], fill: ['#8d9bb4', '#55627a', '#252d3d'], shine: '#e8f0ff', ink: '#ffffff' },
+  platinum: { rim: ['#d6ffee', '#149a72', '#a8ffdc'], fill: ['#14976f', '#0b5a45', '#052619'], shine: '#9dffd9', ink: '#eafff6' },
   gold: { rim: ['#fff6cc', '#c8901c', '#ffe79a'], fill: ['#f3cf6c', '#b98a24', '#5c420c'], shine: '#fff2b8', ink: '#fffbea' },
+  top: { rim: ['#ffe3e6', '#d02542', '#ffb0bb'], fill: ['#d42c4a', '#7c1128', '#2d050e'], shine: '#ffc2cb', ink: '#fff0f2' },
   idol: { rim: ['#ffe9c7', '#ff5a1f', '#ff7ad0'], fill: ['#ff8a1f', '#b81d6b', '#2a0830'], shine: '#ffd29a', ink: '#fff6ec' },
   legend: { rim: ['#eaffff', '#7d4dff', '#6ef6ff'], fill: ['#5b2fd6', '#2a127a', '#0a0530'], shine: '#8ff4ff', ink: '#f1fdff' },
   xmas: { rim: ['#ffffff', '#7cc9f0', '#ffffff'], fill: ['#7fd3f5', '#1d5f9e', '#061a38'], shine: '#e6f8ff', ink: '#ffffff', art: { motif: 'frost', color: '#ffffff' } },
@@ -233,7 +243,7 @@ function Back({ motif, color, id }: { motif: Motif; color: string; id: string })
 }
 
 /** Cuánto hay que agrandar lo dibujado para llenar su hueco. */
-function useScale() {
+export function useScale() {
   const ref = useRef<HTMLSpanElement>(null);
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
@@ -247,13 +257,11 @@ function useScale() {
   return [ref, scale] as const;
 }
 
-export function CardShell({ metal, special, children, above }: {
+export function CardShell({ metal, special, children }: {
   metal: Metal;
   /** Con rayos detrás y un destello de vez en cuando */
   special?: boolean;
   children: ReactNode;
-  /** Lo que sobresale de la silueta: el brazalete */
-  above?: ReactNode;
 }) {
   const look = LOOKS[metal];
   const [ref, scale] = useScale();
@@ -287,10 +295,11 @@ export function CardShell({ metal, special, children, above }: {
                 <path d="M14 66L66 -2h4L19 66Z" fill="#fff" opacity="0.06" />
               </>
             )}
-            {look.art && <Back motif={look.art.motif} color={look.art.color} id={id} />}
+            {look.art ? <Back motif={look.art.motif} color={look.art.color} id={id} /> : <CardTexture metal={metal as PlainMetal} look={look} id={id} />}
           </g>
-          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={1.5 * (look.edge ?? 1)} />
+          <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={metal === 'legend' || metal === 'idol' ? 2 : 1.5 * (look.edge ?? 1)} />
           <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={0.5 * (look.edge ?? 1)} opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
+          {!look.art && <CardFiligree metal={metal as PlainMetal} look={look} id={id} />}
         </svg>
         {metal === 'goat' && (
           <motion.span
@@ -301,7 +310,7 @@ export function CardShell({ metal, special, children, above }: {
             transition={{ duration: 3, repeat: Infinity, repeatType: 'mirror', ease: 'linear' }}
           />
         )}
-        {children}
+        <span className="absolute inset-0 block" style={{ clipPath: `path('${INSIDE}')` }}>{children}</span>
         {/* Los copos de Navidad caen por delante; las otras promos no llevan nada encima */}
         {look.art?.motif === 'frost' && (
           <svg viewBox={`0 0 ${CARD_W} ${CARD_H}`} className="pointer-events-none absolute inset-0 size-full" aria-hidden>
@@ -318,7 +327,6 @@ export function CardShell({ metal, special, children, above }: {
             />
           </span>
         )}
-        {above}
       </span>
     </span>
   );

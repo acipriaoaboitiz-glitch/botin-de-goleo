@@ -13,6 +13,7 @@ export interface SportsDbPlayer {
   strTeam?: string;
   strSport?: string;
   strCutout?: string | null;
+  dateBorn?: string | null;
 }
 
 export interface SportsDbTeam {
@@ -47,6 +48,15 @@ export function pickCutout(results: SportsDbPlayer[], player: { name: string; te
       sameName(r.strPlayer ?? '', player.name),
   )?.strCutout ?? undefined;
 }
+
+/**
+ * Retrato de una leyenda o un ídolo retirado: su club de entonces ya no sirve de pista, así que
+ * se exigen una palabra del nombre en común y la misma fecha de nacimiento.
+ */
+export const pickRetired = (results: SportsDbPlayer[], name: string, born: string): string | undefined =>
+  results.find(
+    (r) => r.strSport === 'Soccer' && !!r.strCutout && r.dateBorn === born && words(r.strPlayer ?? '').some((w) => words(name).includes(w)),
+  )?.strCutout ?? undefined;
 
 export const pickTeam = (results: SportsDbTeam[], teamId: string): SportsDbTeam | undefined =>
   results.find((r) => r.strSport === 'Soccer' && teamIdByName(r.strTeam) === teamId);

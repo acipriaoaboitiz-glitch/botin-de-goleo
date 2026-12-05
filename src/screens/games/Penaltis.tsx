@@ -17,10 +17,11 @@ import { spring } from '../../lib/core';
 import { celebrate, confetti, vibrate } from '../../lib/fx';
 import { useStored } from '../../lib/storage';
 import type { PenaltyResult, Zone } from '../../logic/arcade';
-import { habit, takePenalty, zoneOf } from '../../logic/penalty';
+import { habit } from '../../logic/penalty';
+import { PENALTY_STAGE, stop, strike, verdictOf } from '../../logic/penaltyPlay';
 import { ratingsFor } from '../../logic/ratings';
-import { rivalShot, ROUNDS, winner } from '../../logic/shootout';
-import { fromUnits, GOAL, PENALTY_CAM, PENALTY_SPOT, PENALTY_Z, penaltyFlight, swipePower, swipeTarget, toUnits, type Swipe } from '../../logic/shot3d';
+import { ROUNDS, winner } from '../../logic/shootout';
+import type { Swipe } from '../../logic/shot3d';
 
 export function Penaltis({ go }: ScreenProps) {
   return (
@@ -45,13 +46,6 @@ function duel(cast: GamePlayer[]) {
   return { kicker, keeper, own, striker };
 }
 
-/** Centro de cada zona de la portería, en las medidas de la lógica del penalti. */
-const spot = (z: Zone) => ({ x: [-33, 0, 33][z.col], y: z.row === 1 ? -30 : -10 });
-/** Un punto dentro de los palos. */
-const inside = (p: { x: number; y: number }) => ({ x: Math.max(-45, Math.min(45, p.x)), y: Math.max(-36, Math.min(-4, p.y)) });
-/** Un punto cualquiera de una zona, para que el rival no tire siempre al mismo sitio. */
-const somewhere = (z: Zone) => inside({ x: spot(z).x + (Math.random() - 0.5) * 18, y: spot(z).y + (Math.random() - 0.5) * 12 });
-const TEXT: Record<PenaltyResult, string> = { gol: m('¡Gol!'), parada: m('¡Paradón!'), fuera: m('Fuera') };
 const HABIT = [m('El portero te tiene estudiado: sueles tirar a la izquierda'), m('El portero te tiene estudiado: sueles tirar al centro'), m('El portero te tiene estudiado: sueles tirar a la derecha')];
 
 interface Shot {
@@ -107,29 +101,16 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
 
   const kick = (swipe: Swipe, width: number) => {
     if (shot) return;
-    const aim = toUnits(swipeTarget(PENALTY_CAM, width, PENALTY_SPOT, swipe, PENALTY_Z));
-    const power = swipePower(swipe.speed);
-    const outcome = takePenalty({ aim, power, rating: ratingFor(kicker), keeperRating: ratingFor(keeper), history });
-    const saved = outcome.result === 'parada';
-    let to = fromUnits(outcome.end);
-    if (outcome.post) to = Math.abs(outcome.end.x) > 47 ? { x: Math.sign(to.x) * GOAL.half, y: to.y } : { x: to.x, y: GOAL.height };
-    const hands = saved ? to : fromUnits(spot(outcome.keeper));
-    setHistory([...history, zoneOf(aim)].slice(-20));
-    setShot({ result: outcome.result, mine: true, power, move: { flight: penaltyFlight(to, power, swipe.curve, outcome.post ? 'poste' : outcome.result), keeper: { ...hands, wait: 0.07 } } });
+    const mineShot = strike({ swipe, width, rating: ratingFor(kicker), keeperRating: ratingFor(keeper), history });
+    setHistory([...history, mineShot.zone].slice(-20));
+    setShot({ result: mineShot.result, mine: true, power: mineShot.power, move: mineShot.move });
     play('kick');
     vibrate(25);
   };
 
   const dive = (point: { x: number; y: number }) => {
     if (shot) return;
-    const where = inside(toUnits(point));
-    const zone = zoneOf(where);
-    const outcome = rivalShot(zone);
-    const aimed = somewhere(outcome.aim);
-    const to = outcome.result === 'parada' ? fromUnits(where)
-      : outcome.result === 'fuera' ? { x: aimed.x * 0.06, y: GOAL.height + 0.7 }
-      : fromUnits(aimed);
-    setShot({ result: outcome.result, mine: false, move: { flight: penaltyFlight(to, 72, (Math.random() - 0.5) * 0.6, outcome.result), keeper: { ...fromUnits(where), wait: 0.04 } } });
+    setShot({ ...stop(point), mine: false });
     play('kick');
   };
 
@@ -181,13 +162,13 @@ function Play({ data }: { data: ReturnType<typeof useGamePlayers> }) {
   const good = !!shot && (shot.result === 'gol') === shot.mine;
   const number = Math.max(1, kicking ? mine.length + (landed ? 0 : 1) : theirs.length + (landed ? 0 : 1));
   const flight = shot?.move.flight;
-  const verdict = !flight ? '' : flight.result === 'poste' ? t('¡Al palo!') : shot!.result === 'fuera' && flight.to.y > GOAL.height ? t('Por encima') : t(TEXT[shot!.result]);
+  const verdict = flight ? t(verdictOf(flight, shot!.result)) : '';
   const known = kicking ? habit(history) : undefined;
 
   return (
     <div className="space-y-2">
       <Pitch3D
-        stage={{ cam: PENALTY_CAM, goalZ: PENALTY_Z, ball: PENALTY_SPOT, keeperX: 0 }}
+        stage={PENALTY_STAGE}
         move={shot?.move}
         taker={{ team: shooter.team, player: shooter }}
         goalie={{ team: goalie.team, player: goalie }}

@@ -2,7 +2,7 @@
  * La promo Once del Año: el 4-3-3 que eligió el dueño de la app, con la media de la carta de siempre
  * de cada uno el 5 de diciembre de 2026. No es un premio ni una lista oficial.
  */
-import { ONCE_MAX, onceRating, withPromo } from '../logic/promo';
+import { ONCE_MAX, onceRating, withListPromo } from '../logic/promo';
 import type { GamePlayer } from './pools';
 
 export const ONCE: Record<string, number> = {
@@ -19,4 +19,4 @@ export const ONCE: Record<string, number> = {
   '231388': 91, // EI Kylian Mbappé
 };
 
-export const withOnce = (players: GamePlayer[]) => withPromo(players, 'once', ONCE, onceRating, ONCE_MAX);
+export const withOnce = (players: GamePlayer[]) => withListPromo(players, 'once', ONCE, onceRating, ONCE_MAX);

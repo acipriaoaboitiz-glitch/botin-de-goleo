@@ -36,9 +36,9 @@ describe('medias del draft', () => {
     expect(clubBonus('Real Madrid')).toBeGreaterThan(clubBonus('Aston Villa'));
   });
 
-  it('las leyendas, de 95 a 98 y las más grandes arriba', () => {
+  it('las leyendas, de 96 a 99 y las más grandes arriba', () => {
     const ratings = ratingsFor([player({ id: 'leg:pele' }), player({ id: 'leg:villa' }), player({ id: 'leg:otro' })], () => '');
-    expect([ratings.get('leg:pele'), ratings.get('leg:villa'), ratings.get('leg:otro')]).toEqual([98, 95, 95]);
+    expect([ratings.get('leg:pele'), ratings.get('leg:villa'), ratings.get('leg:otro')]).toEqual([99, 96, 96]);
   });
 });
 

@@ -5,39 +5,41 @@
  * Cada hueco tiene un solo sobre: sin tiradas de repuesto. Todo el plantel cuenta para el nivel y los
  * titulares se dan química por país y liga. Las leyendas salen con su propia puesta en escena.
  */
-import { motion } from 'framer-motion';
-import { Check, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, ChevronUp, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
 import { DraftBoard } from '../../components/DraftBoard';
-import { ChampionPack, usePrizes } from '../../components/ChampionPack';
+import { usePrizes, useRunnerPrizes, useSemiPrizes } from '../../components/ChampionPack';
 import { DraftPack, TEAR } from '../../components/DraftPack';
-import { DraftCard } from '../../components/DraftCard';
+import { CardBack, DraftCard } from '../../components/DraftCard';
 import { DraftFinish } from '../../components/DraftFinish';
-import { DraftTournament, type Rival, type Starter } from '../../components/DraftTournament';
+import { DraftTournament, type Played, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
 import { DraftWalkout } from '../../components/DraftWalkout';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
-import { Button, ICON } from '../../components/ui';
-import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, SPOT_LABEL, type DraftShape, type Role, type Slot } from '../../data/formations';
+import { HelpButton } from '../../components/gamekit';
+import { Button, Confirm, ICON } from '../../components/ui';
+import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, type DraftShape, type Role, type Slot } from '../../data/formations';
+import { Depth, PICK, PitchCard, TeamScreen } from '../../components/squadPieces';
 import { groupOf, isTopCard, type GamePlayer } from '../../data/pools';
-import { m, t } from '../../i18n';
+import { t } from '../../i18n';
 import { castFrom, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { useIdols } from '../../lib/idols';
 import { teamById } from '../../data/teams';
-import { useStored } from '../../lib/storage';
+import { readStored, useStored, writeStored } from '../../lib/storage';
 import { shuffle, spring } from '../../lib/core';
 import { celebrate, vibrate } from '../../lib/fx';
 import { play } from '../../lib/audio';
 import { useCardDrag } from '../../lib/dragCards';
-import { chemistry, linkBetween, MAX_PLAYER, neighbours, type Mate } from '../../logic/chemistry';
+import { linkBetween, neighbours } from '../../logic/chemistry';
 import { BENCH, drawOptions, RESERVE, walkoutOf, type Want } from '../../logic/draft';
-import { FIT_COLOR, fitOf, positionsOf, type Fit } from '../../logic/positions';
+import { FIT_COLOR, type Fit } from '../../logic/positions';
+import { benchKey, chemistryOf, fitIn, levelOfSquad, lineup, reserveKey } from '../../logic/squad';
 import { CAPTAIN_MIN, CAPTAIN_ODDS, PACK_ODDS, ratingsFor } from '../../logic/ratings';
-import { squadLevel } from '../../logic/tiers';
-import { CONSOLATION, ROUND_COINS, type Round } from '../../logic/tournament';
+import { CONSOLATION, prizeFor, ROUND_COINS, ROUNDS, type Round } from '../../logic/tournament';
 
 export function Draft({ go }: ScreenProps) {
   return (
@@ -53,58 +55,6 @@ const OFFERED = 5;
 const MIX_ANY: Role[] = ['POR', 'DEF', 'MED', 'DEL', 'DEL'];
 /** La reserva de los rivales */
 const RIVAL_RESERVE: Role[] = ['DEF', 'MED', 'DEL', 'DEL'];
-
-/** Lo que se pide en cada hueco */
-const PICK: Record<Want, string> = {
-  POR: m('Elige un portero'),
-  DEF: m('Elige un defensa'),
-  MED: m('Elige un centrocampista'),
-  DEL: m('Elige un delantero'),
-  DFC: m('Elige un defensa central'),
-  LD: m('Elige un lateral derecho'),
-  LI: m('Elige un lateral izquierdo'),
-  MCD: m('Elige un mediocentro defensivo'),
-  MC: m('Elige un mediocentro'),
-  MCO: m('Elige un mediocentro ofensivo'),
-  MD: m('Elige un medio derecho'),
-  MI: m('Elige un medio izquierdo'),
-  ED: m('Elige un extremo derecho'),
-  EI: m('Elige un extremo izquierdo'),
-  DC: m('Elige un delantero centro'),
-};
-
-const FIT_TEXT: Record<Fit, string> = { green: m('en su puesto'), orange: m('en un puesto parecido'), red: m('fuera de su puesto') };
-
-/** Cómo le sienta un hueco a un jugador */
-const fitIn = (p: GamePlayer, slot: Slot): Fit => fitOf(positionsOf(p), slot.spot!);
-
-/** Cada hueco se llama de una forma: 'captain', el id de su puesto en el campo, 'bench-0'… o 'reserve-0'… */
-const benchKey = (i: number) => `bench-${i}`;
-const reserveKey = (i: number) => `reserve-${i}`;
-
-/** Lo que cuenta de un jugador para la química: su país y su liga; las leyendas y los ídolos, con cualquiera */
-const mate = (p: GamePlayer): Mate => ({ id: p.id, nation: p.nation, league: groupOf(p) === 'club' ? p.id : groupOf(p), wild: isTopCard(p) || !!p.idol });
-/** El once de la química: en cada hueco, quién juega y cómo le sienta */
-const lineup = (xi: Record<string, GamePlayer>, slots: Slot[]): Record<string, Mate> =>
-  Object.fromEntries(slots.flatMap((s) => (xi[s.id] ? [[s.id, { ...mate(xi[s.id]), fit: fitIn(xi[s.id], s) }]] : [])));
-const chemistryOf = (xi: Record<string, GamePlayer>, slots: Slot[]) => chemistry(slots, lineup(xi, slots));
-
-/** La silueta de la carta, para el reverso */
-const BACK_SHAPE = 'polygon(50% 1%, 66% 4%, 75% 3%, 83% 7%, 100% 8%, 100% 78%, 86% 88%, 66% 93%, 50% 100%, 34% 93%, 14% 88%, 0 78%, 0 8%, 17% 7%, 25% 3%, 34% 4%)';
-
-/** El reverso de una carta sin abrir. */
-function Back() {
-  return (
-    <div
-      className="relative grid w-full place-items-center overflow-hidden"
-      style={{ aspectRatio: '64 / 92', background: 'linear-gradient(160deg, #2b4274, #0b1020 55%, #26406e)', clipPath: BACK_SHAPE }}
-    >
-      <span aria-hidden className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #ffffff22 0 5px, transparent 5px 11px)' }} />
-      <img src="./icon.svg" alt="" className="relative w-[55%] rounded-lg opacity-90" />
-      <span aria-hidden className="shine absolute inset-0" />
-    </div>
-  );
-}
 
 /** Lo que dura la carta elegida en el centro antes de irse al campo, en milisegundos */
 const PICKED_MS = 700;
@@ -162,7 +112,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
           <X {...ICON} size={20} />
         </button>
       )}
-      <div className="relative m-auto w-full max-w-[48rem]" onClick={(e) => e.stopPropagation()}>
+      <div className="relative m-auto w-full max-w-[48rem] pc:max-w-[clamp(48rem,calc((100dvh-20rem)*3.2),66rem)]" onClick={(e) => e.stopPropagation()}>
         <motion.div className="px-11 text-center" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-gold">{kicker} · {count}/{total}</p>
           <h2 className="display mt-1 text-2xl uppercase italic leading-tight pc:text-4xl">{title}</h2>
@@ -188,7 +138,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                 transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 300, damping: 25, delay: i * 0.05 }}
               >
                 {on && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl border-2 border-volt shadow-[0_0_30px_rgb(0_245_140/0.9)]" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />}
-                {revealed >= pack.length - i ? (
+                {revealed > i ? (
                   <motion.button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); if (performance.now() - ready.current > 220) onPick(p); }}
@@ -203,9 +153,9 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                     <DraftCard player={p} rating={r} />
                   </motion.button>
                 ) : (
-                  <Back />
+                  <CardBack />
                 )}
-                {revealed >= pack.length - i && !taken && (
+                {revealed > i && !taken && (
                   <span className="mt-1.5 flex h-4 items-center justify-center gap-1">
                     {seat(p) && <span aria-hidden className="size-2 rounded-full" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }} />}
                     {gain > 0 && <span aria-label={`${t('Química')} +${gain}`} className="display text-[13px] leading-none text-volt">+{gain}</span>}
@@ -233,26 +183,53 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
   );
 }
 
+/** El draft a medias, guardado en este dispositivo: salir un momento no lo borra */
+const SAVE = 'draft-partida';
+
+interface Saved {
+  offered: DraftShape[];
+  shape: DraftShape;
+  captain?: string;
+  picks: Record<string, GamePlayer>;
+  extras: Record<string, GamePlayer>;
+  rivals: (Rival & { players: GamePlayer[] })[];
+  wins: number;
+  /** Los sobres ya repartidos: al volver salen las mismas cartas */
+  packs: Record<string, GamePlayer[]>;
+  finished: boolean;
+  match?: Played;
+  /** La media de cada carta, por si su jugador ya no está en la app al volver */
+  ratings: Record<string, number>;
+}
+
+const savedDraft = () => {
+  const saved = readStored<Saved | null>(SAVE, null);
+  return saved && DRAFT_SHAPES[saved.shape] ? saved : undefined;
+};
+
 function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: ScreenProps['go'] }) {
   const cast = useIdols(data);
   const pool = useMemo(() => castFrom(cast), [cast]);
   const ratings = useMemo(() => ratingsFor(cast.all, (team) => teamById(team).name), [cast]);
-  const rating = (p: GamePlayer) => ratings.get(p.id) ?? 62;
-  const [offered, setOffered] = useState<DraftShape[]>(() => shuffle([...DRAFT_SHAPE_NAMES]).slice(0, OFFERED));
-  const [shape, setShape] = useState<DraftShape>(() => offered[0]);
-  const [started, setStarted] = useState(false);
-  const [captain, setCaptain] = useState<string>();
-  const [picks, setPicks] = useState<Record<string, GamePlayer>>({});
+  const [saved] = useState(savedDraft);
+  const rating = (p: GamePlayer) => ratings.get(p.id) ?? saved?.ratings[p.id] ?? 62;
+  const [offered, setOffered] = useState<DraftShape[]>(() => saved?.offered ?? shuffle([...DRAFT_SHAPE_NAMES]).slice(0, OFFERED));
+  const [shape, setShape] = useState<DraftShape>(() => saved?.shape ?? offered[0]);
+  const [started, setStarted] = useState(!!saved);
+  const [captain, setCaptain] = useState(saved?.captain);
+  const [picks, setPicks] = useState<Record<string, GamePlayer>>(saved?.picks ?? {});
   /** Banquillo y reserva, por hueco */
-  const [extras, setExtras] = useState<Record<string, GamePlayer>>({});
+  const [extras, setExtras] = useState<Record<string, GamePlayer>>(saved?.extras ?? {});
   /** Los tres rivales del torneo, cada uno más fuerte que el anterior */
-  const [rivals, setRivals] = useState<(Rival & { players: GamePlayer[] })[]>([]);
-  const [wins, setWins] = useState(0);
+  const [rivals, setRivals] = useState<(Rival & { players: GamePlayer[] })[]>(saved?.rivals ?? []);
+  const [wins, setWins] = useState(saved?.wins ?? 0);
   const [out, setOut] = useState(false);
+  /** El partido del torneo que está en juego */
+  const [match, setMatch] = useState(saved?.match);
   const [cups, setCups] = useStored<number>('draft-cups', 0);
   /** El hueco abierto y los sobres ya repartidos: al cerrar y volver a abrir salen las mismas cartas */
   const [target, setTarget] = useState<string>();
-  const [packs, setPacks] = useState<Record<string, GamePlayer[]>>({});
+  const [packs, setPacks] = useState<Record<string, GamePlayer[]>>(saved?.packs ?? {});
   const [revealed, setRevealed] = useState(0);
   /** La carta recién elegida: se queda marcada un momento antes de cerrar el sobre */
   const [taken, setTaken] = useState<GamePlayer>();
@@ -264,17 +241,19 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const [swap, setSwap] = useState<string>();
   /** Con los 22, el draft se finaliza con su puesta en escena y entonces sale el torneo */
   const [finishing, setFinishing] = useState(false);
-  const [finished, setFinished] = useState(false);
+  const [finished, setFinished] = useState(saved?.finished ?? false);
   /** Lo que pasa al soltar una carta arrastrada: se pone al día en cada pintado */
   const dropped = useRef<(from: string, to: string) => void>(undefined);
   const { drag, grab } = useCardDrag((from, to) => dropped.current?.(from, to));
-  const [prizes, setPrizes] = usePrizes();
-  const [prizeOpen, setPrizeOpen] = useState(false);
+  /** La pestaña de suplentes y reservas, abierta */
+  const [dugout, setDugout] = useState(false);
+  const [, setPrizes] = usePrizes();
+  const [, setRunner] = useRunnerPrizes();
+  const [, setSemi] = useSemiPrizes();
   const [, offerBest] = useBest('draft');
   const { award } = useRewards();
   const close = useRef<ReturnType<typeof setTimeout>>(undefined);
   const result = useRef<HTMLDivElement>(null);
-  const finish = useRef<HTMLDivElement>(null);
 
   const slots = DRAFT_SHAPES[shape];
   const total = slots.length + BENCH.length + RESERVE;
@@ -284,16 +263,23 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const used = new Set([...Object.values(picks), ...Object.values(extras), ...rivals.flatMap((r) => r.players), ...Object.values(packs).flat()].map((p) => p.id));
 
   useEffect(() => () => clearTimeout(close.current), []);
-  // Al ficharse el último asoma el botón de finalizar; ya finalizado, el torneo
+  // Se guarda cada cambio; el torneo ya terminado (copa o eliminado) no: al volver se empieza otro
   useEffect(() => {
-    if (!done) return;
-    const timer = setTimeout(() => (finished ? result : finish).current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), finished ? 150 : 900);
+    const cards = [...Object.values(picks), ...Object.values(extras), ...Object.values(packs).flat()];
+    writeStored<Saved | null>(SAVE, started && !out && wins < ROUNDS.length
+      ? { offered, shape, captain, picks, extras, rivals, wins, packs, finished, match, ratings: Object.fromEntries(cards.map((p) => [p.id, rating(p)])) }
+      : null);
+  }, [started, offered, shape, captain, picks, extras, rivals, wins, out, packs, finished, match]);
+  // Ya finalizado, el torneo a la vista
+  useEffect(() => {
+    if (!finished) return;
+    const timer = setTimeout(() => result.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
     return () => clearTimeout(timer);
-  }, [done, finished]);
+  }, [finished]);
 
-  // El primer sobre es el del capitán: se abre solo
+  // El primer sobre es el del capitán: se abre solo (y al volver sin haber elegido, con las mismas cartas)
   useEffect(() => {
-    if (started && !captain && !packs.captain) open('captain');
+    if (started && !captain && !target) open('captain');
   }, [started, captain]);
 
   // El sobre tiembla un momento antes de reventar
@@ -308,9 +294,9 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   }, [torn, target]);
 
   /** Salen a escena las leyendas y, si es la mejor del sobre, una gran figura */
-  const showpiece = (p: GamePlayer, i: number) => isTopCard(p) || (i === 0 && !!walkoutOf(rating(p), false));
-  /** Se destapan de derecha a izquierda, para que la mejor salga la última: el hueco de la que toca en el turno `n` */
-  const turn = (n: number) => pack.length - 1 - n;
+  const showpiece = (p: GamePlayer, i: number) => isTopCard(p) || !!p.promo || (i === pack.length - 1 && !!walkoutOf(rating(p), false));
+  /** Se destapan de izquierda a derecha; la mejor está a la derecha y sale la última */
+  const turn = (n: number) => n;
 
   // Las cartas se dan la vuelta de una en una; las grandes salen antes a escena
   useEffect(() => {
@@ -341,8 +327,9 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** Cinco cartas para ese hueco, de mayor a menor media; a veces cuela una leyenda. */
   const dealPack = (key: string) => {
     const wants = wantsFor(key);
-    // El capitán siempre es bueno: en los puestos con pocas figuras, salen las del puesto más parecido
-    const from = key === 'captain' ? pool.filter((p) => rating(p) >= CAPTAIN_MIN) : pool;
+    // El capitán siempre es bueno: en los puestos con pocas figuras, salen las del puesto más parecido
+
+    const from = key === 'captain' ? pool.filter((p) => rating(p) >= CAPTAIN_MIN) : pool;
     const captains = key === 'captain';
     const cards = drawOptions(from, rating, wants, used, captains ? CAPTAIN_ODDS : PACK_ODDS, 0.22, Math.random, captains ? 0.3 : 0.18, captains ? 0.5 : 0.35);
     // Casi siempre asoma alguien que enlaza con lo que ya tienes
@@ -353,8 +340,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       const friend = drawOptions(linked, rating, [wants[0]], new Set([...used, ...cards.map((c) => c.id)]))[0];
       if (friend) cards[spare[Math.floor(Math.random() * spare.length)]] = friend;
     }
-    // A igual media, la leyenda delante
-    return shuffle(cards).sort((a, b) => rating(b) - rating(a) || Number(isTopCard(b)) - Number(isTopCard(a)));
+    // De menos a más: se destapan de izquierda a derecha y la mejor (a igual media, la leyenda) queda a la derecha, para el final
+    return shuffle(cards).sort((a, b) => rating(a) - rating(b) || Number(isTopCard(a)) - Number(isTopCard(b)));
   };
 
   /** Abrir el sobre de un hueco: la primera vez se reparte, y las siguientes salen las mismas cartas. */
@@ -410,15 +397,11 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     });
   };
 
-  /** Nivel de una plantilla: los titulares cuentan entero (el capitán doble) y el banquillo y la reserva, a medias. */
-  const level = (xi: Record<string, GamePlayer>, lead: string | undefined, subs: GamePlayer[]) =>
-    squadLevel([
-      ...slots.filter((s) => xi[s.id]).map((s) => ({ rating: rating(xi[s.id]), weight: s.id === lead ? 2 : 1 })),
-      ...subs.map((p) => ({ rating: rating(p), weight: 0.5 })),
-    ]);
+  const level = (xi: Record<string, GamePlayer>, lead: string | undefined, subs: GamePlayer[]) => levelOfSquad(xi, slots, lead, subs, rating);
   const subsOf = (list: Record<string, GamePlayer>) => [...BENCH.map((_, i) => list[benchKey(i)]), ...Array.from({ length: RESERVE }, (_, i) => list[reserveKey(i)])].filter(Boolean);
   const begin = () => {
     setRivals(buildRivals());
+    setMatch(undefined);
     setWins(0);
     setOut(false);
     setPicks({});
@@ -431,6 +414,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     setSwap(undefined);
     setFinishing(false);
     setFinished(false);
+    setDugout(false);
     setStarted(true);
   };
 
@@ -466,25 +450,29 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       offerBest(level(nextPicks, lead, subsOf(nextExtras)));
     }
     // Un instante para ver quién entra y se cierra el sobre
+    const last = Object.keys(nextPicks).length + Object.keys(nextExtras).length === total;
     close.current = setTimeout(() => {
       setTarget(undefined);
       setTaken(undefined);
+      // Abiertos todos los huecos, suena el aviso
+      if (last) play('sparkle');
     }, PICKED_MS);
   };
 
   /** Una ronda del torneo terminada: ganar da monedas y la final, la copa; perder deja fuera. */
   const onResult = (round: Round, won: boolean) => {
+    setMatch(undefined);
     if (won) {
       setWins((w) => w + 1);
       award(ROUND_COINS[round]);
-      if (round === 'final') {
-        setCups((n) => n + 1);
-        setPrizes((n) => n + 1);
-      }
+      if (round === 'final') setCups((n) => n + 1);
     } else {
       setOut(true);
       award(CONSOLATION);
     }
+    // El premio en cartas, según dónde se acabe
+    const prize = prizeFor(round, won);
+    if (prize) ({ champion: setPrizes, runner: setRunner, semi: setSemi })[prize]((n) => n + 1);
   };
 
   const again = () => {
@@ -503,9 +491,18 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     setSwap(undefined);
     setFinishing(false);
     setFinished(false);
+    setDugout(false);
+    setMatch(undefined);
     setWins(0);
     setOut(false);
   };
+  /** Tirar el draft y empezar otro: se confirma con un segundo toque */
+  const discard = (label: string, className: string) => (
+    <Confirm variant="danger" confirm={t('¿Seguro?')} onConfirm={again} className={className}>
+      <Trash2 {...ICON} size={18} />
+      {label}
+    </Confirm>
+  );
 
   const mine = level(picks, captain, subsOf(extras));
   const links = chemistryOf(picks, slots);
@@ -519,7 +516,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     const a = playerAt(from);
     const b = playerAt(to);
     setSwap(undefined);
-    if (!a || from === to) return;
+    // Solo se cambian dos jugadores: a un hueco sin abrir no se puede mover a nadie
+    if (!a || !b || from === to) return;
     const nextPicks = { ...picks };
     const nextExtras = { ...extras };
     const put = (at: string, p?: GamePlayer) => {
@@ -544,15 +542,15 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     if (!swap || swap === key) return setSwap(swap ? undefined : key);
     move(swap, key);
   };
-  /** Un hueco libre: con alguien elegido, se muda ahí; si no, se abre su sobre */
-  const empty = (key: string) => (swap ? move(swap, key) : open(key));
+  /** Un hueco libre: se abre su sobre. Si había alguien elegido para cambiar, solo se suelta */
+  const empty = (key: string) => (swap ? setSwap(undefined) : open(key));
   const carried = drag ? playerAt(drag.from) : undefined;
 
   const nodesOf = (lineup: Record<string, GamePlayer>, lead?: string) => {
     const nodes: Record<string, PitchNode> = {};
     for (const s of slots) {
       const p = lineup[s.id];
-      if (p) nodes[s.id] = { name: p.name, custom: <PitchCard landing={!!taken && !!target} key={p.id} player={p} rating={rating(p)} slot={s} captain={s.id === lead} chemistry={links.each.get(p.id) ?? 0} selected={swap === s.id || drag?.over === s.id} lifted={drag?.from === s.id} onGrab={open4swap ? grab(s.id, 'y') : undefined} /> };
+      if (p) nodes[s.id] = { name: p.name, custom: <PitchCard delay={taken && target ? (PICKED_MS * 0.7) / 1000 : 0} key={p.id} player={p} rating={rating(p)} slot={s} captain={s.id === lead} chemistry={links.each.get(p.id) ?? 0} selected={swap === s.id || drag?.over === s.id} lifted={drag?.from === s.id} onGrab={open4swap ? grab(s.id, 'y') : undefined} /> };
     }
     return nodes;
   };
@@ -575,89 +573,48 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     : t(PICK[slotOpen ? slotOpen.spot! : BENCH[Number(target.slice(6))]]);
   const kicker = !target ? '' : target === 'captain' ? t('Capitán') : target.startsWith('bench-') ? t('Banquillo') : target.startsWith('reserve-') ? t('Reserva') : t('Titulares');
 
-  return (
-    // En el ordenador, el campo tan grande como deje el alto de la ventana y al lado todo lo demás, con aire
-    <div className="space-y-3 pc:grid pc:grid-cols-[minmax(0,min(32rem,calc((100dvh-9rem)*0.64)))_minmax(22rem,1fr)] pc:grid-rows-[auto_auto_auto_auto_1fr] pc:items-start pc:gap-x-6 pc:gap-y-5 pc:space-y-0 grande:gap-x-10">
-      <div className="pc:col-start-2 pc:row-start-1">
-        <DraftBoard rating={mine} chemistry={links.total} filled={filled} total={total} />
-        {!!captain && (
-          <p role="status" className="mt-3 text-center text-sm font-bold text-volt pc:text-left pc:text-base">
-            {swap ? t('Toca otro jugador o un hueco para ponerlo ahí.') : done ? t('Toca o arrastra jugadores para cambiarlos.') : t('Toca un hueco para abrir su sobre.')}
-            {!swap && !done && filled > 1 && <span className="mt-0.5 block text-[11px] text-muted">{t('Mantén un jugador y arrástralo para cambiarlo de sitio.')}</span>}
-          </p>
-        )}
-        {done && !finished && (
-          <div ref={finish} className="mt-3">
-            <Button className="w-full !min-h-14 !text-lg uppercase" onClick={() => { setSwap(undefined); setFinishing(true); }}>
-              <Check {...ICON} size={22} />
-              {t('Finalizar draft')}
-            </Button>
-          </div>
-        )}
-      </div>
+  const status = swap ? t('Toca otro jugador para cambiarlos.') : t('Toca o arrastra jugadores para cambiarlos.');
+  const subs = Object.keys(extras).length;
+  /** Con el once completo y huecos fuera, la pestaña llama la atención */
+  const wanted = !done && Object.keys(picks).length === slots.length;
 
-      <div className="space-y-3 pc:sticky pc:top-2 pc:col-start-1 pc:row-span-5 pc:row-start-1">
-        <TacticalPitch
-          tall
-          links={pitchLinks}
-          slots={slots}
-          nodes={nodesOf(picks, captain)}
-          onSlot={open4swap ? (slot) => (picks[slot.id] ? tap(slot.id) : empty(slot.id)) : undefined}
-          drop={open4swap}
-          active={drag?.over ?? slotOpen?.id}
-          pulse={!!captain && !target && !done}
-        />
-      </div>
+  const pitch = (fill: boolean) => (
+    <TacticalPitch
+      tall
+      fill={fill}
+      links={pitchLinks}
+      slots={slots}
+      nodes={nodesOf(picks, captain)}
+      onSlot={open4swap ? (slot) => (picks[slot.id] ? tap(slot.id) : empty(slot.id)) : undefined}
+      drop={open4swap}
+      active={drag?.over ?? slotOpen?.id}
+      pulse={!!captain && !target && !done}
+    />
+  );
 
-      <div className="pc:col-start-2">
-        <Depth
-          label={t('Banquillo')}
-          cards={BENCH.map((_, i) => extras[benchKey(i)])}
-          blanks={BENCH.map((role) => t(role))}
-          target={target}
-          keys={BENCH.map((_, i) => benchKey(i))}
-          onOpen={open4swap ? empty : undefined}
-          onTap={open4swap ? tap : undefined}
-          onGrab={open4swap ? (key) => grab(key, 'x') : undefined}
-          selected={drag?.over ?? swap}
-          lifted={drag?.from}
-          rating={rating}
-          count={BENCH.length}
-        />
-      </div>
-      <div className="pc:col-start-2">
-        <Depth
-          label={t('Reserva')}
-          cards={Array.from({ length: RESERVE }, (_, i) => extras[reserveKey(i)])}
-          blanks={Array.from({ length: RESERVE }, () => '+')}
-          target={target}
-          keys={Array.from({ length: RESERVE }, (_, i) => reserveKey(i))}
-          onOpen={open4swap ? empty : undefined}
-          onTap={open4swap ? tap : undefined}
-          onGrab={open4swap ? (key) => grab(key, 'x') : undefined}
-          selected={drag?.over ?? swap}
-          lifted={drag?.from}
-          rating={rating}
-          count={RESERVE}
-        />
-      </div>
+  const row = (label: string, count: number, key: (i: number) => string, blanks: string[], strip: boolean) => (
+    <Depth
+      label={label}
+      strip={strip}
+      cards={Array.from({ length: count }, (_, i) => extras[key(i)])}
+      blanks={blanks}
+      target={target}
+      keys={Array.from({ length: count }, (_, i) => key(i))}
+      onOpen={open4swap ? empty : undefined}
+      onTap={open4swap ? tap : undefined}
+      onGrab={open4swap ? (at) => grab(at, 'x') : undefined}
+      selected={drag?.over ?? swap}
+      lifted={drag?.from}
+      rating={rating}
+      count={count}
+    />
+  );
+  const benchRow = (strip: boolean) => row(t('Banquillo'), BENCH.length, benchKey, BENCH.map((role) => t(role)), strip);
+  const reserveRow = (strip: boolean) => row(t('Reserva'), RESERVE, reserveKey, Array.from({ length: RESERVE }, () => '+'), strip);
 
-      {done && finished && (
-        <div ref={result} className="pc:col-start-2">
-          <DraftTournament mine={mine} chemistry={links.total} shape={shape} squad={slots.flatMap((s) => (picks[s.id] ? [starter(picks[s.id])] : []))} rivals={rivals} wins={wins} out={out} cups={cups} prizes={prizes} onPrize={() => setPrizeOpen(true)} onResult={onResult} onAgain={again} />
-          <ChampionPack open={prizeOpen} onClose={() => setPrizeOpen(false)} />
-        </div>
-      )}
-
-      {finishing && (
-        <DraftFinish
-          rating={mine}
-          chemistry={links.total}
-          stars={[...Object.values(picks), ...Object.values(extras)].sort((a, b) => rating(b) - rating(a)).slice(0, 5).map((p) => ({ player: p, rating: rating(p) }))}
-          onDone={() => { setFinishing(false); setFinished(true); }}
-        />
-      )}
-
+  /** Lo que va por encima de todo, sea cual sea la vista */
+  const overlays = (
+    <>
       {/* La carta que va en la mano */}
       {drag && carried && createPortal(
         <div aria-hidden className="pointer-events-none fixed z-[90]" style={{ left: drag.x - Math.max(drag.width, 68) / 2, top: drag.y - Math.max(drag.width, 68) * 0.95, width: Math.max(drag.width, 68) }}>
@@ -703,85 +660,95 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
           onDone={() => { setWalkout(undefined); setRevealed((n) => n + 1); }}
         />
       )}
-    </div>
-  );
-}
 
-/** La carta completa sobre el césped, con su puesto debajo en verde, naranja o rojo. La química se ve en las líneas. */
-function PitchCard({ player, rating, slot, captain, chemistry: points, selected, landing, lifted, onGrab }: { player: GamePlayer; rating: number; slot: Slot; captain: boolean; chemistry: number; selected: boolean; /** Recién elegida, con el sobre aún delante */ landing: boolean; /** Va en la mano */ lifted: boolean; onGrab?: (e: ReactPointerEvent<HTMLElement>) => void }) {
-  const fit = fitIn(player, slot);
-  return (
-    <motion.span
-      initial={{ y: -60, scale: 1.7, opacity: 0 }}
-      animate={{ y: 0, scale: selected ? 1.14 : 1, opacity: lifted ? 0.3 : 1 }}
-      transition={{ type: 'spring', stiffness: 310, damping: 23, delay: landing ? (PICKED_MS * 0.7) / 1000 : 0 }}
-      onPointerDown={onGrab}
-      className={`relative block w-full rounded-lg drop-shadow-[0_8px_8px_rgb(0_0_0/0.65)] ${onGrab ? 'cursor-grab touch-pan-y' : ''} ${selected ? 'ring-2 ring-volt shadow-[0_0_24px_rgb(0_245_140/0.8)]' : ''}`}
-    >
-      <DraftCard player={player} rating={rating} />
-      {captain && <span aria-label={t('Capitán')} className="display absolute -top-2 left-1/2 z-10 grid size-5 -translate-x-1/2 place-items-center rounded-full border border-night bg-gold text-[12px] text-night shadow-[0_0_14px_rgb(245_183_59/0.9)]">C</span>}
-      <b aria-label={`${t(SPOT_LABEL[slot.spot!])}: ${t(FIT_TEXT[fit])}. ${t('Química')} ${points}/${MAX_PLAYER}`} className="display mx-auto -mt-1 block w-fit rounded-full border border-night px-1.5 text-[10px] leading-[14px] text-night transition-colors duration-500" style={{ background: FIT_COLOR[fit] }}>{t(SPOT_LABEL[slot.spot!])}</b>
-    </motion.span>
+      {finishing && (
+        <DraftFinish
+          rating={mine}
+          chemistry={links.total}
+          stars={[...Object.values(picks), ...Object.values(extras)].sort((a, b) => rating(b) - rating(a)).slice(0, 5).map((p) => ({ player: p, rating: rating(p) }))}
+          onDone={() => { setFinishing(false); setFinished(true); }}
+        />
+      )}
+    </>
   );
-}
 
-/** Una fila de suplentes: cada hueco vacío se toca para abrir su sobre y el abierto se marca. */
-function Depth({ label, cards, blanks, keys, target, onOpen, onTap, onGrab, selected, lifted, rating, count }: {
-  label: string;
-  cards: (GamePlayer | undefined)[];
-  blanks: string[];
-  keys: string[];
-  target?: string;
-  /** Sin él, los huecos no se pueden tocar */
-  onOpen?: (key: string) => void;
-  /** Tocar un fichado, para cambiarlo */
-  onTap?: (key: string) => void;
-  selected?: string;
-  /** El hueco cuya carta va en la mano */
-  lifted?: string;
-  /** Coger un fichado para arrastrarlo */
-  onGrab?: (key: string) => (e: ReactPointerEvent<HTMLElement>) => void;
-  rating: (p: GamePlayer) => number;
-  count: number;
-}) {
-  return (
-    <div>
-      <p className="px-1 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-muted pc:text-xs">{label}</p>
-      {/* Del mismo tamaño que las cartas del campo: así no hay que bajar tanto */}
-      <ul data-row className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1.5 pc:grid pc:grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] pc:gap-3 pc:overflow-visible grande:grid-cols-7">
-        {Array.from({ length: count }, (_, i) => cards[i]).map((p, i) => (
-          <li key={keys[i]} data-drop={onOpen ? keys[i] : undefined} className="w-16 shrink-0 pc:w-auto pc:max-w-28">
-            {p ? (
-              <motion.button
-                key={p.id}
-                type="button"
-                onClick={() => onTap?.(keys[i])}
-                onPointerDown={onGrab?.(keys[i])}
-                disabled={!onTap}
-                aria-label={`${label}: ${p.name}`}
-                aria-pressed={selected === keys[i]}
-                initial={{ scale: 0.7, opacity: 0 }}
-                animate={{ scale: selected === keys[i] ? 1.06 : 1, opacity: lifted === keys[i] ? 0.3 : 1 }}
-                transition={spring}
-                className={`block w-full rounded-lg disabled:!cursor-default ${onGrab ? 'touch-pan-x' : ''} ${selected === keys[i] ? 'ring-2 ring-volt shadow-[0_0_18px_rgb(0_245_140/0.6)]' : ''}`}
-              >
-                <DraftCard player={p} rating={rating(p)} />
-              </motion.button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onOpen?.(keys[i])}
-                disabled={!onOpen}
-                aria-label={`${label}: ${blanks[i]}`}
-                className={`display grid w-full place-items-center rounded-lg border border-dashed text-sm ${target === keys[i] || selected === keys[i] ? 'border-volt bg-volt/25 text-volt' : onOpen ? 'animate-pulse border-volt/60 bg-volt/10 text-volt motion-reduce:animate-none' : 'border-white/20 bg-black/20 text-white/40'}`}
-                style={{ aspectRatio: '64 / 92' }}
-              >
-                {blanks[i]}
-              </button>
+  // Montando el equipo: el once a pantalla completa y, bajo el portero, la pestaña de suplentes y reservas
+  if (!finished) {
+    return (
+      <TeamScreen
+        onBack={() => go('draft')}
+        board={<DraftBoard compact rating={mine} chemistry={links.total} filled={filled} total={total} />}
+        help={<HelpButton />}
+        // A la izquierda se elimina y a la derecha se finaliza
+        actions={
+          <>
+            {discard(t('Eliminar'), 'w-32 shrink-0 !min-h-11 !px-2 uppercase pc:w-44 pc:!min-h-12 pc:!text-base')}
+            <Button disabled={!done} className={`min-w-0 flex-1 !min-h-11 !px-2 !text-base uppercase pc:!min-h-12 pc:!text-lg ${done ? 'animate-pulse shadow-[0_0_26px_rgb(0_245_140/0.9)] motion-reduce:animate-none' : ''}`} onClick={() => { setSwap(undefined); setFinishing(true); }}>
+              <Check {...ICON} size={20} />
+              {t('Finalizar draft')}
+            </Button>
+          </>
+        }
+      >
+        {/* Con todo abierto se avisa, señalando el botón de la derecha */}
+        {done && (
+          <motion.div role="alert" className="relative mx-auto w-full max-w-3xl shrink-0 px-2 pb-1.5 pt-1 lg:mr-0 lg:max-w-[35rem] lg:px-4" initial={{ opacity: 0, y: -14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={spring}>
+            <p className="relative rounded-2xl bg-gold px-3 py-2 text-center text-[13px] font-extrabold leading-snug text-night pc:text-base">
+              {t('¡Todas las casillas abiertas! Pulsa «Finalizar draft», el botón de la derecha.')}
+              <span aria-hidden className="absolute -top-1 right-[22%] size-3 rotate-45 bg-gold" />
+            </p>
+          </motion.div>
+        )}
+
+        <div className="relative min-h-0 flex-1 px-1.5 pb-1.5">
+          <div className="flex size-full justify-center [container-type:size]">{pitch(true)}</div>
+        </div>
+
+        <div className="relative shrink-0 border-t border-volt/40 bg-[#0a0f1a] pb-[env(safe-area-inset-bottom)] shadow-[0_-14px_30px_-18px_rgb(0_245_140/0.7)]">
+          <button type="button" onClick={() => setDugout((v) => !v)} aria-expanded={dugout} className="flex min-h-12 w-full items-center justify-center gap-2.5 px-3">
+            <ChevronUp {...ICON} size={20} className={`text-volt transition-transform ${dugout ? 'rotate-180' : wanted ? 'animate-bounce motion-reduce:animate-none' : ''}`} />
+            <span className="display text-lg uppercase italic pc:text-xl">{t('Suplentes y reservas')}</span>
+            <span className={`display rounded-full px-2.5 text-base leading-6 ${wanted ? 'bg-volt text-night' : 'bg-white/10 text-ink'}`}>{subs}/{BENCH.length + RESERVE}</span>
+          </button>
+          <AnimatePresence initial={false}>
+            {dugout && (
+              <motion.div className="overflow-hidden" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+                {/* Una sola tira que se desliza: así el campo sigue grande por encima */}
+                <div data-row className="no-scrollbar overflow-x-auto">
+                  <div className="mx-auto flex w-max gap-6 px-3 pb-2">
+                    {benchRow(true)}
+                    {reserveRow(true)}
+                  </div>
+                </div>
+                {filled > 1 && <p className="px-3 pb-2 text-center text-[11px] text-muted">{t('Mantén un jugador y arrástralo para cambiarlo de sitio.')}</p>}
+              </motion.div>
             )}
-          </li>
-        ))}
-      </ul>
+          </AnimatePresence>
+        </div>
+        {overlays}
+      </TeamScreen>
+    );
+  }
+
+  return (
+    // Con el draft finalizado: en el ordenador, el campo tan grande como deje el alto de la ventana y al lado el torneo
+    <div className="space-y-3 pc:grid pc:grid-cols-[minmax(0,min(32rem,calc((100dvh-9rem)*0.64)))_minmax(22rem,1fr)] pc:grid-rows-[auto_auto_auto_auto_1fr] pc:items-start pc:gap-x-6 pc:gap-y-5 pc:space-y-0 grande:gap-x-10">
+      <div className="pc:col-start-2 pc:row-start-1">
+        <DraftBoard rating={mine} chemistry={links.total} filled={filled} total={total} />
+        {open4swap && <p role="status" className="mt-3 text-center text-sm font-bold text-volt pc:text-left pc:text-base">{status}</p>}
+        {open4swap && <div className="mt-3 flex justify-center pc:justify-start">{discard(t('Eliminar draft'), '!min-h-11')}</div>}
+      </div>
+
+      <div className="space-y-3 pc:sticky pc:top-2 pc:col-start-1 pc:row-span-5 pc:row-start-1">{pitch(false)}</div>
+
+      <div className="pc:col-start-2">{benchRow(false)}</div>
+      <div className="pc:col-start-2">{reserveRow(false)}</div>
+
+      <div ref={result} className="pc:col-start-2">
+        <DraftTournament mine={mine} chemistry={links.total} shape={shape} squad={slots.flatMap((s) => (picks[s.id] ? [starter(picks[s.id])] : []))} rivals={rivals} wins={wins} out={out} cups={cups} pending={match} onKickOff={setMatch} onResult={onResult} onAgain={again} />
+      </div>
+
+      {overlays}
     </div>
   );
 }

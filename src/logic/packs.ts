@@ -1,14 +1,16 @@
 /*
  * Los sobres del draft: se compran con las monedas de los juegos y lo que sale se queda en tu
  * colección. Una carta repetida se cambia por unas monedas, siempre menos de lo que costó.
+ * Además de los de siempre hay sobres de tiempo limitado, que van cambiando con el reloj del móvil.
  */
-import { isTopCard } from '../data/pools';
+import { groupOf, isTopCard, type GamePlayer } from '../data/pools';
+import { baseId, promoActive, type Promo } from '../data/promo';
 import { m } from '../i18n';
 import { shuffle, type Rng } from '../lib/core';
-import { personId, type PromoKind } from './promo';
+import { personId, type ListPromo } from './promo';
 import { drawPack, type Odds } from './ratings';
 
-export type PackId = PromoKind | 'daily' | 'bronze' | 'silver' | 'gold' | 'stars' | 'legend';
+export type PackId = ListPromo | 'runner' | 'semi' | 'daily' | 'bronze' | 'silver' | 'gold' | 'attack' | 'creators' | 'wall' | 'elite' | 'idols' | 'stars' | 'legend' | 'flash' | 'week' | 'weekend' | 'month';
 
 export interface PackType {
   id: PackId;
@@ -22,40 +24,62 @@ export interface PackType {
   legend: number;
   /** Probabilidad de que una sea un ídolo */
   idol: number;
-  /** Probabilidad de que una sea de promo */
-  promo: number;
+  /** Probabilidad de que una sea de una promo de lista fija */
+  promo?: number;
   /** El sobre de una promo: no salen las cartas de las demás */
-  only?: PromoKind;
+  only?: ListPromo;
   /** Al menos una de esta media */
   sure?: number;
+  /** Con un ídolo seguro */
+  sureIdol?: boolean;
+  /** Con una carta de la promo (Navidad) segura */
+  surePromo?: boolean;
+  /** Solo jugadores de estos puestos */
+  positions?: string[];
+  /** Solo jugadores de esta liga */
+  league?: string;
   /** Colores del sobre: claro y oscuro */
   foil: [string, string];
 }
 
 export const PACKS: PackType[] = [
   { id: 'once', name: m('Sobre Once del Año'), detail: m('Promo: cinco cartas, una del Once del Año segura'), price: 600, cards: 5, odds: [[86, 0.2], [80, 0.6], [71, 0.2]], legend: 0.08, idol: 0.15, promo: 1, only: 'once', foil: ['#4a78f0', '#050c33'] },
-  { id: 'navidad', name: m('Sobre de Navidad'), detail: m('Promo: cinco cartas, una de Navidad segura'), price: 250, cards: 5, odds: [[86, 0.08], [80, 0.42], [71, 0.5]], legend: 0.04, idol: 0.1, promo: 1, only: 'navidad', foil: ['#d8f4ff', '#1b6aa8'] },
-  { id: 'goleadores', name: m('Sobre de goleadores'), detail: m('Promo: cinco cartas, un goleador seguro'), price: 250, cards: 5, odds: [[86, 0.08], [80, 0.42], [71, 0.5]], legend: 0.04, idol: 0.1, promo: 1, only: 'goleadores', foil: ['#ff9ad8', '#5a0d3c'] },
+  { id: 'goleadores', name: m('Sobre promo Goleadores'), detail: m('Promo: cinco cartas, un goleador seguro'), price: 250, cards: 5, odds: [[86, 0.08], [80, 0.42], [71, 0.5]], legend: 0.04, idol: 0.1, promo: 1, only: 'goleadores', foil: ['#ff9ad8', '#5a0d3c'] },
   { id: 'promesas', name: m('Sobre de promesas'), detail: m('Promo: cinco cartas, una promesa segura'), price: 250, cards: 5, odds: [[86, 0.08], [80, 0.42], [71, 0.5]], legend: 0.04, idol: 0.1, promo: 1, only: 'promesas', foil: ['#c9a6ff', '#15103a'] },
   { id: 'daily', name: m('Sobre del día'), detail: m('Cinco cartas gratis, una vez al día'), price: 0, cards: 5, odds: [[86, 0.02], [80, 0.12], [71, 0.36], [0, 0.5]], legend: 0.01, idol: 0.04, promo: 0.1, foil: ['#38bdf8', '#0c3a63'] },
   { id: 'bronze', name: m('Sobre de bronce'), detail: m('Cinco cartas, casi todas de bronce'), price: 30, cards: 5, odds: [[80, 0.03], [71, 0.17], [0, 0.8]], legend: 0, idol: 0, promo: 0.03, foil: ['#d08a52', '#4a2a14'] },
-  { id: 'silver', name: m('Sobre de plata'), detail: m('Cinco cartas, una de 80 o más segura'), price: 80, cards: 5, odds: [[86, 0.04], [80, 0.2], [71, 0.76]], legend: 0.01, idol: 0.04, promo: 0.12, sure: 80, foil: ['#e2e8f0', '#475569'] },
-  { id: 'gold', name: m('Sobre de oro'), detail: m('Cinco cartas, una de 86 o más segura'), price: 200, cards: 5, odds: [[86, 0.1], [80, 0.55], [71, 0.35]], legend: 0.05, idol: 0.15, promo: 0.3, sure: 86, foil: ['#f5b73b', '#7a4f0a'] },
-  { id: 'stars', name: m('Sobre de estrellas'), detail: m('Cinco cartas de 80 o más y opción alta de leyenda'), price: 400, cards: 5, odds: [[88, 0.2], [86, 0.2], [80, 0.6]], legend: 0.18, idol: 0.35, promo: 0.5, sure: 88, foil: ['#ff4d6a', '#5b0a1c'] },
-  { id: 'legend', name: m('Sobre de leyenda'), detail: m('Una leyenda que todavía no tienes'), price: 600, cards: 1, odds: [[0, 1]], legend: 1, idol: 0, promo: 0, foil: ['#8ff4ff', '#3b1d99'] },
+  { id: 'silver', name: m('Sobre de plata'), detail: m('Cinco cartas, una de 80 o más segura'), price: 80, cards: 5, odds: [[86, 0.04], [80, 0.2], [71, 0.76]], legend: 0.01, idol: 0.04, sure: 80, promo: 0.12, foil: ['#e2e8f0', '#475569'] },
+  { id: 'gold', name: m('Sobre de oro'), detail: m('Cinco cartas, una de 86 o más segura'), price: 200, cards: 5, odds: [[86, 0.1], [80, 0.55], [71, 0.35]], legend: 0.05, idol: 0.15, sure: 86, promo: 0.3, foil: ['#f5b73b', '#7a4f0a'] },
+  { id: 'attack', name: m('Sobre goleador'), detail: m('Cinco delanteros, uno de 86 o más seguro'), price: 220, cards: 5, odds: [[86, 0.12], [80, 0.5], [71, 0.38]], legend: 0.05, idol: 0.14, sure: 86, positions: ['DEL'], promo: 0.2, foil: ['#fb7185', '#7f1d1d'] },
+  { id: 'creators', name: m('Sobre de creadores'), detail: m('Cinco centrocampistas, uno de 86 o más seguro'), price: 220, cards: 5, odds: [[86, 0.12], [80, 0.5], [71, 0.38]], legend: 0.05, idol: 0.14, sure: 86, positions: ['MED'], promo: 0.2, foil: ['#a3e635', '#2f5d0b'] },
+  { id: 'wall', name: m('Sobre muralla'), detail: m('Porteros y defensas, uno de 86 o más seguro'), price: 220, cards: 5, odds: [[86, 0.12], [80, 0.5], [71, 0.38]], legend: 0.05, idol: 0.14, sure: 86, positions: ['POR', 'DEF'], promo: 0.2, foil: ['#94a3b8', '#0f2a4a'] },
+  { id: 'elite', name: m('Sobre de élite'), detail: m('Tres cartas, todas de 86 o más'), price: 320, cards: 3, odds: [[90, 0.15], [88, 0.3], [86, 0.55]], legend: 0.1, idol: 0.2, promo: 0.3, foil: ['#f43f5e', '#3f0720'] },
+  { id: 'idols', name: m('Sobre de ídolos'), detail: m('Tres cartas y un ídolo seguro'), price: 450, cards: 3, odds: [[86, 0.2], [80, 0.8]], legend: 0.03, idol: 0, sureIdol: true, promo: 0.2, foil: ['#ff8a1f', '#7a1460'] },
+  { id: 'stars', name: m('Sobre de estrellas'), detail: m('Cinco cartas de 80 o más y opción alta de leyenda'), price: 400, cards: 5, odds: [[88, 0.2], [86, 0.2], [80, 0.6]], legend: 0.18, idol: 0.35, sure: 88, promo: 0.5, foil: ['#ff4d6a', '#5b0a1c'] },
+  { id: 'legend', name: m('Sobre de leyenda'), detail: m('Una leyenda que todavía no tienes'), price: 600, cards: 1, odds: [[0, 1]], legend: 1, idol: 0, foil: ['#8ff4ff', '#3b1d99'] },
 ];
 
+/** El player pick de quien pierde la final: tres figuras, casi siempre sin ídolo y nunca leyenda */
+export const RUNNER: PackType = {
+  id: 'runner', name: m('Premio de subcampeón'), detail: m('Salen tres figuras de 86 o más que aún no tienes. Solo puedes quedarte con una.'),
+  price: 0, cards: 3, odds: [[90, 0.06], [88, 0.22], [86, 0.72]], legend: 0, idol: 0.15, foil: ['#e2e8f0', '#33415c'],
+};
+/** El sobre de quien cae en semifinales: el de plata, gratis */
+export const SEMI: PackType = { ...PACKS.find((p) => p.id === 'silver')!, id: 'semi', name: m('Premio de semifinalista'), price: 0 };
+
 /** Las cartas de un sobre. El de leyenda prefiere una que no tengas. */
-export function openPack<T extends { id: string; position: string; idol?: number; promo?: number; campaign?: PromoKind }>(
+export function openPack<T extends { id: string; position: string; idol?: number; promo?: Promo }>(
   pack: PackType, pool: T[], rating: (p: T) => number, owned: Set<string>, rng: Rng = Math.random,
 ): T[] {
+  if (pack.positions) pool = pool.filter((p) => pack.positions!.includes(p.position));
+  if (pack.league) pool = pool.filter((p) => groupOf(p as unknown as GamePlayer) === pack.league);
   if (pack.id === 'legend') {
     const legends = pool.filter((p) => isTopCard(p));
     const missing = legends.filter((p) => !owned.has(p.id));
     return shuffle(missing.length ? missing : legends, rng).slice(0, 1);
   }
   const anyone = () => true;
-  const stock = pack.only ? pool.filter((p) => !p.promo || p.campaign === pack.only) : pool;
+  const stock = pack.only ? pool.filter((p) => !p.promo || p.promo === pack.only) : pool;
   const wants = Array<string>(pack.cards).fill('any');
   const cards = drawPack(stock, rating, wants, new Set(), pack.odds, pack.legend, rng, anyone, pack.idol, pack.promo);
   if (pack.sure && !cards.some((p) => rating(p) >= pack.sure!)) {
@@ -64,8 +88,107 @@ export function openPack<T extends { id: string; position: string; idol?: number
     const plain = cards.flatMap((p, i) => (isTopCard(p) || p.idol || p.promo ? [] : [i]));
     if (good && plain.length) cards[plain.reduce((low, i) => (rating(cards[i]) < rating(cards[low]) ? i : low))] = good;
   }
+  if (pack.sureIdol && !cards.some((p) => p.idol)) {
+    const [idol] = shuffle(pool.filter((p) => !!p.idol && !cards.some((c) => c.id === p.id)), rng);
+    // Sale por la peor que no sea leyenda
+    const out = cards.reduce((low, p, i) => (!isTopCard(p) && (low < 0 || rating(p) < rating(cards[low])) ? i : low), -1);
+    if (idol && out >= 0) cards[out] = idol;
+  }
+  if (pack.surePromo && !cards.some((p) => p.promo === 'xmas')) {
+    const inside = new Set(cards.map((c) => baseId(c.id)));
+    const [promo] = shuffle(pool.filter((p) => p.promo === 'xmas' && !inside.has(baseId(p.id))), rng);
+    // Sale por la peor normal
+    const out = cards.reduce((low, p, i) => (!isTopCard(p) && !p.idol && !p.promo && (low < 0 || rating(p) < rating(cards[low])) ? i : low), -1);
+    if (promo && out >= 0) cards[out] = promo;
+  }
   // De mayor a menor media; a igual media, la leyenda delante
   return cards.sort((a, b) => rating(b) - rating(a) || Number(isTopCard(b)) - Number(isTopCard(a)));
+}
+
+/** Un sobre que solo está un tiempo y del que se pueden comprar unos pocos */
+export interface Special extends PackType {
+  /** La etiqueta de cuánto dura */
+  tag: string;
+  /** Compras por periodo */
+  limit: number;
+  /** Cada periodo cuenta sus compras aparte */
+  period: string;
+  /** Falso mientras no ha llegado su hora */
+  open: boolean;
+  /** Cuándo se acaba o, si aún no ha llegado, cuándo empieza */
+  until: number;
+}
+
+/** Cada semana, una de las cinco grandes ligas */
+const WEEKS: [league: string, name: string][] = [
+  ['esp.1', m('Semana LaLiga')], ['eng.1', m('Semana Premier')], ['ita.1', m('Semana Serie A')],
+  ['ger.1', m('Semana Bundesliga')], ['fra.1', m('Semana Ligue 1')],
+];
+
+const monthName = (month: number) => (month === 11 ? m('Sobre de Navidad') : month === 0 ? m('Sobre de Año Nuevo') : month === 5 || month === 6 ? m('Sobre de verano') : m('Sobre del mes'));
+
+/** Los sobres de tiempo limitado que tocan en este momento, con la hora de quien juega. */
+export function specials(now: Date = new Date()): Special[] {
+  const [y, mo, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
+  /** Medianoche de aquí a `days` días */
+  const day = (days: number) => new Date(y, mo, d + days);
+  // La semana empieza el lunes
+  const since = (now.getDay() + 6) % 7;
+  const monday = day(-since);
+  const nextMonday = day(7 - since);
+  const friday = day(4 - since);
+  const week = Math.round(monday.getTime() / 604_800_000);
+  const [league, weekName] = WEEKS[((week % WEEKS.length) + WEEKS.length) % WEEKS.length];
+  // El relámpago cambia cada cuatro horas
+  const slot = Math.floor(now.getHours() / 4) * 4;
+  const flashEnd = new Date(y, mo, d, slot + 4);
+  const weekend = now >= friday;
+  return [
+    {
+      id: 'flash', tag: m('Relámpago'), name: m('Sobre relámpago'), detail: m('Tres cartas de 86 o más, más barato que nunca'), price: 220, cards: 3,
+      odds: [[90, 0.15], [88, 0.3], [86, 0.55]], legend: 0.18, idol: 0.35, promo: 0.3, foil: ['#fde047', '#6d28d9'],
+      limit: 1, period: `flash:${y}-${mo}-${d}-${slot}`, open: true, until: flashEnd.getTime(),
+    },
+    {
+      id: 'week', tag: m('Esta semana'), name: weekName, detail: m('Cinco cartas de esa liga, una de 86 o más segura'), price: 200, cards: 5,
+      odds: [[86, 0.15], [80, 0.55], [71, 0.3]], legend: 0, idol: 0.2, promo: 0.2, sure: 86, league, foil: ['#22d3ee', '#0b3b7a'],
+      limit: 5, period: `week:${week}`, open: true, until: nextMonday.getTime(),
+    },
+    {
+      id: 'weekend', tag: m('Fin de semana'), name: m('Finde de leyendas'), detail: m('Tres cartas, un ídolo seguro y media opción de leyenda'), price: 500, cards: 3,
+      odds: [[88, 0.35], [86, 0.65]], legend: 0.5, idol: 0, promo: 0.2, sureIdol: true, foil: ['#8ff4ff', '#7d1d9c'],
+      limit: 2, period: `weekend:${week}`, open: weekend, until: (weekend ? nextMonday : friday).getTime(),
+    },
+    {
+      id: 'month', tag: promoActive(now) ? m('Promo de Navidad') : m('Edición del mes'), name: monthName(mo),
+      detail: promoActive(now) ? m('Cinco cartas y una carta de Navidad segura') : m('Cinco cartas, una de 88 o más y muchas opciones de figura'), price: 450, cards: 5,
+      odds: [[88, 0.15], [86, 0.35], [80, 0.5]], legend: 0.25, idol: 0.5, promo: 0.3, sure: promoActive(now) ? undefined : 88, surePromo: promoActive(now),
+      foil: promoActive(now) ? ['#d8f4ff', '#1b6aa8'] : ['#f9a8d4', '#1e3a8a'],
+      limit: 3, period: `month:${y}-${mo}`, open: true, until: new Date(y, mo + 1, 1).getTime(),
+    },
+  ];
+}
+
+/** Lo que falta, en reloj: con días si queda más de uno */
+export function countdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(total / 86_400);
+  const two = (n: number) => String(n).padStart(2, '0');
+  const clock = `${two(Math.floor(total / 3600) % 24)}:${two(Math.floor(total / 60) % 60)}:${two(total % 60)}`;
+  return days ? `${days} d ${clock}` : clock;
+}
+
+/** Cuántas cartas se ofrecen en el player pick del campeón */
+export const PICKS = 4;
+
+/** El player pick del campeón: cuatro entre leyendas e ídolos que no tengas, mitad y mitad mientras queden de las dos. */
+export function championPick<T extends { id: string; idol?: number }>(pool: T[], owned: Set<string>, rng: Rng = Math.random): T[] {
+  const missing = pool.filter((p) => (isTopCard(p) || !!p.idol) && !owned.has(p.id));
+  const legends = shuffle(missing.filter((p) => isTopCard(p)), rng);
+  const idols = shuffle(missing.filter((p) => !isTopCard(p)), rng);
+  const half = [...legends.slice(0, PICKS / 2), ...idols.slice(0, PICKS / 2)];
+  const rest = [...legends.slice(PICKS / 2), ...idols.slice(PICKS / 2)];
+  return shuffle([...half, ...rest.slice(0, PICKS - half.length)], rng);
 }
 
 /** Las monedas que devuelve una carta repetida */

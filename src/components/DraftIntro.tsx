@@ -65,7 +65,6 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
   const confirm = () => {
     if (launching) return;
     setLaunching(true);
-    play('whistle');
     vibrate([40, 40, 90]);
   };
 

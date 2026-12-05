@@ -4,11 +4,11 @@
  * tarjetas; al acabar, las estadísticas y la figura. Ganar la final da la copa y un sobre de premio.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { FastForward, Gift, Trophy } from 'lucide-react';
+import { FastForward, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { GamePlayer } from '../data/pools';
 import { m, t } from '../i18n';
-import { play, stadium } from '../lib/audio';
+import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { celebrate, vibrate } from '../lib/fx';
 import { chemistryBoost } from '../logic/chemistry';
@@ -18,6 +18,7 @@ import {
   type EventKind, type Footballer, type MatchEvent, type Round, type Score, type Story,
 } from '../logic/tournament';
 import { DraftCard } from './DraftCard';
+import { DraftRewards, PrizeLadder } from './DraftRewards';
 import { shapeName } from './DraftIntro';
 import { ResultCard } from './gamekit';
 import { Button, ICON } from './ui';
@@ -54,14 +55,15 @@ function describe(e: MatchEvent<Starter>): string {
   return t('Amarilla para {player}', { player });
 }
 
-interface Played {
+/** Un partido ya sacado de centro, con su resultado decidido */
+export interface Played {
   round: Round;
   rival: Rival;
   score: Score;
   story: Story<Starter>;
 }
 
-export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, out, cups, prizes, onPrize, onResult, onAgain }: {
+export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, out, cups, pending, onKickOff, onResult, onAgain }: {
   mine: number;
   chemistry: number;
   shape: string;
@@ -74,25 +76,22 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
   out: boolean;
   /** Copas que llevas ganadas */
   cups: number;
-  /** Sobres de campeón sin abrir */
-  prizes: number;
-  onPrize: () => void;
+  /** El partido que se dejó a medias: se vuelve a ver, con el mismo resultado */
+  pending?: Played;
+  onKickOff: (match: Played) => void;
   onResult: (round: Round, won: boolean) => void;
   onAgain: () => void;
 }) {
   const still = useReducedMotion();
-  const [match, setMatch] = useState<Played>();
+  const [match, setMatch] = useState(pending);
   const [minute, setMinute] = useState(0);
   /** 'ready' antes de jugar; 'playing' con el reloj corriendo; 'played' con el marcador final */
-  const [phase, setPhase] = useState<'ready' | 'playing' | 'played'>('ready');
+  const [phase, setPhase] = useState<'ready' | 'playing' | 'played'>(pending ? 'playing' : 'ready');
   /** Al saltar el partido ya no se paran los goles ni suenan uno detrás de otro */
   const [skipped, setSkipped] = useState(false);
   const reported = useRef(false);
   const top = useRef<HTMLElement>(null);
 
-  // Desde el saque inicial se oye la grada
-  const quiet = phase === 'ready';
-  useEffect(() => (quiet ? undefined : stadium()), [quiet]);
 
   const round = ROUNDS[Math.min(wins, ROUNDS.length - 1)];
   const rival = rivals[Math.min(wins, rivals.length - 1)];
@@ -104,12 +103,13 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
   const kickOff = () => {
     if (!rival || phase === 'playing' || !squad.length) return;
     const score = playMatch(strength, theirs);
-    setMatch({ round, rival, score, story: matchStory(score, squad, rival.xi, [strength, theirs]) });
+    const next: Played = { round, rival, score, story: matchStory(score, squad, rival.xi, [strength, theirs]) };
+    setMatch(next);
+    onKickOff(next);
     setMinute(0);
     setSkipped(false);
     reported.current = false;
     setPhase('playing');
-    play('whistle');
   };
 
   // Al sacar de centro, el partido se pone a la vista
@@ -138,14 +138,10 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
     if (phase !== 'playing' || skipped || !match) return;
     const now = match.story.events.filter((e) => e.minute === minute);
     const goal = now.find((e) => e.kind === 'goal');
+    // En el draft no hay estadio: los goles se avisan con un toque, como un botón
     if (goal) {
-      play(goal.mine ? 'goal' : 'miss');
+      play(goal.mine ? 'sparkle' : 'wrong');
       vibrate(goal.mine ? [60, 40, 120] : 40);
-    } else if (now.some((e) => e.kind === 'save')) play(now.some((e) => e.kind === 'save' && e.mine) ? 'denied' : 'save');
-    else if (now.some((e) => e.kind === 'post' || e.kind === 'miss')) {
-      play('kick');
-      // Si el que falla eres tú, la grada se queja
-      if (now.some((e) => (e.kind === 'post' || e.kind === 'miss') && e.mine)) play('miss');
     }
   }, [minute]);
 
@@ -155,9 +151,8 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
     reported.current = true;
     const timer = setTimeout(() => {
       setPhase('played');
-      play('whistle');
       onResult(match.round, match.score.won);
-      if (match.score.won) celebrate('goal', match.round === 'final');
+      if (match.score.won) celebrate('flare', match.round === 'final');
     }, goalNow ? 1700 : 600);
     return () => clearTimeout(timer);
   }, [phase, minute, match]);
@@ -201,7 +196,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
               </div>
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-muted">{t('Cuartos, semifinal y final. Si ganas la final, te llevas la copa y un sobre de campeón.')}</p>
+          <div className="mt-3"><PrizeLadder /></div>
           <Button onClick={kickOff} className="mt-3 w-full">{t('Jugar partido')}</Button>
         </>
       )}
@@ -265,9 +260,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
               <Trophy size={72} strokeWidth={1.5} aria-hidden />
             </motion.div>
           )}
-          {champion && prizes > 0 && (
-            <Button onClick={onPrize} className="mb-3 w-full !bg-gold !text-night"><Gift {...ICON} size={18} /> {t('Abrir el sobre de campeón')}</Button>
-          )}
+          <DraftRewards className="mb-3" />
           <ResultCard
             title={champion ? t('¡Campeón del torneo!') : t('Eliminado en {round}', { round: t(ROUND_NAME[match.round]) })}
             good={champion}

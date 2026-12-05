@@ -8,8 +8,8 @@ import type { League } from '../../lib/session';
 import { invalidate, useNow } from '../../lib/useRemote';
 import { ErrorNote, inputClass, InviteCard, useAction } from '../Account';
 import { Podium } from '../Podium';
-import { Avatar, Button, CountUp, ICON, Item, Segmented, Stagger } from '../ui';
-import { Confirm, PlayerRow, PlayerSheet, StatusBadge } from './PlayerSheet';
+import { Avatar, Button, Confirm, CountUp, ICON, Item, Segmented, Stagger } from '../ui';
+import { PlayerRow, PlayerSheet, StatusBadge } from './PlayerSheet';
 import { FutMini } from './FutMini';
 import { m, rich, t } from '../../i18n';
 

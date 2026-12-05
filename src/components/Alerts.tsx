@@ -34,12 +34,12 @@ export function Alerts() {
       const m = live.matches[key];
       if (!settings.goalAlerts || !m?.score) continue;
       notify(t('¡Gol!'), `${teamById(m.home).name} ${m.score[0]}-${m.score[1]} ${teamById(m.away).name}`, 'gold');
-      play('goal');
+      play('sparkle');
       vibrate([60, 80, 120]);
     }
     for (const m of Object.values(live.matches)) {
       const key = matchKey(m);
-      if (states.current[key] === 'pre' && m.state === 'in') play('whistle');
+      if (states.current[key] === 'pre' && m.state === 'in') play('tap');
       states.current[key] = m.state;
     }
   }, [live, settings.goalAlerts]);

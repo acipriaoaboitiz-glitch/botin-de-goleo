@@ -1,22 +1,24 @@
 /*
- * El modo draft: jugar uno, comprar sobres con las monedas de los juegos y tu colección con
- * todas las cartas que hay. Todo se guarda en este dispositivo.
+ * El modo draft: jugar uno, montar tu equipo con tus cartas, comprar sobres con las monedas de los
+ * juegos y tu colección con todas las cartas que hay. Todo se guarda en este dispositivo.
  */
 import { motion } from 'framer-motion';
-import { ChevronRight, Coins, Gift, Lock, Play, Trophy } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ChevronRight, Clock, Coins, Lock, Play, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ScreenProps } from '../App';
-import { ChampionPack, usePrizes } from '../components/ChampionPack';
 import { PlayerCrest, TeamCrest } from '../components/club';
 import { originOf } from '../components/origin';
 import { CardSpots, DraftCard } from '../components/DraftCard';
+import { DraftRewards } from '../components/DraftRewards';
 import { LegendSheet } from '../components/LegendSheet';
 import { PackOpening } from '../components/PackOpening';
+import { PROMO_SKINS } from '../components/promoSkins';
 import { Button, EmptyState, ICON, PageHeader, Segmented, Sheet, SkeletonRows } from '../components/ui';
 import { COMPETITIONS } from '../data/competitions';
 import { countryEs } from '../data/countries';
 import { TINTS } from '../data/gameTints';
 import { groupOf, isTopCard, type GamePlayer } from '../data/pools';
+import { baseId } from '../data/promo';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
 import { castFrom, today, useBest, useGamePlayers, useRewards } from '../lib/arcade';
@@ -25,9 +27,8 @@ import { useCollection } from '../lib/collection';
 import { spring } from '../lib/core';
 import { useStadiumTint } from '../lib/fx';
 import { useStored } from '../lib/storage';
-import { openPack, PACKS, spare, type PackType } from '../logic/packs';
+import { countdown, openPack, PACKS, spare, specials, type PackType, type Special } from '../logic/packs';
 import { PROMOS } from '../logic/promo';
-import { PROMO_SKINS } from '../components/promoSkins';
 import { ratingsFor } from '../logic/ratings';
 
 type Tab = 'play' | 'packs' | 'cards';
@@ -54,11 +55,12 @@ export function DraftHub({ go }: ScreenProps) {
           </span>
         }
       />
-      <Segmented
+      <Segmented<Tab | 'team'>
         label={t('Draft')}
         value={tab}
-        onChange={setTab}
-        options={[{ id: 'play', label: t('Jugar') }, { id: 'packs', label: t('Sobres') }, { id: 'cards', label: t('Mi colección') }]}
+        // Mi equipo no es un apartado de esta página: se abre a pantalla completa
+        onChange={(id) => (id === 'team' ? go('draft/equipo') : setTab(id))}
+        options={[{ id: 'play', label: t('Jugar') }, { id: 'team', label: t('Mi equipo') }, { id: 'packs', label: t('Sobres') }, { id: 'cards', label: t('Colección') }]}
       />
       <div className="mt-4">
         {tab === 'play' ? <PlayTab go={go} />
@@ -73,8 +75,7 @@ export function DraftHub({ go }: ScreenProps) {
 function PlayTab({ go }: Pick<ScreenProps, 'go'>) {
   const [best] = useBest('draft');
   const [cups] = useStored<number>('draft-cups', 0);
-  const [prizes] = usePrizes();
-  const [prizeOpen, setPrizeOpen] = useState(false);
+  const [saved] = useStored<object | null>('draft-partida', null);
   return (
     <div className="mx-auto max-w-xl space-y-3">
       <motion.button
@@ -90,9 +91,9 @@ function PlayTab({ go }: Pick<ScreenProps, 'go'>) {
         <span aria-hidden className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'repeating-linear-gradient(115deg, #fff 0 22px, transparent 22px 44px)' }} />
         <span aria-hidden className="shine absolute inset-0" />
         <span className="relative block text-[11px] font-extrabold uppercase tracking-[0.24em] text-gold">{t('Monta tu once con sobres')}</span>
-        <span className="display relative mt-1 block text-4xl uppercase italic leading-none">{t('Jugar draft')}</span>
+        <span className="display relative mt-1 block text-4xl uppercase italic leading-none">{saved ? t('Tu draft a medias') : t('Jugar draft')}</span>
         <span className="relative mt-2 block text-sm text-muted">{t('Formación, capitán, un sobre por puesto y un torneo de tres rondas.')}</span>
-        <span className="display relative mt-4 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-volt px-5 text-xl uppercase text-night"><Play {...ICON} size={18} />{t('Empezar')}</span>
+        <span className="display relative mt-4 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-volt px-5 text-xl uppercase text-night"><Play {...ICON} size={18} />{saved ? t('Continuar') : t('Empezar')}</span>
       </motion.button>
       <div className="grid grid-cols-2 gap-2 text-center">
         <span className="card !p-3">
@@ -104,12 +105,7 @@ function PlayTab({ go }: Pick<ScreenProps, 'go'>) {
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Copas ganadas')}</span>
         </span>
       </div>
-      {prizes > 0 && (
-        <Button onClick={() => setPrizeOpen(true)} className="w-full !bg-gold !text-night">
-          <Gift {...ICON} size={18} /> {t('Sobres de campeón sin abrir: {n}', { n: prizes })}
-        </Button>
-      )}
-      <ChampionPack open={prizeOpen} onClose={() => setPrizeOpen(false)} />
+      <DraftRewards />
     </div>
   );
 }
@@ -124,8 +120,20 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
   const legends = pool.filter((p) => isTopCard(p));
   const allLegends = legends.every((p) => collection.cards.includes(p.id));
 
-  const buy = (pack: PackType) => {
+  /** Compras de los sobres de tiempo limitado, por periodo */
+  const [bought, setBought] = useStored<Record<string, number>>('draft-especiales', NONE);
+  // El reloj de las cuentas atrás
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const limited = specials(now);
+  const leftOf = (s: Special) => Math.max(0, s.limit - (bought[s.period] ?? 0));
+
+  const buy = (pack: PackType, special?: Special) => {
     if (coins < pack.price || (pack.id === 'daily' && claimed)) return;
+    if (special && (!special.open || !leftOf(special) || Date.now() >= special.until)) return;
     const owned = new Set(collection.cards);
     const cards = openPack(pack, pool, rating, owned);
     if (!cards.length) return;
@@ -134,43 +142,57 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
     // Se guarda al comprarlo: cerrar a media apertura no pierde nada
     setCollection((c) => ({ spent: c.spent + pack.price - back, cards: [...new Set([...c.cards, ...cards.map((p) => p.id)])] }));
     if (pack.id === 'daily') setDaily(today());
+    // Solo se guardan las cuentas de los periodos de ahora
+    if (special) setBought((b) => ({ ...Object.fromEntries(limited.flatMap((s) => (b[s.period] ? [[s.period, b[s.period]]] : []))), [special.period]: (b[special.period] ?? 0) + 1 }));
     setOpened({ pack, cards, repeated });
   };
 
   return (
     <>
       <p className="mb-3 text-center text-xs text-muted">{t('Las monedas se ganan jugando: minijuegos y torneos del draft. No se compran con dinero.')}</p>
-      <ul className="grid grid-cols-2 gap-2.5 pc:grid-cols-3">
+      <PromoShowcase pool={pool} rating={rating} />
+      <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-gold"><Clock {...ICON} size={14} />{t('Tiempo limitado')}</h2>
+      <ul className="grid grid-cols-2 gap-2.5 pc:grid-cols-4">
+        {limited.map((s) => {
+          const left = leftOf(s);
+          const off = !s.open || !left || coins < s.price;
+          return (
+            <PackTile
+              key={s.id}
+              pack={s}
+              special
+              off={off}
+              dim={!s.open || !left}
+              onBuy={() => buy(s, s)}
+              top={
+                <>
+                  <span className="display rounded-full bg-gold px-2 text-[11px] uppercase leading-5 text-night">{t(s.tag)}</span>
+                  <span className="display text-[15px] leading-tight tabular-nums text-ink">{s.open ? countdown(s.until - now.getTime()) : t('Empieza en {time}', { time: countdown(s.until - now.getTime()) })}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted">{t('Quedan {n} de {total}', { n: left, total: s.limit })}</span>
+                </>
+              }
+              label={!s.open ? <><Lock {...ICON} size={15} />{t('Pronto')}</> : !left ? t('Agotado') : <><Coins {...ICON} size={16} />{s.price}</>}
+            />
+          );
+        })}
+      </ul>
+
+      <h2 className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-widest text-volt">{t('Siempre disponibles')}</h2>
+      <ul className="grid grid-cols-2 gap-2.5 pc:grid-cols-4">
         {PACKS.map((pack) => {
           const free = pack.id === 'daily';
-          const off = free ? claimed : coins < pack.price || (pack.id === 'legend' && allLegends);
+          const complete = pack.id === 'legend' && allLegends;
+          const off = free ? claimed : coins < pack.price || complete;
           return (
-            <li key={pack.id}>
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={() => buy(pack)}
-                disabled={off}
-                className="relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-3xl border border-white/[0.1] p-3 text-center disabled:!cursor-default"
-                style={{ backgroundImage: `linear-gradient(165deg, ${pack.foil[0]}2e, ${pack.foil[1]}40 55%, #0b0f19)` }}
-              >
-                {/* El sobre, de metal */}
-                <span aria-hidden className={`relative block h-28 w-[4.8rem] overflow-hidden rounded-lg border border-white/50 ${off ? 'opacity-45 saturate-50' : ''}`} style={{ background: `linear-gradient(145deg, ${pack.foil[0]}, ${pack.foil[1]} 55%, ${pack.foil[0]})`, boxShadow: off ? undefined : `0 0 24px -4px ${pack.foil[0]}` }}>
-                  <span className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(60deg, #fff 0 2px, transparent 2px 12px)' }} />
-                  <span className="absolute inset-x-0 top-0 h-3 border-b border-dashed border-white/60 bg-white/20" />
-                  {pack.only && <span className="absolute inset-0" style={PROMO_SKINS[pack.only].pack} />}
-                  <img src="./icon.svg" alt="" className="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-xl" />
-                  {!off && <span className="shine absolute inset-0" />}
-                </span>
-                <span className="display block text-lg uppercase leading-tight">{t(pack.name)}</span>
-                <span className="block flex-1 text-[11px] leading-snug text-muted">{t(pack.detail)}</span>
-                <span className={`display flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl text-lg uppercase ${off ? 'bg-white/[0.07] text-muted' : free ? 'bg-volt text-night' : 'bg-gold text-night'}`}>
-                  {free ? (claimed ? t('Mañana otro') : t('Gratis'))
-                    : pack.id === 'legend' && allLegends ? t('Completas')
-                    : <><Coins {...ICON} size={16} />{pack.price}</>}
-                </span>
-              </motion.button>
-            </li>
+            <PackTile
+              key={pack.id}
+              pack={pack}
+              off={off}
+              dim={off}
+              free={free && !claimed}
+              onBuy={() => buy(pack)}
+              label={free ? (claimed ? t('Mañana otro') : t('Gratis')) : complete ? t('Completas') : <><Coins {...ICON} size={16} />{pack.price}</>}
+            />
           );
         })}
       </ul>
@@ -179,10 +201,102 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
   );
 }
 
+/** Todas las cartas de la promo de Navidad, a la vista: con su cara, la media de siempre y la de Navidad */
+function PromoShowcase({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
+  const [open, setOpen] = useState(false);
+  const promo = useMemo(() => pool.filter((p) => p.promo === 'xmas').sort((a, b) => rating(b) - rating(a)), [pool, rating]);
+  const byId = useMemo(() => new Map(pool.map((p) => [p.id, p])), [pool]);
+  if (!promo.length) return null;
+  const before = (p: GamePlayer) => {
+    const base = byId.get(baseId(p.id));
+    return base ? rating(base) : undefined;
+  };
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="mb-4 flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-[#7cc9f0]/60 p-3 text-left shadow-[0_0_26px_-12px_#7fd3f5]" style={{ backgroundImage: 'linear-gradient(135deg, #1d5f9e, #0d3566 55%, #061a38)' }}>
+        <span className="flex shrink-0 -space-x-5">
+          {promo.slice(0, 3).map((p) => (
+            <span key={p.id} className="block w-12"><DraftCard player={p} rating={rating(p)} /></span>
+          ))}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="display block text-lg uppercase leading-tight text-white">{t('Promo de Navidad')}</span>
+          <span className="block text-[11px] leading-snug text-white/75">{t('Ver las {n} cartas de la promo', { n: promo.length })}</span>
+        </span>
+        <ChevronRight {...ICON} size={18} className="text-white/80" />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Promo de Navidad')}>
+        <ul className="grid grid-cols-3 gap-x-2 gap-y-3 pc:grid-cols-6">
+          {promo.map((p) => {
+            const was = before(p);
+            return (
+              <li key={p.id} className="flex flex-col items-center">
+                <DraftCard player={p} rating={rating(p)} />
+                {was !== undefined && (
+                  <span className="mt-1 text-[11px] font-bold tabular-nums text-muted">{was} → <span className="text-gold">{rating(p)}</span> <span className="text-volt">+{rating(p) - was}</span></span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Sheet>
+    </>
+  );
+}
+
+/** Un sobre en el escaparate */
+function PackTile({ pack, special, off, dim, free, top, label, onBuy }: {
+  pack: PackType;
+  /** De tiempo limitado: con marco dorado */
+  special?: boolean;
+  /** No se puede comprar ahora */
+  off: boolean;
+  /** Además, el sobre se ve apagado */
+  dim: boolean;
+  free?: boolean;
+  /** Etiqueta, reloj y lo que queda */
+  top?: ReactNode;
+  label: ReactNode;
+  onBuy: () => void;
+}) {
+  // Los sobres de promo llevan su dibujo; el de Navidad del mes, el de la suya
+  const art = pack.only ?? (pack.surePromo ? 'xmas' : undefined);
+  return (
+    <li>
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.96 }}
+        onClick={onBuy}
+        disabled={off}
+        className={`relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-3xl border p-3 text-center disabled:!cursor-default ${special ? 'border-gold/60 shadow-[0_0_26px_-12px_#f5b73b]' : 'border-white/[0.1]'}`}
+        style={{ backgroundImage: `linear-gradient(165deg, ${pack.foil[0]}${special ? '55' : '2e'}, ${pack.foil[1]}${special ? '88' : '40'} 55%, #0b0f19)` }}
+      >
+        {top && <span className="flex flex-col items-center gap-0.5">{top}</span>}
+        {/* El sobre, de metal */}
+        <span aria-hidden className={`relative block h-28 w-[4.8rem] overflow-hidden rounded-lg border border-white/50 ${dim ? 'opacity-45 saturate-50' : ''}`} style={{ background: `linear-gradient(145deg, ${pack.foil[0]}, ${pack.foil[1]} 55%, ${pack.foil[0]})`, boxShadow: dim ? undefined : `0 0 24px -4px ${pack.foil[0]}` }}>
+          <span className="absolute inset-0 opacity-30" style={{ backgroundImage: `repeating-linear-gradient(${special ? 120 : 60}deg, #fff 0 2px, transparent 2px 12px)` }} />
+          <span className="absolute inset-x-0 top-0 h-3 border-b border-dashed border-white/60 bg-white/20" />
+          {art && <span className="absolute inset-0" style={PROMO_SKINS[art].pack} />}
+          <img src="./icon.svg" alt="" className="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-xl" />
+          <span className="display absolute inset-x-0 bottom-1 text-center text-[11px] uppercase text-white [text-shadow:0_1px_3px_#000]">×{pack.cards}</span>
+          {!dim && <span className="shine absolute inset-0" />}
+        </span>
+        <span className="display block text-lg uppercase leading-tight">{t(pack.name)}</span>
+        <span className="block flex-1 text-[11px] leading-snug text-muted">{t(pack.detail)}</span>
+        <span className={`display flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl text-lg uppercase ${off ? 'bg-white/[0.07] text-muted' : free ? 'bg-volt text-night' : 'bg-gold text-night'}`}>
+          {label}
+        </span>
+      </motion.button>
+    </li>
+  );
+}
+
+const NONE: Record<string, number> = {};
+
 const LEGENDS = 'leyendas';
 const IDOLS = 'idolos';
 /** En el álbum los ídolos y las promos van aparte, no con su club */
-const albumOf = (p: GamePlayer) => p.campaign ?? (p.idol ? IDOLS : groupOf(p));
+const albumOf = (p: GamePlayer) => p.promo ?? (p.idol ? IDOLS : groupOf(p));
 
 /** Tu colección: por ligas y por clubes, con lo que tienes en color y lo que falta apagado. */
 function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {

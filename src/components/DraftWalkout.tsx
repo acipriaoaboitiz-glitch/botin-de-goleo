@@ -40,7 +40,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
   const still = useReducedMotion() || settings.saver;
   const legend = isTopCard(player);
   const tier = walkoutOf(rating, legend) ?? 'flash';
-  const promo = player.campaign ? PROMO_SKINS[player.campaign] : undefined;
+  const promo = player.promo ? PROMO_SKINS[player.promo] : undefined;
   const look = legend ? LOOKS.legend : player.idol ? LOOKS.idol : promo?.walk ?? LOOKS.star;
   const { at, hold } = TIMING[tier];
   const CARD = at.length;
@@ -61,7 +61,6 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
     }
     if (step !== CARD) return;
     play('goal');
-    play('applause');
     vibrate([60, 50, 60, 50, 160]);
     if (!still) confetti(look.confetti);
     const again = tier === 'legend' && !still ? setTimeout(() => confetti(look.confetti), 900) : undefined;

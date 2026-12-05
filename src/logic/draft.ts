@@ -1,5 +1,6 @@
 /* El reparto de los sobres del draft: siempre cinco para elegir, y qué cartas salen a escena. */
 import { LINE_OF, type Role, type Spot } from '../data/formations';
+import type { Promo } from '../data/promo';
 import type { Rng } from '../lib/core';
 import { answers, positionsOf } from './positions';
 import { personId } from './promo';
@@ -21,7 +22,7 @@ const lineOf = (want: Want): Want => (LINE_OF as Partial<Record<Want, Role>>)[wa
  * Un sobre del draft: cada carta, de lo que se pide. Si de algún puesto quedan muy pocos, completan
  * los de su banda, si no los de su línea y, en último caso, cualquiera: nunca salen menos opciones.
  */
-export function drawOptions<T extends { id: string; position: Role; idol?: number; promo?: number }>(
+export function drawOptions<T extends { id: string; position: Role; idol?: number; promo?: Promo }>(
   pool: T[], rating: (p: T) => number, wants: Want[], skip: Set<string>, odds: Odds = PACK_ODDS, legend = 0, rng: Rng = Math.random, idol = 0, promo = 0,
 ): T[] {
   const suits = (p: T, want: string) => answers(positionsOf(p), want as Want);

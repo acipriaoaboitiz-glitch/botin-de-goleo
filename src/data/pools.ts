@@ -4,7 +4,7 @@
  * Se descargan solo cuando se piden.
  */
 import type { FPlayer } from '../lib/fantasy';
-import type { PromoKind } from '../logic/promo';
+import type { Promo } from './promo';
 import type { Role } from './formations';
 import { registerTeams, teamById, teamIdByName, type Team } from './teams';
 
@@ -28,10 +28,10 @@ export interface GamePlayer extends FPlayer {
   legend?: Legend;
   /** Carta de «Ídolo» del draft, con su media (ver data/idols.ts) */
   idol?: number;
-  /** Carta de promo del draft, con su media (ver data/promos.ts) */
-  promo?: number;
-  /** De qué promo es */
-  campaign?: PromoKind;
+  /** Carta de una promo del draft: su identificador es el del jugador con un prefijo (ver logic/promo.ts) */
+  promo?: Promo;
+  /** La media de las promos de lista fija; la de Navidad se calcula (ver data/promo.ts) */
+  promoOvr?: number;
 }
 
 export const isLegend = (id: string) => id.startsWith('leg:');

@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GamePlayer } from '../data/pools';
 import { t } from '../i18n';
-import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { celebrate, vibrate } from '../lib/fx';
 import { DraftCard } from './DraftCard';
@@ -36,12 +35,11 @@ export function DraftFinish({ rating, chemistry, stars, onDone }: {
   const [step, setStep] = useState(quiet ? STEPS.length : 0);
 
   useEffect(() => {
-    play('whistle');
     vibrate([40, 40, 90]);
     if (quiet) return;
     const timers = STEPS.map((at, i) => setTimeout(() => {
       setStep((s) => Math.max(s, i + 1));
-      if (i === 2) celebrate('goal', true);
+      if (i === 2) celebrate('flare', true);
       else if (i < 2) vibrate(25);
     }, at));
     return () => timers.forEach(clearTimeout);

@@ -10,7 +10,7 @@ import uefaFaces from '../faces-uefa.json';
 import { personId } from '../../logic/promo';
 import prime from '../legends-prime.json';
 import bundled from '../portraits.json';
-import { pickCutout, SPORTSDB, type SportsDbPlayer } from './sportsdb';
+import { pickCutout, pickRetired, SPORTSDB, type SportsDbPlayer } from './sportsdb';
 
 const index = bundled as {
   players: Record<string, string>;
@@ -84,9 +84,11 @@ export const cutoutOf = (id: string): string | undefined => {
 /** La foto de Wikimedia solo se acredita si es la que se está enseñando. */
 export const creditOf = (id: string): PrimePhoto | undefined => (ERA[id]?.src ? undefined : primeOf(id));
 
-/** Igual, también para las leyendas (su identificador empieza por "leg:"). */
+/** Igual, también para las leyendas (su identificador empieza por "leg:"). Quien solo tiene la de su época, con esa. */
 export const photoOf = (id: string): string | undefined =>
-  id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(personId(id));
+  (id.startsWith('leg:') ? primeOf(id)?.src ?? index.players[id] : id.startsWith('ido:') ? index.players[id] : faceOf(personId(id))) ?? ERA[personId(id)]?.src
+  // Leyendas e ídolos cuya foto se ha encontrado en este móvil
+  ?? ((id.startsWith('leg:') || id.startsWith('ido:')) && found[id]?.url ? found[id].url : undefined);
 
 const STORAGE = 'botin:v1:portraits';
 const RETRY_AFTER = 7 * 86_400_000;
@@ -104,7 +106,12 @@ interface Wanted {
   id: string;
   name: string;
   team: string;
+  /** Las leyendas y los ídolos se reconocen por la fecha de nacimiento */
+  legend?: { born?: string };
 }
+
+/** Leyenda o ídolo retirado sin foto guardada: se busca por nombre y fecha de nacimiento. */
+const retired = (p: Wanted) => (p.id.startsWith('leg:') || p.id.startsWith('ido:')) && !!p.legend?.born;
 
 const queue = new Map<string, Wanted>();
 const listeners = new Set<() => void>();
@@ -119,7 +126,9 @@ async function work() {
       const response = await fetch(`${SPORTSDB}/searchplayers.php?p=${encodeURIComponent(player.name)}`);
       if (!response.ok) throw new Error(String(response.status));
       const data = (await response.json()) as { player?: SportsDbPlayer[] };
-      found = { ...found, [id]: { url: pickCutout(data.player ?? [], player) ?? '', at: Date.now() } };
+      const list = data.player ?? [];
+      const url = retired(player) ? pickRetired(list, player.name, player.legend!.born!) : pickCutout(list, player);
+      found = { ...found, [id]: { url: url ?? '', at: Date.now() } };
       queue.delete(id);
       try {
         localStorage.setItem(STORAGE, JSON.stringify(found));
@@ -143,6 +152,30 @@ const subscribe = (l: () => void) => {
   };
 };
 
+let version = 0;
+listeners.add(() => version++);
+
+/** Cambia cada vez que llega un retrato nuevo: para volver a mirar quién tiene cara. */
+export const usePortraitVersion = () => useSyncExternalStore(subscribe, () => version);
+
+/**
+ * Busca, poco a poco y una sola vez, la foto de las leyendas y los ídolos que aún no la tienen
+ * guardada; según llegan, entran en los juegos que solo usan jugadores con cara.
+ */
+export function useRetiredFaces(players: { id: string; name: string; team: string; legend?: { born?: string } }[]) {
+  useEffect(() => {
+    let added = false;
+    for (const p of players) {
+      if (!retired(p) || photoOf(p.id)) continue;
+      const saved = found[p.id];
+      if (saved && Date.now() - saved.at < RETRY_AFTER) continue;
+      queue.set(p.id, p);
+      added = true;
+    }
+    if (added) void work();
+  }, [players]);
+}
+
 /** Dirección del retrato recortado, o undefined si no hay. */
 export function useCutout(player: (Wanted & { espn?: string }) | undefined): string | undefined {
   const id = player?.id ?? '';
@@ -151,8 +184,10 @@ export function useCutout(player: (Wanted & { espn?: string }) | undefined): str
   const saved = useSyncExternalStore(subscribe, () => found[id]);
 
   useEffect(() => {
-    // De otras ligas y leyendas no se busca sobre la marcha: sin su club no hay certeza de que sea él
-    if (!player?.id || known || player.team.includes(':') || player.id.startsWith('leg:') || player.id.startsWith('ido:')) return;
+    // De otras ligas no se busca sobre la marcha: sin su club no hay certeza de que sea él.
+    // Las leyendas y los ídolos sí, con su fecha de nacimiento
+    if (!player?.id || known) return;
+    if (!retired(player) && (player.team.includes(':') || player.id.startsWith('leg:') || player.id.startsWith('ido:'))) return;
     if (saved && (saved.url || Date.now() - saved.at < RETRY_AFTER)) return;
     queue.set(player.id, player);
     void work();

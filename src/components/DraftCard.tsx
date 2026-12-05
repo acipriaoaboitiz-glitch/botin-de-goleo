@@ -21,7 +21,7 @@ import { PROMO_SKINS } from './promoSkins';
 export const nameSize = (name: string) => (name.length > 13 ? 7.5 : name.length > 10 ? 9 : name.length > 8 ? 11 : 12.5);
 
 /** El nombre, encogido lo justo si aún así se sale: nunca con puntos suspensivos */
-function Name({ name, color }: { name: string; color: string }) {
+export function Name({ name, color }: { name: string; color: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const fit = () => {
@@ -54,13 +54,29 @@ export function CardSpots({ player, center }: { player: GamePlayer; center?: boo
   );
 }
 
-export function DraftCard({ player, rating }: { player: GamePlayer; rating: number }) {
+/** La silueta de la carta, para el reverso */
+const BACK_SHAPE = 'polygon(50% 1%, 66% 4%, 75% 3%, 83% 7%, 100% 8%, 100% 78%, 86% 88%, 66% 93%, 50% 100%, 34% 93%, 14% 88%, 0 78%, 0 8%, 17% 7%, 25% 3%, 34% 4%)';
+
+/** El reverso de una carta sin abrir. */
+export function CardBack() {
+  return (
+    <div
+      className="relative grid w-full place-items-center overflow-hidden"
+      style={{ aspectRatio: '64 / 92', background: 'linear-gradient(160deg, #2b4274, #0b1020 55%, #26406e)', clipPath: BACK_SHAPE }}
+    >
+      <span aria-hidden className="absolute inset-0 opacity-30" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #ffffff22 0 5px, transparent 5px 11px)' }} />
+      <img src="./icon.svg" alt="" className="relative w-[55%] rounded-lg opacity-90" />
+      <span aria-hidden className="shine absolute inset-0" />
+    </div>
+  );
+}
+
+export function DraftCard({ player, rating, captain }: { player: GamePlayer; rating: number; /** Lleva el brazalete, en el pico */ captain?: boolean }) {
   const positions = positionsOf(player);
   const others = sideSpots(positions);
   const legend = isTopCard(player);
   const idol = !!player.idol;
-  const promo = !!player.promo;
-  const metal = legend ? 'legend' : idol ? 'idol' : player.campaign ? PROMO_SKINS[player.campaign].metal : levelOf(rating);
+  const metal = legend ? 'legend' : idol ? 'idol' : player.promo ? PROMO_SKINS[player.promo].metal : levelOf(rating);
   const league = COMPETITIONS.some((c) => c.code === groupOf(player));
   const look = LOOKS[metal];
   const art = useArt();
@@ -68,24 +84,24 @@ export function DraftCard({ player, rating }: { player: GamePlayer; rating: numb
   const nation = player.nation ? countryEs(player.nation) : undefined;
   const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
-    <CardShell metal={metal} special={metal === 'gold' || promo || idol || legend}>
-      {/* La cara, fundida por abajo bajo el nombre */}
-      <span className="absolute block [mask-image:linear-gradient(to_bottom,black_80%,transparent_99%)]" style={{ left: others.length ? 12.5 : 15, top: 8, width: 48, height: 48 }}>
+    <CardShell metal={metal} special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}>
+      {/* La cara, fundida por abajo bajo el nombre. Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
+      <span className="absolute block [mask-image:linear-gradient(to_bottom,black_80%,transparent_99%)]" style={{ left: 15, top: 7, width: 48, height: 48 }}>
         {/* Algunas fotos antiguas acaban en un corte recto: los lados se funden */}
         <span className={`block ${legend || idol ? '[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]' : ''}`}>
           <PlayerPortrait player={art(player)} size={48} bare studio />
         </span>
       </span>
 
-      <span className="absolute flex w-[19px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 3.5, top: 13, color: look.ink }}>
-        <b className="display -translate-x-[0.09em] text-[21px] italic leading-[0.95]">{rating}</b>
+      <span className="absolute flex w-[19px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 5, top: 13, color: look.ink }}>
+        <b className="display -translate-x-[0.05em] text-[19.5px] italic leading-[0.95]">{rating}</b>
         <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
         <b className="display text-[9px] uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
 
-      {/* Los otros puestos que juega, al costado: en cualquiera de ellos va en verde */}
+      {/* Los otros puestos que juega, a la altura del pecho: en cualquiera de ellos va en verde */}
       {others.length > 0 && (
-        <span className="absolute z-10 flex flex-col gap-[1.5px]" style={{ right: 2.5, top: 13 }}>
+        <span className="absolute z-10 flex gap-[1.5px]" style={{ right: 5, top: 43 }}>
           {others.map((spot) => (
             <b key={spot} className="display block min-w-[14px] rounded-[2.5px] border bg-[#04060a]/85 px-px text-center text-[7px] uppercase leading-[8.5px] text-white" style={{ borderColor: look.rim[2] }}>{t(SPOT_LABEL[spot])}</b>
           ))}
@@ -93,17 +109,22 @@ export function DraftCard({ player, rating }: { player: GamePlayer; rating: numb
       )}
 
       {/* El nombre, entre dos filetes */}
-      <span className="absolute inset-x-[4px] block text-center" style={{ top: 52.5 }}>
+      <span className="absolute inset-x-[6px] block text-center" style={{ top: 52.5 }}>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
         <Name name={name} color={look.ink} />
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
-        {/* País, liga y club; leyendas e ídolos, país y su propio escudo. Por encima del pico, que se estrecha: sin salirse */}
+        {/* País, liga y club; leyendas e ídolos, solo el país. Por encima del pico, que se estrecha: sin salirse */}
         <span aria-hidden className="mt-px flex h-[10px] items-center justify-center gap-[3px]">
           {nation && <Flag nation={nation} size={10} />}
-          {!legend && !idol && league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={9.5} />}
-          <PlayerCrest player={player} size={legend || idol ? 11 : 10.5} />
+          {!legend && !idol && (
+            <>
+              {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={9.5} />}
+              <PlayerCrest player={player} size={10.5} />
+            </>
+          )}
         </span>
       </span>
+      {captain && <span aria-label={t('Capitán')} className="display absolute grid size-[8px] place-items-center rounded-full bg-gold text-[6px] leading-none text-night" style={{ left: 28, top: 80.2 }}>C</span>}
     </CardShell>
   );
 }

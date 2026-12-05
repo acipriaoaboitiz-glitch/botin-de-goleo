@@ -4,7 +4,7 @@
  * nacimiento, de las plantillas de ESPN y, en LaLiga, de la lista pública de la UEFA: de LaLiga
  * solo entran los de clubes inscritos en Europa. Detrás de cada nombre, su año.
  */
-import { withPromo } from '../logic/promo';
+import { withListPromo } from '../logic/promo';
 import type { GamePlayer } from './pools';
 
 export const PROMESAS: Record<string, number> = {
@@ -34,4 +34,4 @@ export const PROMESAS: Record<string, number> = {
   '352758': 77, // Myles Lewis-Skelly, 2006
 };
 
-export const withPromesas = (players: GamePlayer[]) => withPromo(players, 'promesas', PROMESAS);
+export const withPromesas = (players: GamePlayer[]) => withListPromo(players, 'promesas', PROMESAS);

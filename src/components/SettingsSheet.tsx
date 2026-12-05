@@ -36,7 +36,6 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         <Title>{t('Audio')}</Title>
         <Slider label={t('Volumen general')} value={settings.volume} onChange={(volume) => change({ volume })} />
         <Slider label={t('Efectos de sonido')} value={settings.sfx} onChange={(sfx) => change({ sfx })} onDone={() => play('correct')} />
-        <Slider label={t('Música de fondo')} value={settings.music} onChange={(music) => change({ music })} />
         <Toggle
           label={t('Vibración')}
           hint={canVibrate() ? undefined : t('No disponible en este móvil')}

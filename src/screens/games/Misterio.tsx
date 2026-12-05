@@ -9,7 +9,7 @@ import { ResultCard } from '../../components/gamekit';
 import { ICON, Segmented } from '../../components/ui';
 import { countryEs } from '../../data/countries';
 import { countryName } from '../../i18n/countries';
-import { photoOf, primeOf } from '../../data/live/portraits';
+import { photoOf, primeOf, shotOf } from '../../data/live/portraits';
 import { useCutPhoto } from '../../lib/cutout';
 import { headCrop } from '../../logic/crop';
 import { competitionByCode } from '../../data/competitions';
@@ -190,7 +190,8 @@ function Pixelated({ url, id, cells, dark, onError }: { url: string; id: string;
     const context = canvas.current?.getContext('2d');
     if (!context || !image) return;
     context.clearRect(0, 0, cells, cells);
-    const shot = primeOf(id);
+    // La cabeza apuntada solo vale para la foto en la que se midió
+    const shot = [shotOf(id), primeOf(id)].find((s) => s?.src === url);
     if (shot) {
       const box = headCrop(shot);
       const h = image.height;
@@ -200,7 +201,7 @@ function Pixelated({ url, id, cells, dark, onError }: { url: string; id: string;
     // Los recortes llegan de cintura para arriba: se encuadra la cabeza
     const side = sportsdb ? image.width * 0.625 : Math.min(image.width, image.height);
     context.drawImage(image, (image.width - side) / 2, 0, side, side, 0, 0, cells, cells);
-  }, [image, cells, sportsdb, id]);
+  }, [image, cells, sportsdb, id, url]);
 
   return (
     <canvas

@@ -9,6 +9,11 @@ export const ROUND_COINS: Record<Round, number> = { quarter: 20, semi: 40, final
 /** Monedas por quedar eliminado */
 export const CONSOLATION = 10;
 
+/** El premio en cartas según dónde acabes: caer en cuartos no da ninguno */
+export type Prize = 'champion' | 'runner' | 'semi';
+export const prizeFor = (round: Round, won: boolean): Prize | undefined =>
+  round === 'final' ? (won ? 'champion' : 'runner') : round === 'semi' && !won ? 'semi' : undefined;
+
 export interface Score {
   mine: number;
   theirs: number;

@@ -1,7 +1,10 @@
-/** Las categorías de una carta según su nivel (60 a 99): de 80 en adelante, todas de oro. */
-export type Level = 'bronze' | 'silver' | 'gold';
+/**
+ * Las categorías de una carta. Las cartas normales solo son de bronce, plata u oro según su media;
+ * 'platinum' y 'top' quedan para las rarezas de la carta de Carrera.
+ */
+export type Level = 'bronze' | 'silver' | 'platinum' | 'gold' | 'top';
 
-export const levelOf = (rating: number): Level => (rating >= 80 ? 'gold' : rating >= 71 ? 'silver' : 'bronze');
+export const levelOf = (rating: number): 'bronze' | 'silver' | 'gold' => (rating >= 80 ? 'gold' : rating >= 71 ? 'silver' : 'bronze');
 
 /** El nivel de una plantilla: media con pesos (el capitán cuenta doble, el banquillo y la reserva a medias). */
 export function squadLevel(entries: { rating: number; weight: number }[]): number {

@@ -39,7 +39,7 @@ const SECTIONS: { title: string; games: Game[] }[] = [
   {
     title: m('Duelos'),
     games: [
-      { to: 'juegos/tres-en-raya', art: 'tres', title: m('Tres en raya'), text: m('Contra el rival, con jugadores'), tint: TINTS['tres-en-raya'], best: 'best-tres-en-raya', record: (n) => t('{n} victorias', { n }), fresh: true },
+      { to: 'juegos/tres-en-raya', art: 'tres', title: 'TikTakToe', text: m('Solo, con un amigo o en sala privada'), tint: TINTS['tres-en-raya'], best: 'best-tres-en-raya', record: (n) => t('{n} victorias', { n }), fresh: true },
       { to: 'juegos/cartas', art: 'cartas', title: m('Cartas'), text: m('Gana en el dato que elijas'), tint: TINTS.cartas, best: 'best-cartas', record: of(8), fresh: true },
       { to: 'draft', art: 'draft', title: m('Draft'), text: m('Elige, abre sobres y gana el torneo'), tint: TINTS.draft, best: 'best-draft', record: (n) => t('nivel {n}', { n }), fresh: true },
     ],
@@ -134,8 +134,8 @@ export function Games({ go }: ScreenProps) {
             : t('Juega cada día para encadenar una racha.')}
       </p>
       <Daily go={go} />
-      <div className="mx-auto mt-3 max-w-3xl">
-        <ModeChips />
+      <div className="mt-3">
+        <ModeChips line />
         <p className="mt-1 text-center text-[11px] text-muted">{modeHelp(mode)}</p>
       </div>
 

@@ -4,7 +4,7 @@
  * de las plantillas de la app: LaLiga el 5 de diciembre de 2026, las demás el 29 de noviembre.
  * A igualdad de goles, quien jugó menos partidos. No es una lista oficial de nadie.
  */
-import { withPromo } from '../logic/promo';
+import { withListPromo } from '../logic/promo';
 import type { GamePlayer } from './pools';
 
 export const GOLEADORES: Record<string, number> = {
@@ -46,4 +46,4 @@ export const GOLEADORES: Record<string, number> = {
   '198825': 84, // Ollie Watkins, 7
 };
 
-export const withGoleadores = (players: GamePlayer[]) => withPromo(players, 'goleadores', GOLEADORES);
+export const withGoleadores = (players: GamePlayer[]) => withListPromo(players, 'goleadores', GOLEADORES);
