@@ -140,7 +140,7 @@ export function Games({ go }: ScreenProps) {
       </div>
 
       {/* Salta a cada grupo: se queda pegada arriba al bajar */}
-      <nav aria-label={t('Grupos de juegos')} className="no-scrollbar sticky top-0 z-20 -mx-4 mt-3 flex gap-1.5 overflow-x-auto border-b border-white/[0.06] bg-night/85 px-4 py-2 backdrop-blur-xl pc:-mx-8 pc:px-8">
+      <nav aria-label={t('Grupos de juegos')} className="no-scrollbar sticky top-0 z-20 -mx-4 mt-3 flex gap-1.5 overflow-x-auto border-b border-white/[0.06] bg-night/[0.97] px-4 py-2 pc:backdrop-blur-xl pc:-mx-8 pc:px-8">
         {SECTIONS.map((section, i) => {
           const Icon = SECTION_ICONS[i];
           const on = i === active;

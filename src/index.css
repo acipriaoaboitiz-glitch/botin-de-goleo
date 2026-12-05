@@ -149,7 +149,7 @@ body {
     linear-gradient(135deg, rgb(255 255 255 / 0.6), color-mix(in srgb, var(--section) 70%, transparent) 55%, rgb(255 255 255 / 0.15)) border-box;
 }
 /* El disparador del móvil y su abanico */
-.shield {
+.shield > svg {
   filter: drop-shadow(0 0 14px color-mix(in srgb, var(--section) 55%, transparent)) drop-shadow(0 8px 10px rgb(0 0 0 / 0.65));
 }
 .fan-veil {
@@ -447,6 +447,19 @@ body::after {
   }
   100% {
     box-shadow: 0 0 0 22px rgb(245 183 59 / 0);
+  }
+}
+
+/* En pantallas táctiles el fondo se queda quieto: repintarlo sin parar hacía ir la app a tirones */
+@media (hover: none) {
+  body::before,
+  .threads svg {
+    animation: none;
+  }
+  /* El color de cada pantalla cambia de golpe: fundirlo obliga a recalcular toda la app en cada paso */
+  html,
+  #app-frame {
+    transition: none;
   }
 }
 

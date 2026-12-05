@@ -117,7 +117,7 @@ export function Segmented<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.id)}
-            className={`relative min-h-11 flex-1 whitespace-nowrap rounded-xl px-3 text-[13px] font-bold ${active ? 'text-night' : 'text-muted'}`}
+            className={`relative min-h-11 flex-1 whitespace-nowrap rounded-xl px-1.5 text-[13px] font-bold min-[375px]:px-3 ${active ? 'text-night' : 'text-muted'}`}
           >
             {active && <motion.span layoutId={id} transition={spring} className="absolute inset-0 rounded-xl bg-volt" />}
             <span className="relative">{o.label}</span>

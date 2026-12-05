@@ -126,7 +126,7 @@ function Play({ competition, calendar, goalAt, hasDetail, sheet }: {
       <LeagueBar withGlobal />
 
       {/* Las pestañas se quedan arriba al bajar, como en una app */}
-      <div className="sticky -top-4 z-30 -mx-4 mt-2 border-b border-white/[0.08] bg-night/90 px-4 py-2 backdrop-blur-xl pc:-top-7 pc:mx-0 pc:rounded-2xl pc:border">
+      <div className="sticky -top-4 z-30 -mx-4 mt-2 border-b border-white/[0.08] bg-night/[0.97] px-4 py-2 pc:backdrop-blur-xl pc:-top-7 pc:mx-0 pc:rounded-2xl pc:border">
         <Segmented<Tab>
           label={t('Vista')}
           value={tab}

@@ -58,7 +58,7 @@ export function Navigation({ route, go, compact, onSearch, onKit, onSettings }: 
         <MobileHeader compact={compact} onHome={() => select('liga')} onProfile={() => select('club')} onAlerts={open('notices')} />
       ) : (
         // Donde se juega no hay cabecera: solo queda el hueco de la muesca
-        <div aria-hidden className="h-[env(safe-area-inset-top)] shrink-0 lg:hidden" />
+        <div aria-hidden className="h-[env(safe-area-inset-top)] shrink-0 bg-night lg:hidden" />
       )}
       <ThumbArc
         route={route}

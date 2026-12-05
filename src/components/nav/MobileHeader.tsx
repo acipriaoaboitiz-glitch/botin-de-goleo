@@ -12,7 +12,7 @@ export function MobileHeader({ compact, onHome, onProfile, onAlerts }: {
 }) {
   const { level } = useWho();
   return (
-    <header className="relative z-30 shrink-0 px-2 pb-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] lg:hidden">
+    <header className="relative z-30 shrink-0 bg-night px-2 pb-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] lg:hidden">
       <div className={`edge relative flex items-center gap-1.5 rounded-[22px] px-2 transition-[padding] duration-200 ${compact ? 'py-0.5' : 'py-1.5'}`}>
         <button type="button" data-nav onClick={onHome} aria-label="Botín de Goleo" className="press flex min-w-0 flex-1 items-center gap-2 text-left">
           <img src="./icon.svg" alt="" className={`shrink-0 rounded-xl transition-[width,height] ${compact ? 'size-8' : 'size-10'}`} />

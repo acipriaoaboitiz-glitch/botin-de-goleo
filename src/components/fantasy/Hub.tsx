@@ -197,7 +197,7 @@ const TABS: { id: 'menu' | Section; label: string; icon: LucideIcon }[] = [
 /** La barra de la app del fantasy: se queda arriba, con tu saldo siempre a la vista. */
 export function FantasyTabs({ value, onChange, balance }: { value: 'menu' | Section; onChange: (tab: 'menu' | Section) => void; balance: number }) {
   return (
-    <nav aria-label={t('Secciones del fantasy')} className="sticky -top-4 z-30 -mx-4 mt-2 border-b border-white/[0.08] bg-night/90 px-3 pb-2 pt-2 backdrop-blur-xl pc:-top-7 pc:mx-0 pc:rounded-2xl pc:border">
+    <nav aria-label={t('Secciones del fantasy')} className="sticky -top-4 z-30 -mx-4 mt-2 border-b border-white/[0.08] bg-night/[0.97] px-3 pb-2 pt-2 pc:backdrop-blur-xl pc:-top-7 pc:mx-0 pc:rounded-2xl pc:border">
       <div className="flex items-stretch gap-1">
         {TABS.map(({ id, label, icon: Icon }) => {
           const on = id === value;

@@ -203,6 +203,9 @@ export default function App() {
                 </div>
               </div>
             )}
+            <div aria-hidden className="pointer-events-none relative z-30 h-0 lg:hidden">
+              <div className="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-night to-transparent" />
+            </div>
             <motion.main layoutScroll ref={scroller} onScroll={onScroll} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
               <div className={`mx-auto w-full px-4 pb-[calc(env(safe-area-inset-bottom)+6.5rem)] pt-4 pc:px-8 pc:pt-7 lg:pb-8 ${widthOf(route)}`}>
                 <AnimatePresence mode="wait" initial={false}>

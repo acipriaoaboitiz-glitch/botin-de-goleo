@@ -10,6 +10,15 @@ import './lib/install';
 import App from './App';
 import { redirectTarget } from './lib/redirect';
 
+// Si falta un trozo de la app (se ha publicado una versión nueva con esta abierta), se vuelve a
+// cargar entera. Una sola vez cada medio minuto, para no quedarse dando vueltas sin conexión
+window.addEventListener('vite:preloadError', () => {
+  const last = Number(sessionStorage.getItem('botin:recarga') ?? 0);
+  if (Date.now() - last < 30_000) return;
+  sessionStorage.setItem('botin:recarga', String(Date.now()));
+  window.location.reload();
+});
+
 const target = redirectTarget(window.location, readSession());
 
 if (target) {

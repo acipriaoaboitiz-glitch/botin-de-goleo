@@ -69,7 +69,7 @@ export function ThumbArc({ route, open, onOpen, onClose, onSelect, onProfile, on
   useEffect(() => {
     if (open) setRadius(Math.min(150, window.innerWidth / 2 - HALF - 2));
   }, [open]);
-  const spots = arc(TABS.length, radius);
+  const spots = arc(TABS.length, radius).map((p) => ({ x: p.x, y: p.y * (150 / radius) }));
   /** Dentro de un juego: el centro es para jugar */
   const tucked = route.includes('/');
   /** Algo en juego en otra pantalla: que se vea sin abrir */
