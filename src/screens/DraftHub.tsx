@@ -22,7 +22,7 @@ import { TINTS } from '../data/gameTints';
 import { groupOf, isTopCard, type GamePlayer } from '../data/pools';
 import { baseId } from '../data/promo';
 import { teamById } from '../data/teams';
-import { t } from '../i18n';
+import { m, t } from '../i18n';
 import { castFrom, today, useBest, useGamePlayers, useRewards } from '../lib/arcade';
 import { useIdols } from '../lib/idols';
 import { useCollection } from '../lib/collection';
@@ -132,6 +132,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
     return () => clearInterval(timer);
   }, []);
   const limited = specials(now);
+  const [aisle, setAisle] = useStored<Shelf>('draft-tienda', 'featured');
   const leftOf = (s: Special) => Math.max(0, s.limit - (bought[s.period] ?? 0));
 
   const buy = (pack: PackType, special?: Special) => {
@@ -153,10 +154,23 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
   return (
     <>
       <p className="mb-3 text-center text-xs text-muted">{t('Las monedas se ganan jugando: minijuegos, torneos y misiones del draft. No se compran con dinero.')}</p>
-      <PromoShowcase pool={pool} rating={rating} />
-      <h2 className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-gold"><Clock {...ICON} size={14} />{t('Tiempo limitado')}</h2>
-      <ul className="grid grid-cols-2 gap-2.5 pc:grid-cols-4">
-        {limited.map((s) => {
+      {/* Como la tienda del Ultimate Team: una pestaña por tipo de sobre y solo los de esa, sin bajar y bajar */}
+      <div role="tablist" aria-label={t('Sobres')} className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 pc:mx-0 pc:justify-center pc:px-0">
+        {SHELVES.map((shelf) => {
+          const on = shelf.id === aisle;
+          const hot = shelf.id === 'featured' && (!claimed || limited.some((s) => s.open && leftOf(s) > 0));
+          return (
+            <button key={shelf.id} type="button" role="tab" aria-selected={on} onClick={() => setAisle(shelf.id)} className={`display relative flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm uppercase tracking-wide transition-colors ${on ? 'border-gold bg-gold text-night shadow-[0_0_18px_-6px_#f5b73b]' : 'border-white/10 bg-white/[0.04] text-muted hover:text-ink'}`}>
+              {t(shelf.name)}
+              {hot && !on && <span aria-hidden className="size-1.5 rounded-full bg-volt shadow-[0_0_6px_#00f58c]" />}
+            </button>
+          );
+        })}
+      </div>
+      {aisle === 'featured' && <PromoShowcase pool={pool} rating={rating} />}
+      {/* En el móvil, en fila y deslizando; en el ordenador, todos a la vista */}
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-2 pc:mx-0 pc:grid pc:grid-cols-5 pc:overflow-visible pc:px-0 [&>li]:w-[46%] [&>li]:shrink-0 [&>li]:snap-start pc:[&>li]:w-auto">
+        {aisle === 'featured' && limited.map((s) => {
           const left = leftOf(s);
           const off = !s.open || !left || coins < s.price;
           return (
@@ -173,18 +187,14 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
                     <span className="display truncate rounded-full bg-gold px-2 text-[11px] uppercase leading-5 text-night">{t(s.tag)}</span>
                     <span className="shrink-0 text-[10px] font-extrabold tabular-nums text-muted">{left}/{s.limit}</span>
                   </span>
-                  <span className="display flex items-center gap-1 text-[15px] leading-tight tabular-nums text-ink"><Clock {...ICON} size={13} className="text-gold" />{s.open ? countdown(s.until - now.getTime()) : t('Empieza en {time}', { time: countdown(s.until - now.getTime()) })}</span>
+                  <span className="display flex items-center gap-1 text-[13px] leading-tight tabular-nums text-ink pc:text-[15px]"><Clock {...ICON} size={13} className="text-gold" />{s.open ? countdown(s.until - now.getTime()) : t('Empieza en {time}', { time: countdown(s.until - now.getTime()) })}</span>
                 </>
               }
               label={!s.open ? <><Lock {...ICON} size={15} />{t('Pronto')}</> : !left ? t('Agotado') : <><Coins {...ICON} size={16} />{s.price}</>}
             />
           );
         })}
-      </ul>
-
-      <h2 className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-widest text-volt">{t('Siempre disponibles')}</h2>
-      <ul className="grid grid-cols-2 gap-2.5 pc:grid-cols-4">
-        {PACKS.map((pack) => {
+        {PACKS.filter((pack) => shelfOf(pack) === aisle).map((pack) => {
           const free = pack.id === 'daily';
           const complete = pack.id === 'legend' && allLegends;
           const off = free ? claimed : coins < pack.price || complete;
@@ -290,6 +300,19 @@ function PackTile({ pack, special, off, dim, free, top, label, onBuy }: {
 }
 
 const NONE: Record<string, number> = {};
+
+type Shelf = 'featured' | 'promos' | 'classic' | 'spots' | 'special';
+/** Las pestañas de la tienda, como en el Ultimate Team */
+const SHELVES: { id: Shelf; name: string }[] = [
+  { id: 'featured', name: m('Destacados') },
+  { id: 'promos', name: m('Promos') },
+  { id: 'classic', name: m('Clásicos') },
+  { id: 'spots', name: m('Por puesto') },
+  { id: 'special', name: m('Especiales') },
+];
+/** En qué pestaña va cada sobre de siempre: el del día, con los destacados */
+const shelfOf = (pack: PackType): Shelf =>
+  pack.id === 'daily' ? 'featured' : pack.only ? 'promos' : pack.positions ? 'spots' : pack.sureIdol || pack.legend === 1 ? 'special' : 'classic';
 
 const LEGENDS = 'leyendas';
 const IDOLS = 'idolos';
