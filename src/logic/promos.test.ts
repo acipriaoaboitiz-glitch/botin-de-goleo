@@ -42,11 +42,11 @@ describe('todas las promos', () => {
   it('todas las cartas de un jugador son la misma persona', () => {
     const mbappe = pool.filter((p) => personId(p.id) === '231388');
     expect(mbappe.map((p) => p.promo)).toEqual([undefined, 'xmas', 'once', 'goleadores']);
-    expect(PROMOS.map((k) => personId(`${PREFIX[k]}7`))).toEqual(['7', '7', '7', '7']);
+    expect(PROMOS.map((k) => personId(`${PREFIX[k]}7`))).toEqual(['7', '7', '7', '7', '7']);
   });
 
   it('nadie sale dos veces, y cada sobre de promo solo da la suya', () => {
-    for (const id of ['once', 'goleadores', 'promesas'] as const) {
+    for (const id of ['once', 'goleadores', 'promesas', 'halloween'] as const) {
       const pack = PACKS.find((p) => p.id === id)!;
       const owners = pool.filter((p) => p.promo === id).map((p) => personId(p.id));
       for (let i = 0; i < 150; i++) {
@@ -105,7 +105,7 @@ describe('todas las promos', () => {
 
   it('goleadores y promesas se quedan por debajo de las leyendas', () => {
     expect(PROMO_MAX).toBeLessThan(LEGEND_MIN);
-    expect(PROMOS.map((k) => PREFIX[k])).toEqual(['onc:', 'nav:', 'gol:', 'jov:']);
+    expect(PROMOS.map((k) => PREFIX[k])).toEqual(['onc:', 'nav:', 'gol:', 'jov:', 'hal:']);
   });
 
   it('las promesas de fuera de LaLiga tienen 21 años o menos', () => {

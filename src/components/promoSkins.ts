@@ -25,6 +25,11 @@ export const PROMO_SKINS: Record<Promo, { metal: PromoMetal; album: string; chee
     pack: { backgroundImage: 'repeating-linear-gradient(122deg, transparent 0 13px, #ff4fb8 13px 23px, transparent 23px 27px, #fff 27px 28px)', opacity: 0.55 },
     walk: { bg: '#12030c', beams: ['rgb(255 45 143 / 0.55)', 'rgb(255 255 255 / 0.3)', 'rgb(255 154 216 / 0.35)'], rays: 'rgb(255 154 216 / 0.5)', glow: '#ff9ad8', title: 'linear-gradient(90deg,#ff2d8f,#ffffff,#ff9ad8)', confetti: ['#ff2d8f', '#ff9ad8', '#ffffff', '#c81a70'] },
   },
+  halloween: {
+    metal: 'spooky', album: m('Halloween'), cheer: m('¡Halloween!'),
+    pack: { backgroundImage: 'radial-gradient(circle at 70% 28%, #ffb45a 0 16%, transparent 17%), repeating-conic-gradient(from 0deg at 0% 0%, transparent 0 7deg, rgb(233 213 255 / 0.5) 7deg 7.6deg)', opacity: 0.7 },
+    walk: { bg: '#0a0210', beams: ['rgb(255 106 0 / 0.55)', 'rgb(181 107 255 / 0.45)', 'rgb(255 208 138 / 0.3)'], rays: 'rgb(255 138 31 / 0.5)', glow: '#ff8a1f', title: 'linear-gradient(90deg,#ff6a00,#ffd08a,#b56bff)', confetti: ['#ff8a1f', '#b56bff', '#ffd08a', '#1a0526'] },
+  },
   promesas: {
     metal: 'young', album: m('Promesas'), cheer: m('¡Promesa!'),
     pack: { backgroundImage: 'conic-gradient(from 200deg at 50% 105%, #ff4fd8, #ff9a4d, #ffe34d, #4de8ff, #5a8bff, #a56bff, #ff4fd8)', opacity: 0.75 },

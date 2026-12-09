@@ -9,7 +9,7 @@ import { personId, PREFIX } from '../logic/promo';
 import { isLegend, type GamePlayer } from './pools';
 
 /** La de Navidad y las de lista fija (ver logic/promo.ts) */
-export type Promo = 'xmas' | 'once' | 'goleadores' | 'promesas';
+export type Promo = 'xmas' | 'once' | 'goleadores' | 'promesas' | 'halloween';
 
 /** Si de la lista se encuentran menos que estos, se completa al azar hasta COUNT */
 const ENOUGH = 24;

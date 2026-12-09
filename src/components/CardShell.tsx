@@ -19,12 +19,12 @@ const SHAPE = 'M32 0.8C37 3.6 43 4 48 2.6C52 6.6 57 7.6 63.2 7.4V72C63.2 77 60.5
 const INSIDE = 'M32 2.4C37 5 43 5.4 47.6 4.1C51.6 7.9 56.4 8.9 61.8 8.8V71.7C61.8 76.3 59.3 78.4 54.6 79.7C43.8 82.2 37 85.2 32 89.6C27 85.2 20.2 82.2 9.4 79.7C4.7 78.4 2.2 76.3 2.2 71.7V8.8C7.6 8.9 12.4 7.9 16.4 4.1C21 5.4 27 5 32 2.4Z';
 
 /** Las cartas de promo llevan su propio dibujo, aquí abajo (ver también promoSkins.ts) */
-export type PromoMetal = 'once' | 'xmas' | 'scorer' | 'young';
+export type PromoMetal = 'once' | 'xmas' | 'scorer' | 'young' | 'spooky';
 /** Las demás, la trama y los filetes de CardArt */
 export type PlainMetal = Level | 'idol' | 'legend' | 'plain' | 'onyx' | 'goat';
 export type Metal = PlainMetal | PromoMetal;
 
-type Motif = 'frost' | 'blades' | 'sapphire' | 'aurora';
+type Motif = 'frost' | 'blades' | 'sapphire' | 'aurora' | 'haunt';
 
 /** Cada categoría: el borde, el fondo de arriba a abajo, el brillo y la tinta */
 export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string; /** El dibujo de las cartas de promo y su color */ art?: { motif: Motif; color: string }; /** Lo que engorda el borde */ edge?: number }> = {
@@ -39,6 +39,7 @@ export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string
   scorer: { rim: ['#ffffff', '#ff2d8f', '#ffc4e6'], fill: ['#3b0a2a', '#16040f', '#040104'], shine: '#b3125f', ink: '#ffffff', art: { motif: 'blades', color: '#ff7cc6' } },
   once: { rim: ['#fff3b0', '#e3a30f', '#ffe27a'], fill: ['#1d3fae', '#0a1a5e', '#030824'], shine: '#5d8bff', ink: '#ffe9a0', art: { motif: 'sapphire', color: '#ffd35a' }, edge: 1.35 },
   young: { rim: ['#ff6ad5', '#ffe66b', '#4de8ff'], fill: ['#33238a', '#150f45', '#05040f'], shine: '#9fe9ff', ink: '#ffffff', art: { motif: 'aurora', color: '#ffffff' } },
+  spooky: { rim: ['#ffd08a', '#ff6a00', '#b56bff'], fill: ['#3a1257', '#16061f', '#050107'], shine: '#ff8a1f', ink: '#ffe2bd', art: { motif: 'haunt', color: '#ff8a1f' } },
   onyx: { rim: ['#fff2b8', '#b8860b', '#ffe27a'], fill: ['#453a28', '#1b150b', '#050402'], shine: '#ffd766', ink: '#ffe9a8' },
   goat: { rim: ['#ffffff', '#ff7ad9', '#7af7ff'], fill: ['#d253b4', '#4d34b8', '#07152f'], shine: '#ffffff', ink: '#ffffff' },
   plain: { rim: ['#cfe0ff', '#2f4a80', '#00f58c'], fill: ['#31508f', '#18274a', '#0a1020'], shine: '#9ec2ff', ink: '#ffffff' },
@@ -215,6 +216,44 @@ function Aurora({ id }: { id: string }) {
   );
 }
 
+/** Halloween: una luna naranja detrás de la cara, murciélagos que cruzan y una telaraña en la esquina */
+const BAT = 'M0 0.7C-0.5 -0.5 -1.5 -0.9 -2.3 -0.5C-2.7 -1.5 -3.7 -1.9 -4.6 -1.3C-4.2 -0.5 -4.3 0.3 -4.9 0.9C-3.9 0.6 -3 0.9 -2.5 1.5C-1.8 0.8 -0.8 0.9 0 1.7C0.8 0.9 1.8 0.8 2.5 1.5C3 0.9 3.9 0.6 4.9 0.9C4.3 0.3 4.2 -0.5 4.6 -1.3C3.7 -1.9 2.7 -1.5 2.3 -0.5C1.5 -0.9 0.5 -0.5 0 0.7ZM-0.5 -0.4L-0.7 -1.3L-0.2 -0.6ZM0.5 -0.4L0.7 -1.3L0.2 -0.6Z';
+/** [x, y, tamaño, giro]: por arriba y los lados, sin tapar media, puestos ni nombre */
+const BATS: [number, number, number, number][] = [[52, 11, 1.05, -12], [57.5, 19, 0.7, 8], [24, 9, 0.6, -6], [56, 44, 0.85, 14], [8, 49, 0.75, -10]];
+const WEB_R = [6, 11, 16, 21];
+const WEB_A = [0, 22, 45, 68, 90];
+const WEB = [
+  ...WEB_A.map((a) => stroke([0, 0], around(0, 0, 24, a))),
+  ...WEB_R.map((r) => `M${WEB_A.map((a, i) => {
+    const [x, y] = around(0, 0, r, a);
+    return `${i ? 'Q' + around(0, 0, r * 0.86, a - 11).map((n) => n.toFixed(2)).join(' ') + ' ' : ''}${x.toFixed(2)} ${y.toFixed(2)}`;
+  }).join('')}`),
+].join('');
+
+function Haunt({ color, id }: { color: string; id: string }) {
+  return (
+    <g>
+      <Fade id={id} />
+      <radialGradient id={`${id}l`} gradientUnits="userSpaceOnUse" cx="39" cy="26" r="21">
+        <stop offset="0" stopColor="#ffd08a" stopOpacity="0.85" />
+        <stop offset="0.62" stopColor={color} stopOpacity="0.55" />
+        <stop offset="0.8" stopColor={color} stopOpacity="0.18" />
+        <stop offset="1" stopColor={color} stopOpacity="0" />
+      </radialGradient>
+      <g mask={`url(#${id}m)`}>
+        <circle cx="39" cy="26" r="21" fill={`url(#${id}l)`} />
+        {/* Los cráteres, apenas */}
+        <circle cx="33" cy="20" r="2.6" fill="#7a2a00" opacity="0.18" />
+        <circle cx="46" cy="31" r="3.4" fill="#7a2a00" opacity="0.15" />
+        <circle cx="43" cy="16" r="1.5" fill="#7a2a00" opacity="0.18" />
+        <path d={WEB} fill="none" stroke="#e9d5ff" strokeWidth="0.3" opacity="0.5" />
+        <path d="M0 46C10 41 16 44 24 39C30 36 34 40 40 37C48 33 56 38 64 35V56H0Z" fill="#05010a" opacity="0.55" />
+      </g>
+      {BATS.map(([x, y, size, turn]) => <path key={`${x}-${y}`} d={BAT} fill="#0a0210" stroke="#ff8a1f" strokeWidth="0.12" transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`} />)}
+    </g>
+  );
+}
+
 /** El hielo de la carta de Navidad: facetas en las esquinas de arriba y un copo que se apaga antes del nombre. Abajo, nada */
 function Frost({ color, id }: { color: string; id: string }) {
   return (
@@ -240,6 +279,7 @@ function Back({ motif, color, id }: { motif: Motif; color: string; id: string })
   if (motif === 'blades') return <Blades id={id} />;
   if (motif === 'sapphire') return <Sapphire color={color} id={id} />;
   if (motif === 'aurora') return <Aurora id={id} />;
+  if (motif === 'haunt') return <Haunt color={color} id={id} />;
   return <Frost color={color} id={id} />;
 }
 

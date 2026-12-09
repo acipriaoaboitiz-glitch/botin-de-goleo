@@ -8,7 +8,7 @@ import type { Promo } from '../data/promo';
 /** Las promos de lista fija */
 export type ListPromo = Exclude<Promo, 'xmas'>;
 /** En el orden en que se enseñan */
-export const PREFIX: Record<Promo, string> = { once: 'onc:', xmas: 'nav:', goleadores: 'gol:', promesas: 'jov:' };
+export const PREFIX: Record<Promo, string> = { once: 'onc:', xmas: 'nav:', goleadores: 'gol:', promesas: 'jov:', halloween: 'hal:' };
 export const PROMOS = Object.keys(PREFIX) as Promo[];
 const ANY_PREFIX = new RegExp(`^(${Object.values(PREFIX).join('|')})`);
 
