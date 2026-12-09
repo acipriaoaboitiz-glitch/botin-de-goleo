@@ -11,7 +11,7 @@ import type { ScreenProps } from '../App';
 import { DraftBoard } from '../components/DraftBoard';
 import { DraftCard } from '../components/DraftCard';
 import { originOf } from '../components/origin';
-import { Depth, PICK, PitchCard, TeamScreen } from '../components/squadPieces';
+import { BenchPanel, Depth, PICK, PitchCard, TeamScreen } from '../components/squadPieces';
 import { TacticalPitch, type PitchNode } from '../components/TacticalPitch';
 import { Button, Confirm, EmptyState, ICON, SkeletonRows } from '../components/ui';
 import { COMPETITIONS } from '../data/competitions';
@@ -137,10 +137,10 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
     return { from, to, tone: a && b ? linkBetween(a, b) : ('empty' as const) };
   });
 
-  const row = (label: string, keys: string[], blanks: string[]) => (
+  const row = (label: string, keys: string[], blanks: string[], strip = true) => (
     <Depth
       label={label}
-      strip
+      strip={strip}
       cards={keys.map((key) => now[key])}
       blanks={blanks}
       keys={keys}
@@ -188,13 +188,19 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
         </div>
       )}
 
-      <div className="relative min-h-0 flex-1 px-1.5 pb-1.5">
-        <div className="flex size-full justify-center [container-type:size]">
-          <TacticalPitch tall fill links={pitchLinks} slots={slots} nodes={nodes} onSlot={(slot) => setTarget(slot.id)} drop="all" active={drag?.over ?? target} pulse />
+      <div className="relative flex min-h-0 flex-1 gap-4 px-1.5 pb-1.5 lg:px-4 lg:pb-4">
+        <div className="min-h-0 min-w-0 flex-1">
+          <div className="flex size-full justify-center [container-type:size]">
+            <TacticalPitch tall fill links={pitchLinks} slots={slots} nodes={nodes} onSlot={(slot) => setTarget(slot.id)} drop="all" active={drag?.over ?? target} pulse />
+          </div>
         </div>
+        <BenchPanel count={subs.length} total={BENCH.length + RESERVE} hint={t('Toca un hueco para elegir carta; arrástrala para cambiarla de sitio.')}>
+          {row(t('Banquillo'), BENCH_KEYS, BENCH.map((role) => t(role)), false)}
+          {row(t('Reserva'), RESERVE_KEYS, RESERVE_KEYS.map(() => '+'), false)}
+        </BenchPanel>
       </div>
 
-      <div className="relative shrink-0 border-t border-volt/40 bg-[#0a0f1a] pb-[env(safe-area-inset-bottom)] shadow-[0_-14px_30px_-18px_rgb(0_245_140/0.7)]">
+      <div className="relative shrink-0 border-t lg:hidden border-volt/40 bg-[#0a0f1a] pb-[env(safe-area-inset-bottom)] shadow-[0_-14px_30px_-18px_rgb(0_245_140/0.7)]">
         <button type="button" onClick={() => setDugout((v) => !v)} aria-expanded={dugout} className="flex min-h-12 w-full items-center justify-center gap-2.5 px-3">
           <ChevronUp {...ICON} size={20} className={`text-volt transition-transform ${dugout ? 'rotate-180' : ''}`} />
           <span className="display text-lg uppercase italic pc:text-xl">{t('Suplentes y reservas')}</span>

@@ -141,7 +141,9 @@ export function TacticalPitch({
   /** Los huecos vacíos laten: invitan a tocar uno */
   pulse?: boolean;
 }) {
-  const all = slots ?? FORMATIONS[formation ?? '4-3-3'];
+  const base = slots ?? FORMATIONS[formation ?? '4-3-3'];
+  // A pantalla completa se aprieta un poco hacia arriba: así el portero y su puesto caben enteros
+  const all = fill ? base.map((s) => ({ ...s, y: 2 + s.y * 0.93 })) : base;
   return (
     <div className={`card relative ${fill ? 'h-full w-[min(100cqw,96cqh)] shrink-0 [container-type:size] pc:w-[min(100cqw,128cqh)]' : `mx-auto w-full max-w-md ${tall ? 'aspect-[10/15.6]' : 'aspect-[10/14]'}`}`}>
       {fill ? (

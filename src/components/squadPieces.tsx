@@ -135,3 +135,17 @@ export function Depth({ label, strip, cards, blanks, keys, target, onOpen, onTap
     </div>
   );
 }
+
+/** En el ordenador: suplentes y reservas siempre a la vista, en un panel al lado del campo */
+export function BenchPanel({ count, total, hot, hint, children }: { count: number; total: number; /** Le faltan cartas y toca llenarlo */ hot?: boolean; hint?: string; children: ReactNode }) {
+  return (
+    <aside className="hidden w-[22rem] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/[0.1] bg-[linear-gradient(165deg,rgb(0_245_140/0.09),rgb(10_15_26/0.92)_40%)] shadow-[0_20px_50px_-24px_rgb(0_0_0/0.9)] lg:flex ancho:w-[26rem]">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3">
+        <span className="display text-xl uppercase italic">{t('Suplentes y reservas')}</span>
+        <span className={`display rounded-full px-2.5 text-base leading-6 ${hot ? 'bg-volt text-night' : 'bg-white/10 text-ink'}`}>{count}/{total}</span>
+      </div>
+      <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 [&_ul]:!grid [&_ul]:!grid-cols-4 [&_ul]:!gap-2.5 ancho:[&_ul]:!gap-3">{children}</div>
+      {hint && <p className="border-t border-white/[0.08] px-4 py-2.5 text-center text-[11px] text-muted">{hint}</p>}
+    </aside>
+  );
+}

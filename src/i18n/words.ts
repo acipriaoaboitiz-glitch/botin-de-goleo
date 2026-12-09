@@ -1343,7 +1343,6 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Tiempo limitado": ["Limited time", "Denbora mugatuan", "Durée limitée", "Zeitlich begrenzt", "A tempo limitato"],
   "Siempre disponibles": ["Always available", "Beti eskuragarri", "Toujours disponibles", "Immer verfügbar", "Sempre disponibili"],
   "Empieza en {time}": ["Starts in {time}", "{time} barru hasiko da", "Début dans {time}", "Start in {time}", "Inizia tra {time}"],
-  "Quedan {n} de {total}": ["{n} of {total} left", "{total}tik {n} geratzen dira", "Reste {n} sur {total}", "Noch {n} von {total}", "Restano {n} di {total}"],
   "Pronto": ["Soon", "Laster", "Bientôt", "Bald", "Presto"],
   "Agotado": ["Sold out", "Agortuta", "Épuisé", "Ausverkauft", "Esaurito"],
   "Premio de subcampeón": ["Runner-up prize", "Txapeldunorde saria", "Prix du finaliste", "Vizemeister-Preis", "Premio del finalista"],

@@ -12,6 +12,7 @@ import { CardSpots, DraftCard } from '../components/DraftCard';
 import { DraftMissions } from '../components/DraftMissions';
 import { DraftRewards } from '../components/DraftRewards';
 import { LegendSheet } from '../components/LegendSheet';
+import { PackArt } from '../components/PackArt';
 import { PackOpening } from '../components/PackOpening';
 import { PROMO_SKINS } from '../components/promoSkins';
 import { Button, EmptyState, ICON, PageHeader, Segmented, Sheet, SkeletonRows } from '../components/ui';
@@ -168,9 +169,11 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
               onBuy={() => buy(s, s)}
               top={
                 <>
-                  <span className="display rounded-full bg-gold px-2 text-[11px] uppercase leading-5 text-night">{t(s.tag)}</span>
-                  <span className="display text-[15px] leading-tight tabular-nums text-ink">{s.open ? countdown(s.until - now.getTime()) : t('Empieza en {time}', { time: countdown(s.until - now.getTime()) })}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted">{t('Quedan {n} de {total}', { n: left, total: s.limit })}</span>
+                  <span className="flex w-full items-center justify-between gap-1.5">
+                    <span className="display truncate rounded-full bg-gold px-2 text-[11px] uppercase leading-5 text-night">{t(s.tag)}</span>
+                    <span className="shrink-0 text-[10px] font-extrabold tabular-nums text-muted">{left}/{s.limit}</span>
+                  </span>
+                  <span className="display flex items-center gap-1 text-[15px] leading-tight tabular-nums text-ink"><Clock {...ICON} size={13} className="text-gold" />{s.open ? countdown(s.until - now.getTime()) : t('Empieza en {time}', { time: countdown(s.until - now.getTime()) })}</span>
                 </>
               }
               label={!s.open ? <><Lock {...ICON} size={15} />{t('Pronto')}</> : !left ? t('Agotado') : <><Coins {...ICON} size={16} />{s.price}</>}
@@ -263,28 +266,21 @@ function PackTile({ pack, special, off, dim, free, top, label, onBuy }: {
 }) {
   // Los sobres de promo llevan su dibujo; el de Navidad del mes, el de la suya
   const art = pack.only ?? (pack.surePromo ? 'xmas' : undefined);
+  const badge = pack.sure ? `${pack.sure}+` : pack.legend === 1 ? '★' : undefined;
   return (
     <li>
       <motion.button
         type="button"
         whileTap={{ scale: 0.96 }}
+        whileHover={off ? undefined : { y: -3 }}
         onClick={onBuy}
         disabled={off}
-        className={`relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-3xl border p-3 text-center disabled:!cursor-default ${special ? 'border-gold/60 shadow-[0_0_26px_-12px_#f5b73b]' : 'border-white/[0.1]'}`}
-        style={{ backgroundImage: `linear-gradient(165deg, ${pack.foil[0]}${special ? '55' : '2e'}, ${pack.foil[1]}${special ? '88' : '40'} 55%, #0b0f19)` }}
+        className={`relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-2xl border p-2.5 text-center disabled:!cursor-default pc:p-3 ${special ? 'border-gold/60 shadow-[0_0_26px_-12px_#f5b73b]' : 'border-white/[0.1]'}`}
+        style={{ backgroundImage: `radial-gradient(80% 55% at 50% 38%, ${pack.foil[0]}${special ? '55' : '33'}, transparent 70%), linear-gradient(180deg, ${pack.foil[1]}66, #0b0f19 70%)` }}
       >
-        {top && <span className="flex flex-col items-center gap-0.5">{top}</span>}
-        {/* El sobre, de metal */}
-        <span aria-hidden className={`relative block h-28 w-[4.8rem] overflow-hidden rounded-lg border border-white/50 ${dim ? 'opacity-45 saturate-50' : ''}`} style={{ background: `linear-gradient(145deg, ${pack.foil[0]}, ${pack.foil[1]} 55%, ${pack.foil[0]})`, boxShadow: dim ? undefined : `0 0 24px -4px ${pack.foil[0]}` }}>
-          <span className="absolute inset-0 opacity-30" style={{ backgroundImage: `repeating-linear-gradient(${special ? 120 : 60}deg, #fff 0 2px, transparent 2px 12px)` }} />
-          <span className="absolute inset-x-0 top-0 h-3 border-b border-dashed border-white/60 bg-white/20" />
-          {art && <span className="absolute inset-0" style={PROMO_SKINS[art].pack} />}
-          <img src="./icon.svg" alt="" className="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-xl" />
-          <span className="display absolute inset-x-0 bottom-1 text-center text-[11px] uppercase text-white [text-shadow:0_1px_3px_#000]">×{pack.cards}</span>
-          {!dim && <span className="shine absolute inset-0" />}
-        </span>
-        <span className="display block text-lg uppercase leading-tight">{t(pack.name)}</span>
-        <span className="block flex-1 text-[11px] leading-snug text-muted">{t(pack.detail)}</span>
+        {top && <span className="flex w-full flex-col items-center gap-0.5">{top}</span>}
+        <span className="block w-[64%] max-w-[9rem] pt-1"><PackArt foil={pack.foil} name={t(pack.name)} count={pack.cards} badge={badge} dim={dim} shine={!dim} overlay={art ? PROMO_SKINS[art].pack : undefined} /></span>
+        <span className="line-clamp-2 block min-h-[2.6em] w-full flex-1 text-[11px] leading-snug text-muted pc:text-xs">{t(pack.detail)}</span>
         <span className={`display flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl text-lg uppercase ${off ? 'bg-white/[0.07] text-muted' : free ? 'bg-volt text-night' : 'bg-gold text-night'}`}>
           {label}
         </span>
@@ -304,12 +300,15 @@ const albumOf = (p: GamePlayer) => p.promo ?? (p.idol ? IDOLS : groupOf(p));
 function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
   const [collection] = useCollection();
   const owned = useMemo(() => new Set(collection.cards), [collection.cards]);
-  const [league, setLeague] = useStored<string>('draft-album-liga', 'esp.1');
+  const [stored, setLeague] = useStored<string>('draft-album-liga', 'esp.1');
   const [club, setClub] = useState<string>();
   const [seen, setSeen] = useState<GamePlayer>();
   const mine = pool.filter((p) => owned.has(p.id));
   const best = [...mine].sort((a, b) => rating(b) - rating(a)).slice(0, 12);
-  const groups: { id: string; name: string }[] = [...PROMOS.map((id) => ({ id, name: t(PROMO_SKINS[id].album) })), ...COMPETITIONS.map((c) => ({ id: c.code, name: c.name })), { id: IDOLS, name: t('Ídolos') }, { id: LEGENDS, name: t('Leyendas') }];
+  const groups: { id: string; name: string }[] = [...PROMOS.map((id) => ({ id, name: t(PROMO_SKINS[id].album) })), ...COMPETITIONS.map((c) => ({ id: c.code, name: c.name })), { id: IDOLS, name: t('Ídolos') }, { id: LEGENDS, name: t('Leyendas') }]
+    // Sin cartas no se enseña: un grupo vacío no lleva a nada
+    .filter((g) => pool.some((p) => albumOf(p) === g.id));
+  const league = groups.some((g) => g.id === stored) ? stored : groups.find((g) => !PROMOS.includes(g.id as never))?.id ?? groups[0]?.id ?? stored;
   const inLeague = pool.filter((p) => albumOf(p) === league);
   const clubs = [...new Set(inLeague.map((p) => p.team))]
     .map((id) => {

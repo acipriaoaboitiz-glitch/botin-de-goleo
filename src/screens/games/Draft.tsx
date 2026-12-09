@@ -24,7 +24,7 @@ import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { HelpButton } from '../../components/gamekit';
 import { Button, Confirm, ICON } from '../../components/ui';
 import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, shapeParts, type DraftShape, type Role, type Slot } from '../../data/formations';
-import { Depth, PICK, PitchCard, TeamScreen } from '../../components/squadPieces';
+import { BenchPanel, Depth, PICK, PitchCard, TeamScreen } from '../../components/squadPieces';
 import { groupOf, isTopCard, type GamePlayer } from '../../data/pools';
 import { m, t } from '../../i18n';
 import { castFrom, today, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
@@ -735,17 +735,10 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
             <div className="flex size-full justify-center [container-type:size]">{pitch(true)}</div>
           </div>
           {/* En el ordenador, el banquillo siempre a la vista, al lado del campo */}
-          <aside className="hidden w-[22rem] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/[0.1] bg-[linear-gradient(165deg,rgb(0_245_140/0.09),rgb(10_15_26/0.92)_40%)] shadow-[0_20px_50px_-24px_rgb(0_0_0/0.9)] lg:flex ancho:w-[26rem]">
-            <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3">
-              <span className="display text-xl uppercase italic">{t('Suplentes y reservas')}</span>
-              <span className={`display rounded-full px-2.5 text-base leading-6 ${wanted ? 'bg-volt text-night' : 'bg-white/10 text-ink'}`}>{subs}/{BENCH.length + RESERVE}</span>
-            </div>
-            <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 [&_ul]:!grid [&_ul]:!grid-cols-4 [&_ul]:!gap-2.5 ancho:[&_ul]:!gap-3">
-              {benchRow(false)}
-              {reserveRow(false)}
-            </div>
-            {filled > 1 && <p className="border-t border-white/[0.08] px-4 py-2.5 text-center text-[11px] text-muted">{t('Mantén un jugador y arrástralo para cambiarlo de sitio.')}</p>}
-          </aside>
+          <BenchPanel count={subs} total={BENCH.length + RESERVE} hot={wanted} hint={filled > 1 ? t('Mantén un jugador y arrástralo para cambiarlo de sitio.') : undefined}>
+            {benchRow(false)}
+            {reserveRow(false)}
+          </BenchPanel>
         </div>
 
         <div className="relative shrink-0 border-t lg:hidden border-volt/40 bg-[#0a0f1a] pb-[env(safe-area-inset-bottom)] shadow-[0_-14px_30px_-18px_rgb(0_245_140/0.7)]">
