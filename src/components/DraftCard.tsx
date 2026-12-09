@@ -11,6 +11,7 @@ import { t } from '../i18n';
 import { useArt } from '../lib/fantasy';
 import { positionsOf, sideSpots } from '../logic/positions';
 import { cardName } from '../logic/ratings';
+import { statsOf } from '../logic/cardStats';
 import { levelOf } from '../logic/tiers';
 import { CardShell, LOOKS } from './CardShell';
 import { Flag, PlayerCrest, PlayerPortrait } from './club';
@@ -36,7 +37,7 @@ export function Name({ name, color }: { name: string; color: string }) {
     void document.fonts?.ready.then(fit);
   }, [name]);
   return (
-    <span ref={ref} className="display block overflow-hidden whitespace-nowrap px-0.5 uppercase italic leading-[14px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color, fontSize: nameSize(name) }}>
+    <span ref={ref} className="display block overflow-hidden whitespace-nowrap px-0.5 uppercase italic leading-[12.5px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color, fontSize: nameSize(name) }}>
       {name}
     </span>
   );
@@ -82,6 +83,7 @@ export function DraftCard({ player, rating, captain, showcase }: { player: GameP
   const art = useArt();
   const name = cardName(player.name);
   const nation = player.nation ? countryEs(player.nation) : undefined;
+  const stats = statsOf(player, positions.main, rating);
   const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
     <CardShell metal={metal} showcase={showcase} special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}>
@@ -101,7 +103,7 @@ export function DraftCard({ player, rating, captain, showcase }: { player: GameP
 
       {/* Los otros puestos que juega, a la altura del pecho: en cualquiera de ellos va en verde */}
       {others.length > 0 && (
-        <span className="absolute z-10 flex gap-[1.5px]" style={{ right: 5, top: 43 }}>
+        <span className="absolute z-10 flex gap-[1.5px]" style={{ right: 5, top: 41.6 }}>
           {others.map((spot) => (
             <b key={spot} className="display block min-w-[14px] rounded-[2.5px] border bg-[#04060a]/85 px-px text-center text-[7px] uppercase leading-[8.5px] text-white" style={{ borderColor: look.rim[2] }}>{t(SPOT_LABEL[spot])}</b>
           ))}
@@ -109,22 +111,34 @@ export function DraftCard({ player, rating, captain, showcase }: { player: GameP
       )}
 
       {/* El nombre, entre dos filetes */}
-      <span className="absolute inset-x-[6px] block text-center" style={{ top: 52.5 }}>
+      <span className="absolute inset-x-[6px] block text-center" style={{ top: 51.5 }}>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
         <Name name={name} color={look.ink} />
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
-        {/* País, liga y club; leyendas e ídolos, solo el país. Por encima del pico, que se estrecha: sin salirse */}
-        <span aria-hidden className="mt-px flex h-[10px] items-center justify-center gap-[3px]">
-          {nation && <Flag nation={nation} size={10} />}
-          {!legend && !idol && (
-            <>
-              {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={9.5} />}
-              <PlayerCrest player={player} size={10.5} />
-            </>
-          )}
-        </span>
       </span>
-      {captain && <span aria-label={t('Capitán')} className="display absolute grid size-[8px] place-items-center rounded-full bg-gold text-[6px] leading-none text-night" style={{ left: 28, top: 80.2 }}>C</span>}
+
+      {/* Las seis estadísticas, como en el FIFA: la sigla encima y el número debajo. En SVG, que no tiene tamaño mínimo de letra */}
+      <svg className="absolute" style={{ left: 7, top: 67.9, width: 50, height: 8 }} viewBox="0 0 50 8" role="img" aria-label={stats.labels.map((l, i) => `${t(l)} ${stats.values[i]}`).join(', ')}>
+        <rect x="1" y="0" width="48" height="8" rx="2" fill="rgb(0 0 0 / 0.22)" />
+        {stats.values.map((value, i) => (
+          <g key={i} fill={look.ink} textAnchor="middle" style={{ paintOrder: 'stroke' }} stroke="rgb(0 0 0 / 0.35)" strokeWidth={0.35}>
+            <text x={4.17 + i * 8.33} y={2.95} fontSize={2.7} fontWeight={800} opacity={0.82} letterSpacing={0.1} style={{ fontFamily: 'var(--font-sans)' }}>{t(stats.labels[i])}</text>
+            <text x={4.17 + i * 8.33} y={7.45} fontSize={5} fontWeight={700} style={{ fontFamily: 'var(--font-display)' }}>{value}</text>
+          </g>
+        ))}
+      </svg>
+
+      {/* País, liga y club; leyendas e ídolos, solo el país. Por encima del pico, que se estrecha: sin salirse */}
+      <span aria-hidden className="absolute inset-x-[6px] flex h-[8px] items-center justify-center gap-[2.5px]" style={{ top: 76.4 }}>
+        {nation && <Flag nation={nation} size={8} />}
+        {!legend && !idol && (
+          <>
+            {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={7.5} />}
+            <PlayerCrest player={player} size={8.5} />
+          </>
+        )}
+      </span>
+      {captain && <span aria-label={t('Capitán')} className="display absolute grid size-[8px] place-items-center rounded-full bg-gold text-[6px] leading-none text-night" style={{ left: 28, top: 84.6 }}>C</span>}
     </CardShell>
   );
 }

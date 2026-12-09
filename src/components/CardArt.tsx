@@ -179,17 +179,16 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
       <g fill="none" stroke={`url(#${id}r)`}>
         <path d={vee(70.5, 0)} strokeWidth={hero ? 0.7 : 0.45} opacity="0.85" />
         {style !== 'bronze' && <path d={vee(73.6, 2)} strokeWidth="0.3" opacity="0.6" />}
-        {hero && <path d={vee(67.4, 0)} strokeWidth="0.25" opacity="0.55" />}
-      </g>
+              </g>
 
       {/* La placa del nombre: oscura, con filo y un reflejo arriba */}
-      <path d="M6 53.4H58L62.5 61.2L58 69.4H6L1.5 61.2Z" fill="#05030a" opacity={hero ? 0.52 : 0.22} />
-      <path d="M6 53.4H58M6 69.4H58" fill="none" stroke={`url(#${id}s)`} strokeWidth={hero ? 0.8 : 0.35} />
+      <path d="M6 51.6H58L62.5 58.8L58 66H6L1.5 58.8Z" fill="#05030a" opacity={hero ? 0.52 : 0.22} />
+      <path d="M6 51.6H58M6 66H58" fill="none" stroke={`url(#${id}s)`} strokeWidth={hero ? 0.8 : 0.35} />
       {hero && (
         <>
-          <path d="M6 53.4L1.5 61.2L6 69.4M58 53.4L62.5 61.2L58 69.4" fill="none" stroke={light} strokeWidth="0.6" />
-          <path d="M8 55.3H56L59.4 61.2L56 67.5H8L4.6 61.2Z" fill="none" stroke={accent} strokeWidth="0.2" opacity="0.6" />
-          <path d="M10 54H30L27 68.8H7Z" fill="#fff" opacity="0.07" />
+          <path d="M6 51.6L1.5 58.8L6 66M58 51.6L62.5 58.8L58 66" fill="none" stroke={light} strokeWidth="0.6" />
+          <path d="M8 53.3H56L59.4 58.8L56 64.3H8L4.6 58.8Z" fill="none" stroke={accent} strokeWidth="0.2" opacity="0.6" />
+          <path d="M10 52.2H30L27 65.4H7Z" fill="#fff" opacity="0.07" />
         </>
       )}
     </>

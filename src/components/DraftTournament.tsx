@@ -45,6 +45,8 @@ const ROUND_NAME: Record<Round, string> = {
 const MARK: Record<EventKind, string> = { goal: '⚽', save: '🧤', post: '🥅', miss: '💨', yellow: '🟨' };
 
 const who = (p: Starter) => cardName(p.card.name);
+/** Las tres letras del rival en el marcador */
+const code = (name: string) => name.normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'RIV';
 
 function describe(e: MatchEvent<Starter>): string {
   const player = who(e.player);
@@ -129,7 +131,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
       setMinute(90);
       return;
     }
-    const timer = setTimeout(() => setMinute((n) => Math.min(90, n + 1)), goalNow ? 1700 : 105);
+    const timer = setTimeout(() => setMinute((n) => Math.min(90, n + 1)), goalNow ? 1700 : 150);
     return () => clearTimeout(timer);
   }, [phase, minute, still]);
 
@@ -203,15 +205,24 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
 
       {live && (
         <>
-          {/* El marcador de la tele */}
-          <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl bg-black/50 px-3 py-2">
-            <p className="truncate text-right text-sm font-extrabold uppercase text-volt">{t('Tu once')}</p>
-            <div className="text-center">
-              <motion.p key={`${goals(true)}-${goals(false)}`} initial={{ scale: 1.4 }} animate={{ scale: 1 }} transition={spring} className="display text-5xl leading-none tabular-nums">{goals(true)}<span className="text-faint">-</span>{goals(false)}</motion.p>
-              <p className="display text-base tabular-nums text-gold">{phase === 'played' ? t('Final') : `${minute}'`}</p>
-            </div>
-            <p className="truncate text-sm font-extrabold uppercase text-crimson">{match.rival.name}</p>
+          {/* El marcador de la tele, como en el FIFA: siglas, resultado y reloj */}
+          <div className="mt-4 flex items-stretch justify-center overflow-hidden rounded-xl shadow-[0_10px_30px_-12px_rgb(0_0_0/0.9)]">
+            <span className="flex min-w-0 flex-1 items-center justify-end gap-2 bg-[linear-gradient(90deg,transparent,#0b3d2a)] px-3 py-1.5">
+              <span className="truncate text-xs font-extrabold uppercase tracking-wider text-white/80 hidden pc:inline">{t('Tu once')}</span>
+              <span className="display rounded bg-volt px-1.5 text-lg leading-6 text-night">{t('TU')}</span>
+            </span>
+            <motion.span key={`${goals(true)}-${goals(false)}`} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={spring} className="display grid min-w-[5.5rem] place-items-center bg-white px-3 text-[2rem] leading-none tabular-nums text-night">
+              {goals(true)} - {goals(false)}
+            </motion.span>
+            <span className="flex min-w-0 flex-1 items-center gap-2 bg-[linear-gradient(270deg,transparent,#3d0b16)] px-3 py-1.5">
+              <span className="display rounded bg-crimson px-1.5 text-lg leading-6 text-white">{code(match.rival.name)}</span>
+              <span className="truncate text-xs font-extrabold uppercase tracking-wider text-white/80 hidden pc:inline">{match.rival.name}</span>
+            </span>
           </div>
+          <p className="mx-auto -mt-px w-fit rounded-b-lg bg-[#0b111c] px-3 py-0.5 text-center">
+            <span className="display text-base tabular-nums text-gold">{phase === 'played' ? t('Final') : `${minute}'`}</span>
+            {phase === 'playing' && <span className="ml-2 inline-block size-2 animate-pulse rounded-full bg-crimson align-middle" aria-hidden />}
+          </p>
           {phase === 'played' && match.story.shootout && (
             <p className="mt-1.5 text-center text-xs font-extrabold uppercase tracking-widest text-gold">{match.score.won ? t('Ganas en los penaltis') : t('Pierdes en los penaltis')} ({match.story.shootout.join('-')})</p>
           )}
@@ -223,10 +234,11 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
           {/* El anuncio del gol tapa el campo: así nada de debajo se mueve */}
           <div className="relative mt-3">
           <Pitch event={last} minute={minute} />
+          {last && minute - last.minute < 6 && <Ticker event={last} />}
           <AnimatePresence>
             {goalNow && (
-              <motion.div key={`${goalNow.minute}-${goalNow.player.id}`} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={spring} className={`absolute inset-0 flex items-center gap-3 rounded-2xl border-2 bg-[#0b111c]/95 p-2 pl-4 ${goalNow.mine ? 'border-volt' : 'border-crimson'}`}>
-                <div className="w-14 shrink-0"><DraftCard player={goalNow.player.card} rating={goalNow.player.rating} /></div>
+              <motion.div key={`${goalNow.minute}-${goalNow.player.id}`} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={spring} className={`absolute inset-x-2 bottom-2 flex items-center gap-3 rounded-xl border-2 bg-[#0b111c]/92 p-2 pl-3 shadow-[0_12px_30px_-8px_rgb(0_0_0/0.9)] backdrop-blur ${goalNow.mine ? 'border-volt' : 'border-crimson'}`}>
+                <div className="w-12 shrink-0 pc:w-14"><DraftCard player={goalNow.player.card} rating={goalNow.player.rating} /></div>
                 <div className="min-w-0">
                   <p className={`display text-3xl uppercase italic leading-none ${goalNow.mine ? 'text-volt' : 'text-crimson'}`}>{t('¡Gol!')}</p>
                   <p className="display truncate text-xl uppercase">{who(goalNow.player)}</p>
@@ -276,27 +288,71 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
   );
 }
 
-/** Un campo visto desde arriba: el balón va a donde pasa la jugada (tú atacas hacia la derecha). */
+/** Dónde forma cada uno de los once, en tanto por ciento: x hacia la portería rival, y de banda a banda */
+const SHAPE_XY: [number, number][] = [[5, 50], [22, 15], [19, 38], [19, 62], [22, 85], [36, 30], [33, 50], [36, 70], [52, 18], [55, 50], [52, 82]];
+
+/**
+ * El partido como en la tele: el campo en perspectiva, los dos equipos moviéndose como un bloque detrás
+ * del balón y la jugada que se enciende en el área. Tú atacas hacia la derecha.
+ */
 function Pitch({ event, minute }: { event: MatchEvent<Starter> | undefined; minute: number }) {
   const fresh = !!event && minute - event.minute < 5;
   const side = event?.mine ? 1 : -1;
-  const reach: Record<EventKind, [number, number]> = { goal: [48, 0], save: [43, 4], post: [46, -17], miss: [49, -34], yellow: [0, 0] };
-  const drift = Math.sin(minute / 3.1) * 22;
-  const x = fresh ? 50 + reach[event.kind][0] * side : 50 + drift;
-  const y = fresh ? 50 + reach[event.kind][1] : 50 + Math.cos(minute / 2.3) * 26;
+  const reach: Record<EventKind, [number, number]> = { goal: [47, 0], save: [43, 4], post: [46, -17], miss: [48, -30], yellow: [0, 0] };
+  const drift = Math.sin(minute / 3.1) * 24;
+  const bx = fresh ? 50 + reach[event.kind][0] * side : 50 + drift;
+  const by = fresh ? 50 + reach[event.kind][1] : 50 + Math.cos(minute / 2.3) * 28;
+  // Los equipos siguen al balón: suben y bajan juntos, y se cierran hacia su lado
+  const shift = (bx - 50) * 0.55;
+  const lean = (by - 50) * 0.22;
+  const team = (mine: boolean) =>
+    SHAPE_XY.map(([x, y], i) => {
+      const sway = Math.sin(minute / 2 + i * 1.7) * 1.6;
+      const px = mine ? x + shift + 4 : 100 - x + shift - 4;
+      return { i, x: Math.max(2, Math.min(98, px + sway)), y: Math.max(6, Math.min(94, y + lean + Math.cos(minute / 2.4 + i) * 2)) };
+    });
   return (
-    <div aria-hidden className="relative h-28 overflow-hidden rounded-2xl border border-white/10" style={{ background: 'repeating-linear-gradient(90deg, #0d3b22 0 10%, #0f4427 10% 20%)' }}>
-      <span className="absolute inset-y-0 left-1/2 w-px bg-white/30" />
-      <span className="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30" />
-      {[0, 1].map((i) => (
-        <span key={i} className={`absolute top-1/2 h-16 w-[12%] -translate-y-1/2 border-y border-white/30 ${i ? 'right-0 border-l' : 'left-0 border-r'}`} />
-      ))}
-      {/* La portería que recibe el gol se enciende */}
-      {fresh && event.kind === 'goal' && (
-        <motion.span key={event.minute} className={`absolute inset-y-6 w-3 ${side > 0 ? 'right-0 bg-volt' : 'left-0 bg-crimson'}`} initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.3, 1, 0] }} transition={{ duration: 1.4 }} />
-      )}
-      <motion.span className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_#fff]" animate={{ left: `${x}%`, top: `${y}%` }} transition={{ duration: fresh ? 0.25 : 0.5, ease: 'easeOut' }} />
+    <div aria-hidden className="relative overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(90%_60%_at_50%_0%,#1d4a35,#05080d_75%)]" style={{ aspectRatio: '16 / 8' }}>
+      {/* La grada a oscuras y los focos */}
+      <span className="absolute inset-x-0 top-0 h-[22%] bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.05)_0_2px,transparent_2px_7px)] opacity-70" />
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-[radial-gradient(30%_70%_at_20%_0%,rgb(220_240_255/0.2),transparent),radial-gradient(30%_70%_at_80%_0%,rgb(220_240_255/0.2),transparent)]" />
+      <div className="absolute inset-x-[9%] bottom-[4%] top-[4%] origin-bottom [transform:perspective(900px)_rotateX(26deg)]">
+        <div className="absolute inset-0 overflow-hidden rounded-md shadow-[0_0_40px_rgb(0_0_0/0.8)]" style={{ background: 'repeating-linear-gradient(90deg, #17703f 0 8.33%, #1a7a45 8.33% 16.66%)' }}>
+          <span className="absolute inset-[3%] border-2 border-white/60" />
+          <span className="absolute inset-y-[3%] left-1/2 w-0.5 -translate-x-1/2 bg-white/60" />
+          <span className="absolute left-1/2 top-1/2 aspect-square h-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/60" />
+          {[0, 1].map((i) => (
+            <span key={i} className={`absolute top-1/2 h-[56%] w-[14%] -translate-y-1/2 border-2 border-white/60 ${i ? 'right-[3%] border-r-0' : 'left-[3%] border-l-0'}`} />
+          ))}
+          {/* La portería que recibe el gol se enciende */}
+          {fresh && event.kind === 'goal' && (
+            <motion.span key={event.minute} className={`absolute inset-y-[38%] w-[3%] ${side > 0 ? 'right-0 bg-volt' : 'left-0 bg-crimson'}`} initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.3, 1, 0] }} transition={{ duration: 1.4 }} />
+          )}
+          {([true, false] as const).map((mine) =>
+            team(mine).map((p) => (
+              <motion.span
+                key={`${mine}-${p.i}`}
+                className={`absolute w-[2.3%] min-w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/40 shadow-[0_3px_3px_rgb(0_0_0/0.5)] ${p.i === 0 ? 'bg-gold' : mine ? 'bg-volt' : 'bg-crimson'}`}
+                style={{ aspectRatio: '1' }}
+                animate={{ left: `${p.x}%`, top: `${p.y}%` }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
+              />
+            )),
+          )}
+          <motion.span className="absolute w-[1.5%] min-w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_#fff]" style={{ aspectRatio: '1' }} animate={{ left: `${bx}%`, top: `${by}%` }} transition={{ duration: fresh ? 0.25 : 0.55, ease: 'easeOut' }} />
+        </div>
+      </div>
     </div>
+  );
+}
+
+/** La jugada del momento, rotulada sobre el campo como en la tele */
+function Ticker({ event: e }: { event: MatchEvent<Starter> }) {
+  return (
+    <motion.div key={`${e.minute}-${e.kind}-${e.player.id}`} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={spring} className={`absolute bottom-2 left-2 flex max-w-[85%] items-center gap-2 rounded-lg border-l-4 bg-[#05080d]/85 py-1 pl-2 pr-3 backdrop-blur ${e.mine ? 'border-volt' : 'border-crimson'}`}>
+      <span aria-hidden>{MARK[e.kind]}</span>
+      <span className="min-w-0 truncate text-xs font-bold">{describe(e)}</span>
+    </motion.div>
   );
 }
 
