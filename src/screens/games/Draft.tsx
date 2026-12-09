@@ -23,10 +23,10 @@ import { DraftWalkout } from '../../components/DraftWalkout';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { HelpButton } from '../../components/gamekit';
 import { Button, Confirm, ICON } from '../../components/ui';
-import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, type DraftShape, type Role, type Slot } from '../../data/formations';
+import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, shapeParts, type DraftShape, type Role, type Slot } from '../../data/formations';
 import { Depth, PICK, PitchCard, TeamScreen } from '../../components/squadPieces';
 import { groupOf, isTopCard, type GamePlayer } from '../../data/pools';
-import { t } from '../../i18n';
+import { m, t } from '../../i18n';
 import { castFrom, today, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { useIdols } from '../../lib/idols';
 import { teamById } from '../../data/teams';
@@ -35,7 +35,7 @@ import { shuffle, spring } from '../../lib/core';
 import { celebrate, toast, vibrate } from '../../lib/fx';
 import { play } from '../../lib/audio';
 import { useCardDrag } from '../../lib/dragCards';
-import { linkBetween, neighbours } from '../../logic/chemistry';
+import { linkBetween, MAX_CHEMISTRY, neighbours } from '../../logic/chemistry';
 import { BENCH, drawOptions, RESERVE, walkoutOf, type Want } from '../../logic/draft';
 import { FIT_COLOR, type Fit } from '../../logic/positions';
 import { claim, NO_MISSIONS, type MissionLog, type Side } from '../../logic/missions';
@@ -729,11 +729,26 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
 
         <MissionStrip side={sideNow()} />
 
-        <div className="relative min-h-0 flex-1 px-1.5 pb-1.5">
-          <div className="flex size-full justify-center [container-type:size]">{pitch(true)}</div>
+        <div className="relative flex min-h-0 flex-1 gap-4 px-1.5 pb-1.5 lg:px-4 lg:pb-4">
+          <SquadPanel shape={shape} slots={slots} picks={picks} captain={captain} rating={rating} chemistry={links.total} />
+          <div className="min-h-0 min-w-0 flex-1">
+            <div className="flex size-full justify-center [container-type:size]">{pitch(true)}</div>
+          </div>
+          {/* En el ordenador, el banquillo siempre a la vista, al lado del campo */}
+          <aside className="hidden w-[22rem] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/[0.1] bg-[linear-gradient(165deg,rgb(0_245_140/0.09),rgb(10_15_26/0.92)_40%)] shadow-[0_20px_50px_-24px_rgb(0_0_0/0.9)] lg:flex ancho:w-[26rem]">
+            <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3">
+              <span className="display text-xl uppercase italic">{t('Suplentes y reservas')}</span>
+              <span className={`display rounded-full px-2.5 text-base leading-6 ${wanted ? 'bg-volt text-night' : 'bg-white/10 text-ink'}`}>{subs}/{BENCH.length + RESERVE}</span>
+            </div>
+            <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 [&_ul]:!grid [&_ul]:!grid-cols-4 [&_ul]:!gap-2.5 ancho:[&_ul]:!gap-3">
+              {benchRow(false)}
+              {reserveRow(false)}
+            </div>
+            {filled > 1 && <p className="border-t border-white/[0.08] px-4 py-2.5 text-center text-[11px] text-muted">{t('Mantén un jugador y arrástralo para cambiarlo de sitio.')}</p>}
+          </aside>
         </div>
 
-        <div className="relative shrink-0 border-t border-volt/40 bg-[#0a0f1a] pb-[env(safe-area-inset-bottom)] shadow-[0_-14px_30px_-18px_rgb(0_245_140/0.7)]">
+        <div className="relative shrink-0 border-t lg:hidden border-volt/40 bg-[#0a0f1a] pb-[env(safe-area-inset-bottom)] shadow-[0_-14px_30px_-18px_rgb(0_245_140/0.7)]">
           <button type="button" onClick={() => setDugout((v) => !v)} aria-expanded={dugout} className="flex min-h-12 w-full items-center justify-center gap-2.5 px-3">
             <ChevronUp {...ICON} size={20} className={`text-volt transition-transform ${dugout ? 'rotate-180' : wanted ? 'animate-bounce motion-reduce:animate-none' : ''}`} />
             <span className="display text-lg uppercase italic pc:text-xl">{t('Suplentes y reservas')}</span>
@@ -781,5 +796,58 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
 
       {overlays}
     </div>
+  );
+}
+
+const LINES: { label: string; roles: Role[] }[] = [
+  { label: m('Ataque'), roles: ['DEL'] },
+  { label: m('Medio'), roles: ['MED'] },
+  { label: m('Defensa'), roles: ['DEF', 'POR'] },
+];
+
+/** En pantallas muy anchas, como en el FIFA: el resumen de la plantilla a la izquierda del campo */
+function SquadPanel({ shape, slots, picks, captain, rating, chemistry }: { shape: DraftShape; slots: Slot[]; picks: Record<string, GamePlayer>; captain?: string; rating: (p: GamePlayer) => number; chemistry: number }) {
+  const { base, variant } = shapeParts(shape);
+  const lead = captain ? picks[captain] : undefined;
+  const lines = LINES.map((line) => {
+    const got = slots.filter((s) => line.roles.includes(s.role) && picks[s.id]).map((s) => rating(picks[s.id]));
+    return { ...line, value: got.length ? Math.round(got.reduce((a, b) => a + b, 0) / got.length) : 0 };
+  });
+  return (
+    <aside className="hidden w-[17rem] shrink-0 flex-col gap-4 overflow-hidden rounded-3xl border border-white/[0.1] bg-[linear-gradient(165deg,rgb(245_183_59/0.08),rgb(10_15_26/0.92)_40%)] p-4 shadow-[0_20px_50px_-24px_rgb(0_0_0/0.9)] ancho:flex">
+      <div>
+        <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Formación')}</p>
+        <p className="display text-4xl italic leading-none">{base}</p>
+        {variant && <p className="display text-lg uppercase italic text-volt">{t(variant)}</p>}
+      </div>
+      <div className="space-y-3">
+        {lines.map((line) => (
+          <div key={line.label}>
+            <div className="flex items-baseline justify-between">
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t(line.label)}</span>
+              <span className="display text-2xl italic tabular-nums text-gold">{line.value || '–'}</span>
+            </div>
+            <span className="mt-1 block h-2 overflow-hidden rounded-full bg-white/10">
+              <motion.span className="block h-full -skew-x-12 rounded-full bg-[linear-gradient(90deg,#f5b73b,#ffe08a)]" initial={false} animate={{ width: `${Math.max(0, Math.min(100, ((line.value - 50) / 49) * 100))}%` }} transition={spring} />
+            </span>
+          </div>
+        ))}
+      </div>
+      <div>
+        <div className="flex items-baseline justify-between">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-muted">{t('Química')}</span>
+          <span className="display text-2xl italic tabular-nums text-volt">{chemistry}<span className="text-sm not-italic text-faint">/{MAX_CHEMISTRY}</span></span>
+        </div>
+        <span className="mt-1 block h-2 overflow-hidden rounded-full bg-white/10">
+          <motion.span className="block h-full -skew-x-12 rounded-full bg-volt shadow-[0_0_10px_rgb(0_245_140/0.8)]" initial={false} animate={{ width: `${(chemistry / MAX_CHEMISTRY) * 100}%` }} transition={spring} />
+        </span>
+      </div>
+      {lead && (
+        <div className="mt-2 border-t border-white/[0.08] pt-4">
+          <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Capitán')}</p>
+          <div className="mx-auto w-32"><DraftCard player={lead} rating={rating(lead)} captain /></div>
+        </div>
+      )}
+    </aside>
   );
 }
