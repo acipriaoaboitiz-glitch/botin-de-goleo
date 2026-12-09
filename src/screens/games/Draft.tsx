@@ -571,11 +571,11 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const empty = (key: string) => (swap ? setSwap(undefined) : open(key));
   const carried = drag ? playerAt(drag.from) : undefined;
 
-  const nodesOf = (lineup: Record<string, GamePlayer>, lead?: string) => {
+  const nodesOf = (lineup: Record<string, GamePlayer>) => {
     const nodes: Record<string, PitchNode> = {};
     for (const s of slots) {
       const p = lineup[s.id];
-      if (p) nodes[s.id] = { name: p.name, custom: <PitchCard delay={taken && target ? (PICKED_MS * 0.7) / 1000 : 0} key={p.id} player={p} rating={rating(p)} slot={s} captain={s.id === lead} chemistry={links.each.get(p.id) ?? 0} selected={swap === s.id || drag?.over === s.id} lifted={drag?.from === s.id} onGrab={open4swap ? grab(s.id, 'y') : undefined} /> };
+      if (p) nodes[s.id] = { name: p.name, custom: <PitchCard delay={taken && target ? (PICKED_MS * 0.7) / 1000 : 0} key={p.id} player={p} rating={rating(p)} slot={s} chemistry={links.each.get(p.id) ?? 0} selected={swap === s.id || drag?.over === s.id} lifted={drag?.from === s.id} onGrab={open4swap ? grab(s.id, 'y') : undefined} /> };
     }
     return nodes;
   };
@@ -609,7 +609,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       fill={fill}
       links={pitchLinks}
       slots={slots}
-      nodes={nodesOf(picks, captain)}
+      nodes={nodesOf(picks)}
       onSlot={open4swap ? (slot) => (picks[slot.id] ? tap(slot.id) : empty(slot.id)) : undefined}
       drop={open4swap}
       active={drag?.over ?? slotOpen?.id}
@@ -838,7 +838,7 @@ function SquadPanel({ shape, slots, picks, captain, rating, chemistry }: { shape
       {lead && (
         <div className="mt-2 border-t border-white/[0.08] pt-4">
           <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Capitán')}</p>
-          <div className="mx-auto w-32"><DraftCard player={lead} rating={rating(lead)} captain /></div>
+          <div className="mx-auto w-32"><DraftCard player={lead} rating={rating(lead)} /></div>
         </div>
       )}
     </aside>

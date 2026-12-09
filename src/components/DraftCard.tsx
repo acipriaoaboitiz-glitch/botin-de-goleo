@@ -72,7 +72,7 @@ export function CardBack() {
   );
 }
 
-export function DraftCard({ player, rating, captain, showcase }: { player: GamePlayer; rating: number; /** Lleva el brazalete, en el pico */ captain?: boolean; /** En grande y sola: con la luz viva */ showcase?: boolean }) {
+export function DraftCard({ player, rating, showcase }: { player: GamePlayer; rating: number; /** En grande y sola: con la luz viva */ showcase?: boolean }) {
   const positions = positionsOf(player);
   const others = sideSpots(positions);
   const legend = isTopCard(player);
@@ -138,7 +138,6 @@ export function DraftCard({ player, rating, captain, showcase }: { player: GameP
           </>
         )}
       </span>
-      {captain && <span aria-label={t('Capitán')} className="display absolute grid size-[8.5px] place-items-center rounded-full bg-gold text-[6.5px] leading-none text-night shadow-[0_1px_2px_rgb(0_0_0/0.6)]" style={{ left: 12, top: 41.4 }}>C</span>}
     </CardShell>
   );
 }

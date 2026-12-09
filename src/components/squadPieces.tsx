@@ -55,7 +55,7 @@ export const PICK: Record<Want, string> = {
 const FIT_TEXT: Record<Fit, string> = { green: m('en su puesto'), orange: m('en un puesto parecido'), red: m('fuera de su puesto') };
 
 /** La carta completa sobre el césped, con su puesto debajo en verde, naranja o rojo. La química se ve en las líneas. */
-export function PitchCard({ player, rating, slot, captain, chemistry: points, selected, delay = 0, lifted, onGrab }: { player: GamePlayer; rating: number; slot: Slot; captain?: boolean; chemistry: number; selected: boolean; /** Lo que espera para caer al campo, en segundos */ delay?: number; /** Va en la mano */ lifted: boolean; onGrab?: (e: ReactPointerEvent<HTMLElement>) => void }) {
+export function PitchCard({ player, rating, slot, chemistry: points, selected, delay = 0, lifted, onGrab }: { player: GamePlayer; rating: number; slot: Slot; chemistry: number; selected: boolean; /** Lo que espera para caer al campo, en segundos */ delay?: number; /** Va en la mano */ lifted: boolean; onGrab?: (e: ReactPointerEvent<HTMLElement>) => void }) {
   const fit = fitIn(player, slot);
   return (
     <motion.span
@@ -65,7 +65,7 @@ export function PitchCard({ player, rating, slot, captain, chemistry: points, se
       onPointerDown={onGrab}
       className={`relative block w-full rounded-lg drop-shadow-[0_8px_8px_rgb(0_0_0/0.65)] ${onGrab ? 'cursor-grab touch-pan-y' : ''} ${selected ? 'ring-2 ring-volt shadow-[0_0_24px_rgb(0_245_140/0.8)]' : ''}`}
     >
-      <DraftCard player={player} rating={rating} captain={captain} />
+      <DraftCard player={player} rating={rating} />
       <b aria-label={`${t(SPOT_LABEL[slot.spot!])}: ${t(FIT_TEXT[fit])}. ${t('Química')} ${points}/${MAX_PLAYER}`} className="display mx-auto -mt-px block w-fit rounded-full border border-night px-1.5 text-[10px] leading-[14px] text-night transition-colors duration-500" style={{ background: FIT_COLOR[fit] }}>{t(SPOT_LABEL[slot.spot!])}</b>
     </motion.span>
   );
