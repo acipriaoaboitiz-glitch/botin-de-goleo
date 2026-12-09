@@ -1,16 +1,71 @@
 /* Las misiones del día del draft: la tarjeta con las tres metas y la tira que acompaña mientras se monta el equipo. */
-import { Check, Coins, Link2, Star, Target } from 'lucide-react';
+import { Check, ChevronsRight, Coins, Flame, Link2, Star, Target, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { countryEs } from '../data/countries';
-import { t } from '../i18n';
+import { m, t } from '../i18n';
 import { countryName } from '../i18n/countries';
 import { today } from '../lib/arcade';
 import { useStored } from '../lib/storage';
+import { chainMission, chainValue, type ChainMission, type Tier } from '../logic/chain';
 import { ALL_BONUS, dailyMissions, doneOn, meets, NO_MISSIONS, valueOf, type Mission, type MissionLog, type Side } from '../logic/missions';
 import { Flag } from './club';
 import { ICON, Sheet } from './ui';
 
 export const MISSIONS_KEY = 'draft-misiones';
+export const CHAIN_KEY = 'draft-cadena';
+
+/** El nivel de la cadena: la misión que toca ahora */
+export const useChain = () => useStored<number>(CHAIN_KEY, 0);
+
+const TIER: Record<Tier, { name: string; color: string }> = {
+  0: { name: m('Fácil'), color: '#00f58c' },
+  1: { name: m('Normal'), color: '#38bdf8' },
+  2: { name: m('Difícil'), color: '#f5b73b' },
+  3: { name: m('Épica'), color: '#ff4fd8' },
+};
+
+const chainText = (c: ChainMission) =>
+  c.kind === 'wins'
+    ? c.target >= 3 ? t('Gana el torneo') : c.target === 2 ? t('Llega a la final del torneo') : t('Gana los cuartos del torneo')
+    : text({ id: c.kind, target: c.target, nation: c.nation, coins: c.coins });
+
+function ChainBadge({ mission, size }: { mission: ChainMission; size: number }) {
+  if (mission.kind === 'wins') return <Trophy {...ICON} size={size * 0.8} className="text-gold" />;
+  return <Badge mission={{ id: mission.kind, target: mission.target, nation: mission.nation, coins: mission.coins }} size={size} />;
+}
+
+/** La misión en cadena de ahora, con la dificultad de la siguiente para picar */
+function ChainCard({ side }: { side?: Side }) {
+  const [level] = useChain();
+  const now = chainMission(level);
+  const next = chainMission(level + 1);
+  const tier = TIER[now.tier];
+  const value = side && now.kind !== 'wins' ? chainValue(now, side) : undefined;
+  return (
+    <div className="relative overflow-hidden rounded-xl border p-2.5" style={{ borderColor: `${tier.color}80`, backgroundImage: `linear-gradient(120deg, ${tier.color}26, transparent 65%)` }}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: tier.color }}><Flame {...ICON} size={14} />{t('Misión en cadena')} · {t('Nivel {n}', { n: level + 1 })}</span>
+        <span className="display rounded-full px-2 text-[11px] uppercase leading-5 text-night" style={{ background: tier.color }}>{t(tier.name)}</span>
+      </div>
+      <div className="mt-2 flex items-center gap-2.5">
+        <span className="grid w-8 shrink-0 place-items-center"><ChainBadge mission={now} size={28} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-bold leading-snug">{chainText(now)}</span>
+          {value !== undefined && (
+            <span className="mt-1 flex items-center gap-2">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / now.target) * 100)}%`, background: tier.color }} /></span>
+              <span className="shrink-0 text-[11px] font-bold tabular-nums text-muted">{value}/{now.target}</span>
+            </span>
+          )}
+        </span>
+        <span className="display flex shrink-0 items-center gap-1 text-lg text-gold"><Coins {...ICON} size={15} />+{now.coins}</span>
+      </div>
+      <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-muted">
+        <ChevronsRight {...ICON} size={13} />{t('Siguiente')}: <span style={{ color: TIER[next.tier].color }}>{t(TIER[next.tier].name)}</span> · +{next.coins}
+      </p>
+    </div>
+  );
+}
 
 export function useMissions() {
   const day = today();
@@ -48,6 +103,7 @@ export function DraftMissions({ side, className = '' }: { side?: Side; className
         <h2 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-gold"><Target {...ICON} size={15} />{t('Misiones de hoy')}</h2>
         <span className="display text-lg leading-none text-muted">{claimed}/{missions.length}</span>
       </div>
+      <div className="mt-2"><ChainCard side={side} /></div>
       <ul className="mt-2 space-y-1.5">
         {missions.map((m) => {
           const got = done.includes(m.id);

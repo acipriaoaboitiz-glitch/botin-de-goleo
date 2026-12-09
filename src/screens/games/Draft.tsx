@@ -18,7 +18,8 @@ import { CardBack, DraftCard } from '../../components/DraftCard';
 import { DraftFinish } from '../../components/DraftFinish';
 import { DraftTournament, type Played, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
-import { DraftMissions, MISSIONS_KEY, MissionStrip, useMissions } from '../../components/DraftMissions';
+import { CHAIN_KEY, DraftMissions, MISSIONS_KEY, MissionStrip, useMissions } from '../../components/DraftMissions';
+import { claimChain } from '../../logic/chain';
 import { DraftWalkout } from '../../components/DraftWalkout';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { HelpButton } from '../../components/gamekit';
@@ -286,11 +287,23 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     rating: levelOfSquad(picks, slots, captain, subsOf(extras), rating),
   });
 
+  /** La misión en cadena: si se cumple, se cobra y sale la siguiente (las del torneo, con las rondas ganadas) */
+  const advanceChain = (won?: number) => {
+    const level = readStored<number>(CHAIN_KEY, 0);
+    const got = claimChain(level, sideNow(), won);
+    if (!got.done.length) return;
+    writeStored(CHAIN_KEY, got.level);
+    award(got.coins);
+    toast(t('¡Misión en cadena cumplida!'), t('+{n} monedas', { n: got.coins }), 'gold');
+    celebrate('correct', got.done.some((m) => m.tier === 3));
+  };
+
   useEffect(() => () => clearTimeout(close.current), []);
   // Con el draft finalizado se cobran las misiones que cumpla (también si luego se hacen cambios)
   useEffect(() => {
     if (!finished || !cast.ready) return;
     // Se lee y se apunta de una vez: así nunca se paga dos veces
+    advanceChain();
     const got = claim(readStored<MissionLog>(MISSIONS_KEY, NO_MISSIONS), today(), sideNow());
     if (!got.coins) return;
     writeStored(MISSIONS_KEY, got.log);
@@ -499,6 +512,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     setMatch(undefined);
     if (won) {
       setWins((w) => w + 1);
+      advanceChain(wins + 1);
       award(ROUND_COINS[round]);
       if (round === 'final') setCups((n) => n + 1);
     } else {
