@@ -95,8 +95,8 @@ export function DraftCard({ player, rating, captain, showcase }: { player: GameP
         </span>
       </span>
 
-      <span className="absolute flex w-[19px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 5, top: 13, color: look.ink }}>
-        <b className="display -translate-x-[0.05em] text-[19.5px] italic leading-[0.95]">{rating}</b>
+      <span className="absolute flex w-[20px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 6.2, top: 12.6, color: look.ink }}>
+        <b className="display text-[18.5px] italic leading-[0.95] tracking-[-0.02em]">{rating}</b>
         <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
         <b className="display text-[9px] uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
@@ -134,7 +134,7 @@ export function DraftCard({ player, rating, captain, showcase }: { player: GameP
         {!legend && !idol && (
           <>
             {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={7.5} />}
-            <PlayerCrest player={player} size={8.5} />
+            <PlayerCrest player={player} size={9.5} />
           </>
         )}
       </span>

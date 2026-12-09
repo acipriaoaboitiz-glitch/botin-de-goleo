@@ -33,7 +33,7 @@ function useCrestSources(team: string): (string | undefined)[] {
 export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) {
   const [url, fail] = useFirstImage(useCrestSources(team));
   return (
-    <span className="grid aspect-square shrink-0 place-items-center p-0.5" style={{ width: size, height: size }} aria-hidden>
+    <span className="grid aspect-square shrink-0 place-items-center" style={{ width: size, height: size, padding: Math.min(2, size * 0.05) }} aria-hidden>
       {url ? (
         <img
           src={url}
@@ -45,7 +45,7 @@ export function TeamCrest({ team, size = 40 }: { team: string; size?: number }) 
           className="aspect-square size-full min-h-0 object-contain drop-shadow-[0_2px_8px_rgb(0_0_0/0.5)]"
         />
       ) : (
-        <Crest team={teamById(team)} size={size * 0.88} />
+        <Crest team={teamById(team)} size={size * 0.84} />
       )}
     </span>
   );

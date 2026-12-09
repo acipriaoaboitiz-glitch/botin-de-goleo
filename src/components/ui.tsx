@@ -234,6 +234,7 @@ export function CountUp({ value, className }: { value: number; className?: strin
 export function Crest({ team, size = 40 }: { team: Pick<Team, 'colors' | 'code'>; size?: number }) {
   const [a, b] = team.colors;
   const clip = useId();
+  const tiny = size < 20;
   return (
     <svg width={size} height={size * 1.12} viewBox="0 0 50 56" aria-hidden className="shrink-0 drop-shadow-[0_6px_8px_rgb(0_0_0/0.55)]">
       <clipPath id={clip}>
@@ -242,12 +243,15 @@ export function Crest({ team, size = 40 }: { team: Pick<Team, 'colors' | 'code'>
       <g clipPath={`url(#${clip})`}>
         <rect width="50" height="56" fill={a} />
         <path d="M17 0h16v56H17z" fill={b} />
-        <rect y="33" width="50" height="23" fill="#05070b" opacity="0.78" />
+        {/* En pequeño, sin la franja de las siglas: oscura, parecería que el escudo está cortado */}
+        {!tiny && <rect y="33" width="50" height="23" fill="#05070b" opacity="0.78" />}
       </g>
-      <path d="M25 2 47 9v19c0 13-9 21.5-22 26C12 49.500 3 41 3 28V9z" fill="none" stroke="#fff" strokeOpacity="0.25" strokeWidth="1.5" />
-      <text x="25" y="45" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="800" fontFamily="'Barlow Condensed', sans-serif">
-        {team.code}
-      </text>
+      <path d="M25 2 47 9v19c0 13-9 21.5-22 26C12 49.500 3 41 3 28V9z" fill="none" stroke="#fff" strokeOpacity={tiny ? 0.7 : 0.25} strokeWidth={tiny ? 3 : 1.5} />
+      {!tiny && (
+        <text x="25" y="45" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="800" fontFamily="'Barlow Condensed', sans-serif">
+          {team.code}
+        </text>
+      )}
     </svg>
   );
 }
