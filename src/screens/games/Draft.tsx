@@ -6,7 +6,7 @@
  * titulares se dan química por país y liga. Las leyendas salen con su propia puesta en escena.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronUp, Target, Trash2, X } from 'lucide-react';
+import { Check, ChevronUp, Link2, Target, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../../App';
@@ -23,7 +23,7 @@ import { DraftWalkout } from '../../components/DraftWalkout';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { HelpButton } from '../../components/gamekit';
 import { Button, Confirm, ICON } from '../../components/ui';
-import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, shapeParts, type DraftShape, type Role, type Slot } from '../../data/formations';
+import { DRAFT_SHAPES, DRAFT_SHAPE_NAMES, shapeParts, SPOT_LABEL, type DraftShape, type Role, type Slot } from '../../data/formations';
 import { BenchPanel, Depth, PICK, PitchCard, TeamScreen } from '../../components/squadPieces';
 import { groupOf, isTopCard, type GamePlayer } from '../../data/pools';
 import { m, t } from '../../i18n';
@@ -124,7 +124,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
 
         {/* Primero el sobre, que tiembla y revienta; luego salen las cinco en una fila */}
         {!torn && <DraftPack tone={kicker} onSkip={onSkip} />}
-        {torn && <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10 bg-white" initial={{ opacity: 0.7 }} animate={{ opacity: 0 }} transition={{ duration: 0.35 }} />}
+        {torn && <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10 bg-[radial-gradient(circle_at_50%_45%,rgb(255_250_225/0.95),rgb(255_220_140/0.35)_38%,transparent_72%)]" initial={{ opacity: 1, scale: 0.6 }} animate={{ opacity: 0, scale: 1.4 }} transition={{ duration: 0.5, ease: 'easeOut' }} />}
         <ul className={`mt-6 flex justify-center gap-1.5 pc:mt-8 pc:gap-4 ${torn ? '' : 'hidden'}`} onClick={onSkip}>
           {torn && pack.map((p, i) => {
             const r = rating(p);
@@ -149,6 +149,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                     initial={{ rotateY: 90, scale: 0.85 }}
                     animate={{ rotateY: 0, scale: 1 }}
                     transition={{ type: 'spring', stiffness: 320, damping: 27 }}
+                    whileHover={opening || taken ? undefined : { y: -10, scale: 1.04 }}
                     whileTap={{ scale: 0.92 }}
                     disabled={opening || !!taken}
                     aria-label={`${p.name}, ${r}`}
@@ -160,11 +161,20 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   <CardBack />
                 )}
                 {revealed > i && !taken && (
-                  <span className="mt-1.5 flex h-4 items-center justify-center gap-1">
-                    {seat(p) && <span aria-hidden className="size-2 rounded-full" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }} />}
-                    {gain > 0 && <span aria-label={`${t('Química')} +${gain}`} className="display text-[13px] leading-none text-volt">+{gain}</span>}
-                    {wanted?.(p) && <Target {...ICON} size={13} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
-                  </span>
+                  // Dónde entraría y cuánta química suma, como en el FUT Draft
+                  <motion.span initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
+                    {seat(p) && (
+                      <span className="display rounded-full border border-night px-1.5 text-[10px] leading-4 text-night pc:px-2.5 pc:text-sm pc:leading-6" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
+                        {t(SPOT_LABEL[seat(p)!.spot!])}
+                      </span>
+                    )}
+                    {gain > 0 && (
+                      <span aria-label={`${t('Química')} +${gain}`} className="display inline-flex items-center gap-0.5 rounded-full bg-volt/15 px-1.5 text-[11px] leading-4 text-volt ring-1 ring-volt/40 pc:px-2.5 pc:text-base pc:leading-6">
+                        <Link2 {...ICON} size={11} aria-hidden />+{gain}
+                      </span>
+                    )}
+                    {wanted?.(p) && <Target {...ICON} size={14} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
+                  </motion.span>
                 )}
               </motion.li>
             );

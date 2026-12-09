@@ -131,7 +131,8 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
       setMinute(90);
       return;
     }
-    const timer = setTimeout(() => setMinute((n) => Math.min(90, n + 1)), goalNow ? 1700 : 150);
+    // Al 45 se para un momento: el descanso
+    const timer = setTimeout(() => setMinute((n) => Math.min(90, n + 1)), goalNow ? 1700 : minute === 45 && !skipped ? 1600 : 150);
     return () => clearTimeout(timer);
   }, [phase, minute, still]);
 
@@ -223,6 +224,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
             <span className="display text-base tabular-nums text-gold">{phase === 'played' ? t('Final') : `${minute}'`}</span>
             {phase === 'playing' && <span className="ml-2 inline-block size-2 animate-pulse rounded-full bg-crimson align-middle" aria-hidden />}
           </p>
+          {phase === 'playing' && <LiveStats story={match.story} happened={happened} minute={minute} />}
           {phase === 'played' && match.story.shootout && (
             <p className="mt-1.5 text-center text-xs font-extrabold uppercase tracking-widest text-gold">{match.score.won ? t('Ganas en los penaltis') : t('Pierdes en los penaltis')} ({match.story.shootout.join('-')})</p>
           )}
@@ -234,7 +236,15 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
           {/* El anuncio del gol tapa el campo: así nada de debajo se mueve */}
           <div className="relative mt-3">
           <Pitch event={last} minute={minute} />
-          {last && minute - last.minute < 6 && <Ticker event={last} />}
+          {last && minute - last.minute < 6 && minute !== 45 && <Ticker event={last} />}
+          <AnimatePresence>
+            {minute === 45 && !skipped && (
+              <motion.div key="descanso" initial={{ opacity: 0, scaleX: 0.4 }} animate={{ opacity: 1, scaleX: 1 }} exit={{ opacity: 0 }} transition={spring} className="absolute inset-x-[18%] top-1/2 -translate-y-1/2 rounded-xl border border-gold/50 bg-[#0b111c]/90 py-2 text-center shadow-[0_12px_30px_-8px_rgb(0_0_0/0.9)] backdrop-blur">
+                <p className="display text-2xl uppercase italic leading-none text-gold pc:text-3xl">{t('Descanso')}</p>
+                <p className="display mt-0.5 text-lg tabular-nums">{goals(true)} - {goals(false)}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <AnimatePresence>
             {goalNow && (
               <motion.div key={`${goalNow.minute}-${goalNow.player.id}`} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={spring} className={`absolute inset-x-2 bottom-2 flex items-center gap-3 rounded-xl border-2 bg-[#0b111c]/92 p-2 pl-3 shadow-[0_12px_30px_-8px_rgb(0_0_0/0.9)] backdrop-blur ${goalNow.mine ? 'border-volt' : 'border-crimson'}`}>
@@ -248,6 +258,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
             )}
           </AnimatePresence>
           </div>
+          <Momentum events={match.story.events} minute={minute} lean={match.story.stats.possession[0]} />
           <Feed events={happened.slice(-4)} />
           <Button variant="ghost" onClick={() => { setSkipped(true); setMinute(90); }} className="mt-2 w-full"><FastForward {...ICON} size={16} /> {t('Saltar al final')}</Button>
         </>
@@ -317,12 +328,16 @@ function Pitch({ event, minute }: { event: MatchEvent<Starter> | undefined; minu
       <span className="absolute inset-x-0 top-0 h-[22%] bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.05)_0_2px,transparent_2px_7px)] opacity-70" />
       <span className="absolute inset-x-0 top-0 h-1/2 bg-[radial-gradient(30%_70%_at_20%_0%,rgb(220_240_255/0.2),transparent),radial-gradient(30%_70%_at_80%_0%,rgb(220_240_255/0.2),transparent)]" />
       <div className="absolute inset-x-[9%] bottom-[4%] top-[4%] origin-bottom [transform:perspective(900px)_rotateX(26deg)]">
-        <div className="absolute inset-0 overflow-hidden rounded-md shadow-[0_0_40px_rgb(0_0_0/0.8)]" style={{ background: 'repeating-linear-gradient(90deg, #17703f 0 8.33%, #1a7a45 8.33% 16.66%)' }}>
+        <div className="absolute inset-0 overflow-hidden rounded-md shadow-[0_0_40px_rgb(0_0_0/0.8)]" style={{ background: 'radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.35)), repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 12.5%, transparent 12.5% 25%), repeating-linear-gradient(90deg, #17703f 0 8.33%, #1c8049 8.33% 16.66%)' }}>
           <span className="absolute inset-[3%] border-2 border-white/60" />
           <span className="absolute inset-y-[3%] left-1/2 w-0.5 -translate-x-1/2 bg-white/60" />
           <span className="absolute left-1/2 top-1/2 aspect-square h-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/60" />
           {[0, 1].map((i) => (
             <span key={i} className={`absolute top-1/2 h-[56%] w-[14%] -translate-y-1/2 border-2 border-white/60 ${i ? 'right-[3%] border-r-0' : 'left-[3%] border-l-0'}`} />
+          ))}
+          {/* Las porterías, con su red */}
+          {[0, 1].map((i) => (
+            <span key={`net-${i}`} className={`absolute inset-y-[42%] w-[2.6%] border-2 border-white/80 bg-[repeating-linear-gradient(0deg,rgb(255_255_255/0.35)_0_1px,transparent_1px_4px),repeating-linear-gradient(90deg,rgb(255_255_255/0.35)_0_1px,transparent_1px_4px)] ${i ? 'right-[0.4%] border-l-0' : 'left-[0.4%] border-r-0'}`} />
           ))}
           {/* La portería que recibe el gol se enciende */}
           {fresh && event.kind === 'goal' && (
@@ -332,15 +347,94 @@ function Pitch({ event, minute }: { event: MatchEvent<Starter> | undefined; minu
             team(mine).map((p) => (
               <motion.span
                 key={`${mine}-${p.i}`}
-                className={`absolute w-[2.3%] min-w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/40 shadow-[0_3px_3px_rgb(0_0_0/0.5)] ${p.i === 0 ? 'bg-gold' : mine ? 'bg-volt' : 'bg-crimson'}`}
+                className={`absolute w-[2.4%] min-w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] shadow-[0_3px_3px_rgb(0_0_0/0.55)] ${mine ? 'border-white/90' : 'border-black/50'} ${p.i === 0 ? 'bg-gold' : mine ? 'bg-volt' : 'bg-crimson'}`}
                 style={{ aspectRatio: '1' }}
                 animate={{ left: `${p.x}%`, top: `${p.y}%` }}
                 transition={{ duration: 0.6, ease: 'easeOut' }}
               />
             )),
           )}
+          {/* Quién la lleva, rotulado sobre el balón */}
+          {fresh && event.kind !== 'yellow' && (
+            <motion.span key={`tag-${event.minute}-${event.player.id}`} className={`display absolute z-10 -translate-x-1/2 -translate-y-[170%] whitespace-nowrap rounded px-1 text-[9px] uppercase leading-[13px] shadow pc:text-[11px] pc:leading-4 ${event.mine ? 'bg-volt text-night' : 'bg-crimson text-white'}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, left: `${Math.max(9, Math.min(91, bx))}%`, top: `${Math.max(14, by)}%` }} transition={{ duration: 0.25 }}>
+              {who(event.player)}
+            </motion.span>
+          )}
           <motion.span className="absolute w-[1.5%] min-w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_#fff]" style={{ aspectRatio: '1' }} animate={{ left: `${bx}%`, top: `${by}%` }} transition={{ duration: fresh ? 0.25 : 0.55, ease: 'easeOut' }} />
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Las cifras del partido mientras se juega: posesión, tiros y a puerta, a cada lado */
+function LiveStats({ story, happened, minute }: { story: Story<Starter>; happened: MatchEvent<Starter>[]; minute: number }) {
+  const count = (mine: boolean, ...kinds: EventKind[]) => happened.filter((e) => e.mine === mine && kinds.includes(e.kind)).length;
+  // La posesión baila al principio y se asienta en la del final
+  const settle = Math.round(story.stats.possession[0] + Math.sin(minute / 4) * 7 * (1 - minute / 90));
+  const own = Math.max(25, Math.min(75, settle));
+  const rows: [string, number, number, string][] = [
+    [t('Posesión'), own, 100 - own, '%'],
+    [t('Tiros'), count(true, 'goal', 'save', 'post', 'miss'), count(false, 'goal', 'save', 'post', 'miss'), ''],
+    [t('A puerta'), count(true, 'goal', 'save'), count(false, 'goal', 'save'), ''],
+  ];
+  return (
+    <dl className="mt-2 grid grid-cols-3 gap-1.5">
+      {rows.map(([label, a, b, unit]) => (
+        <div key={label} className="rounded-lg bg-white/[0.04] px-2 py-1">
+          <dt className="text-center text-[9px] font-extrabold uppercase tracking-wider text-muted pc:text-[10px]">{label}</dt>
+          <div className="flex items-baseline justify-between gap-1">
+            <dd className="display text-sm tabular-nums text-volt pc:text-base">{a}{unit}</dd>
+            <dd className="display text-sm tabular-nums text-crimson pc:text-base">{b}{unit}</dd>
+          </div>
+          <div aria-hidden className="mt-0.5 flex h-1 overflow-hidden rounded-full bg-crimson/80">
+            <motion.span className="block h-full bg-volt" animate={{ width: `${(a / Math.max(1, a + b)) * 100}%` }} transition={{ duration: 0.4 }} />
+          </div>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const PUSH: Record<EventKind, number> = { goal: 3.2, post: 2.2, save: 2, miss: 1.4, yellow: 0 };
+/** Tramos de cinco minutos */
+const STRETCHES = 18;
+
+/**
+ * El dominio del partido, como en el EA FC: cada tramo de cinco minutos sube en verde si apretaste tú
+ * y baja en rojo si apretó el rival. Las ocasiones mandan; la posesión da el fondo.
+ */
+function Momentum({ events, minute, lean }: { events: MatchEvent<Starter>[]; minute: number; lean: number }) {
+  const bars = Array.from({ length: STRETCHES }, (_, i) => {
+    const from = i * 5;
+    if (from >= minute) return undefined;
+    let push = ((lean - 50) / 50) * 1.2;
+    for (const e of events) if (e.minute > from && e.minute <= from + 5) push += (e.mine ? 1 : -1) * PUSH[e.kind];
+    // Un vaivén fijo para cada tramo, para que no salga plano
+    const wave = Math.sin(i * 12.9898 + events.length * 78.233) * 43758.5453;
+    push += (wave - Math.floor(wave) - 0.5) * 1.8;
+    return Math.max(-1, Math.min(1, push / 4)) * Math.min(1, (minute - from) / 5);
+  });
+  return (
+    <div aria-hidden className="mt-2 rounded-xl bg-white/[0.04] px-2 pb-1.5 pt-1">
+      <p className="flex justify-between text-[9px] font-extrabold uppercase tracking-widest text-muted">
+        <span>{t('Dominio')}</span>
+        <span className="tabular-nums">{minute}&apos;</span>
+      </p>
+      <div className="relative mt-1 flex h-12 gap-[2px]">
+        <span className="absolute inset-x-0 top-1/2 h-px bg-white/20" />
+        <span className="absolute inset-y-0 left-1/2 w-px bg-white/15" />
+        {bars.map((v, i) => (
+          <span key={i} className="relative flex-1">
+            {v !== undefined && (
+              <motion.span
+                className={`absolute inset-x-0 rounded-[2px] ${v >= 0 ? 'bottom-1/2 bg-gradient-to-t from-volt/50 to-volt' : 'top-1/2 bg-gradient-to-b from-crimson/50 to-crimson'}`}
+                animate={{ height: `${Math.max(4, Math.abs(v) * 50)}%` }}
+                transition={{ duration: 0.3 }}
+              />
+            )}
+          </span>
+        ))}
       </div>
     </div>
   );

@@ -271,6 +271,7 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Doble amarilla": ["Second yellow", "Txartel hori bikoitza", "Deux jaunes", "Gelb-Rot", "Doppia ammonizione"],
   "Gol en propia": ["Own goal", "Norberaren ateko gola", "But contre son camp", "Eigentor", "Autogol"],
   "Rendimiento (calculado por la app)": ["Performance (calculated by the app)", "Errendimendua (aplikazioak kalkulatua)", "Performance (calculée par l’appli)", "Leistung (von der App berechnet)", "Prestazione (calcolata dall’app)"],
+  "Dominio": ["Momentum", "Nagusitasuna", "Domination", "Dominanz", "Dominio"],
   "Descanso": ["Half time", "Atsedenaldia", "Mi-temps", "Halbzeit", "Intervallo"],
   "Posesión": ["Possession", "Posesioa", "Possession", "Ballbesitz", "Possesso palla"],
   "Tiros": ["Shots", "Jaurtiketak", "Tirs", "Schüsse", "Tiri"],
