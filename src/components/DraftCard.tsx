@@ -128,17 +128,17 @@ export function DraftCard({ player, rating, captain, showcase }: { player: GameP
         ))}
       </svg>
 
-      {/* País, liga y club; leyendas e ídolos, solo el país. Por encima del pico, que se estrecha: sin salirse */}
-      <span aria-hidden className="absolute inset-x-[6px] flex h-[8px] items-center justify-center gap-[2.5px]" style={{ top: 76.4 }}>
+      {/* País, liga y club, pequeños y juntos en el centro: lejos de los lados del pico, que se estrecha. Leyendas e ídolos, solo el país */}
+      <span aria-hidden className="absolute flex items-center justify-center gap-[1.6px]" style={{ left: 20, right: 20, top: 77, height: 6.5 }}>
         {nation && <Flag nation={nation} size={8} />}
         {!legend && !idol && (
           <>
-            {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={7.5} />}
-            <PlayerCrest player={player} size={9.5} />
+            {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={6.2} />}
+            <PlayerCrest player={player} size={6.8} />
           </>
         )}
       </span>
-      {captain && <span aria-label={t('Capitán')} className="display absolute grid size-[8px] place-items-center rounded-full bg-gold text-[6px] leading-none text-night" style={{ left: 28, top: 84.6 }}>C</span>}
+      {captain && <span aria-label={t('Capitán')} className="display absolute grid size-[8.5px] place-items-center rounded-full bg-gold text-[6.5px] leading-none text-night shadow-[0_1px_2px_rgb(0_0_0/0.6)]" style={{ left: 12, top: 41.4 }}>C</span>}
     </CardShell>
   );
 }
