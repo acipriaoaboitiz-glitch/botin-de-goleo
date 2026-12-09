@@ -10,12 +10,25 @@ import { removeBackdrop, removeColourBackdrop } from '../logic/matte';
 const hasBackdrop = (url: string) => url.startsWith('https://img.uefa.com/');
 
 const ready = new Map<string, string>();
+/** Fotos que el navegador no dejó recortar: se enseñan tal cual, con el fondo difuminado. */
+const raw = new Set<string>();
+export const uncut = (url: string | undefined) => !!url && raw.has(url);
 const heads = new Map<string, HeadBox>();
 /** Dónde quedó la cabeza en una foto recortada aquí. */
 export const headOf = (url: string) => heads.get(url);
 const jobs = new Map<string, Promise<void>>();
 
+/** Si la web no deja leer la foto (CORS) o falla el recorte, se usa la original: mejor la cara con fondo que sin cara. */
 async function cut(url: string): Promise<void> {
+  try {
+    await cutOut(url);
+  } catch {
+    raw.add(url);
+    ready.set(url, url);
+  }
+}
+
+async function cutOut(url: string): Promise<void> {
   const image = new Image();
   image.crossOrigin = 'anonymous';
   image.referrerPolicy = 'no-referrer';

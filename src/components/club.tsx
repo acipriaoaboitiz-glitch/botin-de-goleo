@@ -4,7 +4,7 @@ import { REAL_ART } from '../config';
 import ownShirts from '../data/camisetas-propias.json';
 import { cutoutOf, colourBackdrop, eraBox, shotOf, teamArt, useCutout } from '../data/live/portraits';
 import facesFrame from '../data/faces-frame.json';
-import { headOf, useCutPhoto } from '../lib/cutout';
+import { headOf, uncut, useCutPhoto } from '../lib/cutout';
 import { headCrop } from '../logic/crop';
 import { isCloseUp, photoKey, placeCloseUp, placeHead, type HeadBox } from '../logic/head';
 import { useClubs } from '../data/live/store';
@@ -175,6 +175,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
   const url = REAL_ART && cutout !== failed ? cutout : undefined;
   const frameRef = useRef<HTMLSpanElement>(null);
   const src = useCutPhoto(url, () => setFailed(url), frameRef);
+  const plain = uncut(url);
   // Las de época son fotos enteras, no recortes: se encuadran por la cabeza
   const era = url ? shotOf(player.id) : undefined;
   const shot = era?.src === url ? era : undefined;
@@ -206,7 +207,10 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
               // En la carta, el óvalo se cierra antes para que no se vea el borde de la foto
               ? '[mask-image:radial-gradient(ellipse_49%_58%_at_50%_44%,black_60%,transparent_100%)]'
               : '[mask-image:radial-gradient(ellipse_56%_62%_at_50%_42%,black_72%,transparent_100%)]'
-            : '[mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)]'}`}
+            : plain
+              // Sin recortar trae su fondo blanco: un óvalo que se funde con la carta
+              ? 'rounded-full [mask-image:radial-gradient(ellipse_50%_54%_at_50%_46%,black_62%,transparent_100%)]'
+              : '[mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)]'}`}
         >
           <img
             // TheSportsDB sirve tamaños; otras fuentes, solo el original
