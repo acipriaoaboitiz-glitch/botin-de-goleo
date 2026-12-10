@@ -3,8 +3,8 @@
  * Cada partido se cuenta jugada a jugada: el balón por el campo, los goles con su autor, las paradas y las
  * tarjetas; al acabar, las estadísticas y la figura. Ganar la final da la copa y un sobre de premio.
  */
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { FastForward, Trophy } from 'lucide-react';
+import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Coins, FastForward, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { GamePlayer } from '../data/pools';
 import { m, t } from '../i18n';
@@ -14,10 +14,12 @@ import { celebrate, vibrate } from '../lib/fx';
 import { chemistryBoost } from '../logic/chemistry';
 import { cardName } from '../logic/ratings';
 import {
-  CONSOLATION, matchStory, playMatch, ROUND_COINS, ROUNDS,
+  CONSOLATION, matchStory, playMatch, prizeFor, ROUND_COINS, ROUNDS, type Prize,
   type EventKind, type Footballer, type MatchEvent, type Round, type Score, type Story,
 } from '../logic/tournament';
+import { RUNNER, SEMI } from '../logic/packs';
 import { DraftCard } from './DraftCard';
+import { PackArt } from './PackArt';
 import { DraftRewards, PrizeLadder } from './DraftRewards';
 import { shapeName } from './DraftIntro';
 import { ResultCard } from './gamekit';
@@ -199,7 +201,12 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
               </div>
             </div>
           </div>
-          <div className="mt-3"><PrizeLadder /></div>
+          <div className="mt-3"><PrizeLadder at={round} /></div>
+          {/* Lo que te llevas si ganas este partido, bien a la vista */}
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-gold/60 bg-[linear-gradient(110deg,rgb(245_183_59/0.22),transparent_70%)] px-4 py-2.5">
+            <span className="text-[11px] font-extrabold uppercase tracking-widest text-gold">{t('Si ganas')}</span>
+            <span className="display flex items-center gap-1.5 text-3xl leading-none text-gold"><Coins {...ICON} size={24} />+{ROUND_COINS[round]}</span>
+          </div>
           <Button onClick={kickOff} className="mt-3 w-full">{t('Jugar partido')}</Button>
         </>
       )}
@@ -266,10 +273,10 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
 
       {phase === 'played' && match && (
         <>
+          <RewardBurst coins={match.score.won ? ROUND_COINS[match.round] : CONSOLATION} prize={prizeFor(match.round, match.score.won)} />
           <Summary story={match.story} />
           {match.score.won && match.round !== 'final' && (
             <>
-              <p className="mt-3 text-center text-sm font-bold text-gold">+{ROUND_COINS[match.round]} {t('monedas')}</p>
               <Button onClick={() => { setPhase('ready'); setMatch(undefined); }} className="mt-2 w-full">{t('Siguiente ronda')}</Button>
             </>
           )}
@@ -296,6 +303,38 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
         </div>
       )}
     </section>
+  );
+}
+
+const PRIZE_PACK: Record<Prize, { name: string; foil: [string, string]; count: number }> = {
+  champion: { name: m('Sobre de campeón'), foil: ['#f5b73b', '#7a4f0a'], count: 4 },
+  runner: { name: RUNNER.name, foil: RUNNER.foil, count: RUNNER.cards },
+  semi: { name: SEMI.name, foil: SEMI.foil, count: SEMI.cards },
+};
+
+/** Lo ganado en el partido, en grande: las monedas suben de cero y, si hay sobre de premio, se ve el sobre */
+function RewardBurst({ coins, prize }: { coins: number; prize?: Prize }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const run = animate(0, coins, { duration: 1.1, ease: 'easeOut', onUpdate: (v) => setShown(Math.round(v)) });
+    play('sparkle');
+    return () => run.stop();
+  }, [coins]);
+  const pack = prize && PRIZE_PACK[prize];
+  return (
+    <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="relative mt-3 overflow-hidden rounded-3xl border-2 border-gold bg-[radial-gradient(70%_90%_at_50%_0%,rgb(245_183_59/0.35),#0b0f19_75%)] p-4 text-center shadow-[0_0_40px_-12px_#f5b73b]">
+      <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-[-60%] size-[220%] -translate-x-1/2 bg-[repeating-conic-gradient(from_0deg,rgb(245_183_59/0.14)_0_8deg,transparent_8deg_20deg)]" animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }} />
+      <p className="relative text-[11px] font-extrabold uppercase tracking-[0.3em] text-gold">{t('Recompensa')}</p>
+      <div className={`relative mt-2 flex items-center justify-center gap-4 ${pack ? '' : 'flex-col gap-0'}`}>
+        <p className="display flex items-center gap-2 text-5xl leading-none text-gold tabular-nums pc:text-6xl"><Coins {...ICON} size={40} />+{shown}</p>
+        {pack && (
+          <motion.span initial={{ rotate: -14, y: 30, opacity: 0 }} animate={{ rotate: -6, y: 0, opacity: 1 }} transition={{ ...spring, delay: 0.5 }} className="block w-20 shrink-0 pc:w-24">
+            <PackArt foil={pack.foil} name={t(pack.name)} count={pack.count} />
+          </motion.span>
+        )}
+      </div>
+      <p className="relative mt-2 text-sm font-bold">{t('monedas')}{pack && <> · <span className="text-gold">{t(pack.name)}</span></>}</p>
+    </motion.div>
   );
 }
 

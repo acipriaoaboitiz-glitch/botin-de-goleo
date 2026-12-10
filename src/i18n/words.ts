@@ -286,6 +286,8 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Llega a la final del torneo": ["Reach the tournament final", "Iritsi txapelketako finalera", "Atteins la finale du tournoi", "Erreiche das Turnierfinale", "Arriva in finale del torneo"],
   "Gana los cuartos del torneo": ["Win the tournament quarter-final", "Irabazi txapelketako final-laurdenak", "Gagne le quart de finale du tournoi", "Gewinne das Turnier-Viertelfinale", "Vinci i quarti del torneo"],
   "¡Misión en cadena cumplida!": ["Chain mission complete!", "Kate-misioa beteta!", "Mission en chaîne réussie !", "Kettenmission geschafft!", "Missione a catena completata!"],
+  "Recompensa": ["Reward", "Saria", "Récompense", "Belohnung", "Ricompensa"],
+  "Si ganas": ["If you win", "Irabazten baduzu", "Si tu gagnes", "Wenn du gewinnst", "Se vinci"],
   "Dominio": ["Momentum", "Nagusitasuna", "Domination", "Dominanz", "Dominio"],
   "Descanso": ["Half time", "Atsedenaldia", "Mi-temps", "Halbzeit", "Intervallo"],
   "Posesión": ["Possession", "Posesioa", "Possession", "Ballbesitz", "Possesso palla"],

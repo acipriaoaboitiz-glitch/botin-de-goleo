@@ -1,5 +1,5 @@
 /* Los premios que quedan sin abrir: los del torneo (campeón, subcampeón y semifinalista) y los sobres de la racha diaria. */
-import { Gift } from 'lucide-react';
+import { Coins, Gift, Trophy } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { GamePlayer } from '../data/pools';
 import { isTopCard } from '../data/pools';
@@ -9,6 +9,7 @@ import { castFrom, useGamePlayers } from '../lib/arcade';
 import { useCollection } from '../lib/collection';
 import { useIdols } from '../lib/idols';
 import { openPack, PACKS, SEMI, spare, type PackType } from '../logic/packs';
+import type { Round } from '../logic/tournament';
 import { ratingsFor } from '../logic/ratings';
 import { ChampionPack, usePrizes, useRunnerPrizes, useSemiPrizes, type Pick4 } from './ChampionPack';
 import { useStreakPacks } from './DailyStreak';
@@ -80,24 +81,30 @@ export function DraftRewards({ className = '' }: { className?: string }) {
 }
 
 /** Qué te llevas según dónde acabes */
-export function PrizeLadder() {
-  const rows: [string, string, string][] = [
-    [t('Caes en cuartos'), t('Solo monedas'), 'text-muted'],
-    [t('Caes en semifinales'), t('Sobre de plata gratis'), 'text-ink'],
-    [t('Pierdes la final'), t('Eliges 1 de 3 figuras'), 'text-[#cbd5e1]'],
-    [t('Campeón'), t('Eliges 1 de 4 leyendas o ídolos'), 'text-gold'],
+export function PrizeLadder({ at }: { at?: Round }) {
+  /** [dónde acabas, qué te llevas, color, la ronda en la que se decide] */
+  const rows: [string, string, string, Round][] = [
+    [t('Caes en cuartos'), t('Solo monedas'), '#94a3b8', 'quarter'],
+    [t('Caes en semifinales'), t('Sobre de plata gratis'), '#e2e8f0', 'semi'],
+    [t('Pierdes la final'), t('Eliges 1 de 3 figuras'), '#cbd5e1', 'final'],
+    [t('Campeón'), t('Eliges 1 de 4 leyendas o ídolos'), '#f5b73b', 'final'],
   ];
   return (
-    <div className="rounded-2xl border border-white/[0.1] bg-white/[0.04] p-3">
-      <p className="mb-1.5 text-center text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">{t('Premios según dónde acabes')}</p>
-      <dl className="space-y-1">
-        {rows.map(([where, prize, tone]) => (
-          <div key={where} className="flex items-baseline justify-between gap-3 text-xs">
-            <dt className="font-bold text-muted">{where}</dt>
-            <dd className={`text-right font-extrabold ${tone}`}>{prize}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className="rounded-2xl border border-gold/30 bg-[linear-gradient(180deg,rgb(245_183_59/0.1),transparent)] p-3">
+      <p className="mb-2 flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold"><Trophy {...ICON} size={14} />{t('Premios según dónde acabes')}</p>
+      <ol className="space-y-1.5">
+        {rows.map(([where, prize, color, round], i) => {
+          const top = i === rows.length - 1;
+          const live = at === round;
+          return (
+            <li key={where} className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-1.5 ${top ? 'border-gold/70 bg-gold/15' : live ? 'border-white/25 bg-white/[0.07]' : 'border-white/[0.06] bg-white/[0.03]'}`}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: `${color}26`, color }}>{top ? <Trophy {...ICON} size={15} /> : i ? <Gift {...ICON} size={15} /> : <Coins {...ICON} size={15} />}</span>
+              <span className="shrink-0 text-[11px] font-bold text-muted">{where}</span>
+              <span className={`min-w-0 flex-1 text-right font-extrabold leading-tight ${top ? 'display text-sm uppercase pc:text-base' : 'text-xs'}`} style={{ color }}>{prize}</span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
