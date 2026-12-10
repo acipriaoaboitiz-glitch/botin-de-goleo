@@ -177,7 +177,8 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
   const src = useCutPhoto(url, () => setFailed(url), frameRef);
   const plain = uncut(url);
   // Las de época son fotos enteras, no recortes: se encuadran por la cabeza
-  const era = url ? shotOf(player.id) : undefined;
+  // Los de ahora con foto de época propia la tienen por su número de ESPN
+  const era = url ? shotOf(player.id) ?? (player.espn ? shotOf(player.espn) : undefined) : undefined;
   const shot = era?.src === url ? era : undefined;
   const box = shot && headCrop(shot);
   // Hay fotos tan cerradas que no dan para abrir el plano: en la carta se encoge el óvalo entero

@@ -184,7 +184,7 @@ export function useRetiredFaces(players: { id: string; name: string; team: strin
 export function useCutout(player: (Wanted & { espn?: string }) | undefined): string | undefined {
   const id = player?.id ?? '';
   // La foto de época de una leyenda manda sobre la que tenga la otra fuente (a veces ya de mayor)
-  const known = ERA[id]?.src ?? primeOf(id)?.src ?? (player?.espn ? faceOf(player.espn) : undefined) ?? stored(id);
+  const known = ERA[id]?.src ?? (player?.espn ? ERA[player.espn]?.src : undefined) ?? primeOf(id)?.src ?? (player?.espn ? faceOf(player.espn) : undefined) ?? stored(id);
   const saved = useSyncExternalStore(subscribe, () => found[id]);
 
   useEffect(() => {
