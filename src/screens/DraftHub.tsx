@@ -3,8 +3,8 @@
  * juegos y tu colección con todas las cartas que hay. Todo se guarda en este dispositivo.
  */
 import { motion } from 'framer-motion';
-import { ChevronRight, Clock, Coins, Lock, Play, Trophy } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Clock, Coins, Lock, Play, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ScreenProps } from '../App';
 import { PlayerCrest, TeamCrest } from '../components/club';
 import { originOf } from '../components/origin';
@@ -301,6 +301,52 @@ function PackTile({ pack, special, off, dim, free, top, label, onBuy }: {
 
 const NONE: Record<string, number> = {};
 
+/**
+ * Una fila que no cabe: con flechas a los lados para pasar (con ratón no se puede deslizar) y la
+ * elegida siempre a la vista. Las flechas solo salen si queda algo por ese lado.
+ */
+function ScrollRow({ watch, children }: { watch: string; children: ReactNode }) {
+  const row = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measure = () => {
+    const el = row.current;
+    if (!el) return;
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  };
+  useEffect(() => {
+    const el = row.current!;
+    measure();
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
+  // La elegida, a la vista
+  useEffect(() => {
+    row.current?.querySelector<HTMLElement>('[data-on]')?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+  }, [watch]);
+  const go = (way: number) => row.current?.scrollBy({ left: way * row.current.clientWidth * 0.7, behavior: 'smooth' });
+  const arrow = (way: number, show: boolean) => (
+    <button
+      type="button"
+      onClick={() => go(way)}
+      aria-label={way < 0 ? t('Anterior') : t('Siguiente')}
+      tabIndex={show ? 0 : -1}
+      className={`absolute bottom-2 top-0 z-10 flex items-center transition-opacity ${way < 0 ? 'left-0 bg-gradient-to-r pr-6' : 'right-0 justify-end bg-gradient-to-l pl-6'} from-night via-night/90 to-transparent ${show ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+    >
+      <span className="grid size-9 place-items-center rounded-full border border-white/15 bg-surface text-ink shadow-[0_4px_12px_rgb(0_0_0/0.6)] hover:border-volt hover:text-volt">
+        {way < 0 ? <ChevronLeft {...ICON} size={18} /> : <ChevronRight {...ICON} size={18} />}
+      </span>
+    </button>
+  );
+  return (
+    <div className="relative">
+      {arrow(-1, edges.left)}
+      <div ref={row} onScroll={measure} className="no-scrollbar flex gap-1.5 overflow-x-auto pb-2">{children}</div>
+      {arrow(1, edges.right)}
+    </div>
+  );
+}
+
 type Shelf = 'featured' | 'promos' | 'classic' | 'spots' | 'special';
 /** Las pestañas de la tienda, como en el Ultimate Team */
 const SHELVES: { id: Shelf; name: string }[] = [
@@ -369,27 +415,27 @@ function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
       {!!best.length && (
         <>
           <h2 className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-widest text-volt">{t('Tus mejores cartas')}</h2>
-          <ul className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+          <ScrollRow watch="">
             {best.map((p) => (
-              <li key={p.id} className="w-20 shrink-0 pc:w-24">
+              <span key={p.id} className="block w-20 shrink-0 pc:w-24">
                 <button type="button" onClick={() => setSeen(p)} aria-label={`${p.name}, ${rating(p)}`} className="block w-full"><DraftCard player={p} rating={rating(p)} /></button>
-              </li>
+              </span>
             ))}
-          </ul>
+          </ScrollRow>
         </>
       )}
 
       <h2 className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-widest text-volt">{t('Todas las cartas')}</h2>
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-2">
+      <ScrollRow watch={league}>
         {groups.map((g) => {
           const all = pool.filter((p) => albumOf(p) === g.id);
           return (
-            <button key={g.id} type="button" aria-pressed={league === g.id} onClick={() => setLeague(g.id)} className={`min-h-11 shrink-0 rounded-full border px-4 text-[13px] font-bold ${league === g.id ? 'border-volt bg-volt text-night' : 'border-white/[0.1] bg-white/[0.05] text-ink'}`}>
+            <button key={g.id} type="button" aria-pressed={league === g.id} data-on={league === g.id || undefined} onClick={() => setLeague(g.id)} className={`min-h-11 shrink-0 rounded-full border px-4 text-[13px] font-bold ${league === g.id ? 'border-volt bg-volt text-night' : 'border-white/[0.1] bg-white/[0.05] text-ink'}`}>
               {g.name} <span className="opacity-70">{all.filter((p) => owned.has(p.id)).length}/{all.length}</span>
             </button>
           );
         })}
-      </div>
+      </ScrollRow>
 
       {league === LEGENDS || league === IDOLS || (PROMOS as string[]).includes(league) ? grid(inLeague) : (
         <ul className="grid gap-2 pc:grid-cols-2">

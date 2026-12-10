@@ -56,9 +56,13 @@ export const primeOf = (id: string): PrimePhoto | undefined =>
  * un retrato oficial de la UEFA de aquellos años (src; color si su fondo no es blanco), una foto de acción
  * con la cabeza apuntada (src y at) o su foto de época de Wikimedia (prime). Mandan en cartas y retratos.
  */
-interface Era { src?: string; color?: boolean; prime?: boolean; ratio?: number; at?: number[]; head?: number; box?: number[] }
+interface Era { /** Sin foto buena todavía: mejor su escudo que una que no se parece */ none?: boolean; src?: string; color?: boolean; prime?: boolean; ratio?: number; at?: number[]; head?: number; box?: number[] }
 const ERA = eraFaces as Record<string, Era>;
 const coloured = new Set(Object.values(ERA).filter((e) => e.color).map((e) => e.src));
+/** Los que no tienen todavía una foto buena: en la carta sale su escudo */
+const faceless = new Set(Object.entries(ERA).filter(([, e]) => e.none).map(([id]) => id));
+export const hiddenFace = (id: string) => faceless.has(personId(id));
+
 /** Retratos que traen un fondo de color que hay que quitar. */
 export const colourBackdrop = (url: string) => coloured.has(url);
 

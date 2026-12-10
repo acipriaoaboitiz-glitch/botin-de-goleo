@@ -22,6 +22,7 @@
 "ido:pires": {"src":"https://img.uefa.com/imgml/TP/players/14/2010/324x324/27875.jpg","color":true},
 "ido:senna": {"src":"https://img.uefa.com/imgml/TP/players/14/2010/324x324/70795.jpg","color":true},
 "ido:sneijder": {"src":"https://img.uefa.com/imgml/TP/players/1/2012/324x324/57132.jpg","color":true},
+"ido:stam": {"none":true},
 "ido:terry": {"src":"https://img.uefa.com/imgml/TP/players/1/2014/324x324/45902.jpg","color":true},
 "ido:tevez": {"src":"https://img.uefa.com/imgml/TP/players/1/2015/324x324/74939.jpg","color":true,"box":[0.5,0.04,0.6,1]},
 "ido:toni": {"src":"https://img.uefa.com/imgml/TP/players/14/2008/324x324/60667.jpg","color":true},

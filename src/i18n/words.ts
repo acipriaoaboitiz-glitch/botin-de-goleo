@@ -288,6 +288,7 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "¡Misión en cadena cumplida!": ["Chain mission complete!", "Kate-misioa beteta!", "Mission en chaîne réussie !", "Kettenmission geschafft!", "Missione a catena completata!"],
   "Recompensa": ["Reward", "Saria", "Récompense", "Belohnung", "Ricompensa"],
   "Si ganas": ["If you win", "Irabazten baduzu", "Si tu gagnes", "Wenn du gewinnst", "Se vinci"],
+  "Anterior": ["Previous", "Aurrekoa", "Précédent", "Zurück", "Precedente"],
   "Dominio": ["Momentum", "Nagusitasuna", "Domination", "Dominanz", "Dominio"],
   "Descanso": ["Half time", "Atsedenaldia", "Mi-temps", "Halbzeit", "Intervallo"],
   "Posesión": ["Possession", "Posesioa", "Possession", "Ballbesitz", "Possesso palla"],

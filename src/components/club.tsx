@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { REAL_ART } from '../config';
 import ownShirts from '../data/camisetas-propias.json';
-import { cutoutOf, colourBackdrop, eraBox, shotOf, teamArt, useCutout } from '../data/live/portraits';
+import { cutoutOf, colourBackdrop, eraBox, hiddenFace, shotOf, teamArt, useCutout } from '../data/live/portraits';
 import facesFrame from '../data/faces-frame.json';
 import { headOf, uncut, useCutPhoto } from '../lib/cutout';
 import { headCrop } from '../logic/crop';
@@ -172,7 +172,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
   const found = useCutout(player.id || player.espn ? player : undefined);
   const cutout = (studio && player.id ? cutoutOf(player.id) : undefined) ?? found;
   const [failed, setFailed] = useState<string>();
-  const url = REAL_ART && cutout !== failed ? cutout : undefined;
+  const url = REAL_ART && cutout !== failed && !hiddenFace(player.id) ? cutout : undefined;
   const frameRef = useRef<HTMLSpanElement>(null);
   const src = useCutPhoto(url, () => setFailed(url), frameRef);
   const plain = uncut(url);
