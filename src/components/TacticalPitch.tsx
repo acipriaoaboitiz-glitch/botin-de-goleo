@@ -42,9 +42,9 @@ export interface PitchLink {
 }
 
 const LINK = {
-  strong: { color: '#00f58c', width: 4.5, opacity: 1 },
-  weak: { color: '#f59e0b', width: 4, opacity: 0.95 },
-  none: { color: '#ff2e4c', width: 3, opacity: 0.8 },
+  strong: { color: '#00f58c', width: 5, opacity: 1 },
+  weak: { color: '#ffb020', width: 4.5, opacity: 1 },
+  none: { color: '#ff2e4c', width: 3.5, opacity: 0.9 },
   empty: { color: '#ffffff', width: 1.5, opacity: 0.16 },
 };
 
@@ -85,6 +85,10 @@ function Grass({ bright, wide }: { bright?: boolean; wide?: boolean }) {
       <circle cx="50" cy="70" r="12" />
       <path d="M24 3v18h52V3M38 3v7h24V3M24 137v-18h52v18M38 137v-7h24v7" />
       <path d="M41 21a11 11 0 0 0 18 0M41 119a11 11 0 0 1 18 0" />
+      {/* Puntos de penalti y el del centro */}
+      <g fill="#fff" stroke="none" fillOpacity={bright ? 0.6 : 0.2}>
+        <circle cx="50" cy="15" r="0.7" /><circle cx="50" cy="125" r="0.7" /><circle cx="50" cy="70" r="0.8" />
+      </g>
     </>
   );
   return (
@@ -94,6 +98,8 @@ function Grass({ bright, wide }: { bright?: boolean; wide?: boolean }) {
       {Array.from({ length: 12 }, (_, i) => (
         <rect key={i} y={(i * 140) / 12} width="100" height={140 / 12} fill={i % 2 ? odd : even} />
       ))}
+      {/* El corte cruzado del césped, apenas: a cuadros sobre las franjas */}
+      {bright && Array.from({ length: 8 }, (_, i) => <rect key={`c${i}`} x={(i * 100) / 8} width={100 / 8} height="140" fill="#fff" fillOpacity={i % 2 ? 0.025 : 0} />)}
       <radialGradient id="floodlight" cx="0.5" cy="0" r="0.9">
         <stop offset="0" stopColor="#e8f4ff" stopOpacity={bright ? 0.24 : 0.15} />
         <stop offset="1" stopColor="#cfe0ff" stopOpacity="0" />
@@ -105,6 +111,8 @@ function Grass({ bright, wide }: { bright?: boolean; wide?: boolean }) {
       <rect width="100" height="140" fill="url(#floodlight)" />
       <g {...ink}>
         <rect x="3" y="3" width="94" height="134" className={even_} />
+        {/* Los cuartos de círculo de los córners */}
+        <path d="M3 5.2a2.2 2.2 0 0 0 2.2 -2.2M94.8 3a2.2 2.2 0 0 0 2.2 2.2M3 134.8a2.2 2.2 0 0 1 2.2 2.2M94.8 137a2.2 2.2 0 0 1 2.2 -2.2" />
         <path d="M3 70h94" className={even_} />
         <g className={wide ? 'pc:hidden' : undefined}>{areas}</g>
       </g>
@@ -200,9 +208,16 @@ function Links({ links, slots, bright }: { links: PitchLink[]; slots: Slot[]; br
         return (
           <motion.g key={`${link.from}-${link.to}-${link.tone}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }}>
             {/* Sobre césped claro, un filo oscuro separa los colores */}
-            {bright && link.tone !== 'empty' && <line {...line} stroke="#03140b" strokeWidth={look.width + 3.5} strokeOpacity={0.75} />}
-            {link.tone !== 'empty' && <line {...line} strokeWidth={look.width * 3} strokeOpacity={look.opacity * 0.22} />}
-            <line {...line} strokeWidth={look.width} strokeOpacity={look.opacity} />
+            {bright && link.tone !== 'empty' && <line {...line} stroke="#03140b" strokeWidth={look.width + 4} strokeOpacity={0.8} />}
+            {link.tone !== 'empty' && <line {...line} strokeWidth={look.width * 3.2} strokeOpacity={look.opacity * (link.tone === 'strong' ? 0.3 : 0.2)} />}
+            {/* Sin química, la línea va a trozos: se ve rota */}
+            <line {...line} strokeWidth={look.width} strokeOpacity={look.opacity} strokeDasharray={link.tone === 'none' ? '7 6' : undefined} />
+            {/* Un filo de luz por el centro, como un cable con corriente */}
+            {(link.tone === 'strong' || link.tone === 'weak') && <line {...line} stroke="#fff" strokeWidth={1.2} strokeOpacity={0.55} />}
+            {/* En las verdes, la química corre de un jugador a otro */}
+            {link.tone === 'strong' && (
+              <line {...line} stroke="#eafff4" strokeWidth={2.6} strokeDasharray="3 26" className="animate-[chem-flow_1.6s_linear_infinite] motion-reduce:hidden" />
+            )}
           </motion.g>
         );
       })}

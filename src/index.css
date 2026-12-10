@@ -520,3 +520,9 @@ body::after {
     font-size: max(16px, 1em);
   }
 }
+
+/* La química que corre por las líneas verdes del draft */
+@keyframes chem-flow {
+  from { stroke-dashoffset: 29; }
+  to { stroke-dashoffset: 0; }
+}
