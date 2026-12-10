@@ -54,9 +54,6 @@ export const PICK: Record<Want, string> = {
 
 const FIT_TEXT: Record<Fit, string> = { green: m('en su puesto'), orange: m('en un puesto parecido'), red: m('fuera de su puesto') };
 
-/** La química de un jugador (0 a 10) en rombos, de 0 a 3 */
-const pips = (points: number) => (points >= MAX_PLAYER ? 3 : points >= 7 ? 2 : points >= 4 ? 1 : 0);
-
 /** La carta completa sobre el césped, con su puesto debajo en verde, naranja o rojo. La química se ve en las líneas. */
 export function PitchCard({ player, rating, slot, chemistry: points, selected, delay = 0, lifted, onGrab }: { player: GamePlayer; rating: number; slot: Slot; chemistry: number; selected: boolean; /** Lo que espera para caer al campo, en segundos */ delay?: number; /** Va en la mano */ lifted: boolean; onGrab?: (e: ReactPointerEvent<HTMLElement>) => void }) {
   const fit = fitIn(player, slot);
@@ -69,15 +66,7 @@ export function PitchCard({ player, rating, slot, chemistry: points, selected, d
       className={`relative block w-full rounded-lg drop-shadow-[0_8px_8px_rgb(0_0_0/0.65)] ${onGrab ? 'cursor-grab touch-pan-y' : ''} ${selected ? 'ring-2 ring-volt shadow-[0_0_24px_rgb(0_245_140/0.8)]' : ''}`}
     >
       <DraftCard player={player} rating={rating} />
-      {/* Su puesto en el color de cómo encaja y, al lado, su química en tres rombos, como en el EA FC */}
-      <span aria-label={`${t(SPOT_LABEL[slot.spot!])}: ${t(FIT_TEXT[fit])}. ${t('Química')} ${points}/${MAX_PLAYER}`} className="mx-auto -mt-px flex w-fit items-center overflow-hidden rounded-full border border-night bg-[#06100b]/90 shadow-[0_2px_6px_rgb(0_0_0/0.6)]">
-        <b className="display block px-1.5 text-[10px] leading-[14px] text-night transition-colors duration-500" style={{ background: FIT_COLOR[fit] }}>{t(SPOT_LABEL[slot.spot!])}</b>
-        <span aria-hidden className="flex items-center gap-[2px] px-1">
-          {[1, 2, 3].map((pip) => (
-            <span key={pip} className={`block size-[6px] rotate-45 rounded-[1px] transition-colors duration-500 ${pips(points) >= pip ? 'bg-volt shadow-[0_0_4px_#00f58c]' : 'bg-white/20'}`} />
-          ))}
-        </span>
-      </span>
+      <b aria-label={`${t(SPOT_LABEL[slot.spot!])}: ${t(FIT_TEXT[fit])}. ${t('Química')} ${points}/${MAX_PLAYER}`} className="display mx-auto -mt-px block w-fit rounded-full border border-night px-1.5 text-[10px] leading-[14px] text-night transition-colors duration-500" style={{ background: FIT_COLOR[fit] }}>{t(SPOT_LABEL[slot.spot!])}</b>
     </motion.span>
   );
 }
