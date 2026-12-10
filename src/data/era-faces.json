@@ -59,7 +59,7 @@
 "leg:ribery": {"src":"https://img.uefa.com/imgml/TP/players/1/2013/324x324/95665.jpg","color":true},
 "leg:robben": {"src":"https://img.uefa.com/imgml/TP/players/1/2014/324x324/57134.jpg","color":true},
 "leg:robertocarlos": {"src":"/faces/robertocarlos.jpg","ratio":1,"at":[0.505,0.43,0.84],"head":0.84},
-"leg:ronaldinho": {"src":"https://img.uefa.com/imgml/TP/players/1/2011/324x324/61659.jpg","color":true},
+"leg:ronaldinho": {"src":"/faces/ronaldinho.jpg","ratio":1,"at":[0.505,0.43,0.84],"head":0.84},
 "leg:ronaldo": {"prime":true,"head":0.45},
 "leg:rooney": {"src":"https://img.uefa.com/imgml/TP/players/1/2012/324x324/63891.jpg","color":true,"box":[0.5,0.15,0.56,1]},
 "leg:scholes": {"src":"https://img.uefa.com/imgml/TP/players/1/2011/324x324/14681.jpg","color":true},
