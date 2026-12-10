@@ -210,8 +210,7 @@ function Links({ links, slots, bright }: { links: PitchLink[]; slots: Slot[]; br
             {/* Sobre césped claro, un filo oscuro separa los colores */}
             {bright && link.tone !== 'empty' && <line {...line} stroke="#03140b" strokeWidth={look.width + 4} strokeOpacity={0.8} />}
             {link.tone !== 'empty' && <line {...line} strokeWidth={look.width * 3.2} strokeOpacity={look.opacity * (link.tone === 'strong' ? 0.3 : 0.2)} />}
-            {/* Sin química, la línea va a trozos: se ve rota */}
-            <line {...line} strokeWidth={look.width} strokeOpacity={look.opacity} strokeDasharray={link.tone === 'none' ? '7 6' : undefined} />
+            <line {...line} strokeWidth={look.width} strokeOpacity={look.opacity} />
             {/* Un filo de luz por el centro, como un cable con corriente */}
             {(link.tone === 'strong' || link.tone === 'weak') && <line {...line} stroke="#fff" strokeWidth={1.2} strokeOpacity={0.55} />}
             {/* En las verdes, la química corre de un jugador a otro */}
