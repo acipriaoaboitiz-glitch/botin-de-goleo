@@ -49,6 +49,7 @@ const IDOLS: Record<string, string> = {
 /** Los que ninguna de las dos listas pone bien */
 const FIXED: Record<string, string> = {
   '257390': 'EI,DC', // Luis Díaz
+  '231388': 'DC,EI', // Mbappé: delantero centro que también juega de extremo izquierdo
 };
 
 /** Cartas que juegan en un puesto distinto al de la de siempre: Mbappé, de extremo en el Once del Año */
