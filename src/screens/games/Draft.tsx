@@ -279,7 +279,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const pack = target ? packs[target] ?? [] : [];
   const used = new Set([...Object.values(picks), ...Object.values(extras), ...rivals.flatMap((r) => r.players), ...Object.values(packs).flat()].map((p) => p.id));
 
-  const subsOf = (list: Record<string, GamePlayer>) => [...BENCH.map((_, i) => list[benchKey(i)]), ...Array.from({ length: RESERVE }, (_, i) => list[reserveKey(i)])].filter(Boolean);
+  /** El banquillo: lo único de fuera del campo que cuenta para la media (la reserva, no) */
+  const subsOf = (list: Record<string, GamePlayer>) => BENCH.map((_, i) => list[benchKey(i)]).filter(Boolean);
   /** Lo que las misiones del día miran de este draft */
   const sideNow = (): Side => ({
     nations: slots.flatMap((s) => (picks[s.id] ? [picks[s.id].nation] : [])),
@@ -436,7 +437,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       const star = squad.xi[starSlot!];
       return {
         name: t('XI de {name}', { name: star.name.split(' ').slice(-1)[0] }),
-        level: level(squad.xi, starSlot, [...squad.bench, ...squad.reserve]),
+        level: level(squad.xi, starSlot, squad.bench),
         chemistry: chemistryOf(squad.xi, slots).total,
         star,
         starRating: rating(star),
@@ -806,7 +807,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       <div className="pc:col-start-2">{reserveRow(false)}</div>
 
       <div ref={result} className="pc:col-start-2">
-        <DraftTournament mine={mine} chemistry={links.total} shape={shape} squad={slots.flatMap((s) => (picks[s.id] ? [starter(picks[s.id])] : []))} rivals={rivals} wins={wins} out={out} cups={cups} pending={match} onKickOff={setMatch} onResult={onResult} onAgain={again} />
+        <DraftTournament mine={mine} chemistry={links.total} shape={shape} lead={captain ? picks[captain]?.id : undefined} squad={slots.flatMap((s) => (picks[s.id] ? [starter(picks[s.id])] : []))} rivals={rivals} wins={wins} out={out} cups={cups} pending={match} onKickOff={setMatch} onResult={onResult} onAgain={again} />
       </div>
 
       <DraftMissions side={sideNow()} className="pc:col-start-2" />

@@ -4,14 +4,14 @@
  * tarjetas; al acabar, las estadísticas y la figura. Ganar la final da la copa y un sobre de premio.
  */
 import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Coins, FastForward, Trophy } from 'lucide-react';
+import { Check, Coins, FastForward, Link2, Lock, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { GamePlayer } from '../data/pools';
 import { m, t } from '../i18n';
 import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { celebrate, vibrate } from '../lib/fx';
-import { chemistryBoost } from '../logic/chemistry';
+import { chemistryBoost, MAX_CHEMISTRY } from '../logic/chemistry';
 import { cardName } from '../logic/ratings';
 import {
   CONSOLATION, matchStory, playMatch, prizeFor, ROUND_COINS, ROUNDS, type Prize,
@@ -67,12 +67,14 @@ export interface Played {
   story: Story<Starter>;
 }
 
-export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, out, cups, pending, onKickOff, onResult, onAgain }: {
+export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, wins, out, cups, pending, onKickOff, onResult, onAgain }: {
   mine: number;
   chemistry: number;
   shape: string;
   /** Tu once titular */
   squad: Starter[];
+  /** El capitán (su id de carta), que sale de cara en el cara a cara */
+  lead?: string;
   rivals: Rival[];
   /** Rondas ganadas hasta ahora */
   wins: number;
@@ -98,6 +100,9 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
 
 
   const round = ROUNDS[Math.min(wins, ROUNDS.length - 1)];
+  // Tu estrella: el capitán, o si no, el mejor del once
+  const best = squad.find((p) => p.id === lead) ?? [...squad].sort((a, b) => b.rating - a.rating)[0];
+  const ace = best && { card: best.card, rating: best.rating };
   const rival = rivals[Math.min(wins, rivals.length - 1)];
 
   // En el campo, la química se nota como nivel de más
@@ -175,32 +180,16 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
       </div>
       <h2 className="display mt-1 text-3xl uppercase italic leading-tight">{t(ROUND_NAME[live ? match.round : round])}</h2>
 
-      {/* Los tres pasos del torneo */}
-      <ol className="mt-3 flex gap-1.5" aria-hidden>
-        {ROUNDS.map((r, i) => (
-          <li key={r} className={`h-1.5 flex-1 rounded-full ${i < wins ? 'bg-volt' : i === wins && !out ? 'bg-gold' : 'bg-white/15'}`} />
-        ))}
-      </ol>
+      {/* El cuadro del torneo: cuartos, semifinal y final, con la copa al fondo */}
+      <Bracket wins={wins} out={out} />
 
       {/* Antes del partido: los dos onces cara a cara */}
       {!out && wins < ROUNDS.length && phase === 'ready' && rival && (
         <>
-          <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-            <div className="text-center">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Tu once')} {shapeName(shape)}</p>
-              <p className="display text-5xl leading-none text-volt">{strength}</p>
-              <p className="mt-1 text-[10px] font-bold text-muted">{t('Valoración {rating} · Química {chem}', { rating: mine, chem: chemistry })}</p>
-            </div>
-            <p className="display text-3xl text-faint">VS</p>
-            <div className="text-center">
-              <p className="truncate text-[10px] font-extrabold uppercase tracking-widest text-muted">{rival.name}</p>
-              <p className="display text-5xl leading-none text-crimson">{theirs}</p>
-              <p className="mt-1 text-[10px] font-bold text-muted">{t('Valoración {rating} · Química {chem}', { rating: rival.level, chem: rival.chemistry })}</p>
-              <div className="mx-auto mt-2 w-[4.5rem]">
-                <DraftCard player={rival.star} rating={rival.starRating} />
-              </div>
-            </div>
-          </div>
+          <Matchup
+            mine={{ label: `${t('Tu once')} ${shapeName(shape)}`, power: strength, rating: mine, chemistry, star: ace }}
+            theirs={{ label: rival.name, power: theirs, rating: rival.level, chemistry: rival.chemistry, star: { card: rival.star, rating: rival.starRating } }}
+          />
           <div className="mt-3"><PrizeLadder at={round} /></div>
           {/* Lo que te llevas si ganas este partido, bien a la vista */}
           <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-gold/60 bg-[linear-gradient(110deg,rgb(245_183_59/0.22),transparent_70%)] px-4 py-2.5">
@@ -303,6 +292,79 @@ export function DraftTournament({ mine, chemistry, shape, squad, rivals, wins, o
         </div>
       )}
     </section>
+  );
+}
+
+const STEP: Record<Round, string> = { quarter: m('Cuartos'), semi: m('Semifinal'), final: m('Gran final') };
+
+/** El camino a la copa: cada ronda es una casilla, la que toca brilla y las ganadas llevan su check */
+function Bracket({ wins, out }: { wins: number; out: boolean }) {
+  return (
+    <ol className="mt-3 flex items-center" aria-label={t('Ronda')}>
+      {ROUNDS.map((r, i) => {
+        const won = i < wins;
+        const now = i === wins && !out;
+        const lost = i === wins && out;
+        return (
+          <li key={r} className={`flex min-w-0 items-center ${now ? 'flex-[2_1_0%]' : 'flex-1'}`}>
+            <span className={`relative flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border px-2 py-1.5 ${won ? 'border-volt/60 bg-volt/15' : now ? 'border-gold bg-gold/15 shadow-[0_0_18px_-6px_#f5b73b]' : lost ? 'border-crimson/60 bg-crimson/15' : 'border-white/10 bg-white/[0.03]'}`}>
+              <span className={`grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-black ${won ? 'bg-volt text-night' : now ? 'bg-gold text-night' : lost ? 'bg-crimson text-white' : 'bg-white/10 text-faint'}`}>
+                {won ? <Check size={12} strokeWidth={3.5} /> : !now && !lost ? <Lock size={10} strokeWidth={3} /> : i + 1}
+              </span>
+              <span className={`truncate text-[10px] font-extrabold uppercase tracking-wider pc:inline pc:text-[11px] ${now ? '' : 'hidden'} ${won ? 'text-volt' : now ? 'text-gold' : lost ? 'text-crimson' : 'text-faint'}`}>{t(STEP[r])}</span>
+              {now && <motion.span aria-hidden className="absolute inset-0 rounded-xl border border-gold" animate={{ opacity: [0.9, 0, 0.9] }} transition={{ duration: 2, repeat: Infinity }} />}
+            </span>
+            <span aria-hidden className={`h-0.5 w-2 shrink-0 pc:w-3 ${won ? 'bg-volt' : 'bg-white/15'}`} />
+          </li>
+        );
+      })}
+      <li aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-full border ${wins >= ROUNDS.length ? 'border-gold bg-gold text-night shadow-[0_0_20px_-4px_#f5b73b]' : 'border-gold/40 bg-gold/10 text-gold'}`}>
+        <Trophy size={18} strokeWidth={2} />
+      </li>
+    </ol>
+  );
+}
+
+interface Corner {
+  label: string;
+  /** Lo que pesa en el campo: valoración más el plus de química */
+  power: number;
+  rating: number;
+  chemistry: number;
+  star?: { card: GamePlayer; rating: number };
+}
+
+/** El cara a cara antes del partido, como en la pantalla de carga del FUT: las dos estrellas, su fuerza y su química */
+function Matchup({ mine, theirs }: { mine: Corner; theirs: Corner }) {
+  const fav = mine.power === theirs.power ? undefined : mine.power > theirs.power;
+  const side = (c: Corner, me: boolean) => (
+    <div className={`relative flex min-w-0 flex-1 flex-col items-center ${me ? '' : ''}`}>
+      <p className={`w-full truncate text-center text-[10px] font-extrabold uppercase tracking-widest ${me ? 'text-volt' : 'text-crimson'}`}>{c.label}</p>
+      {c.star && (
+        <motion.div initial={{ x: me ? -40 : 40, opacity: 0, rotate: me ? -8 : 8 }} animate={{ x: 0, opacity: 1, rotate: me ? -3 : 3 }} transition={{ ...spring, delay: me ? 0.05 : 0.15 }} className="mt-2 w-[5.5rem] drop-shadow-[0_10px_18px_rgb(0_0_0/0.7)] pc:w-28">
+          <DraftCard player={c.star.card} rating={c.star.rating} />
+        </motion.div>
+      )}
+      <p className={`display mt-2 text-5xl leading-none tabular-nums pc:text-6xl ${me ? 'text-volt' : 'text-crimson'}`}>{c.power}</p>
+      {fav !== undefined && <span className={`mt-1 rounded-full ${fav === me ? '' : 'invisible'}`}><span className="block rounded-full bg-gold px-2 text-[9px] font-black uppercase leading-4 tracking-widest text-night">{t('Favorito')}</span></span>}
+      <div className="mt-2 w-full max-w-[9rem] space-y-1">
+        <p className="flex items-center justify-between text-[10px] font-bold text-muted"><span>{t('Valoración')}</span><b className="display text-sm text-ink">{c.rating}</b></p>
+        <p className="flex items-center justify-between text-[10px] font-bold text-muted"><span className="flex items-center gap-1"><Link2 size={11} />{t('Química')}</span><b className="display text-sm text-ink">{c.chemistry}</b></p>
+        <span aria-hidden className="block h-1 overflow-hidden rounded-full bg-white/10">
+          <motion.span className={`block h-full ${me ? 'bg-volt' : 'bg-crimson'}`} initial={{ width: 0 }} animate={{ width: `${Math.min(100, (c.chemistry / MAX_CHEMISTRY) * 100)}%` }} transition={{ duration: 0.8, delay: 0.3 }} />
+        </span>
+      </div>
+    </div>
+  );
+  return (
+    <div className="relative mt-4 overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(115deg,rgb(0_230_118/0.16),#0b111c_46%,#0b111c_54%,rgb(255_59_92/0.16))] px-3 pb-4 pt-3">
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rotate-[12deg] bg-gradient-to-b from-transparent via-white/25 to-transparent" />
+      <div className="relative flex items-start gap-2">
+        {side(mine, true)}
+        <motion.p initial={{ scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.3 }} className="display mt-16 shrink-0 text-3xl italic text-white/80 [text-shadow:0_0_20px_rgb(255_255_255/0.35)] pc:mt-20 pc:text-4xl">VS</motion.p>
+        {side(theirs, false)}
+      </div>
+    </div>
   );
 }
 

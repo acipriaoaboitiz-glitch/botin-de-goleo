@@ -26,7 +26,7 @@ export const lineup = (xi: Record<string, GamePlayer>, slots: Slot[]): Record<st
   Object.fromEntries(slots.flatMap((s) => (xi[s.id] ? [[s.id, { ...mate(xi[s.id]), fit: fitIn(xi[s.id], s) }]] : [])));
 export const chemistryOf = (xi: Record<string, GamePlayer>, slots: Slot[]) => chemistry(slots, lineup(xi, slots));
 
-/** Nivel de una plantilla: los titulares cuentan entero (el capitán doble) y el banquillo y la reserva, a medias. */
+/** Nivel de una plantilla: los titulares cuentan entero (el capitán doble) y los suplentes que se le pasen (el banquillo), a medias. */
 export const levelOfSquad = (xi: Record<string, GamePlayer>, slots: Slot[], lead: string | undefined, subs: GamePlayer[], rating: (p: GamePlayer) => number) =>
   squadLevel([
     ...slots.filter((s) => xi[s.id]).map((s) => ({ rating: rating(xi[s.id]), weight: s.id === lead ? 2 : 1 })),
