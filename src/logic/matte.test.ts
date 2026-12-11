@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { removeBackdrop, removeColourBackdrop } from './matte';
+import { removeBackdrop, removeColourBackdrop, whiteBackdrop } from './matte';
 
 /** Dibuja una foto a partir de letras: B blanco, R rojo. */
 const photo = (rows: string[]) =>
@@ -32,5 +32,12 @@ describe('removeColourBackdrop', () => {
     const seen = alphas(data, 5);
     expect(seen[0]).toBe('.....');
     expect(seen.slice(1).every((row) => row[0] === '.' && row[2] === 'x' && row[4] === '.')).toBe(true);
+  });
+});
+
+describe('whiteBackdrop', () => {
+  it('distingue el fondo blanco del de color', () => {
+    expect(whiteBackdrop(photo(['BBBBB', 'BRRRB']), 5)).toBe(true);
+    expect(whiteBackdrop(photo(['RRRRR', 'BRRRB']), 5)).toBe(false);
   });
 });

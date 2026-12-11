@@ -1,11 +1,11 @@
 /*
- * Los retratos de la UEFA llegan sobre fondo blanco: se les quita al enseñarlos,
+ * Los retratos de la UEFA llegan sobre fondo blanco o de color: se les quita al enseñarlos,
  * para que queden como los demás. No se guarda ninguna imagen.
  */
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { colourBackdrop } from '../data/live/portraits';
 import { measureHead, type HeadBox } from '../logic/head';
-import { removeBackdrop, removeColourBackdrop } from '../logic/matte';
+import { removeBackdrop, removeColourBackdrop, whiteBackdrop } from '../logic/matte';
 
 const hasBackdrop = (url: string) => url.startsWith('https://img.uefa.com/');
 
@@ -40,7 +40,8 @@ async function cutOut(url: string): Promise<void> {
   const context = canvas.getContext('2d', { willReadFrequently: true })!;
   context.drawImage(image, 0, 0);
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-  (colourBackdrop(url) ? removeColourBackdrop : removeBackdrop)(pixels.data, canvas.width, canvas.height);
+  // Las de la UEFA vienen unas sobre blanco y otras sobre color (las más nuevas): se mira el borde de arriba
+  (colourBackdrop(url) || !whiteBackdrop(pixels.data, canvas.width) ? removeColourBackdrop : removeBackdrop)(pixels.data, canvas.width, canvas.height);
   const head = measureHead(pixels.data, canvas.width, canvas.height);
   if (head) heads.set(url, head);
   context.putImageData(pixels, 0, 0);

@@ -82,3 +82,10 @@ export function removeColourBackdrop(rgba: Uint8ClampedArray, width: number, hei
   for (let i = 0; i < gone.length; i++) if (gone[i]) rgba[i * 4 + 3] = 0;
   for (const i of soft) rgba[i * 4 + 3] = 150;
 }
+
+/** Si la foto viene sobre blanco: la fila de arriba es casi toda blanca. Si no, el fondo es de color. */
+export function whiteBackdrop(rgba: Uint8ClampedArray, width: number): boolean {
+  let white = 0;
+  for (let x = 0; x < width; x++) if (Math.min(rgba[x * 4], rgba[x * 4 + 1], rgba[x * 4 + 2]) >= 245) white++;
+  return white >= width * 0.6;
+}
