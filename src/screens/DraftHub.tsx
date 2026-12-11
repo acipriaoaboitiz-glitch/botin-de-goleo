@@ -3,7 +3,7 @@
  * juegos y tu colección con todas las cartas que hay. Todo se guarda en este dispositivo.
  */
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Clock, Coins, Lock, Play, Trophy } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Coins, Lock, Play, Swords, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ScreenProps } from '../App';
 import { PlayerCrest, TeamCrest } from '../components/club';
@@ -96,6 +96,22 @@ function PlayTab({ go }: Pick<ScreenProps, 'go'>) {
         <span className="display relative mt-1 block text-4xl uppercase italic leading-none">{saved ? t('Tu draft a medias') : t('Jugar draft')}</span>
         <span className="relative mt-2 block text-sm text-muted">{t('Formación, capitán, un sobre por puesto y un torneo de tres rondas.')}</span>
         <span className="display relative mt-4 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-volt px-5 text-xl uppercase text-night"><Play {...ICON} size={18} />{saved ? t('Continuar') : t('Empezar')}</span>
+      </motion.button>
+      {/* Con tu equipo de sobres: contra tus amigos y contra los equipos de los demás */}
+      <motion.button
+        type="button"
+        onClick={() => go('draft/online')}
+        whileTap={{ scale: 0.97 }}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...spring, delay: 0.06 }}
+        className="relative block w-full overflow-hidden rounded-3xl border border-volt/50 p-5 text-left shadow-[0_20px_50px_-24px_rgb(0_245_140/0.8)]"
+        style={{ background: 'linear-gradient(150deg, #0d5a3c, #062419 55%, #0b0f19)' }}
+      >
+        <span aria-hidden className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'repeating-linear-gradient(115deg, #fff 0 22px, transparent 22px 44px)' }} />
+        <span className="relative block text-[11px] font-extrabold uppercase tracking-[0.24em] text-volt">{t('Con Mi equipo')}</span>
+        <span className="display relative mt-1 flex items-center gap-2 text-4xl uppercase italic leading-none"><Swords {...ICON} size={30} />{t('Partidos online')}</span>
+        <span className="relative mt-2 block text-sm text-muted">{t('Reta a tus amigos con un código o busca un rival de tu nivel. Clasificación, monedas y penaltis que tiras tú.')}</span>
       </motion.button>
       <DraftMissions />
       <div className="grid grid-cols-2 gap-2 text-center">

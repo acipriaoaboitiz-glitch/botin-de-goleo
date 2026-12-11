@@ -9,14 +9,15 @@ import { castFrom, useGamePlayers } from '../lib/arcade';
 import { useCollection } from '../lib/collection';
 import { useIdols } from '../lib/idols';
 import { openPack, PACKS, SEMI, spare, type PackType } from '../logic/packs';
-import type { Round } from '../logic/tournament';
+import type { Prize, Round } from '../logic/tournament';
 import { ratingsFor } from '../logic/ratings';
 import { ChampionPack, usePrizes, useRunnerPrizes, useSemiPrizes, type Pick4 } from './ChampionPack';
 import { useStreakPacks } from './DailyStreak';
 import { PackOpening } from './PackOpening';
 import { Button, ICON } from './ui';
 
-export function DraftRewards({ className = '' }: { className?: string }) {
+/** Abre un premio del torneo donde haga falta: el de campeón y subcampeón con su player pick; el de semifinalista, de golpe */
+export function usePrizeOpener() {
   const [champion] = usePrizes();
   const [runner] = useRunnerPrizes();
   const [semi, setSemi] = useSemiPrizes();
@@ -48,34 +49,50 @@ export function DraftRewards({ className = '' }: { className?: string }) {
     if (pack) openFree({ ...pack, price: 0 }, () => setGifts((list) => list.slice(1)));
   };
 
+  const ready = pool.length >= 60 && cast.ready;
+  const open = (prize: Prize | 'gift') => {
+    if (prize === 'champion' || prize === 'runner') setPick(prize);
+    else if (prize === 'semi') openSemi();
+    else openGift();
+  };
+  const view = (
+    <>
+      <ChampionPack open={!!pick} kind={pick} onClose={() => setPick(undefined)} />
+      {opened && <PackOpening {...opened} rating={rating} onClose={() => setOpened(undefined)} />}
+    </>
+  );
+  return { champion, runner, semi, gifts, ready, open, view };
+}
+
+export function DraftRewards({ className = '' }: { className?: string }) {
+  const { champion, runner, semi, gifts, ready, open, view } = usePrizeOpener();
   return (
     <>
       {(champion > 0 || runner > 0 || semi > 0 || gifts.length > 0) && (
         <div className={`space-y-2 ${className}`}>
           {gifts.length > 0 && (
-            <Button onClick={openGift} disabled={pool.length < 60 || !cast.ready} className="w-full">
+            <Button onClick={() => open('gift')} disabled={!ready} className="w-full">
               <Gift {...ICON} size={18} /> {t('Sobres de racha sin abrir: {n}', { n: gifts.length })}
             </Button>
           )}
           {champion > 0 && (
-            <Button onClick={() => setPick('champion')} className="w-full !bg-gold !text-night">
+            <Button onClick={() => open('champion')} className="w-full !bg-gold !text-night">
               <Gift {...ICON} size={18} /> {t('Sobres de campeón sin abrir: {n}', { n: champion })}
             </Button>
           )}
           {runner > 0 && (
-            <Button onClick={() => setPick('runner')} className="w-full !border-white/70 !bg-[#cbd5e1] !text-night">
+            <Button onClick={() => open('runner')} className="w-full !border-white/70 !bg-[#cbd5e1] !text-night">
               <Gift {...ICON} size={18} /> {t('Premios de subcampeón sin abrir: {n}', { n: runner })}
             </Button>
           )}
           {semi > 0 && (
-            <Button onClick={openSemi} disabled={pool.length < 60} variant="ghost" className="w-full">
+            <Button onClick={() => open('semi')} disabled={!ready} variant="ghost" className="w-full">
               <Gift {...ICON} size={18} /> {t('Premios de semifinalista sin abrir: {n}', { n: semi })}
             </Button>
           )}
         </div>
       )}
-      <ChampionPack open={!!pick} kind={pick} onClose={() => setPick(undefined)} />
-      {opened && <PackOpening {...opened} rating={rating} onClose={() => setOpened(undefined)} />}
+      {view}
     </>
   );
 }

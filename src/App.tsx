@@ -26,7 +26,7 @@ import { ACCENTS, sectionOf } from './logic/navigation';
 import { m, t } from './i18n';
 
 export type Route =
-  | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club' | 'draft' | 'draft/jugar' | 'draft/equipo'
+  | 'liga' | 'porra' | 'fantasy' | 'juegos' | 'club' | 'draft' | 'draft/jugar' | 'draft/equipo' | 'draft/online'
   | 'juegos/misterio' | 'juegos/mayor-menor' | 'juegos/grid' | 'juegos/penaltis' | 'juegos/falta' | 'juegos/once'
   | 'juegos/siete' | 'juegos/naciones'
   | 'juegos/apellido' | 'juegos/impostor' | 'juegos/conexiones' | 'juegos/top10'
@@ -78,6 +78,7 @@ const SCREENS: Record<Route, ComponentType<ScreenProps>> = {
   draft: game(() => import('./screens/DraftHub'), 'DraftHub'),
   'draft/jugar': game(() => import('./screens/games/Draft'), 'Draft'),
   'draft/equipo': game(() => import('./screens/MyTeam'), 'MyTeam'),
+  'draft/online': game(() => import('./screens/DraftOnline'), 'DraftOnline'),
   'juegos/crucigrama': game(() => import('./screens/games/Crucigrama'), 'Crucigrama'),
 };
 

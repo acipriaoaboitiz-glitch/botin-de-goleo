@@ -20,7 +20,8 @@ import {
 import { RUNNER, SEMI } from '../logic/packs';
 import { DraftCard } from './DraftCard';
 import { PackArt } from './PackArt';
-import { DraftRewards, PrizeLadder } from './DraftRewards';
+import { DraftRewards, PrizeLadder, usePrizeOpener } from './DraftRewards';
+import { Shootout } from './Shootout';
 import { shapeName } from './DraftIntro';
 import { ResultCard } from './gamekit';
 import { Button, ICON } from './ui';
@@ -65,9 +66,18 @@ export interface Played {
   rival: Rival;
   score: Score;
   story: Story<Starter>;
+  /** La tanda de penaltis ya se ha tirado */
+  kicked?: boolean;
 }
 
-export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, wins, out, cups, pending, onKickOff, onResult, onAgain }: {
+/** Un partido suelto (el online): sin cuadro ni premios en cartas, con sus monedas */
+export interface Friendly {
+  title: string;
+  coins: (won: boolean) => number;
+  againLabel: string;
+}
+
+export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, wins, out, cups, pending, friendly, onKickOff, onResult, onAgain }: {
   mine: number;
   chemistry: number;
   shape: string;
@@ -84,6 +94,8 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
   cups: number;
   /** El partido que se dejó a medias: se vuelve a ver, con el mismo resultado */
   pending?: Played;
+  /** Un solo partido, fuera del torneo */
+  friendly?: Friendly;
   onKickOff: (match: Played) => void;
   onResult: (round: Round, won: boolean) => void;
   onAgain: () => void;
@@ -92,7 +104,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
   const [match, setMatch] = useState(pending);
   const [minute, setMinute] = useState(0);
   /** 'ready' antes de jugar; 'playing' con el reloj corriendo; 'played' con el marcador final */
-  const [phase, setPhase] = useState<'ready' | 'playing' | 'played'>(pending ? 'playing' : 'ready');
+  const [phase, setPhase] = useState<'ready' | 'playing' | 'shootout' | 'played'>(pending ? 'playing' : 'ready');
   /** Al saltar el partido ya no se paran los goles ni suenan uno detrás de otro */
   const [skipped, setSkipped] = useState(false);
   const reported = useRef(false);
@@ -155,25 +167,44 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
     }
   }, [minute]);
 
-  // Al llegar al 90 se cuenta el resultado, una sola vez
+  /** El resultado, contado una sola vez */
+  const finish = (done: Played) => {
+    setPhase('played');
+    onResult(done.round, done.score.won);
+    if (done.score.won) celebrate('flare', done.round === 'final' || !!friendly);
+  };
+
+  // Al llegar al 90 se cuenta el resultado; con empate, antes se tiran los penaltis
   useEffect(() => {
     if (phase !== 'playing' || minute < 90 || !match || reported.current) return;
     reported.current = true;
     const timer = setTimeout(() => {
-      setPhase('played');
-      onResult(match.round, match.score.won);
-      if (match.score.won) celebrate('flare', match.round === 'final');
+      if (match.score.penalties && !match.kicked) setPhase('shootout');
+      else finish(match);
     }, goalNow ? 1700 : 600);
     return () => clearTimeout(timer);
   }, [phase, minute, match]);
 
+  /** La tanda acabada (o simulada): manda lo que haya salido */
+  const settle = (won: boolean, shootout: [number, number]) => {
+    if (!match) return;
+    const done: Played = { ...match, kicked: true, score: { ...match.score, won }, story: { ...match.story, shootout } };
+    setMatch(done);
+    onKickOff(done);
+    finish(done);
+  };
+
   const live = phase !== 'ready' && match;
-  const champion = phase === 'played' && !!match?.score.won && match.round === 'final';
+  const champion = phase === 'played' && !!match?.score.won && (match.round === 'final' || !!friendly);
   const fell = phase === 'played' && !!match && !match.score.won;
+  const coinsFor = (round: Round, won: boolean) => (friendly ? friendly.coins(won) : won ? ROUND_COINS[round] : CONSOLATION);
   const last = [...happened].reverse().find((e) => e.kind !== 'yellow');
 
   return (
     <section ref={top} className="card relative scroll-mt-4 overflow-hidden p-4">
+      {friendly ? (
+        <h2 className="display text-3xl uppercase italic leading-tight">{friendly.title}</h2>
+      ) : (<>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-gold">{t('Ronda')} {Math.min((match && phase !== 'ready' ? ROUNDS.indexOf(match.round) : wins) + 1, ROUNDS.length)}/{ROUNDS.length}</p>
         {cups > 0 && <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Copas ganadas: {n}', { n: cups })}</p>}
@@ -182,6 +213,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
 
       {/* El cuadro del torneo: cuartos, semifinal y final, con la copa al fondo */}
       <Bracket wins={wins} out={out} />
+      </>)}
 
       {/* Antes del partido: los dos onces cara a cara */}
       {!out && wins < ROUNDS.length && phase === 'ready' && rival && (
@@ -190,11 +222,11 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
             mine={{ label: `${t('Tu once')} ${shapeName(shape)}`, power: strength, rating: mine, chemistry, star: ace }}
             theirs={{ label: rival.name, power: theirs, rating: rival.level, chemistry: rival.chemistry, star: { card: rival.star, rating: rival.starRating } }}
           />
-          <div className="mt-3"><PrizeLadder at={round} /></div>
+          {!friendly && <div className="mt-3"><PrizeLadder at={round} /></div>}
           {/* Lo que te llevas si ganas este partido, bien a la vista */}
           <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-gold/60 bg-[linear-gradient(110deg,rgb(245_183_59/0.22),transparent_70%)] px-4 py-2.5">
             <span className="text-[11px] font-extrabold uppercase tracking-widest text-gold">{t('Si ganas')}</span>
-            <span className="display flex items-center gap-1.5 text-3xl leading-none text-gold"><Coins {...ICON} size={24} />+{ROUND_COINS[round]}</span>
+            <span className="display flex items-center gap-1.5 text-3xl leading-none text-gold"><Coins {...ICON} size={24} />+{coinsFor(round, true)}</span>
           </div>
           <Button onClick={kickOff} className="mt-3 w-full">{t('Jugar partido')}</Button>
         </>
@@ -221,7 +253,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
             {phase === 'playing' && <span className="ml-2 inline-block size-2 animate-pulse rounded-full bg-crimson align-middle" aria-hidden />}
           </p>
           {phase === 'playing' && <LiveStats story={match.story} happened={happened} minute={minute} />}
-          {phase === 'played' && match.story.shootout && (
+          {phase === 'played' && match.score.penalties && match.story.shootout && (
             <p className="mt-1.5 text-center text-xs font-extrabold uppercase tracking-widest text-gold">{match.score.won ? t('Ganas en los penaltis') : t('Pierdes en los penaltis')} ({match.story.shootout.join('-')})</p>
           )}
         </>
@@ -260,11 +292,15 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
         </>
       )}
 
+      {phase === 'shootout' && match && (
+        <Shootout mine={squad} theirs={match.rival.xi} rivalName={match.rival.name} onDone={settle} onSkip={() => settle(match.score.won, match.story.shootout ?? (match.score.won ? [4, 3] : [3, 4]))} />
+      )}
+
       {phase === 'played' && match && (
         <>
-          <RewardBurst coins={match.score.won ? ROUND_COINS[match.round] : CONSOLATION} prize={prizeFor(match.round, match.score.won)} />
+          <RewardBurst coins={coinsFor(match.round, match.score.won)} prize={friendly ? undefined : prizeFor(match.round, match.score.won)} />
           <Summary story={match.story} />
-          {match.score.won && match.round !== 'final' && (
+          {!friendly && match.score.won && match.round !== 'final' && (
             <>
               <Button onClick={() => { setPhase('ready'); setMatch(undefined); }} className="mt-2 w-full">{t('Siguiente ronda')}</Button>
             </>
@@ -279,15 +315,15 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
               <Trophy size={72} strokeWidth={1.5} aria-hidden />
             </motion.div>
           )}
-          <DraftRewards className="mb-3" />
+          {!friendly && <DraftRewards className="mb-3" />}
           <ResultCard
-            title={champion ? t('¡Campeón del torneo!') : t('Eliminado en {round}', { round: t(ROUND_NAME[match.round]) })}
+            title={friendly ? (champion ? t('¡Victoria!') : t('Derrota')) : champion ? t('¡Campeón del torneo!') : t('Eliminado en {round}', { round: t(ROUND_NAME[match.round]) })}
             good={champion}
-            stars={champion ? 3 : ROUNDS.indexOf(match.round)}
-            coins={champion ? ROUND_COINS.final : CONSOLATION}
-            share={`${t('Draft')} ${shapeName(shape)}: ${champion ? t('¡Campeón del torneo!') : t('Eliminado en {round}', { round: t(ROUND_NAME[match.round]) })}`}
+            stars={friendly ? (champion ? 3 : 0) : champion ? 3 : ROUNDS.indexOf(match.round)}
+            coins={coinsFor(match.round, match.score.won)}
+            share={friendly ? `${friendly.title}: ${match.score.mine}-${match.score.theirs}${match.score.penalties && match.story.shootout ? ` (${match.story.shootout.join('-')})` : ''}` : `${t('Draft')} ${shapeName(shape)}: ${champion ? t('¡Campeón del torneo!') : t('Eliminado en {round}', { round: t(ROUND_NAME[match.round]) })}`}
             again={onAgain}
-            againLabel={t('Nuevo draft')}
+            againLabel={friendly?.againLabel ?? t('Nuevo draft')}
           />
         </div>
       )}
@@ -376,6 +412,9 @@ const PRIZE_PACK: Record<Prize, { name: string; foil: [string, string]; count: n
 
 /** Lo ganado en el partido, en grande: las monedas suben de cero y, si hay sobre de premio, se ve el sobre */
 function RewardBurst({ coins, prize }: { coins: number; prize?: Prize }) {
+  const opener = usePrizeOpener();
+  /** El premio ya abierto desde aquí: el sobre se queda, pero ya no invita a tocarlo */
+  const [used, setUsed] = useState(false);
   const [shown, setShown] = useState(0);
   useEffect(() => {
     const run = animate(0, coins, { duration: 1.1, ease: 'easeOut', onUpdate: (v) => setShown(Math.round(v)) });
@@ -387,15 +426,29 @@ function RewardBurst({ coins, prize }: { coins: number; prize?: Prize }) {
     <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="relative mt-3 overflow-hidden rounded-3xl border-2 border-gold bg-[radial-gradient(70%_90%_at_50%_0%,rgb(245_183_59/0.35),#0b0f19_75%)] p-4 text-center shadow-[0_0_40px_-12px_#f5b73b]">
       <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-[-60%] size-[220%] -translate-x-1/2 bg-[repeating-conic-gradient(from_0deg,rgb(245_183_59/0.14)_0_8deg,transparent_8deg_20deg)]" animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }} />
       <p className="relative text-[11px] font-extrabold uppercase tracking-[0.3em] text-gold">{t('Recompensa')}</p>
-      <div className={`relative mt-2 flex items-center justify-center gap-4 ${pack ? '' : 'flex-col gap-0'}`}>
-        <p className="display flex items-center gap-2 text-5xl leading-none text-gold tabular-nums pc:text-6xl"><Coins {...ICON} size={40} />+{shown}</p>
-        {pack && (
-          <motion.span initial={{ rotate: -14, y: 30, opacity: 0 }} animate={{ rotate: -6, y: 0, opacity: 1 }} transition={{ ...spring, delay: 0.5 }} className="block w-20 shrink-0 pc:w-24">
+      <p className="display relative mt-2 flex items-center justify-center gap-2 text-5xl leading-none text-gold tabular-nums pc:text-6xl"><Coins {...ICON} size={40} />+{shown}</p>
+      <p className="relative mt-1 text-sm font-bold">{t('monedas')}</p>
+      {pack && (
+        <>
+          {/* El sobre del premio, en grande: se toca y se abre ahí mismo */}
+          <motion.button
+            type="button"
+            disabled={!opener.ready || used}
+            onClick={() => { setUsed(true); opener.open(prize!); }}
+            aria-label={t('Abrir sobre')}
+            initial={{ rotate: -14, y: 40, opacity: 0, scale: 0.6 }}
+            animate={used ? { rotate: 0, y: 0, opacity: 0.45, scale: 0.9 } : { rotate: [-4, 4, -4], y: [0, -8, 0], opacity: 1, scale: 1 }}
+            transition={used ? spring : { rotate: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }, y: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }, default: { ...spring, delay: 0.5 } }}
+            whileTap={{ scale: 0.92 }}
+            className="relative mx-auto mt-4 block w-36 drop-shadow-[0_0_28px_rgb(245_183_59/0.7)] disabled:cursor-default pc:w-44"
+          >
             <PackArt foil={pack.foil} name={t(pack.name)} count={pack.count} />
-          </motion.span>
-        )}
-      </div>
-      <p className="relative mt-2 text-sm font-bold">{t('monedas')}{pack && <> · <span className="text-gold">{t(pack.name)}</span></>}</p>
+          </motion.button>
+          <p className="relative mt-3 text-sm font-bold text-gold">{t(pack.name)}</p>
+          {!used && <p className="display relative mt-1 animate-pulse text-xl uppercase italic text-white motion-reduce:animate-none">{opener.ready ? t('¡Toca el sobre para abrirlo!') : t('Preparando el sobre…')}</p>}
+        </>
+      )}
+      {opener.view}
     </motion.div>
   );
 }
