@@ -1,5 +1,6 @@
 {
 "259732": {"src":"https://img.uefa.com/imgml/TP/players/14/2025/324x324/250121327.jpg","color":true},
+"306520": {"src":"/faces/306520.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true},
 "76762": {"src":"/faces/76762.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true},
 "ido:adriano": {"src":"/faces/adriano.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true},
 "ido:aimar": {"src":"https://img.uefa.com/imgml/TP/players/1/2012/324x324/58841.jpg","color":true,"box":[0.48,0.04,0.55,1]},
