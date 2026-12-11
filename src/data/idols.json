@@ -1556,46 +1556,6 @@
    "ballonDor": 0
   },
   {
-   "id": "pique",
-   "name": "Gerard Piqué",
-   "source": "https://en.wikipedia.org/wiki/Gerard_Piqu%C3%A9",
-   "nation": "Spain",
-   "position": "DEF",
-   "born": "1987-02-02",
-   "clubs": [
-    {
-     "wiki": "Manchester United F.C.",
-     "name": "Manchester United",
-     "years": "2004–2008",
-     "apps": 12,
-     "goals": 0,
-     "id": "manchester-united"
-    },
-    {
-     "wiki": "Real Zaragoza",
-     "name": "Zaragoza",
-     "years": "2006–2007",
-     "apps": 22,
-     "goals": 2,
-     "id": "real-zaragoza"
-    },
-    {
-     "wiki": "FC Barcelona",
-     "name": "Barcelona",
-     "years": "2008–2022",
-     "apps": 397,
-     "goals": 29,
-     "id": "barcelona"
-    }
-   ],
-   "leagueGoals": 31,
-   "caps": 102,
-   "nationalGoals": 5,
-   "worldCups": 1,
-   "champions": 4,
-   "ballonDor": 0
-  },
-  {
    "id": "tevez",
    "name": "Carlos Tevez",
    "source": "https://en.wikipedia.org/wiki/Carlos_Tevez",

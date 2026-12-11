@@ -16,7 +16,7 @@ export const PAST: Record<string, number> = {
   nedved: 98, batistuta: 98,
   riquelme: 97, hugosanchez: 97,
   busquets: 96, sneijder: 96, alves: 96, ballack: 96, terry: 96, zola: 96, butragueno: 96, redondo: 96, juninho: 96,
-  fabregas: 95, pique: 95, tevez: 95, trezeguet: 95, makelele: 95, cazorla: 95, godin: 95, morientes: 95, larsson: 95,
+  fabregas: 95, tevez: 95, trezeguet: 95, makelele: 95, cazorla: 95, godin: 95, morientes: 95, larsson: 95,
   kluivert: 95, suker: 95, deco: 95, adriano: 95, vieri: 95, stam: 95, lineker: 95, gascoigne: 95, pires: 95,
   ginola: 94, kohler: 94, abedipele: 94, vialli: 94, voller: 94, lucio: 94, gattuso: 94, inzaghi: 94, mendieta: 94,
   valeron: 94, overmars: 94, berbatov: 94, zamorano: 94, valderrama: 94, chilavert: 94, marquez: 94, ayala: 94,

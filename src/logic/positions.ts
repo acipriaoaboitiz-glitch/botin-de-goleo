@@ -25,7 +25,7 @@ const LEGENDS: Record<string, string> = {
   cristiano: 'DC,EI', messi: 'ED,DC,MCO', zidane: 'MCO,MC', ronaldinho: 'EI,MCO', ronaldo: 'DC', pele: 'DC,MCO',
   maradona: 'MCO,DC', cruyff: 'DC,MCO,EI', henry: 'DC,EI', iniesta: 'MC,MCO,EI', xavi: 'MC', ramos: 'DFC,LD',
   maldini: 'DFC,LI', robertocarlos: 'LI', beckham: 'MD,MC', kaka: 'MCO', casillas: 'POR', buffon: 'POR', zlatan: 'DC',
-  drogba: 'DC', robben: 'ED,MD', ozil: 'MCO', rivaldo: 'MCO,EI', figo: 'MD,ED', raul: 'DC', puyol: 'DFC,LD',
+  drogba: 'DC', robben: 'ED,MD', ozil: 'MCO', rivaldo: 'MCO,EI', figo: 'MD,ED', raul: 'DC', puyol: 'DFC,LD', pique: 'DFC',
   pirlo: 'MC,MCD', totti: 'MCO,DC', delpiero: 'DC,MCO', seedorf: 'MC', cafu: 'LD,MD', etoo: 'DC', rooney: 'DC',
   gerrard: 'MC', lampard: 'MC,MCO', vieira: 'MCD,MC', vanbasten: 'DC', gullit: 'MCO,DC', beckenbauer: 'DFC,MCD',
   distefano: 'DC,MCO', kahn: 'POR', torres: 'DC', villa: 'DC,EI', cantona: 'DC',
@@ -42,7 +42,7 @@ const IDOLS: Record<string, string> = {
   abedipele: 'MCO,MI', vialli: 'DC', voller: 'DC', litmanen: 'MCO,DC', zola: 'DC,MCO', larsson: 'DC,EI',
   kluivert: 'DC', suker: 'DC', veron: 'MC,MCO', nedved: 'MI,MCO', batistuta: 'DC', riquelme: 'MCO',
   busquets: 'MCD', sneijder: 'MCO,MC', alves: 'LD', ballack: 'MC,MCO', terry: 'DFC', fabregas: 'MC,MCO',
-  pique: 'DFC', tevez: 'DC,MCO', trezeguet: 'DC', makelele: 'MCD', cazorla: 'MC,MCO', forlan: 'DC,MCO',
+  tevez: 'DC,MCO', trezeguet: 'DC', makelele: 'MCD', cazorla: 'MC,MCO', forlan: 'DC,MCO',
   okocha: 'MCO', park: 'MI/MD,MC', aimar: 'MCO', mandzukic: 'DC', alowairan: 'DC,MCO',
 };
 
