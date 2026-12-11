@@ -21,26 +21,26 @@ const COUNT = 44;
  */
 export const PROMO_SQUAD = [
   // LaLiga: figuras
-  'Lamine Yamal', 'Vinícius Júnior', 'Kylian Mbappé', 'Pedri', 'Julián Álvarez',
+  'Lamine Yamal', 'Dani Olmo', 'Kylian Mbappé', 'Pedri', 'Alexander Sørloth',
   // LaLiga: el resto
-  'Iago Aspas', 'Isco', 'Nico Williams', 'Oihan Sancet', 'Mikel Oyarzabal', 'Álex Baena', 'Fermín López', 'Ayoze Pérez',
-  'Gerard Moreno', 'Brais Méndez', 'Ante Budimir', 'Takefusa Kubo', 'Giuliano Simeone', 'Pablo Fornals', 'Dani Parejo',
+  'Iago Aspas', 'Isco', 'Iñaki Williams', 'Oihan Sancet', 'Alberto Moleiro', 'Álex Baena', 'Pablo Barrios', 'Ayoze Pérez',
+  'Gerard Moreno', 'Brais Méndez', 'Ante Budimir', 'Joan García', 'Javier Puado', 'Pablo Fornals', 'Dani Parejo',
   // Premier
   'Erling Haaland', 'Mohamed Salah', 'Bukayo Saka', 'Cole Palmer',
   'Bryan Mbeumo', 'Morgan Gibbs-White', 'Kaoru Mitoma', 'Chris Wood', 'Jordan Pickford', 'Dominic Solanke', 'James Maddison',
   'Yoane Wissa', 'Antoine Semenyo',
   // Serie A
-  'Lautaro Martínez', 'Rafael Leão',
+  'Lautaro Martínez', 'Scott McTominay',
   'Paulo Dybala', 'Moise Kean', 'Nico Paz', 'Riccardo Orsolini', 'Mattia Zaccagni', 'Federico Dimarco', 'Albert Gudmundsson',
   // Bundesliga
   'Harry Kane', 'Jamal Musiala',
   'Patrik Schick', 'Andrej Kramarić', 'Vincenzo Grifo', 'Deniz Undav', 'Edin Džeko',
   // Ligue 1
-  'Ousmane Dembélé', 'Khvicha Kvaratskhelia',
+  'Ousmane Dembélé', 'João Neves',
   'Florian Thauvin', 'Amine Gouiri', 'Ludovic Ajorque',
   // Turquía y Arabia
   'Cristiano Ronaldo', 'Victor Osimhen',
-  'Mason Greenwood', "N'Golo Kanté", 'Leroy Sané', 'Sadio Mané', 'Salem Al-Dawsari', 'Kerem Aktürkoğlu', 'João Félix',
+  'Romelu Lukaku', "N'Golo Kanté", 'Leroy Sané', 'Sadio Mané', 'Salem Al-Dawsari', 'Kerem Aktürkoğlu', 'João Félix',
 ];
 
 /** El jugador de siempre detrás de una carta de promo, sea cual sea */
