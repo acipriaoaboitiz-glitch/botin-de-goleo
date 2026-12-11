@@ -71,9 +71,9 @@ const boxes = new Map(Object.values(ERA).filter((e) => e.box).map((e) => [e.src,
 export const eraBox = (url: string) => boxes.get(url);
 
 /** La foto de época que se encuadra por la cabeza: la de acción elegida o la de Wikimedia. */
-export const shotOf = (id: string): { src: string; ratio: number; at: number[]; head?: number } | undefined => {
+export const shotOf = (id: string): { src: string; ratio: number; at: number[]; head?: number; cut?: boolean } | undefined => {
   const own = ERA[id];
-  if (own?.src) return own.at ? (own as { src: string; ratio: number; at: number[]; head?: number }) : undefined;
+  if (own?.src) return own.at ? (own as { src: string; ratio: number; at: number[]; head?: number; cut?: boolean }) : undefined;
   const photo = primeOf(id);
   return photo && own?.head ? { ...photo, head: own.head } : photo;
 };

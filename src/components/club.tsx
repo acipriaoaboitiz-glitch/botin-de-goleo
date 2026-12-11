@@ -204,7 +204,10 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
         <span
           style={shrink < 1 ? { transform: `scale(${shrink})`, transformOrigin: '50% 35%' } : undefined}
           className={`absolute inset-0 overflow-hidden ${shot
-            ? studio
+            // Las caras ya sin fondo solo se funden por abajo, como los recortes de ahora
+            ? shot.cut
+              ? '[mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]'
+              : studio
               // En la carta, el óvalo se cierra antes para que no se vea el borde de la foto
               ? '[mask-image:radial-gradient(ellipse_49%_58%_at_50%_44%,black_60%,transparent_100%)]'
               : '[mask-image:radial-gradient(ellipse_56%_62%_at_50%_42%,black_72%,transparent_100%)]'
@@ -223,7 +226,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
             onError={() => setFailed(url)}
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
-            className={`absolute max-w-none ${box ? '' : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${place ? 'h-auto' : frame(url)}`} ${closeUp ? '[mask-image:linear-gradient(to_bottom,black_72%,transparent_98%)]' : ''}`}
+            className={`absolute max-w-none ${box ? (shot?.cut ? 'drop-shadow-[0_6px_12px_rgb(0_0_0/0.6)]' : '') : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${place ? 'h-auto' : frame(url)}`} ${closeUp ? '[mask-image:linear-gradient(to_bottom,black_72%,transparent_98%)]' : ''}`}
             // Con su proporción ya puesta: sin alto, una foto que empieza por encima del cuadro no llega a pedirse nunca
             style={place ? { width: `${place.width}%`, left: `${place.left}%`, top: `${place.top}%`, aspectRatio: measured![3] } : box && shot ? {
               height: `${100 / box.side}%`,
