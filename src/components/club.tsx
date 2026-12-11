@@ -182,7 +182,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
   const shot = era?.src === url ? era : undefined;
   const box = shot && headCrop(shot);
   // Hay fotos tan cerradas que no dan para abrir el plano: en la carta se encoge el óvalo entero
-  const shrink = studio && shot && box ? Math.max(0.8, Math.min(1, 0.58 / (shot.at[2] / box.side))) : 1;
+  const shrink = studio && shot && box && !shot.cut ? Math.max(0.8, Math.min(1, 0.58 / (shot.at[2] / box.side))) : 1;
   // La foto medida se coloca con la cabeza centrada y del mismo tamaño que las demás
   // La tabla general no distingue temporadas de la UEFA: los retratos de época llevan lo suyo
   const measured = url && !shot ? (colourBackdrop(url) ? eraBox(url) ?? headOf(url) : FRAMES[photoKey(url)] ?? headOf(url)) : undefined;
