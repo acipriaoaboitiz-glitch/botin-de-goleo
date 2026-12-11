@@ -328,9 +328,14 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   }, [finished]);
 
   // El primer sobre es el del capitán: se abre solo (y al volver sin haber elegido, con las mismas cartas)
+  // Se espera a que estén los ídolos y las cartas de promo: si no, el sobre saldría sin cartas especiales
   useEffect(() => {
-    if (started && !captain && !target) open('captain');
-  }, [started, captain]);
+    if (started && cast.ready && rivals.length && !captain && !target) open('captain');
+  }, [started, captain, cast.ready, rivals.length]);
+  // Los rivales, igual: con las cartas especiales ya cargadas
+  useEffect(() => {
+    if (started && cast.ready && !rivals.length) setRivals(buildRivals());
+  }, [started, cast.ready, rivals.length]);
 
   // El sobre tiembla un momento antes de reventar
   useEffect(() => {
@@ -449,7 +454,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
 
   const level = (xi: Record<string, GamePlayer>, lead: string | undefined, subs: GamePlayer[]) => levelOfSquad(xi, slots, lead, subs, rating);
   const begin = () => {
-    setRivals(buildRivals());
+    setRivals(cast.ready ? buildRivals() : []);
     setMatch(undefined);
     setWins(0);
     setOut(false);
