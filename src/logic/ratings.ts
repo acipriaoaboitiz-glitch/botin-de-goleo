@@ -126,7 +126,7 @@ const CARD_NAMES: Record<string, string> = {
   'ronaldo nazario': 'R. Nazário', 'roberto carlos': 'R. Carlos', 'raul gonzalez': 'Raúl', 'xavi hernandez': 'Xavi',
   'son heung-min': 'Son', 'heung-min son': 'Son', 'kim min-jae': 'Kim', 'min-jae kim': 'Kim', 'lee kang-in': 'Kang-In',
   'gabriel magalhaes': 'Gabriel', 'pierre-emerick aubameyang': 'Aubameyang', 'park ji-sung': 'Park',
-  'abedi pele': 'Abedi Pelé', 'joaquin sanchez': 'Joaquín',
+  'abedi pele': 'Abedi Pelé', 'joaquin sanchez': 'Joaquín', 'juninho pernambucano': 'Juninho',
 };
 const SHORT = new Map(Object.entries(CARD_NAMES).map(([name, short]) => [plain(name), short]));
 /** Cuántas letras entran en la carta sin encoger demasiado */

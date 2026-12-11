@@ -950,6 +950,32 @@
    "name": "São Caetano",
    "wiki": "Associação Desportiva São Caetano",
    "color": "0047ab"
+  },
+  "nk-zagreb": {
+   "name": "NK Zagreb",
+   "wiki": "NK Zagreb"
+  },
+  "nk-marsonia": {
+   "name": "Marsonia",
+   "wiki": "NK Marsonia"
+  },
+  "vfl-wolfsburg": {
+   "name": "VfL Wolfsburg",
+   "wiki": "VfL Wolfsburg",
+   "espn": "138",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/138.png",
+   "color": "65b32e"
+  },
+  "al-duhail": {
+   "name": "Al-Duhail",
+   "wiki": "Al-Duhail SC"
+  },
+  "al-shabab": {
+   "name": "Al Shabab",
+   "wiki": "Al Shabab FC (Riyadh)",
+   "espn": "793",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/793.png",
+   "color": "FFAC1C"
   }
  },
  "players": [
@@ -4957,6 +4983,118 @@
    "leagueGoals": 25,
    "caps": 28,
    "nationalGoals": 1,
+   "worldCups": 0,
+   "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "mandzukic",
+   "name": "Mario Mandžukić",
+   "source": "https://en.wikipedia.org/wiki/Mario_Mand%C5%BEuki%C4%87",
+   "nation": "Croatia",
+   "position": "DEL",
+   "born": "1986-05-21",
+   "clubs": [
+    {
+     "wiki": "NK Marsonia",
+     "name": "Marsonia",
+     "years": "2004–2005",
+     "apps": 41,
+     "goals": 14,
+     "id": "nk-marsonia"
+    },
+    {
+     "wiki": "NK Zagreb",
+     "name": "NK Zagreb",
+     "years": "2005–2007",
+     "apps": 52,
+     "goals": 14,
+     "id": "nk-zagreb"
+    },
+    {
+     "wiki": "GNK Dinamo Zagreb",
+     "name": "Dinamo Zagreb",
+     "years": "2007–2010",
+     "apps": 84,
+     "goals": 42,
+     "id": "gnk-dinamo-zagreb"
+    },
+    {
+     "wiki": "VfL Wolfsburg",
+     "name": "VfL Wolfsburg",
+     "years": "2010–2012",
+     "apps": 56,
+     "goals": 20,
+     "id": "vfl-wolfsburg"
+    },
+    {
+     "wiki": "FC Bayern Munich",
+     "name": "Bayern Munich",
+     "years": "2012–2014",
+     "apps": 54,
+     "goals": 33,
+     "id": "bayern-munich"
+    },
+    {
+     "wiki": "Atlético Madrid",
+     "name": "Atlético Madrid",
+     "years": "2014–2015",
+     "apps": 28,
+     "goals": 12,
+     "id": "atletico-madrid"
+    },
+    {
+     "wiki": "Juventus FC",
+     "name": "Juventus",
+     "years": "2015–2020",
+     "apps": 162,
+     "goals": 44,
+     "id": "juventus"
+    },
+    {
+     "wiki": "Al-Duhail SC",
+     "name": "Al-Duhail",
+     "years": "2020",
+     "apps": 9,
+     "goals": 3,
+     "id": "al-duhail"
+    },
+    {
+     "wiki": "A.C. Milan",
+     "name": "AC Milan",
+     "years": "2021",
+     "apps": 10,
+     "goals": 0,
+     "id": "a-c-milan"
+    }
+   ],
+   "leagueGoals": 182,
+   "caps": 89,
+   "nationalGoals": 33,
+   "worldCups": 0,
+   "champions": 1,
+   "ballonDor": 0
+  },
+  {
+   "id": "alowairan",
+   "name": "Saeed Al-Owairan",
+   "source": "https://en.wikipedia.org/wiki/Saeed_Al-Owairan",
+   "nation": "Saudi Arabia",
+   "position": "DEL",
+   "born": "1967-08-19",
+   "clubs": [
+    {
+     "wiki": "Al Shabab FC (Riyadh)",
+     "name": "Al Shabab",
+     "years": "1985–2001",
+     "apps": 190,
+     "goals": 64,
+     "id": "al-shabab"
+    }
+   ],
+   "leagueGoals": 64,
+   "caps": 75,
+   "nationalGoals": 24,
    "worldCups": 0,
    "champions": 0,
    "ballonDor": 0

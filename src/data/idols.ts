@@ -21,7 +21,8 @@ export const PAST: Record<string, number> = {
   ginola: 94, kohler: 94, abedipele: 94, vialli: 94, voller: 94, lucio: 94, gattuso: 94, inzaghi: 94, mendieta: 94,
   valeron: 94, overmars: 94, berbatov: 94, zamorano: 94, valderrama: 94, chilavert: 94, marquez: 94, ayala: 94,
   forlan: 93, okocha: 93, park: 93, aimar: 93, guti: 93, joaquin: 93, litmanen: 93, veron: 93, makaay: 93, kanoute: 93,
-  toni: 93, dinatale: 93, ljungberg: 93, kanu: 93, saviola: 93, cambiasso: 93, milito: 93, senna: 93,
+  mandzukic: 94,
+  toni: 93, dinatale: 93, ljungberg: 93, kanu: 93, alowairan: 93, saviola: 93, cambiasso: 93, milito: 93, senna: 93,
 };
 
 /** Leyendas de los demás juegos que en el draft se quedan en ídolo: no salen entre los iconos del juego de referencia */

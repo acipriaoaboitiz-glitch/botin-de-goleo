@@ -164,6 +164,8 @@ const IDOLS = [
   ['milito', 'Diego Milito', 'Diego Milito'],
   ['ayala', 'Roberto Ayala', 'Roberto Ayala'],
   ['senna', 'Marcos Senna', 'Marcos Senna'],
+  ['mandzukic', 'Mario Mandžukić', 'Mario Mandžukić'],
+  ['alowairan', 'Saeed Al-Owairan', 'Saeed Al-Owairan'],
 ];
 const WANTED = IDOLS_RUN ? IDOLS : LEGENDS;
 

@@ -43,7 +43,7 @@ const IDOLS: Record<string, string> = {
   kluivert: 'DC', suker: 'DC', veron: 'MC,MCO', nedved: 'MI,MCO', batistuta: 'DC', riquelme: 'MCO',
   busquets: 'MCD', sneijder: 'MCO,MC', alves: 'LD', ballack: 'MC,MCO', terry: 'DFC', fabregas: 'MC,MCO',
   pique: 'DFC', tevez: 'DC,MCO', trezeguet: 'DC', makelele: 'MCD', cazorla: 'MC,MCO', forlan: 'DC,MCO',
-  okocha: 'MCO', park: 'MI/MD,MC', aimar: 'MCO',
+  okocha: 'MCO', park: 'MI/MD,MC', aimar: 'MCO', mandzukic: 'DC', alowairan: 'DC,MCO',
 };
 
 /** Los que ninguna de las dos listas pone bien */
