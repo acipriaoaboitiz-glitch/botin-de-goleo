@@ -16,7 +16,7 @@ import { usePrizes, useRunnerPrizes, useSemiPrizes } from '../../components/Cham
 import { CardBack, cardFlare, DraftCard } from '../../components/DraftCard';
 import { Flag, TeamCrest } from '../../components/club';
 import { countryEs } from '../../data/countries';
-import { statsOf } from '../../logic/cardStats';
+import { RowStats } from '../../components/RowStats';
 import { DraftFinish } from '../../components/DraftFinish';
 import { DraftTournament, type Played, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
@@ -39,7 +39,7 @@ import { play } from '../../lib/audio';
 import { useCardDrag } from '../../lib/dragCards';
 import { linkBetween, MAX_CHEMISTRY, neighbours } from '../../logic/chemistry';
 import { BENCH, drawOptions, RESERVE, type Want } from '../../logic/draft';
-import { FIT_COLOR, positionsOf, type Fit } from '../../logic/positions';
+import { FIT_COLOR, type Fit } from '../../logic/positions';
 import { claim, NO_MISSIONS, type MissionLog, type Side } from '../../logic/missions';
 import { benchKey, chemistryOf, fitIn, levelOfSquad, lineup, reserveKey } from '../../logic/squad';
 import { CAPTAIN_MIN, CAPTAIN_ODDS, PACK_ODDS, ratingsFor } from '../../logic/ratings';
@@ -62,22 +62,6 @@ const RIVAL_RESERVE: Role[] = ['DEF', 'MED', 'DEL', 'DEL'];
 
 /** Lo que dura la carta elegida en el centro antes de irse al campo, en milisegundos */
 const PICKED_MS = 700;
-
-/** Los seis atributos de la carta en una tira, con color según lo buenos que son */
-function RowStats({ player, rating, big }: { player: GamePlayer; rating: number; big?: boolean }) {
-  const { labels, values } = statsOf(player, positionsOf(player).main, rating);
-  const tone = (v: number) => (v >= 90 ? 'text-volt' : v >= 80 ? 'text-lime-300' : v >= 70 ? 'text-gold' : 'text-orange-400');
-  return (
-    <span className={`grid grid-cols-6 rounded-lg bg-black/30 ${big ? 'gap-3 px-4 py-2' : 'mt-1 gap-0.5 px-1 py-1'}`}>
-      {labels.map((label, i) => (
-        <span key={label} className="flex flex-col items-center leading-none">
-          <span className={`font-extrabold uppercase tracking-wide text-muted ${big ? 'text-[11px]' : 'text-[8px]'}`}>{label}</span>
-          <b className={`display mt-0.5 ${big ? 'text-2xl' : 'text-[15px]'} ${tone(values[i])}`}>{values[i]}</b>
-        </span>
-      ))}
-    </span>
-  );
-}
 
 /** Pantalla de móvil: los sobres se abren en filas */
 function useNarrow() {
@@ -255,6 +239,8 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   onMouseEnter={() => setFocus(i)}
                   transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 380, damping: 28 }}
                 >
+                  {/* El foco que la ilumina desde el suelo, como en el EA FC */}
+                  {lit?.id === p.id && !taken && <span aria-hidden className="pointer-events-none absolute bottom-4 left-1/2 h-10 w-[130%] -translate-x-1/2 rounded-[50%] blur-xl" style={{ background: glow, opacity: 0.55 }} />}
                   {revealed > i ? (
                     <motion.button
                       type="button"
@@ -273,7 +259,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   )}
                   {revealed > i && !taken && (
                     // Dónde entraría y cuánta química suma, como en el FUT Draft
-                    <motion.span className="mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
+                    <motion.span className="relative mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
                       {seat(p) && (
                         <span className="display rounded-full border border-night px-1.5 text-[10px] leading-4 text-night pc:px-2.5 pc:text-sm pc:leading-6" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
                           {t(SPOT_LABEL[seat(p)!.spot!])}
@@ -300,7 +286,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
             ) : lit ? (
               // La ficha de la carta encendida, como el panel del EA FC
               <motion.div key={lit.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="flex items-center gap-6 self-start rounded-2xl border bg-[#0c121b]/90 px-5 py-3" style={{ borderColor: `${glow}99`, boxShadow: `0 0 28px ${glow}40` }}>
-                <span className="min-w-0 max-w-[32rem]">
+                <span className="min-w-0 max-w-[24rem]">
                   <span className="flex items-center gap-2">
                     <span className="display truncate text-[1.7rem] uppercase italic leading-tight">{lit.name}</span>
                     {seat(lit) && (
@@ -322,6 +308,10 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   </span>
                 </span>
                 <RowStats player={lit} rating={rating(lit)} big />
+                <button type="button" onClick={() => performance.now() - ready.current > 220 && onPick(lit)} className="display flex h-12 shrink-0 items-center gap-2 rounded-xl px-5 text-xl uppercase text-night" style={{ background: glow, boxShadow: `0 0 18px ${glow}80` }}>
+                  {t('Fichar')}
+                  <kbd aria-hidden className="rounded border border-night/40 px-1.5 font-sans text-xs font-bold">↵</kbd>
+                </button>
               </motion.div>
             ) : (
               <p className={`self-start pt-4 text-center text-[11px] font-extrabold uppercase tracking-widest ${opening ? 'animate-pulse text-gold motion-reduce:animate-none' : 'text-muted'}`}>

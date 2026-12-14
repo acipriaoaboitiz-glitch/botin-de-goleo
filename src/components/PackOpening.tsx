@@ -13,6 +13,7 @@ import { spare, type PackType } from '../logic/packs';
 import { PlayerCrest } from './club';
 import { originOf } from './origin';
 import { CardSpots, cardFlare, DraftCard } from './DraftCard';
+import { RowStats } from './RowStats';
 import { DraftPack, FLARE_TEAR } from './DraftPack';
 import { DraftWalkout } from './DraftWalkout';
 
@@ -47,7 +48,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
   return createPortal(
     <motion.div role="dialog" aria-modal="true" aria-label={t(pack.name)} className="fixed inset-0 z-[70] flex overflow-y-auto bg-[#04060a]/[0.97] px-3 py-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <span aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25" style={{ background: `radial-gradient(circle, ${pack.foil[0]}, transparent 62%)` }} />
-      <div className="relative m-auto w-full max-w-[44rem]">
+      <div className="relative m-auto w-full max-w-[44rem] pc:max-w-[60rem]">
         <p className="display text-center text-3xl uppercase italic">{t(pack.name)}</p>
         {step === 'tearing' && <DraftPack tone={t(pack.name)} foil={pack.foil} flare={cardFlare(best, rating(best))} onSkip={() => setStep('cards')} />}
         {step === 'walkout' && <DraftWalkout player={best} rating={rating(best)} onDone={() => setStep('cards')} />}
@@ -55,8 +56,8 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
           <>
             <ul className="mt-5 flex justify-center gap-1.5 pc:gap-4">
               {cards.map((p, i) => (
-                <motion.li key={p.id} className={`min-w-0 flex-1 ${cards.length === 1 ? 'max-w-44' : 'max-w-32'}`} initial={{ opacity: 0, rotateY: 90, y: -30 }} animate={{ opacity: 1, rotateY: 0, y: seen.id === p.id && cards.length > 1 ? -8 : 0 }} transition={{ ...spring, delay: i * 0.07 }}>
-                  <button type="button" onClick={() => setSeen(p)} aria-pressed={seen.id === p.id} aria-label={`${p.name}, ${rating(p)}`} className={`block w-full rounded-lg ${seen.id === p.id && cards.length > 1 ? 'drop-shadow-[0_0_14px_rgb(0_245_140/0.8)]' : ''}`}>
+                <motion.li key={p.id} className={`min-w-0 flex-1 ${cards.length === 1 ? 'max-w-44 pc:max-w-56' : 'max-w-32 pc:max-w-44'}`} initial={{ opacity: 0, rotateY: 90, y: -30 }} animate={{ opacity: 1, rotateY: 0, y: seen.id === p.id && cards.length > 1 ? -8 : 0 }} transition={{ ...spring, delay: i * 0.07 }}>
+                  <button type="button" onClick={() => setSeen(p)} aria-pressed={seen.id === p.id} aria-label={`${p.name}, ${rating(p)}`} className={`block w-full rounded-lg ${seen.id === p.id && cards.length > 1 ? 'drop-shadow-[0_0_14px_rgb(0_245_140/0.8)]' : cards.length > 1 ? 'brightness-[0.6] saturate-[0.75] transition-[filter] hover:brightness-90' : ''}`}>
                     <DraftCard player={p} rating={rating(p)} />
                   </button>
                   <span className={`display mt-1.5 block truncate rounded-full text-center text-[11px] uppercase leading-5 ${repeated.has(p.id) ? 'bg-white/10 text-muted' : 'bg-volt text-night'}`}>
@@ -72,6 +73,9 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
                 <span className="truncate">{originOf(seen)}{seen.nation ? ` · ${countryEs(seen.nation)}` : ''}</span>
               </p>
               <CardSpots player={seen} center />
+              <span className="mx-auto mt-3 block w-fit">
+                <RowStats player={seen} rating={rating(seen)} big />
+              </span>
               {back > 0 && <p className="mt-3 text-sm font-bold text-gold">{t('Repetidas cambiadas por {n} monedas', { n: back })}</p>}
               <button type="button" onClick={onClose} className="display mx-auto mt-4 flex min-h-12 w-full max-w-sm items-center justify-center rounded-2xl bg-volt text-xl uppercase text-night">
                 {t('Guardar en mi colección')}

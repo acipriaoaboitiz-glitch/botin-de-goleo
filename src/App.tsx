@@ -1,4 +1,4 @@
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, PresenceContext, motion } from 'framer-motion';
 import { GalleryVerticalEnd, Gamepad2, LayoutGrid, Radio, Shirt, Trophy, type LucideIcon } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import { Alerts, Toasts } from './components/Alerts';
@@ -217,9 +217,13 @@ export default function App() {
                     exit={{ opacity: 0, x: slide.current * -28, transition: { duration: 0.12 } }}
                     transition={spring}
                   >
-                    <Suspense fallback={<SkeletonCard />}>
-                      <Screen go={go} openSettings={() => setSettingsOpen(true)} />
-                    </Suspense>
+                    {/* La pantalla con la que se abre la app no hereda el «sin animación de entrada» del cambio de pantalla:
+                        si no, nada de lo que aparece después en ella (sobres, salidas a escena…) se animaría */}
+                    <PresenceContext.Provider value={null}>
+                      <Suspense fallback={<SkeletonCard />}>
+                        <Screen go={go} openSettings={() => setSettingsOpen(true)} />
+                      </Suspense>
+                    </PresenceContext.Provider>
                   </motion.div>
                 </AnimatePresence>
               </div>
