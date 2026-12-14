@@ -185,7 +185,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
       </div>
       {aisle === 'featured' && <PromoShowcase pool={pool} rating={rating} />}
       {/* En el móvil, en fila y deslizando; en el ordenador, todos a la vista */}
-      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-2 pc:mx-0 pc:grid pc:grid-cols-5 pc:overflow-visible pc:px-0 [&>li]:w-[46%] [&>li]:shrink-0 [&>li]:snap-start pc:[&>li]:w-auto">
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-2 pc:mx-0 pc:grid pc:grid-cols-5 pc:overflow-visible pc:px-0 [&>li]:w-[58%] [&>li]:shrink-0 [&>li]:snap-start pc:[&>li]:w-auto">
         {aisle === 'featured' && limited.map((s) => {
           const left = leftOf(s);
           const off = !s.open || !left || coins < s.price;
@@ -298,14 +298,19 @@ function PackTile({ pack, special, off, dim, free, top, label, onBuy }: {
       <motion.button
         type="button"
         whileTap={{ scale: 0.96 }}
-        whileHover={off ? undefined : { y: -3 }}
         onClick={onBuy}
         disabled={off}
-        className={`relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-2xl border p-2.5 text-center disabled:!cursor-default pc:p-3 ${special ? 'border-gold/60 shadow-[0_0_26px_-12px_#f5b73b]' : 'border-white/[0.1]'}`}
+        className={`group relative flex h-full w-full flex-col items-center gap-2 overflow-hidden rounded-2xl border p-2.5 text-center transition-colors disabled:!cursor-default hover:enabled:border-white/25 pc:p-4 ${special ? 'border-gold/60 shadow-[0_0_26px_-12px_#f5b73b]' : 'border-white/[0.1]'}`}
         style={{ backgroundImage: `radial-gradient(80% 55% at 50% 38%, ${pack.foil[0]}${special ? '55' : '33'}, transparent 70%), linear-gradient(180deg, ${pack.foil[1]}66, #0b0f19 70%)` }}
       >
         {top && <span className="flex w-full flex-col items-center gap-0.5">{top}</span>}
-        <span className="block w-[64%] max-w-[9rem] pt-1"><PackArt foil={pack.foil} name={t(pack.name)} count={pack.cards} badge={badge} dim={dim} shine={!dim} overlay={art ? PROMO_SKINS[art].pack : undefined} /></span>
+        {/* El sobre en grande, sobre un foco de su color, como en la tienda del EA FC */}
+        <span className="relative block w-[80%] max-w-[13rem] pb-1 pt-1">
+          {!dim && <span aria-hidden className="pointer-events-none absolute -bottom-1 left-1/2 h-6 w-[110%] -translate-x-1/2 rounded-[50%] blur-lg" style={{ background: pack.foil[0], opacity: 0.45 }} />}
+          <span className="relative block transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:[transform:perspective(600px)_rotateY(-8deg)]">
+            <PackArt foil={pack.foil} name={t(pack.name)} count={pack.cards} badge={badge} dim={dim} shine={!dim} overlay={art ? PROMO_SKINS[art].pack : undefined} />
+          </span>
+        </span>
         <span className="line-clamp-2 block min-h-[2.6em] w-full flex-1 text-[11px] leading-snug text-muted pc:text-xs">{t(pack.detail)}</span>
         <span className={`display flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl text-lg uppercase ${off ? 'bg-white/[0.07] text-muted' : free ? 'bg-volt text-night' : 'bg-gold text-night'}`}>
           {label}

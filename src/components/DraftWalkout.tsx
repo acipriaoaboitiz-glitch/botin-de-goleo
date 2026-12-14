@@ -17,7 +17,8 @@ import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { confetti, vibrate } from '../lib/fx';
 import { Flag, PlayerCrest } from './club';
-import { DraftCard } from './DraftCard';
+import { cardFlare, DraftCard } from './DraftCard';
+import { Tunnel } from './DraftPack';
 import { PROMO_SKINS } from './promoSkins';
 import { SPOT_LABEL } from '../data/formations';
 import { positionsOf } from '../logic/positions';
@@ -94,6 +95,8 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >
+      {/* El pasillo de luz del color de la carta, como en los sobres del EA FC */}
+      {tier !== 'flash' && <Tunnel color={cardFlare(player, rating)} still={still} />}
       {/* Haces de luz que barren el estadio */}
       {tier !== 'flash' && [
         { left: '4%', color: look.beams[0], rotate: [-28, 4] },

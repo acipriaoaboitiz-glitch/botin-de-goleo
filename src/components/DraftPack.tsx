@@ -166,3 +166,22 @@ function FlarePack({ tone, onSkip, foil, flare }: { tone: string; onSkip: () => 
     </button>
   );
 }
+
+/** El pasillo de luz sin fin, de un color: el fondo de la salida a escena de una gran carta */
+export function Tunnel({ color, still }: { color: string; still?: boolean }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden [perspective:420px]">
+      {(['floor', 'ceiling'] as const).map((side) => (
+        <span key={side} className={`absolute left-1/2 h-[120vh] w-[260vmax] ${side === 'floor' ? 'top-1/2 origin-top [transform:translateX(-50%)_rotateX(78deg)]' : 'bottom-1/2 origin-bottom [transform:translateX(-50%)_rotateX(-78deg)]'}`}>
+          <motion.span
+            className="absolute inset-0 opacity-70"
+            style={{ backgroundImage: `repeating-linear-gradient(to bottom, ${color} 0 3px, transparent 3px 90px), repeating-linear-gradient(to right, ${color}aa 0 2px, transparent 2px 14vmax)`, maskImage: `linear-gradient(${side === 'floor' ? 'to bottom' : 'to top'}, transparent, #000 25%, #000 60%, transparent)` }}
+            animate={still ? undefined : { backgroundPositionY: side === 'floor' ? ['0px', '-90px'] : ['0px', '90px'] }}
+            transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
+
