@@ -976,6 +976,13 @@
    "espn": "793",
    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/793.png",
    "color": "FFAC1C"
+  },
+  "rosario-central": {
+   "name": "Rosario Central",
+   "wiki": "Rosario Central",
+   "espn": "17",
+   "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
+   "color": "ffff00"
   }
  },
  "players": [
@@ -5057,6 +5064,86 @@
    "nationalGoals": 24,
    "worldCups": 0,
    "champions": 0,
+   "ballonDor": 0
+  },
+  {
+   "id": "dimaria",
+   "name": "Ángel Di María",
+   "source": "https://en.wikipedia.org/wiki/%C3%81ngel_Di_Mar%C3%ADa",
+   "nation": "Argentina",
+   "position": "MED",
+   "born": "1988-02-14",
+   "clubs": [
+    {
+     "wiki": "Rosario Central",
+     "name": "Rosario Central",
+     "years": "2005–2007",
+     "apps": 35,
+     "goals": 6,
+     "id": "rosario-central"
+    },
+    {
+     "wiki": "S.L. Benfica",
+     "name": "Benfica",
+     "years": "2007–2010",
+     "apps": 76,
+     "goals": 7,
+     "id": "s-l-benfica"
+    },
+    {
+     "wiki": "Real Madrid CF",
+     "name": "Real Madrid",
+     "years": "2010–2014",
+     "apps": 124,
+     "goals": 22,
+     "id": "real-madrid"
+    },
+    {
+     "wiki": "Manchester United F.C.",
+     "name": "Manchester United",
+     "years": "2014–2015",
+     "apps": 27,
+     "goals": 3,
+     "id": "manchester-united"
+    },
+    {
+     "wiki": "Paris Saint-Germain FC",
+     "name": "Paris Saint-Germain",
+     "years": "2015–2022",
+     "apps": 197,
+     "goals": 59,
+     "id": "paris-saint-germain"
+    },
+    {
+     "wiki": "Juventus FC",
+     "name": "Juventus",
+     "years": "2022–2023",
+     "apps": 26,
+     "goals": 4,
+     "id": "juventus"
+    },
+    {
+     "wiki": "S.L. Benfica",
+     "name": "Benfica",
+     "years": "2023–2025",
+     "apps": 62,
+     "goals": 17,
+     "id": "s-l-benfica"
+    },
+    {
+     "wiki": "Rosario Central",
+     "name": "Rosario Central",
+     "years": "2025–",
+     "apps": 15,
+     "goals": 5,
+     "id": "rosario-central"
+    }
+   ],
+   "leagueGoals": 123,
+   "caps": 145,
+   "nationalGoals": 31,
+   "worldCups": 1,
+   "champions": 1,
    "ballonDor": 0
   }
  ]

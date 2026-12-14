@@ -15,6 +15,7 @@
 "ido:cazorla": {"src":"https://img.uefa.com/imgml/TP/players/1/2014/324x324/72644.jpg","color":true},
 "ido:chilavert": {"src":"/faces/chilavert.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true},
 "ido:deco": {"src":"/faces/deco.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true},
+"ido:dimaria": {"src":"/faces/dimaria.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true},
 "ido:dinatale": {"src":"https://img.uefa.com/imgml/TP/players/14/2012/324x324/70378.jpg","color":true},
 "ido:fabregas": {"src":"https://img.uefa.com/imgml/TP/players/1/2012/324x324/70072.jpg","color":true},
 "ido:forlan": {"src":"/faces/forlan.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true},
