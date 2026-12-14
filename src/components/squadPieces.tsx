@@ -66,7 +66,7 @@ export function PitchCard({ player, rating, slot, chemistry: points, selected, d
       className={`relative block w-full rounded-lg drop-shadow-[0_8px_8px_rgb(0_0_0/0.65)] ${onGrab ? 'cursor-grab touch-pan-y' : ''} ${selected ? 'ring-2 ring-volt shadow-[0_0_24px_rgb(0_245_140/0.8)]' : ''}`}
     >
       <DraftCard player={player} rating={rating} />
-      <b aria-label={`${t(SPOT_LABEL[slot.spot!])}: ${t(FIT_TEXT[fit])}. ${t('Química')} ${points}/${MAX_PLAYER}`} className="display mx-auto -mt-px block w-fit rounded-full border border-night px-1.5 text-[10px] leading-[14px] text-night transition-colors duration-500" style={{ background: FIT_COLOR[fit] }}>{t(SPOT_LABEL[slot.spot!])}</b>
+      <b aria-label={`${t(SPOT_LABEL[slot.spot!])}: ${t(FIT_TEXT[fit])}. ${t('Química')} ${points}/${MAX_PLAYER}`} className="display relative z-10 mx-auto -mt-2 block w-fit min-w-[2.4em] rounded-full border-2 border-night px-2 text-center text-[13px] leading-[17px] text-night shadow-[0_2px_6px_rgb(0_0_0/0.6)] transition-colors duration-500 pc:text-[15px] pc:leading-5" style={{ background: FIT_COLOR[fit] }}>{t(SPOT_LABEL[slot.spot!])}</b>
     </motion.span>
   );
 }

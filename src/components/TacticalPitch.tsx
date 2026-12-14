@@ -151,7 +151,7 @@ export function TacticalPitch({
 }) {
   const base = slots ?? FORMATIONS[formation ?? '4-3-3'];
   // A pantalla completa se aprieta un poco hacia arriba: así el portero y su puesto caben enteros
-  const all = fill ? base.map((s) => ({ ...s, y: 2 + s.y * 0.93 })) : base;
+  const all = fill ? base.map((s) => ({ ...s, y: 1.5 + s.y * 0.95 })) : base;
   return (
     <div className={`card relative ${fill ? 'h-full w-[min(100cqw,96cqh)] shrink-0 [container-type:size] pc:w-[min(100cqw,128cqh)]' : `mx-auto w-full max-w-md ${tall ? 'aspect-[10/15.6]' : 'aspect-[10/14]'}`}`}>
       {fill ? (
@@ -174,7 +174,7 @@ export function TacticalPitch({
             initial={false}
             animate={{ left: `${slot.x}%`, top: `${slot.y}%` }}
             transition={spring}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 ${fill ? 'w-[min(19cqw,12.6cqh)] pc:w-[min(18.5cqw,14.6cqh)]' : tall ? 'w-[17.6%]' : 'w-[19.5%]'}`}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 ${fill ? 'w-[min(19cqw,12cqh)] pc:w-[min(18.5cqw,11.2cqh)]' : tall ? 'w-[17.6%]' : 'w-[19.5%]'}`}
           >
             {fill && node && <span aria-hidden className="pointer-events-none absolute -bottom-[4%] left-1/2 h-[16%] w-[110%] -translate-x-1/2 rounded-[50%] bg-black/50 blur-[6px]" />}
             <motion.button

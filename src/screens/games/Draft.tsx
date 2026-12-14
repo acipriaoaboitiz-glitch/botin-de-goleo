@@ -16,6 +16,8 @@ import { usePrizes, useRunnerPrizes, useSemiPrizes } from '../../components/Cham
 import { DraftPack, TEAR } from '../../components/DraftPack';
 import { CardBack, DraftCard } from '../../components/DraftCard';
 import { Flag, TeamCrest } from '../../components/club';
+import { countryEs } from '../../data/countries';
+import { statsOf } from '../../logic/cardStats';
 import { DraftFinish } from '../../components/DraftFinish';
 import { DraftTournament, type Played, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
@@ -39,7 +41,7 @@ import { play } from '../../lib/audio';
 import { useCardDrag } from '../../lib/dragCards';
 import { linkBetween, MAX_CHEMISTRY, neighbours } from '../../logic/chemistry';
 import { BENCH, drawOptions, RESERVE, walkoutOf, type Want } from '../../logic/draft';
-import { FIT_COLOR, type Fit } from '../../logic/positions';
+import { FIT_COLOR, positionsOf, type Fit } from '../../logic/positions';
 import { claim, NO_MISSIONS, type MissionLog, type Side } from '../../logic/missions';
 import { benchKey, chemistryOf, fitIn, levelOfSquad, lineup, reserveKey } from '../../logic/squad';
 import { CAPTAIN_MIN, CAPTAIN_ODDS, PACK_ODDS, ratingsFor } from '../../logic/ratings';
@@ -62,6 +64,22 @@ const RIVAL_RESERVE: Role[] = ['DEF', 'MED', 'DEL', 'DEL'];
 
 /** Lo que dura la carta elegida en el centro antes de irse al campo, en milisegundos */
 const PICKED_MS = 700;
+
+/** Los seis atributos de la carta en una tira, con color según lo buenos que son */
+function RowStats({ player, rating }: { player: GamePlayer; rating: number }) {
+  const { labels, values } = statsOf(player, positionsOf(player).main, rating);
+  const tone = (v: number) => (v >= 90 ? 'text-volt' : v >= 80 ? 'text-lime-300' : v >= 70 ? 'text-gold' : 'text-orange-400');
+  return (
+    <span className="mt-1 grid grid-cols-6 gap-0.5 rounded-lg bg-black/30 px-1 py-1">
+      {labels.map((label, i) => (
+        <span key={label} className="flex flex-col items-center leading-none">
+          <span className="text-[8px] font-extrabold uppercase tracking-wide text-muted">{label}</span>
+          <b className={`display mt-0.5 text-[15px] ${tone(values[i])}`}>{values[i]}</b>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** Pantalla de móvil: los sobres se abren en filas */
 function useNarrow() {
@@ -143,7 +161,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
         {torn && <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10 bg-[radial-gradient(circle_at_50%_45%,rgb(255_250_225/0.95),rgb(255_220_140/0.35)_38%,transparent_72%)]" initial={{ opacity: 1, scale: 0.6 }} animate={{ opacity: 0, scale: 1.4 }} transition={{ duration: 0.5, ease: 'easeOut' }} />}
         {torn && narrow ? (
           // En el móvil, como en los juegos de sobres: una fila por jugador, la carta a la izquierda y su ficha a la derecha
-          <ul className="mt-4 flex flex-col gap-2" onClick={onSkip}>
+          <ul className="mt-3 flex flex-col gap-1.5" onClick={onSkip}>
             {pack.map((p, i) => {
               const r = rating(p);
               const on = taken?.id === p.id;
@@ -165,7 +183,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                     aria-label={shown ? `${p.name}, ${r}` : undefined}
                     className={`flex w-full items-center gap-3 rounded-2xl border p-1.5 pr-3 text-left transition-colors disabled:cursor-default ${on ? 'border-volt bg-volt/15 shadow-[0_0_24px_rgb(0_245_140/0.6)]' : 'border-white/10 bg-[#0c121b]'}`}
                   >
-                    <span className="w-[min(26vw,calc((100dvh-15rem)/5*0.72))] shrink-0">
+                    <span className="w-[min(24vw,calc((100dvh-14rem)/5*0.7))] shrink-0">
                       {shown ? (
                         <motion.span className="block" initial={{ rotateY: 90, scale: 0.85 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 27 }}>
                           <DraftCard player={p} rating={r} />
@@ -176,27 +194,27 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                     </span>
                     {shown ? (
                       <motion.span className="min-w-0 flex-1" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
-                        <span className="display block truncate text-xl uppercase italic leading-tight">{p.name}</span>
-                        <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs font-bold text-muted">
-                          <TeamCrest team={p.team} size={18} />
-                          <span className="truncate">{teamById(p.team).name}</span>
-                          {p.nation && <Flag nation={p.nation} size={18} />}
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className="display min-w-0 flex-1 truncate text-lg uppercase italic leading-tight">{p.name}</span>
+                          {!taken && seat(p) && (
+                            <span className="display shrink-0 rounded-full border border-night px-2 text-xs leading-5 text-night" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
+                              {t(SPOT_LABEL[seat(p)!.spot!])}
+                            </span>
+                          )}
+                          {!taken && gain > 0 && (
+                            <span aria-label={`${t('Química')} +${gain}`} className="display inline-flex shrink-0 items-center gap-0.5 rounded-full bg-volt/15 px-1.5 text-xs leading-5 text-volt ring-1 ring-volt/40">
+                              <Link2 {...ICON} size={12} aria-hidden />+{gain}
+                            </span>
+                          )}
+                          {!taken && wanted?.(p) && <Target {...ICON} size={16} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
                         </span>
-                        {!taken && (
-                          <span className="mt-1.5 flex flex-wrap items-center gap-1">
-                            {seat(p) && (
-                              <span className="display rounded-full border border-night px-2 text-xs leading-5 text-night" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
-                                {t(SPOT_LABEL[seat(p)!.spot!])}
-                              </span>
-                            )}
-                            {gain > 0 && (
-                              <span aria-label={`${t('Química')} +${gain}`} className="display inline-flex items-center gap-0.5 rounded-full bg-volt/15 px-2 text-xs leading-5 text-volt ring-1 ring-volt/40">
-                                <Link2 {...ICON} size={12} aria-hidden />+{gain}
-                              </span>
-                            )}
-                            {wanted?.(p) && <Target {...ICON} size={16} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
-                          </span>
-                        )}
+                        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-muted">
+                          <TeamCrest team={p.team} size={16} />
+                          <span className="truncate">{teamById(p.team).name}</span>
+                          {p.nation && <Flag nation={p.nation} size={16} />}
+                          {p.nation && <span className="truncate">{countryEs(p.nation)}</span>}
+                        </span>
+                        <RowStats player={p} rating={r} />
                       </motion.span>
                     ) : (
                       <span aria-hidden className="h-5 flex-1 rounded-full bg-white/[0.06]" />

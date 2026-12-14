@@ -99,7 +99,7 @@ const DRAFT_ROWS: Record<string, string[]> = {
 };
 
 /** A qué altura va cada fila según cuántas haya, de delante atrás */
-const ROW_Y: Record<number, number[]> = { 3: [17, 45, 72], 4: [13, 33, 53, 72], 5: [11, 29, 42, 55, 73] };
+const ROW_Y: Record<number, number[]> = { 3: [15, 43, 70], 4: [10, 30, 50, 70], 5: [9, 26, 40, 54, 71] };
 
 /** Una fila que acaba en las bandas se abre hasta ellas */
 function spread(spots: Spot[]): number[] {
@@ -111,7 +111,7 @@ function spread(spots: Spot[]): number[] {
 
 function draft(rows: string[]): Slot[] {
   const count: Record<Role, number> = { POR: 0, DEF: 0, MED: 0, DEL: 0 };
-  const slots: Slot[] = [{ id: 'POR-0', role: 'POR', spot: 'POR', x: 50, y: 90 }];
+  const slots: Slot[] = [{ id: 'POR-0', role: 'POR', spot: 'POR', x: 50, y: 91.5 }];
   // De atrás adelante, para que los huecos se numeren desde la defensa
   for (let i = rows.length - 1; i >= 0; i--) {
     const spots = rows[i].split(' ') as Spot[];
