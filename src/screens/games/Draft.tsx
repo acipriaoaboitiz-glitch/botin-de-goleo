@@ -6,7 +6,7 @@
  * titulares se dan química por país y liga. Las leyendas salen con su propia puesta en escena.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronUp, Link2, Target, Trash2, X } from 'lucide-react';
+import { ChartNoAxesColumn, Check, ChevronUp, Link2, Target, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../../App';
@@ -17,6 +17,7 @@ import { CardBack, cardFlare, DraftCard } from '../../components/DraftCard';
 import { Flag, TeamCrest } from '../../components/club';
 import { countryEs } from '../../data/countries';
 import { RowStats } from '../../components/RowStats';
+import { PlayerStats } from '../../components/PlayerStats';
 import { DraftFinish } from '../../components/DraftFinish';
 import { DraftTournament, type Played, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
@@ -125,12 +126,15 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
   /** Sin él, el sobre no se puede cerrar sin elegir (el del capitán) */
   onClose?: () => void;
 }) {
+  /** La ficha con todos los atributos de una carta, abierta encima */
+  const [info, setInfo] = useState<GamePlayer>();
+  useEffect(() => setInfo(undefined), [pack]);
   useEffect(() => {
-    if (!onClose) return;
+    if (!onClose || info) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, info]);
 
   const opening = revealed < pack.length;
   const narrow = useNarrow();
@@ -148,7 +152,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
   const lit = torn && !narrow && !opening && !dealing ? pack[taken ? pack.findIndex((p) => p.id === taken.id) : focus] : undefined;
   const glow = lit ? cardFlare(lit, rating(lit)) : '#00f58c';
   useEffect(() => {
-    if (!torn || narrow || opening || taken) return;
+    if (!torn || narrow || opening || taken || info) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -160,7 +164,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [torn, narrow, opening, taken, pack, focus, onPick]);
+  }, [torn, narrow, opening, taken, info, pack, focus, onPick]);
   /** Desde cuándo se puede elegir: así el toque que cierra la salida a escena no ficha sin querer */
   const ready = useRef(0);
   useEffect(() => {
@@ -203,7 +207,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
               return (
                 <motion.li
                   key={p.id}
-                  className={`relative ${on ? 'z-20' : ''}`}
+                  className={`relative flex items-stretch gap-1.5 ${on ? 'z-20' : ''}`}
                   initial={{ opacity: 0, x: 90 }}
                   animate={taken ? (on ? { opacity: 1, x: 0, scale: 1.04 } : { opacity: 0, x: 50 }) : { opacity: 1, x: 0 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 }, delay: dealing && !taken ? 0.15 + i * DEAL_GAP : 0 }}
@@ -214,7 +218,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                     whileTap={shown && !opening && !taken ? { scale: 0.97 } : undefined}
                     disabled={!shown || opening || !!taken}
                     aria-label={shown ? `${p.name}, ${r}` : undefined}
-                    className={`flex w-full items-center gap-3 rounded-2xl border p-1.5 pr-3 text-left transition-colors disabled:cursor-default ${on ? 'border-volt bg-volt/15 shadow-[0_0_24px_rgb(0_245_140/0.6)]' : 'border-white/10 bg-[#0c121b]'}`}
+                    className={`flex min-w-0 flex-1 items-center gap-3 rounded-2xl border p-1.5 pr-3 text-left transition-colors disabled:cursor-default ${on ? 'border-volt bg-volt/15 shadow-[0_0_24px_rgb(0_245_140/0.6)]' : 'border-white/10 bg-[#0c121b]'}`}
                   >
                     <span className="w-[min(24vw,calc((100dvh-14rem)/5*0.7))] shrink-0">
                       {shown ? (
@@ -251,6 +255,19 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                       <span aria-hidden className="h-5 flex-1 rounded-full bg-white/[0.06]" />
                     )}
                   </motion.button>
+                  {shown && !taken && (
+                    <motion.button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setInfo(p); }}
+                      aria-label={`${t('Atributos')}: ${p.name}`}
+                      className="grid w-10 shrink-0 place-items-center rounded-2xl border border-white/10 bg-[#0c121b] text-volt"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.25, delay: dealing ? flippedAt(i) : 0 }}
+                    >
+                      <ChartNoAxesColumn {...ICON} size={18} />
+                    </motion.button>
+                  )}
                 </motion.li>
               );
             })}
@@ -342,6 +359,9 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   </span>
                 </span>
                 <RowStats player={lit} rating={rating(lit)} big />
+                <button type="button" onClick={() => setInfo(lit)} aria-label={t('Atributos')} title={t('Atributos')} className="grid size-12 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-volt hover:bg-white/10">
+                  <ChartNoAxesColumn {...ICON} size={22} />
+                </button>
                 <button type="button" onClick={() => performance.now() - ready.current > 220 && onPick(lit)} className="display flex h-12 shrink-0 items-center gap-2 rounded-xl px-5 text-xl uppercase text-night" style={{ background: glow, boxShadow: `0 0 18px ${glow}80` }}>
                   {t('Fichar')}
                   <kbd aria-hidden className="rounded border border-night/40 px-1.5 font-sans text-xs font-bold">↵</kbd>
@@ -355,6 +375,17 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
           </div>
         )}
       </div>
+      <AnimatePresence>
+        {info && (
+          <PlayerStats
+            key={info.id}
+            player={info}
+            rating={rating(info)}
+            onClose={() => setInfo(undefined)}
+            actions={!taken && <Button onClick={() => { const p = info; setInfo(undefined); onPick(p); }}>{t('Fichar')}</Button>}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>,
     document.getElementById('app-frame') ?? document.body,
   );

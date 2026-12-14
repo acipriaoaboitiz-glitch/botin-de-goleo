@@ -4,13 +4,14 @@
  * posición, liga y selección) y las cartas se arrastran para cambiarlas de sitio. Se guarda en este dispositivo y las cartas no se gastan.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronUp, GalleryVerticalEnd, Trash2, UserMinus, Wand2, X } from 'lucide-react';
+import { ArrowLeftRight, ChartNoAxesColumn, ChevronUp, GalleryVerticalEnd, Trash2, UserMinus, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../App';
 import { DraftBoard } from '../components/DraftBoard';
 import { DraftCard } from '../components/DraftCard';
 import { originOf } from '../components/origin';
+import { PlayerStats } from '../components/PlayerStats';
 import { BenchPanel, Depth, PICK, PitchCard, TeamScreen } from '../components/squadPieces';
 import { TacticalPitch, type PitchNode } from '../components/TacticalPitch';
 import { Button, Confirm, EmptyState, ICON, SkeletonRows } from '../components/ui';
@@ -85,6 +86,8 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
   const [saved, setSaved] = useStored<Team>('mi-equipo', EMPTY);
   /** El hueco que se está llenando */
   const [target, setTarget] = useState<string>();
+  /** El hueco del jugador cuya ficha se está mirando */
+  const [viewing, setViewing] = useState<string>();
   /** La pestaña de suplentes y reservas, abierta */
   const [dugout, setDugout] = useState(false);
 
@@ -137,6 +140,10 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
     return { from, to, tone: a && b ? linkBetween(a, b) : ('empty' as const) };
   });
 
+  /** Tocar a un jugador abre su ficha; tocar un hueco vacío, las cartas para llenarlo */
+  const open = (key: string) => (now[key] ? setViewing(key) : setTarget(key));
+  const shown = viewing ? now[viewing] : undefined;
+
   const row = (label: string, keys: string[], blanks: string[], strip = true) => (
     <Depth
       label={label}
@@ -146,8 +153,8 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
       keys={keys}
       count={keys.length}
       target={target}
-      onOpen={setTarget}
-      onTap={setTarget}
+      onOpen={open}
+      onTap={open}
       onGrab={(key) => grab(key, 'x')}
       dropEmpty
       selected={drag?.over}
@@ -191,7 +198,7 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
       <div className="relative flex min-h-0 flex-1 gap-4 px-1.5 pb-1.5 lg:px-4 lg:pb-4">
         <div className="min-h-0 min-w-0 flex-1">
           <div className="flex size-full justify-center [container-type:size]">
-            <TacticalPitch tall fill links={pitchLinks} slots={slots} nodes={nodes} onSlot={(slot) => setTarget(slot.id)} drop="all" active={drag?.over ?? target} pulse />
+            <TacticalPitch tall fill links={pitchLinks} slots={slots} nodes={nodes} onSlot={(slot) => open(slot.id)} drop="all" active={drag?.over ?? target} pulse />
           </div>
         </div>
         <BenchPanel count={subs.length} total={BENCH.length + RESERVE} hint={t('Toca un hueco para elegir carta; arrástrala para cambiarla de sitio.')}>
@@ -231,6 +238,23 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
         document.body,
       )}
 
+      <AnimatePresence>
+        {shown && viewing && (
+          <PlayerStats
+            key={viewing}
+            player={shown}
+            rating={rating(shown)}
+            onClose={() => setViewing(undefined)}
+            actions={
+              <>
+                <Button variant="danger" onClick={() => { change(remove(team, viewing), false); setViewing(undefined); }}><UserMinus {...ICON} size={18} />{t('Quitar')}</Button>
+                <Button onClick={() => { setTarget(viewing); setViewing(undefined); }}><ArrowLeftRight {...ICON} size={18} />{t('Cambiar')}</Button>
+              </>
+            }
+          />
+        )}
+      </AnimatePresence>
+
       {target && (
         <Picker
           // Cada hueco empieza por arriba
@@ -265,11 +289,13 @@ function Picker({ target, team, cards, rating, onPick, onRemove, onClose }: {
   onClose: () => void;
 }) {
   const [shown, setShown] = useState(PAGE);
+  /** La ficha abierta desde aquí */
+  const [info, setInfo] = useState<GamePlayer>();
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !info && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, info]);
 
   const slots = DRAFT_SHAPES[team.shape];
   const slot = slots.find((s) => s.id === target);
@@ -316,6 +342,7 @@ function Picker({ target, team, cards, rating, onPick, onRemove, onClose }: {
             <span className="block truncate font-bold">{current.name}</span>
             <span className="block truncate text-xs text-muted">{originOf(current)}</span>
           </span>
+          <Button variant="ghost" className="shrink-0 !px-3" onClick={() => setInfo(current)} aria-label={t('Atributos')}><ChartNoAxesColumn {...ICON} size={18} /><span className="max-sm:hidden">{t('Atributos')}</span></Button>
           <Button variant="danger" className="shrink-0 !px-3" onClick={onRemove}><UserMinus {...ICON} size={18} />{t('Quitar')}</Button>
         </div>
       )}
@@ -344,7 +371,10 @@ function Picker({ target, team, cards, rating, onPick, onRemove, onClose }: {
               {options.slice(0, shown).map((p) => {
                 const gain = slot ? chemistryWith(resolve(place(team, slot.id, p, cards), cards)) - base : 0;
                 return (
-                  <li key={p.id} className="min-w-0">
+                  <li key={p.id} className="relative min-w-0">
+                    <button type="button" onClick={() => setInfo(p)} aria-label={`${t('Atributos')}: ${p.name}`} className="absolute -right-1 -top-1 z-10 grid size-8 place-items-center rounded-full border border-white/20 bg-[#0a0f1a]/90 text-volt shadow pc:size-9">
+                      <ChartNoAxesColumn {...ICON} size={15} />
+                    </button>
                     <motion.button type="button" whileTap={{ scale: 0.93 }} onClick={() => onPick(p)} aria-label={`${p.name}, ${rating(p)}`} className="block w-full">
                       <DraftCard player={p} rating={rating(p)} />
                       <span className="mt-1 flex min-h-4 items-center justify-center gap-1">
@@ -366,6 +396,9 @@ function Picker({ target, team, cards, rating, onPick, onRemove, onClose }: {
           {options.length > shown && <Button variant="ghost" className="mt-3 w-full" onClick={() => setShown((n) => n + PAGE)}>{t('Ver más')}</Button>}
         </div>
       </div>
+      <AnimatePresence>
+        {info && <PlayerStats key={info.id} player={info} rating={rating(info)} onClose={() => setInfo(undefined)} actions={<Button onClick={() => { onPick(info); setInfo(undefined); }}>{t('Fichar')}</Button>} />}
+      </AnimatePresence>
     </motion.div>,
     frame(),
   );
