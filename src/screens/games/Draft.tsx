@@ -7,7 +7,7 @@
  */
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronUp, Link2, Target, Trash2, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
@@ -63,6 +63,32 @@ const RIVAL_RESERVE: Role[] = ['DEF', 'MED', 'DEL', 'DEL'];
 /** Lo que dura la carta elegida en el centro antes de irse al campo, en milisegundos */
 const PICKED_MS = 700;
 
+/** El reparto, como en el FUT Draft del EA FC: cada carta llega boca abajo, una tras otra, y se da la vuelta con un brillo */
+const DEAL_GAP = 0.13;
+const DEAL_FLIP = 0.32;
+/** Cuándo queda boca arriba la carta `i` */
+const flippedAt = (i: number) => 0.15 + i * DEAL_GAP + DEAL_FLIP + 0.1;
+const dealTime = (count: number) => (0.15 + (count - 1) * DEAL_GAP + DEAL_FLIP + 0.5) * 1000;
+
+function Flip({ i, children }: { i: number; children: ReactNode }) {
+  const at = 0.15 + i * DEAL_GAP + DEAL_FLIP;
+  return (
+    <span className="relative block [perspective:800px]">
+      {/* La cara: entra de canto cuando el dorso ya se ha girado */}
+      <motion.span className="block" initial={{ rotateY: -90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.18, ease: 'easeOut', delay: at }}>
+        {children}
+      </motion.span>
+      <motion.span aria-hidden className="pointer-events-none absolute inset-0 block" initial={{ rotateY: 0 }} animate={{ rotateY: 90 }} transition={{ duration: 0.16, ease: 'easeIn', delay: at - 0.16 }}>
+        <CardBack />
+      </motion.span>
+      {/* El brillo que la cruza al darse la vuelta */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden [clip-path:polygon(0_6%,36%_6%,50%_0,64%_6%,100%_6%,100%_76%,50%_100%,0_76%)]">
+        <motion.span className="absolute inset-y-0 w-1/3 -skew-x-12 bg-white/55 blur-md" initial={{ left: '-60%' }} animate={{ left: '160%' }} transition={{ duration: 0.45, ease: 'easeOut', delay: at + 0.12 }} />
+      </span>
+    </span>
+  );
+}
+
 /** Pantalla de móvil: los sobres se abren en filas */
 function useNarrow() {
   const query = '(max-width: 699.98px)';
@@ -111,7 +137,15 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
   /** En el PC, como en el EA FC: la carta en la que estás se enciende y tiñe la luz de su color */
   const [focus, setFocus] = useState(0);
   useEffect(() => setFocus(0), [pack]);
-  const lit = torn && !narrow && !opening ? pack[taken ? pack.findIndex((p) => p.id === taken.id) : focus] : undefined;
+  /** Las cartas aún se están repartiendo */
+  const [dealing, setDealing] = useState(true);
+  useEffect(() => {
+    setDealing(true);
+    const flips = pack.map((_, i) => setTimeout(() => play('card'), (0.15 + i * DEAL_GAP + DEAL_FLIP) * 1000));
+    const done = setTimeout(() => setDealing(false), dealTime(pack.length));
+    return () => { flips.forEach(clearTimeout); clearTimeout(done); };
+  }, [pack]);
+  const lit = torn && !narrow && !opening && !dealing ? pack[taken ? pack.findIndex((p) => p.id === taken.id) : focus] : undefined;
   const glow = lit ? cardFlare(lit, rating(lit)) : '#00f58c';
   useEffect(() => {
     if (!torn || narrow || opening || taken) return;
@@ -170,9 +204,9 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                 <motion.li
                   key={p.id}
                   className={`relative ${on ? 'z-20' : ''}`}
-                  initial={false}
+                  initial={{ opacity: 0, x: 90 }}
                   animate={taken ? (on ? { opacity: 1, x: 0, scale: 1.04 } : { opacity: 0, x: 50 }) : { opacity: 1, x: 0 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 }, delay: dealing && !taken ? 0.15 + i * DEAL_GAP : 0 }}
                 >
                   <motion.button
                     type="button"
@@ -184,13 +218,13 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   >
                     <span className="w-[min(24vw,calc((100dvh-14rem)/5*0.7))] shrink-0">
                       {shown ? (
-                        <DraftCard player={p} rating={r} />
+                        <Flip i={i}><DraftCard player={p} rating={r} /></Flip>
                       ) : (
                         <CardBack />
                       )}
                     </span>
                     {shown ? (
-                      <motion.span className="min-w-0 flex-1">
+                      <motion.span className="min-w-0 flex-1" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25, delay: dealing ? flippedAt(i) : 0 }}>
                         <span className="flex min-w-0 items-center gap-1.5">
                           <span className="display min-w-0 flex-1 truncate text-lg uppercase italic leading-tight">{p.name}</span>
                           {!taken && seat(p) && (
@@ -231,13 +265,13 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                 <motion.li
                   key={p.id}
                   className={`relative min-w-0 flex-1 ${on ? 'z-20' : ''}`}
-                  initial={false}
+                  initial={{ opacity: 0, y: 140, scale: 0.7 }}
                   // La elegida vuela al centro y crece; las demás se apartan
                   animate={taken
                     ? on ? { opacity: 1, x: 0, y: -14, scale: 1.08, rotate: 0 } : { opacity: 0.25, x: 0, y: 0, scale: 0.94, rotate: 0 }
                     : lit ? (lit.id === p.id ? { opacity: 1, x: 0, y: -14, scale: 1.08, rotate: 0 } : { opacity: 1, x: 0, y: 0, scale: 0.94, rotate: 0 }) : { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
                   onMouseEnter={() => setFocus(i)}
-                  transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 380, damping: 28 }}
+                  transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : dealing ? { type: 'spring', stiffness: 260, damping: 24, delay: 0.15 + i * DEAL_GAP } : { type: 'spring', stiffness: 380, damping: 28 }}
                 >
                   {/* El foco que la ilumina desde el suelo, como en el EA FC */}
                   {lit?.id === p.id && !taken && <span aria-hidden className="pointer-events-none absolute bottom-4 left-1/2 h-10 w-[130%] -translate-x-1/2 rounded-[50%] blur-xl" style={{ background: glow, opacity: 0.55 }} />}
@@ -252,14 +286,14 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                       className={`relative block w-full rounded-lg transition-[filter] duration-200 focus-visible:outline-none disabled:cursor-default ${on ? 'drop-shadow-[0_0_18px_rgb(0_245_140/0.9)]' : ''} ${lit && lit.id !== p.id && !taken ? 'brightness-[0.55] saturate-[0.7]' : ''}`}
                       style={lit?.id === p.id && !taken ? { filter: `drop-shadow(0 0 14px ${glow}) drop-shadow(0 0 32px ${glow}99)` } : undefined}
                     >
-                      <DraftCard player={p} rating={r} />
+                      <Flip i={i}><DraftCard player={p} rating={r} /></Flip>
                     </motion.button>
                   ) : (
                     <CardBack />
                   )}
                   {revealed > i && !taken && (
                     // Dónde entraría y cuánta química suma, como en el FUT Draft
-                    <motion.span className="relative mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
+                    <motion.span initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: dealing ? flippedAt(i) : 0 }} className="relative mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
                       {seat(p) && (
                         <span className="display rounded-full border border-night px-1.5 text-[10px] leading-4 text-night pc:px-2.5 pc:text-sm pc:leading-6" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
                           {t(SPOT_LABEL[seat(p)!.spot!])}
@@ -502,7 +536,6 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     // Como en el FUT Draft del EA FC: sin sobre ni animaciones, las cinco a la vista desde el principio
     setRevealed(PACK);
     setTarget(key);
-    play('card');
   }
 
   /** Un rival: el mejor de un sobre de `pick` cartas para cada puesto, y su banquillo y su reserva. */
