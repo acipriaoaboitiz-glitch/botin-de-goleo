@@ -15,6 +15,7 @@ import { DraftBoard } from '../../components/DraftBoard';
 import { usePrizes, useRunnerPrizes, useSemiPrizes } from '../../components/ChampionPack';
 import { DraftPack, TEAR } from '../../components/DraftPack';
 import { CardBack, DraftCard } from '../../components/DraftCard';
+import { Flag, TeamCrest } from '../../components/club';
 import { DraftFinish } from '../../components/DraftFinish';
 import { DraftTournament, type Played, type Rival, type Starter } from '../../components/DraftTournament';
 import { DraftIntro } from '../../components/DraftIntro';
@@ -62,6 +63,19 @@ const RIVAL_RESERVE: Role[] = ['DEF', 'MED', 'DEL', 'DEL'];
 /** Lo que dura la carta elegida en el centro antes de irse al campo, en milisegundos */
 const PICKED_MS = 700;
 
+/** Pantalla de móvil: los sobres se abren en filas */
+function useNarrow() {
+  const query = '(max-width: 699.98px)';
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const on = () => setNarrow(list.matches);
+    list.addEventListener('change', on);
+    return () => list.removeEventListener('change', on);
+  }, []);
+  return narrow;
+}
+
 /** El sobre abierto sobre el campo: cinco cartas en una fila que se destapan de una en una; la que tocas entra en el equipo. */
 function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn, rating, bonus, wanted, seat, onPick, onSkip, onClose }: {
   kicker: string;
@@ -93,6 +107,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
   }, [onClose]);
 
   const opening = revealed < pack.length;
+  const narrow = useNarrow();
   /** Desde cuándo se puede elegir: así el toque que cierra la salida a escena no ficha sin querer */
   const ready = useRef(0);
   useEffect(() => {
@@ -126,64 +141,131 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
         {/* Primero el sobre, que tiembla y revienta; luego salen las cinco en una fila */}
         {!torn && <DraftPack tone={kicker} onSkip={onSkip} />}
         {torn && <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10 bg-[radial-gradient(circle_at_50%_45%,rgb(255_250_225/0.95),rgb(255_220_140/0.35)_38%,transparent_72%)]" initial={{ opacity: 1, scale: 0.6 }} animate={{ opacity: 0, scale: 1.4 }} transition={{ duration: 0.5, ease: 'easeOut' }} />}
-        <ul className={`mt-6 flex justify-center gap-1.5 pc:mt-8 pc:gap-4 ${torn ? '' : 'hidden'}`} onClick={onSkip}>
-          {torn && pack.map((p, i) => {
-            const r = rating(p);
-            const on = taken?.id === p.id;
-            const gain = bonus?.(p) ?? 0;
-            return (
-              <motion.li
-                key={p.id}
-                className={`relative min-w-0 flex-1 ${on ? 'z-20' : ''}`}
-                initial={{ opacity: 0, y: -70, scale: 0.45, rotate: (i - 2) * 16 }}
-                // La elegida vuela al centro y crece; las demás se apartan
-                animate={taken
-                  ? on ? { opacity: 1, x: `${(2 - i) * 108}%`, y: 22, scale: 1.5, rotate: 0 } : { opacity: 0, x: 0, y: 36, scale: 0.8, rotate: 0 }
-                  : { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
-                transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 300, damping: 25, delay: i * 0.05 }}
-              >
-                {on && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl border-2 border-volt shadow-[0_0_30px_rgb(0_245_140/0.9)]" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />}
-                {revealed > i ? (
+        {torn && narrow ? (
+          // En el móvil, como en los juegos de sobres: una fila por jugador, la carta a la izquierda y su ficha a la derecha
+          <ul className="mt-4 flex flex-col gap-2" onClick={onSkip}>
+            {pack.map((p, i) => {
+              const r = rating(p);
+              const on = taken?.id === p.id;
+              const gain = bonus?.(p) ?? 0;
+              const shown = revealed > i;
+              return (
+                <motion.li
+                  key={p.id}
+                  className={`relative ${on ? 'z-20' : ''}`}
+                  initial={{ opacity: 0, x: -60 }}
+                  animate={taken ? (on ? { opacity: 1, x: 0, scale: 1.04 } : { opacity: 0, x: 50 }) : { opacity: 1, x: 0 }}
+                  transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 300, damping: 26, delay: i * 0.05 }}
+                >
                   <motion.button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); if (performance.now() - ready.current > 220) onPick(p); }}
-                    initial={{ rotateY: 90, scale: 0.85 }}
-                    animate={{ rotateY: 0, scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 27 }}
-                    whileHover={opening || taken ? undefined : { y: -10, scale: 1.04 }}
-                    whileTap={{ scale: 0.92 }}
-                    disabled={opening || !!taken}
-                    aria-label={`${p.name}, ${r}`}
-                    className={`relative block w-full rounded-lg disabled:cursor-default ${on ? 'drop-shadow-[0_0_18px_rgb(0_245_140/0.9)]' : ''}`}
+                    onClick={(e) => { e.stopPropagation(); if (shown && performance.now() - ready.current > 220) onPick(p); }}
+                    whileTap={shown && !opening && !taken ? { scale: 0.97 } : undefined}
+                    disabled={!shown || opening || !!taken}
+                    aria-label={shown ? `${p.name}, ${r}` : undefined}
+                    className={`flex w-full items-center gap-3 rounded-2xl border p-1.5 pr-3 text-left transition-colors disabled:cursor-default ${on ? 'border-volt bg-volt/15 shadow-[0_0_24px_rgb(0_245_140/0.6)]' : 'border-white/10 bg-[#0c121b]'}`}
                   >
-                    <DraftCard player={p} rating={r} />
+                    <span className="w-[min(26vw,calc((100dvh-15rem)/5*0.72))] shrink-0">
+                      {shown ? (
+                        <motion.span className="block" initial={{ rotateY: 90, scale: 0.85 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 27 }}>
+                          <DraftCard player={p} rating={r} />
+                        </motion.span>
+                      ) : (
+                        <CardBack />
+                      )}
+                    </span>
+                    {shown ? (
+                      <motion.span className="min-w-0 flex-1" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
+                        <span className="display block truncate text-xl uppercase italic leading-tight">{p.name}</span>
+                        <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs font-bold text-muted">
+                          <TeamCrest team={p.team} size={18} />
+                          <span className="truncate">{teamById(p.team).name}</span>
+                          {p.nation && <Flag nation={p.nation} size={18} />}
+                        </span>
+                        {!taken && (
+                          <span className="mt-1.5 flex flex-wrap items-center gap-1">
+                            {seat(p) && (
+                              <span className="display rounded-full border border-night px-2 text-xs leading-5 text-night" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
+                                {t(SPOT_LABEL[seat(p)!.spot!])}
+                              </span>
+                            )}
+                            {gain > 0 && (
+                              <span aria-label={`${t('Química')} +${gain}`} className="display inline-flex items-center gap-0.5 rounded-full bg-volt/15 px-2 text-xs leading-5 text-volt ring-1 ring-volt/40">
+                                <Link2 {...ICON} size={12} aria-hidden />+{gain}
+                              </span>
+                            )}
+                            {wanted?.(p) && <Target {...ICON} size={16} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
+                          </span>
+                        )}
+                      </motion.span>
+                    ) : (
+                      <span aria-hidden className="h-5 flex-1 rounded-full bg-white/[0.06]" />
+                    )}
                   </motion.button>
-                ) : (
-                  <CardBack />
-                )}
-                {revealed > i && !taken && (
-                  // Dónde entraría y cuánta química suma, como en el FUT Draft
-                  <motion.span initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
-                    {seat(p) && (
-                      <span className="display rounded-full border border-night px-1.5 text-[10px] leading-4 text-night pc:px-2.5 pc:text-sm pc:leading-6" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
-                        {t(SPOT_LABEL[seat(p)!.spot!])}
-                      </span>
-                    )}
-                    {gain > 0 && (
-                      <span aria-label={`${t('Química')} +${gain}`} className="display inline-flex items-center gap-0.5 rounded-full bg-volt/15 px-1.5 text-[11px] leading-4 text-volt ring-1 ring-volt/40 pc:px-2.5 pc:text-base pc:leading-6">
-                        <Link2 {...ICON} size={11} aria-hidden />+{gain}
-                      </span>
-                    )}
-                    {wanted?.(p) && <Target {...ICON} size={14} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
-                  </motion.span>
-                )}
-              </motion.li>
-            );
-          })}
-        </ul>
+                </motion.li>
+              );
+            })}
+          </ul>
+        ) : (
+          <ul className={`mt-6 flex justify-center gap-1.5 pc:mt-8 pc:gap-4 ${torn ? '' : 'hidden'}`} onClick={onSkip}>
+            {torn && pack.map((p, i) => {
+              const r = rating(p);
+              const on = taken?.id === p.id;
+              const gain = bonus?.(p) ?? 0;
+              return (
+                <motion.li
+                  key={p.id}
+                  className={`relative min-w-0 flex-1 ${on ? 'z-20' : ''}`}
+                  initial={{ opacity: 0, y: -70, scale: 0.45, rotate: (i - 2) * 16 }}
+                  // La elegida vuela al centro y crece; las demás se apartan
+                  animate={taken
+                    ? on ? { opacity: 1, x: `${(2 - i) * 108}%`, y: 22, scale: 1.5, rotate: 0 } : { opacity: 0, x: 0, y: 36, scale: 0.8, rotate: 0 }
+                    : { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+                  transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 300, damping: 25, delay: i * 0.05 }}
+                >
+                  {on && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl border-2 border-volt shadow-[0_0_30px_rgb(0_245_140/0.9)]" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />}
+                  {revealed > i ? (
+                    <motion.button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); if (performance.now() - ready.current > 220) onPick(p); }}
+                      initial={{ rotateY: 90, scale: 0.85 }}
+                      animate={{ rotateY: 0, scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 320, damping: 27 }}
+                      whileHover={opening || taken ? undefined : { y: -10, scale: 1.04 }}
+                      whileTap={{ scale: 0.92 }}
+                      disabled={opening || !!taken}
+                      aria-label={`${p.name}, ${r}`}
+                      className={`relative block w-full rounded-lg disabled:cursor-default ${on ? 'drop-shadow-[0_0_18px_rgb(0_245_140/0.9)]' : ''}`}
+                    >
+                      <DraftCard player={p} rating={r} />
+                    </motion.button>
+                  ) : (
+                    <CardBack />
+                  )}
+                  {revealed > i && !taken && (
+                    // Dónde entraría y cuánta química suma, como en el FUT Draft
+                    <motion.span initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
+                      {seat(p) && (
+                        <span className="display rounded-full border border-night px-1.5 text-[10px] leading-4 text-night pc:px-2.5 pc:text-sm pc:leading-6" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
+                          {t(SPOT_LABEL[seat(p)!.spot!])}
+                        </span>
+                      )}
+                      {gain > 0 && (
+                        <span aria-label={`${t('Química')} +${gain}`} className="display inline-flex items-center gap-0.5 rounded-full bg-volt/15 px-1.5 text-[11px] leading-4 text-volt ring-1 ring-volt/40 pc:px-2.5 pc:text-base pc:leading-6">
+                          <Link2 {...ICON} size={11} aria-hidden />+{gain}
+                        </span>
+                      )}
+                      {wanted?.(p) && <Target {...ICON} size={14} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
+                    </motion.span>
+                  )}
+                </motion.li>
+              );
+            })}
+          </ul>
+        )}
 
         {torn && (
-          <div className="mt-4 flex h-28 items-end justify-center pc:mt-6">
+          <div className="mt-3 flex h-14 items-end justify-center pc:mt-6 pc:h-28">
             {taken ? (
               <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }} className="display pb-1 text-center text-3xl uppercase italic text-volt">{taken.name}</motion.p>
             ) : (
