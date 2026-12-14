@@ -1,8 +1,7 @@
 /*
- * La salida a escena de una carta, en tres tamaños (los ídolos, con sus colores): de 87 a 88, un
- * fogonazo y la carta; desde 89, se
- * apagan las luces y se anuncian país, puesto y club antes de la carta entre rayos y confeti; y las
- * leyendas tienen la suya, más larga, en violeta, con su nombre letra a letra y columna de luz.
+ * La salida a escena de una carta, como en el FIFA 21 y solo desde 88 (los ídolos, con sus colores): en el
+ * túnel de luz se anuncian país, puesto y club antes de la carta entre rayos y confeti; y las leyendas
+ * tienen la suya, más larga, en violeta, con su nombre letra a letra y columna de luz.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';

@@ -42,4 +42,4 @@ export type Walkout = 'flash' | 'star' | 'legend';
 
 /** La puesta en escena de una carta: una corta de 87 a 88, la grande desde 89 y la propia de las leyendas */
 export const walkoutOf = (rating: number, legend: boolean): Walkout | undefined =>
-  legend ? 'legend' : rating >= 89 ? 'star' : rating >= 87 ? 'flash' : undefined;
+  legend ? 'legend' : rating >= 88 ? 'star' : undefined;

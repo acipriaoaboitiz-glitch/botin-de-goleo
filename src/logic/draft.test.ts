@@ -22,8 +22,8 @@ describe('los sobres del draft', () => {
 describe('quién sale a escena', () => {
   it('corta de 87 a 88, grande desde 89, propia las leyendas', () => {
     expect(walkoutOf(86, false)).toBeUndefined();
-    expect(walkoutOf(87, false)).toBe('flash');
-    expect(walkoutOf(88, false)).toBe('flash');
+    expect(walkoutOf(87, false)).toBeUndefined();
+    expect(walkoutOf(88, false)).toBe('star');
     expect(walkoutOf(89, false)).toBe('star');
     expect(walkoutOf(95, true)).toBe('legend');
   });

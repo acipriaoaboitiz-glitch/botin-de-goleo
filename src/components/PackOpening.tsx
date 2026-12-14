@@ -25,10 +25,11 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
   rating: (p: GamePlayer) => number;
   onClose: () => void;
 }) {
-  // La que sale a escena: la carta de Navidad si la hay; si no, la mejor
-  const best = cards.find((p) => p.promo) ?? cards[0];
-  const big = !!best.promo || !!walkoutOf(rating(best), isTopCard(best));
-  const [step, setStep] = useState<'tearing' | 'walkout' | 'cards'>('tearing');
+  // La mejor del sobre (las leyendas, por delante). Como en el FIFA 21, solo hay sobre con túnel y salida a escena
+  // si trae una de 88 o más; si no, se abre en el acto y salen las cartas
+  const best = [...cards].sort((a, b) => Number(isTopCard(b)) - Number(isTopCard(a)) || rating(b) - rating(a))[0];
+  const big = !!walkoutOf(rating(best), isTopCard(best));
+  const [step, setStep] = useState<'tearing' | 'walkout' | 'cards'>(big ? 'tearing' : 'cards');
   const [seen, setSeen] = useState(best);
   const back = cards.reduce((total, p) => total + (repeated.has(p.id) ? spare(rating(p), isTopCard(p)) : 0), 0);
 
@@ -55,7 +56,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
         {step === 'cards' && (
           <>
             {/* El fogonazo del sobre se apaga y quedan las cartas */}
-            <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10" style={{ background: `radial-gradient(circle at 50% 50%, #fff, ${cardFlare(best, rating(best))} 35%, transparent 80%)` }} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }} />
+            {big && <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10" style={{ background: `radial-gradient(circle at 50% 50%, #fff, ${cardFlare(best, rating(best))} 35%, transparent 80%)` }} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }} />}
             <ul className="mt-5 flex justify-center gap-1.5 pc:gap-4">
               {cards.map((p, i) => (
                 <motion.li key={p.id} className={`min-w-0 flex-1 ${cards.length === 1 ? 'max-w-44 pc:max-w-56' : 'max-w-32 pc:max-w-44'}`} initial={{ opacity: 0, rotateY: 90, y: -30 }} animate={{ opacity: 1, rotateY: 0, y: seen.id === p.id && cards.length > 1 ? -8 : 0 }} transition={{ ...spring, delay: i * 0.07 }}>
