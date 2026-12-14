@@ -1,12 +1,12 @@
-/* La colección de leyendas: los sobres se abren con las monedas de los juegos. Todo en el móvil. */
-import { useStored } from './storage';
+/* La colección de cartas: está en el servidor, en la cartera de cada cuenta (ver wallet.ts). */
+import { useWallet } from './wallet';
 
 export interface Collection {
-  /** Monedas gastadas en sobres */
-  spent: number;
   cards: string[];
 }
 
-const EMPTY: Collection = { spent: 0, cards: [] };
-
-export const useCollection = () => useStored('coleccion', EMPTY);
+/** Solo lectura: las cartas entran al abrir sobres en el servidor (`openOnServer`) */
+export function useCollection(): [Collection] {
+  const { cards } = useWallet();
+  return [{ cards }];
+}

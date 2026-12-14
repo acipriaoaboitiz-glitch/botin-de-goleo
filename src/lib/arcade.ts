@@ -5,7 +5,7 @@ import { photoOf, usePortraitVersion, useRetiredFaces } from '../data/live/portr
 import { fame, groupOf, loadLegends, loadSquads, OTHER_LEAGUES, type GamePlayer } from '../data/pools';
 import { rarity } from '../logic/modes';
 import { currentStreak, NO_REWARDS, reward, type Rewards } from '../logic/arcade';
-import { useCollection } from './collection';
+import { earn, useWallet } from './wallet';
 import { usePlayerList } from './fantasy';
 import { pickFresh, remember } from '../logic/fresh';
 import { readStored, useStored, writeStored } from './storage';
@@ -92,13 +92,20 @@ export function useGamePlayers(chosen?: Mode) {
 /** Con quién jugar: los que tienen cara y, si son muy pocos, todos (se ve la camiseta). */
 export const castFrom = (data: { all: GamePlayer[]; faces: GamePlayer[] }) => (data.faces.length >= 40 ? data.faces : data.all);
 
-/** Monedas y racha diaria. Se guardan en este dispositivo y no dan ventaja en la porra ni en el fantasy. */
+/**
+ * Monedas y racha diaria. Las monedas están en el servidor (no se pueden tocar desde el navegador);
+ * la racha de jugar, en este dispositivo. No dan ventaja en la porra ni en el fantasy.
+ */
 export function useRewards() {
   const [rewards, setRewards] = useStored<Rewards>('rewards', NO_REWARDS);
-  const award = useCallback((coins: number) => setRewards((r) => reward(r, coins, today())), [setRewards]);
-  const [{ spent }] = useCollection();
+  const wallet = useWallet();
+  const award = useCallback((coins: number) => {
+    // Aquí solo cuenta la racha: las monedas las suma el servidor
+    setRewards((r) => reward(r, 0, today()));
+    void earn(coins);
+  }, [setRewards]);
   // `coins` son las que quedan; `earned`, todas las ganadas (dan el nivel)
-  return { coins: rewards.coins - spent, earned: rewards.coins, streak: currentStreak(rewards, today()), playedToday: rewards.day === today(), award };
+  return { coins: wallet.coins, earned: wallet.earned, streak: currentStreak(rewards, today()), playedToday: rewards.day === today(), award, signedIn: wallet.signedIn };
 }
 
 /** Con quién se juega: 'actual' (las siete ligas juntas), una de las cinco grandes o 'leyendas'. */

@@ -26,6 +26,8 @@ import { m, t } from '../i18n';
 import { castFrom, today, useBest, useGamePlayers, useRewards } from '../lib/arcade';
 import { useIdols } from '../lib/idols';
 import { useCollection } from '../lib/collection';
+import { toast } from '../lib/fx';
+import { openOnServer } from '../lib/wallet';
 import { spring } from '../lib/core';
 import { useStadiumTint } from '../lib/fx';
 import { useStored } from '../lib/storage';
@@ -131,8 +133,8 @@ function PlayTab({ go }: Pick<ScreenProps, 'go'>) {
 
 /** La tienda: el sobre gratis de cada día y los de pago, con monedas de los juegos. */
 function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
-  const { coins } = useRewards();
-  const [collection, setCollection] = useCollection();
+  const { coins, signedIn } = useRewards();
+  const [collection] = useCollection();
   const [daily, setDaily] = useStored<string>('draft-sobre-diario', '');
   const [opened, setOpened] = useState<{ pack: PackType; cards: GamePlayer[]; repeated: Set<string> }>();
   const claimed = daily === today();
@@ -151,7 +153,10 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
   const [aisle, setAisle] = useStored<Shelf>('draft-tienda', 'featured');
   const leftOf = (s: Special) => Math.max(0, s.limit - (bought[s.period] ?? 0));
 
-  const buy = (pack: PackType, special?: Special) => {
+  const [busy, setBusy] = useState(false);
+  const buy = async (pack: PackType, special?: Special) => {
+    if (busy) return;
+    if (!signedIn) return toast(t('Inicia sesión primero'), t('Las monedas y las cartas se guardan en tu cuenta.'), 'gold');
     if (coins < pack.price || (pack.id === 'daily' && claimed)) return;
     if (special && (!special.open || !leftOf(special) || Date.now() >= special.until)) return;
     const owned = new Set(collection.cards);
@@ -159,8 +164,17 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
     if (!cards.length) return;
     const repeated = new Set(cards.filter((p) => owned.has(p.id)).map((p) => p.id));
     const back = cards.reduce((total, p) => total + (repeated.has(p.id) ? spare(rating(p), isTopCard(p)) : 0), 0);
-    // Se guarda al comprarlo: cerrar a media apertura no pierde nada
-    setCollection((c) => ({ spent: c.spent + pack.price - back, cards: [...new Set([...c.cards, ...cards.map((p) => p.id)])] }));
+    // Se cobra y se guarda en el servidor al comprarlo: cerrar a media apertura no pierde nada
+    setBusy(true);
+    try {
+      await openOnServer(pack.id, cards.map((p) => p.id), back);
+    } catch (e) {
+      if (pack.id === 'daily') setDaily(today());
+      toast(t('No se ha podido abrir'), (e as Error).message, 'gold');
+      return;
+    } finally {
+      setBusy(false);
+    }
     if (pack.id === 'daily') setDaily(today());
     // Solo se guardan las cuentas de los periodos de ahora
     if (special) setBought((b) => ({ ...Object.fromEntries(limited.flatMap((s) => (b[s.period] ? [[s.period, b[s.period]]] : []))), [special.period]: (b[special.period] ?? 0) + 1 }));

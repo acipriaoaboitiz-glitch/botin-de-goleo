@@ -14,7 +14,8 @@ import { castFrom, useGamePlayers } from '../lib/arcade';
 import { play } from '../lib/audio';
 import { useCollection } from '../lib/collection';
 import { spring } from '../lib/core';
-import { celebrate, vibrate } from '../lib/fx';
+import { celebrate, toast, vibrate } from '../lib/fx';
+import { openOnServer } from '../lib/wallet';
 import { useIdols } from '../lib/idols';
 import { useStored } from '../lib/storage';
 import { championPick, openPack, PICKS, RUNNER } from '../logic/packs';
@@ -53,7 +54,7 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
   const tone = champion ? t('Campeón') : t('Subcampeón');
   const foil: [string, string] = champion ? ['#f5b73b', '#7a4f0a'] : RUNNER.foil;
   const intro = champion ? t('Salen cuatro leyendas o ídolos que aún no tienes. Solo puedes quedarte con uno.') : t(RUNNER.detail);
-  const [collection, setCollection] = useCollection();
+  const [collection] = useCollection();
   /** Las cartas que han salido: se guardan para que cerrar y volver no cambie el sobre */
   const [options, setOptions] = useStored<string[]>(champion ? 'draft-premio-cartas' : 'draft-premio-final-cartas', []);
   const data = useGamePlayers('todo');
@@ -106,7 +107,8 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
   };
   const keep = () => {
     if (!marked) return;
-    setCollection((c) => ({ ...c, cards: [...new Set([...c.cards, marked.id])] }));
+    // La carta la guarda el servidor
+    openOnServer(champion ? 'champion' : 'runner', [marked.id]).catch((e: Error) => toast(t('No se ha podido guardar'), e.message, 'gold'));
     setPrizes((n) => Math.max(0, n - 1));
     setOptions([]);
     setStep('walkout');

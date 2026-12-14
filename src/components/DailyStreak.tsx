@@ -12,9 +12,9 @@ import { play } from '../lib/audio';
 import { spring } from '../lib/core';
 import { celebrate, vibrate } from '../lib/fx';
 import { hasServer } from '../lib/server';
+import { earn } from '../lib/wallet';
 import { useSession } from '../lib/session';
 import { readStored, useStored, writeStored } from '../lib/storage';
-import { NO_REWARDS } from '../logic/arcade';
 import { PACKS } from '../logic/packs';
 import { enter, NO_ENTRY, prizeOf, slotOf, WEEK, type Prize } from '../logic/streak';
 import { Button, ICON, Sheet } from './ui';
@@ -50,9 +50,8 @@ export function DailyStreak({ route, go }: { route: Route; go: (r: Route) => voi
     const won = prizeOf(next.streak);
     writeStored('racha-entrada', next);
     if ('coins' in won) {
-      const rewards = readStored('rewards', NO_REWARDS);
-      // Solo monedas: la racha de jugar no se toca
-      writeStored('rewards', { ...rewards, coins: rewards.coins + won.coins });
+      // Solo monedas, que van al servidor: la racha de jugar no se toca
+      void earn(won.coins);
     } else writeStored('racha-sobres', [...readStored('racha-sobres', NONE), won.pack]);
     setGot(next.streak);
     play('sparkle');
