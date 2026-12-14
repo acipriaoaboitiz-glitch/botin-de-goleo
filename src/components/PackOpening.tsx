@@ -54,6 +54,8 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
         {step === 'walkout' && <DraftWalkout player={best} rating={rating(best)} onDone={() => setStep('cards')} />}
         {step === 'cards' && (
           <>
+            {/* El fogonazo del sobre se apaga y quedan las cartas */}
+            <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10" style={{ background: `radial-gradient(circle at 50% 50%, #fff, ${cardFlare(best, rating(best))} 35%, transparent 80%)` }} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }} />
             <ul className="mt-5 flex justify-center gap-1.5 pc:gap-4">
               {cards.map((p, i) => (
                 <motion.li key={p.id} className={`min-w-0 flex-1 ${cards.length === 1 ? 'max-w-44 pc:max-w-56' : 'max-w-32 pc:max-w-44'}`} initial={{ opacity: 0, rotateY: 90, y: -30 }} animate={{ opacity: 1, rotateY: 0, y: seen.id === p.id && cards.length > 1 ? -8 : 0 }} transition={{ ...spring, delay: i * 0.07 }}>
