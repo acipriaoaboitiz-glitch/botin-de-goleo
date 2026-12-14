@@ -164,10 +164,10 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
           type="button"
           onClick={confirm}
           whileTap={{ scale: 0.96 }}
-          animate={{ boxShadow: ['0 0 0 0 rgb(184 255 0 / 0.5)', '0 0 0 14px rgb(184 255 0 / 0)'] }}
-          transition={{ duration: 1.6, repeat: Infinity }}
-          className="display mt-3 flex min-h-14 w-full items-center justify-center rounded-2xl bg-volt text-2xl uppercase text-night enano:mt-2 enano:min-h-12"
+          className="display relative mt-3 flex min-h-14 w-full items-center justify-center rounded-2xl bg-volt text-2xl uppercase text-night enano:mt-2 enano:min-h-12"
         >
+          {/* La onda que late alrededor del botón: solo escala y opacidad */}
+          <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-[#b8ff00]" animate={{ scale: [1, 1.05], opacity: [0.6, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }} />
           {t('Confirmar formación')}
         </motion.button>
         <p className="mt-2 text-[11px] text-faint bajo:hidden">{t('Toca una formación o desliza para cambiar.')}</p>
@@ -189,7 +189,7 @@ export function DraftIntro({ value, options, onChange, onConfirm, onExit }: {
               />
             ))}
             <div className="relative text-center">
-              <motion.p initial={{ scale: 4, opacity: 0, filter: 'blur(14px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.2 }} className="display text-[5.5rem] uppercase leading-none text-ink">
+              <motion.p initial={{ scale: 4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.2 }} className="display text-[5.5rem] uppercase leading-none text-ink">
                 {t('Tu draft')}
               </motion.p>
               <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="display mt-2 text-5xl text-volt">{shapeName(value)}</motion.p>

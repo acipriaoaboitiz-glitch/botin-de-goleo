@@ -83,7 +83,7 @@ function Flip({ i, children }: { i: number; children: ReactNode }) {
       </motion.span>
       {/* El brillo que la cruza al darse la vuelta */}
       <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden [clip-path:polygon(0_6%,36%_6%,50%_0,64%_6%,100%_6%,100%_76%,50%_100%,0_76%)]">
-        <motion.span className="absolute inset-y-0 w-1/3 -skew-x-12 bg-white/55 blur-md" initial={{ left: '-60%' }} animate={{ left: '160%' }} transition={{ duration: 0.45, ease: 'easeOut', delay: at + 0.12 }} />
+        <motion.span className="absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-white/55 blur-md will-change-transform" initial={{ x: '-180%' }} animate={{ x: '480%' }} transition={{ duration: 0.45, ease: 'easeOut', delay: at + 0.12 }} />
       </span>
     </span>
   );

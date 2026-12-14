@@ -352,13 +352,15 @@ export function CardShell({ metal, special, showcase, children }: {
             <Bevel id={id} shape={SHAPE} width={0.75 * (look.edge ?? 1)} />
           </svg>
           {metal === 'goat' && (
-            <motion.span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay"
-              style={{ clipPath: `path('${SHAPE}')`, backgroundImage: 'linear-gradient(115deg, #ff2d8f, #ffe03d, #2dffa8, #2dd4ff, #9d4dff, #ff2d8f)', backgroundSize: '300% 300%' }}
-              animate={{ backgroundPosition: ['0% 0%', '100% 100%'] }}
-              transition={{ duration: 3, repeat: Infinity, repeatType: 'mirror', ease: 'linear' }}
-            />
+            <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden opacity-60 mix-blend-overlay" style={{ clipPath: `path('${SHAPE}')` }}>
+              {/* El arcoíris se desliza moviéndose entero (sin redibujar el fondo en cada fotograma) */}
+              <motion.span
+                className="absolute -inset-[100%] block will-change-transform"
+                style={{ backgroundImage: 'linear-gradient(115deg, #ff2d8f, #ffe03d, #2dffa8, #2dd4ff, #9d4dff, #ff2d8f)' }}
+                animate={{ x: ['-25%', '25%'], y: ['-25%', '25%'] }}
+                transition={{ duration: 3, repeat: Infinity, repeatType: 'mirror', ease: 'linear' }}
+              />
+            </span>
           )}
           <span className="absolute inset-0 block" style={{ clipPath: `path('${INSIDE}')` }}>{children}</span>
           {/* Los copos de Navidad caen por delante; las otras promos no llevan nada encima */}
@@ -370,7 +372,7 @@ export function CardShell({ metal, special, showcase, children }: {
           {special && (
             <span aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden" style={{ clipPath: `path('${SHAPE}')` }}>
               <motion.span
-                className="absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                className="absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent will-change-transform"
                 initial={{ x: '-140%' }}
                 animate={{ x: '300%' }}
                 transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 2.8, ease: 'easeInOut' }}

@@ -145,7 +145,7 @@ export function DraftWalkout({ player, rating, onDone }: { player: GamePlayer; r
             <motion.span key="espera" aria-hidden className="block size-24 rounded-full blur-2xl" style={{ background: look.glow }} animate={{ scale: [0.5, 1.3, 0.7, 1.6], opacity: [0.3, 0.9, 0.5, 1] }} transition={{ duration: 0.55 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} />
           )}
           {step > 0 && step < CARD && (
-            <motion.span key={step} className="block" style={{ textShadow: `0 0 30px ${look.glow}` }} initial={{ scale: 3.2, opacity: 0, filter: 'blur(16px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} exit={{ scale: 0.4, opacity: 0, transition: { duration: 0.13 } }} transition={{ type: 'spring', stiffness: 360, damping: 26 }}>
+            <motion.span key={step} className="block" style={{ textShadow: `0 0 30px ${look.glow}` }} initial={{ scale: 3.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0, transition: { duration: 0.13 } }} transition={{ type: 'spring', stiffness: 360, damping: 26 }}>
               {announce[step - 1]}
             </motion.span>
           )}

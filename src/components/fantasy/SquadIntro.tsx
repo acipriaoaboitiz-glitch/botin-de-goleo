@@ -222,7 +222,7 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
             >
               <span className="relative flex size-full flex-col items-center justify-between overflow-hidden rounded-[26px] bg-[linear-gradient(155deg,#1b2947,#05070c_52%,#123b2b)] p-5 text-center">
                 <span aria-hidden className="absolute inset-0 opacity-20" style={{ backgroundImage: 'repeating-linear-gradient(60deg, #fff 0 2px, transparent 2px 16px)' }} />
-                <motion.span aria-hidden className="absolute inset-y-0 w-24 -skew-x-12 bg-white/30 blur-md" initial={{ left: '-50%' }} animate={{ left: '160%' }} transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 0.9 }} />
+                <motion.span aria-hidden className="absolute inset-y-0 left-0 w-24 -skew-x-12 bg-white/30 blur-md will-change-transform" initial={{ x: '-150%' }} animate={{ x: '450%' }} transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 0.9 }} />
                 <span className="absolute inset-x-0 top-0 h-7 border-b-2 border-dashed border-white/50 bg-white/15" />
                 <b className="relative mt-5 text-[11px] font-extrabold uppercase tracking-[0.35em] text-volt">2026/27</b>
                 {info.code === competition && !logoFailed ? (
@@ -236,7 +236,9 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
                 </span>
               </span>
             </motion.span>
-            <motion.span className="display relative rounded-full bg-volt px-10 py-3 text-2xl uppercase italic text-night" animate={{ scale: [1, 1.08, 1], boxShadow: ['0 0 0 0 rgb(0 245 140 / 0.6)', '0 0 0 18px rgb(0 245 140 / 0)', '0 0 0 0 rgb(0 245 140 / 0)'] }} transition={{ duration: 1.3, repeat: Infinity }}>
+            <motion.span className="display relative rounded-full bg-volt px-10 py-3 text-2xl uppercase italic text-night will-change-transform" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.3, repeat: Infinity }}>
+              {/* La onda que sale del botón: solo escala y opacidad */}
+              <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-full border-2 border-volt" animate={{ scale: [1, 1.35], opacity: [0.7, 0] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut' }} />
               {t('Abrir plantilla')}
             </motion.span>
           </motion.button>
@@ -256,7 +258,7 @@ export function SquadIntro({ data, competition, league, initial, onClose }: {
             <span className="relative mt-2 grid h-[min(52vh,25rem)] w-full place-items-center" style={{ perspective: 1000 }}>
               <AnimatePresence mode="popLayout">
                 {!shown ? (
-                  <motion.span key={`w${at}-${step}`} className="grid place-items-center" style={{ textShadow: `0 0 34px ${glow}` }} initial={{ scale: 3.4, opacity: 0, filter: 'blur(18px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} exit={{ scale: 0.3, opacity: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
+                  <motion.span key={`w${at}-${step}`} className="grid place-items-center" style={{ textShadow: `0 0 34px ${glow}` }} initial={{ scale: 3.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
                     {step === 0
                       ? <motion.span aria-hidden className="block size-24 rounded-full blur-2xl" style={{ background: glow }} animate={{ scale: [0.5, 1.6, 0.8, 2], opacity: [0.3, 1, 0.5, 1] }} transition={{ duration: 0.45 }} />
                       : announce?.[step - 1]}

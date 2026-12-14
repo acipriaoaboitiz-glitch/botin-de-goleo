@@ -50,7 +50,7 @@ export function DraftPack({ tone, onSkip, kind: forced, foil, flare }: {
         <PackArt foil={[light, dark]} name={tone} shine={false} />
         {/* El brillo que lo recorre justo antes de romperse */}
         <span aria-hidden className="absolute inset-0 overflow-hidden">
-          <motion.span className="absolute inset-y-0 w-16 -skew-x-12 bg-white/45 blur-md" initial={{ left: '-40%' }} animate={{ left: '140%' }} transition={{ duration: TEAR * 0.85, ease: 'easeInOut' }} />
+          <motion.span className="absolute inset-y-0 left-0 w-16 -skew-x-12 bg-white/45 blur-md will-change-transform" initial={{ x: '-150%' }} animate={{ x: '380%' }} transition={{ duration: TEAR * 0.85, ease: 'easeInOut' }} />
         </span>
       </motion.span>
       {/* El fogonazo justo al romperse */}

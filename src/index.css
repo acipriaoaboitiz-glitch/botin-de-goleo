@@ -224,14 +224,16 @@ body::before {
     radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 72%),
     radial-gradient(70% 40% at 50% 108%, color-mix(in srgb, var(--tint) 14%, transparent), transparent 70%),
     var(--color-night);
+  /* Los focos laten cambiando solo la opacidad, que va por la tarjeta gráfica (con un filtro se redibujaba toda la pantalla) */
+  will-change: opacity;
   animation: lights 7s ease-in-out infinite alternate;
 }
 @keyframes lights {
   from {
-    filter: brightness(0.9);
+    opacity: 0.8;
   }
   to {
-    filter: brightness(1.18);
+    opacity: 1;
   }
 }
 
@@ -241,6 +243,10 @@ body::before {
   --thread-line: 0.9;
   --thread-soft: 0.17;
   background: radial-gradient(95% 55% at 62% 52%, color-mix(in srgb, var(--tint) 7%, rgb(125 150 210 / 0.13)), transparent 75%);
+}
+.threads-drift-0,
+.threads-drift-1 {
+  will-change: transform;
 }
 .threads-drift-0 {
   animation: threads-a 19s ease-in-out infinite alternate;
