@@ -27,6 +27,14 @@ describe('mi equipo', () => {
     expect(new Set(all).size).toBe(22);
   });
 
+  it('el banquillo lleva a los mejores que quedan, sin mirar la posición', () => {
+    const many = [...owned, card('x1', 'DEL', 86), card('x2', 'DEL', 85), card('x3', 'DEL', 84)];
+    const now = resolve(bestTeam(many, '4-3-3', rating), new Map(many.map((p) => [p.id, p])));
+    const bench = ['bench-0', 'bench-1', 'bench-2', 'bench-3', 'bench-4', 'bench-5', 'bench-6'].map((k) => rating(now[k]));
+    expect(bench).toEqual([...bench].sort((a, b) => b - a));
+    expect(bench[0]).toBe(80);
+  });
+
   it('sin portero, la portería se queda vacía', () => {
     const xi = assign(owned.filter((p) => p.position !== 'POR'), slots, rating);
     expect(xi['POR-0']).toBeUndefined();

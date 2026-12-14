@@ -195,7 +195,7 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
           </div>
         </div>
         <BenchPanel count={subs.length} total={BENCH.length + RESERVE} hint={t('Toca un hueco para elegir carta; arrástrala para cambiarla de sitio.')}>
-          {row(t('Banquillo'), BENCH_KEYS, BENCH.map((role) => t(role)), false)}
+          {row(t('Banquillo'), BENCH_KEYS, BENCH.map(() => '+'), false)}
           {row(t('Reserva'), RESERVE_KEYS, RESERVE_KEYS.map(() => '+'), false)}
         </BenchPanel>
       </div>
@@ -211,7 +211,7 @@ function Builder({ pool, rating, back, shop }: { pool: GamePlayer[]; rating: (p:
             <motion.div className="overflow-hidden" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
               <div data-row className="no-scrollbar overflow-x-auto">
                 <div className="mx-auto flex w-max gap-6 px-3 pb-2">
-                  {row(t('Banquillo'), BENCH_KEYS, BENCH.map((role) => t(role)))}
+                  {row(t('Banquillo'), BENCH_KEYS, BENCH.map(() => '+'))}
                   {row(t('Reserva'), RESERVE_KEYS, RESERVE_KEYS.map(() => '+'))}
                 </div>
               </div>
@@ -274,8 +274,8 @@ function Picker({ target, team, cards, rating, onPick, onRemove, onClose }: {
   const slots = DRAFT_SHAPES[team.shape];
   const slot = slots.find((s) => s.id === target);
   const bench = BENCH_KEYS.indexOf(target);
-  // De entrada, la posición del hueco: la suya en el once, la línea en el banquillo y ninguna en la reserva
-  const [filters, setFilters] = useState<Filters>(() => ({ ...NO_FILTERS, position: slot?.spot ?? (bench >= 0 ? BENCH[bench] : '') }));
+  // De entrada, la posición del hueco en el once; en el banquillo y la reserva, cualquiera
+  const [filters, setFilters] = useState<Filters>(() => ({ ...NO_FILTERS, position: slot?.spot ?? '' }));
   const filtering = !!(filters.position || filters.league || filters.nation);
   const filter = (change: Partial<Filters>) => {
     setFilters((f) => ({ ...f, ...change }));
@@ -292,13 +292,13 @@ function Picker({ target, team, cards, rating, onPick, onRemove, onClose }: {
   const base = slot ? chemistryWith(now) : 0;
 
   /** Menor, antes: cómo le sienta el hueco, si está libre y su media */
-  const rank = (p: GamePlayer) => [slot ? ORDER[fitIn(p, slot)] : bench >= 0 ? Number(p.position !== BENCH[bench]) : 0, Number(playing.has(personOf(p))), -rating(p)];
+  const rank = (p: GamePlayer) => [slot ? ORDER[fitIn(p, slot)] : 0, Number(playing.has(personOf(p))), -rating(p)];
   const options = mine
     .filter((p) => p.id !== current?.id && passes(p, filters))
     .map((p) => ({ p, by: rank(p) }))
     .sort((a, b) => a.by[0] - b.by[0] || a.by[1] - b.by[1] || a.by[2] - b.by[2])
     .map((o) => o.p);
-  const title = slot ? t(PICK[slot.spot!]) : bench >= 0 ? t(PICK[BENCH[bench]]) : t('Elige a quien quieras de reserva');
+  const title = slot ? t(PICK[slot.spot!]) : bench >= 0 ? t('Elige a quien quieras para el banquillo') : t('Elige a quien quieras de reserva');
 
   return createPortal(
     <motion.div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[70] flex flex-col bg-[#04060a] pt-[env(safe-area-inset-top)]" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={spring}>

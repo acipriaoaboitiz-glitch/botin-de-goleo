@@ -116,9 +116,8 @@ export function bestTeam(owned: GamePlayer[], shape: DraftShape, rating: (p: Gam
     team[key] = p;
     used.add(personOf(p));
   };
-  BENCH.forEach((role, i) => take(benchKey(i), (p) => p.position === role));
-  // Si de alguna línea no hay, entra quien sea: antes en el banquillo que en la reserva
-  BENCH_KEYS.forEach((key) => team[key] || take(key, () => true));
+  // El banquillo no va por líneas: los mejores que quedan, juegue donde juegue; luego la reserva
+  BENCH_KEYS.forEach((key) => take(key, () => true));
   RESERVE_KEYS.forEach((key) => take(key, () => true));
   return { shape, at: idsOf(team) };
 }

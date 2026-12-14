@@ -146,6 +146,7 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "Toca una formación o desliza para cambiar.": ["Tap a formation or swipe to change.", "Ukitu formazio bat edo irristatu aldatzeko.", "Touche une formation ou glisse pour changer.", "Tippe auf eine Formation oder wische zum Wechseln.", "Tocca una formazione o scorri per cambiare."],
   "Un sobre por puesto, sin repetir": ["One pack per position, no redos", "Sobre bat postuko, errepikapenik gabe", "Un pack par poste, sans rejouer", "Ein Pack pro Position, ohne Wiederholung", "Una busta per ruolo, senza ripetere"],
   "Elige a tu capitán": ["Pick your captain", "Aukeratu zure kapitaina", "Choisis ton capitaine", "Wähle deinen Kapitän", "Scegli il tuo capitano"],
+  "Elige a quien quieras para el banquillo": ["Pick anyone you like for the bench", "Aukeratu nahi duzuna aulkirako", "Choisis qui tu veux sur le banc", "Wähle einen beliebigen Spieler für die Bank", "Scegli chi vuoi in panchina"],
   "Elige a quien quieras de reserva": ["Pick anyone you like as a reserve", "Aukeratu nahi duzuna erreserbarako", "Choisis qui tu veux en réserve", "Wähle einen beliebigen Reservespieler", "Scegli chi vuoi come riserva"],
   "Reserva": ["Reserve", "Erreserba", "Réserve", "Reserve", "Riserva"],
   "Elige un portero": ["Pick a goalkeeper", "Aukeratu atezain bat", "Choisis un gardien", "Wähle einen Torwart", "Scegli un portiere"],
