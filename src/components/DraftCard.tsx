@@ -72,6 +72,12 @@ export function CardBack() {
   );
 }
 
+/** El color de la luz de una carta, como el destello de los sobres del EA FC: bronce, plata, oro, ídolo, leyenda… */
+export function cardFlare(player: GamePlayer, rating: number) {
+  const metal = isTopCard(player) ? 'legend' : player.idol ? 'idol' : player.promo ? PROMO_SKINS[player.promo].metal : levelOf(rating);
+  return metal === 'silver' ? '#dfe8f7' : metal === 'bronze' ? '#d0874a' : metal === 'gold' ? '#f2b630' : LOOKS[metal].rim[1];
+}
+
 export function DraftCard({ player, rating, showcase }: { player: GamePlayer; rating: number; /** En grande y sola: con la luz viva */ showcase?: boolean }) {
   const positions = positionsOf(player);
   const others = sideSpots(positions);

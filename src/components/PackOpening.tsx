@@ -12,8 +12,8 @@ import { walkoutOf } from '../logic/draft';
 import { spare, type PackType } from '../logic/packs';
 import { PlayerCrest } from './club';
 import { originOf } from './origin';
-import { CardSpots, DraftCard } from './DraftCard';
-import { DraftPack, TEAR } from './DraftPack';
+import { CardSpots, cardFlare, DraftCard } from './DraftCard';
+import { DraftPack, FLARE_TEAR } from './DraftPack';
 import { DraftWalkout } from './DraftWalkout';
 
 export function PackOpening({ pack, cards, repeated, rating, onClose }: {
@@ -33,7 +33,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
 
   useEffect(() => {
     if (step !== 'tearing') return;
-    const timer = setTimeout(() => setStep(big ? 'walkout' : 'cards'), TEAR * 1000);
+    const timer = setTimeout(() => setStep(big ? 'walkout' : 'cards'), FLARE_TEAR * 1000);
     return () => clearTimeout(timer);
   }, [step]);
 
@@ -49,7 +49,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
       <span aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25" style={{ background: `radial-gradient(circle, ${pack.foil[0]}, transparent 62%)` }} />
       <div className="relative m-auto w-full max-w-[44rem]">
         <p className="display text-center text-3xl uppercase italic">{t(pack.name)}</p>
-        {step === 'tearing' && <DraftPack tone={t(pack.name)} foil={pack.foil} onSkip={() => setStep('cards')} />}
+        {step === 'tearing' && <DraftPack tone={t(pack.name)} foil={pack.foil} flare={cardFlare(best, rating(best))} onSkip={() => setStep('cards')} />}
         {step === 'walkout' && <DraftWalkout player={best} rating={rating(best)} onDone={() => setStep('cards')} />}
         {step === 'cards' && (
           <>

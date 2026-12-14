@@ -13,8 +13,7 @@ import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
 import { DraftBoard } from '../../components/DraftBoard';
 import { usePrizes, useRunnerPrizes, useSemiPrizes } from '../../components/ChampionPack';
-import { DraftPack, TEAR } from '../../components/DraftPack';
-import { CardBack, DraftCard } from '../../components/DraftCard';
+import { CardBack, cardFlare, DraftCard } from '../../components/DraftCard';
 import { Flag, TeamCrest } from '../../components/club';
 import { countryEs } from '../../data/countries';
 import { statsOf } from '../../logic/cardStats';
@@ -23,7 +22,6 @@ import { DraftTournament, type Played, type Rival, type Starter } from '../../co
 import { DraftIntro } from '../../components/DraftIntro';
 import { CHAIN_KEY, DraftMissions, MISSIONS_KEY, MissionStrip, useMissions } from '../../components/DraftMissions';
 import { claimChain } from '../../logic/chain';
-import { DraftWalkout } from '../../components/DraftWalkout';
 import { TacticalPitch, type PitchNode } from '../../components/TacticalPitch';
 import { HelpButton } from '../../components/gamekit';
 import { Button, Confirm, ICON } from '../../components/ui';
@@ -40,7 +38,7 @@ import { celebrate, toast, vibrate } from '../../lib/fx';
 import { play } from '../../lib/audio';
 import { useCardDrag } from '../../lib/dragCards';
 import { linkBetween, MAX_CHEMISTRY, neighbours } from '../../logic/chemistry';
-import { BENCH, drawOptions, RESERVE, walkoutOf, type Want } from '../../logic/draft';
+import { BENCH, drawOptions, RESERVE, type Want } from '../../logic/draft';
 import { FIT_COLOR, positionsOf, type Fit } from '../../logic/positions';
 import { claim, NO_MISSIONS, type MissionLog, type Side } from '../../logic/missions';
 import { benchKey, chemistryOf, fitIn, levelOfSquad, lineup, reserveKey } from '../../logic/squad';
@@ -66,15 +64,15 @@ const RIVAL_RESERVE: Role[] = ['DEF', 'MED', 'DEL', 'DEL'];
 const PICKED_MS = 700;
 
 /** Los seis atributos de la carta en una tira, con color según lo buenos que son */
-function RowStats({ player, rating }: { player: GamePlayer; rating: number }) {
+function RowStats({ player, rating, big }: { player: GamePlayer; rating: number; big?: boolean }) {
   const { labels, values } = statsOf(player, positionsOf(player).main, rating);
   const tone = (v: number) => (v >= 90 ? 'text-volt' : v >= 80 ? 'text-lime-300' : v >= 70 ? 'text-gold' : 'text-orange-400');
   return (
-    <span className="mt-1 grid grid-cols-6 gap-0.5 rounded-lg bg-black/30 px-1 py-1">
+    <span className={`grid grid-cols-6 rounded-lg bg-black/30 ${big ? 'gap-3 px-4 py-2' : 'mt-1 gap-0.5 px-1 py-1'}`}>
       {labels.map((label, i) => (
         <span key={label} className="flex flex-col items-center leading-none">
-          <span className="text-[8px] font-extrabold uppercase tracking-wide text-muted">{label}</span>
-          <b className={`display mt-0.5 text-[15px] ${tone(values[i])}`}>{values[i]}</b>
+          <span className={`font-extrabold uppercase tracking-wide text-muted ${big ? 'text-[11px]' : 'text-[8px]'}`}>{label}</span>
+          <b className={`display mt-0.5 ${big ? 'text-2xl' : 'text-[15px]'} ${tone(values[i])}`}>{values[i]}</b>
         </span>
       ))}
     </span>
@@ -126,6 +124,25 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
 
   const opening = revealed < pack.length;
   const narrow = useNarrow();
+  /** En el PC, como en el EA FC: la carta en la que estás se enciende y tiñe la luz de su color */
+  const [focus, setFocus] = useState(0);
+  useEffect(() => setFocus(0), [pack]);
+  const lit = torn && !narrow && !opening ? pack[taken ? pack.findIndex((p) => p.id === taken.id) : focus] : undefined;
+  const glow = lit ? cardFlare(lit, rating(lit)) : '#00f58c';
+  useEffect(() => {
+    if (!torn || narrow || opening || taken) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setFocus((f) => (f + (e.key === 'ArrowRight' ? 1 : pack.length - 1)) % pack.length);
+      } else if (e.key === 'Enter' && pack[focus] && performance.now() - ready.current > 220) {
+        e.preventDefault();
+        onPick(pack[focus]);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [torn, narrow, opening, taken, pack, focus, onPick]);
   /** Desde cuándo se puede elegir: así el toque que cierra la salida a escena no ficha sin querer */
   const ready = useRef(0);
   useEffect(() => {
@@ -144,21 +161,19 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
       onClick={onClose}
     >
       {/* Un foco de luz sobre las cartas */}
-      <span aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgb(0 245 140 / 0.14), transparent 62%)' }} />
+      <span aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background] duration-300" style={{ background: lit ? `radial-gradient(circle, ${glow}80, ${glow}2e 40%, transparent 68%)` : 'radial-gradient(circle, rgb(0 245 140 / 0.14), transparent 62%)' }} />
       {onClose && (
         <button type="button" onClick={onClose} aria-label={t('Cerrar')} className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-10 grid size-10 place-items-center rounded-full border border-white/15 bg-white/[0.06]">
           <X {...ICON} size={20} />
         </button>
       )}
       <div className="relative m-auto w-full max-w-[48rem] pc:max-w-[clamp(48rem,calc((100dvh-20rem)*3.2),66rem)]" onClick={(e) => e.stopPropagation()}>
-        <motion.div className="px-11 text-center" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+        <motion.div className="px-11 text-center">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-gold">{kicker} · {count}/{total}</p>
           <h2 className="display mt-1 text-2xl uppercase italic leading-tight pc:text-4xl">{title}</h2>
         </motion.div>
 
         {/* Primero el sobre, que tiembla y revienta; luego salen las cinco en una fila */}
-        {!torn && <DraftPack tone={kicker} onSkip={onSkip} />}
-        {torn && <motion.span aria-hidden className="pointer-events-none fixed inset-0 z-10 bg-[radial-gradient(circle_at_50%_45%,rgb(255_250_225/0.95),rgb(255_220_140/0.35)_38%,transparent_72%)]" initial={{ opacity: 1, scale: 0.6 }} animate={{ opacity: 0, scale: 1.4 }} transition={{ duration: 0.5, ease: 'easeOut' }} />}
         {torn && narrow ? (
           // En el móvil, como en los juegos de sobres: una fila por jugador, la carta a la izquierda y su ficha a la derecha
           <ul className="mt-3 flex flex-col gap-1.5" onClick={onSkip}>
@@ -171,9 +186,9 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                 <motion.li
                   key={p.id}
                   className={`relative ${on ? 'z-20' : ''}`}
-                  initial={{ opacity: 0, x: -60 }}
+                  initial={false}
                   animate={taken ? (on ? { opacity: 1, x: 0, scale: 1.04 } : { opacity: 0, x: 50 }) : { opacity: 1, x: 0 }}
-                  transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 300, damping: 26, delay: i * 0.05 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } }}
                 >
                   <motion.button
                     type="button"
@@ -185,15 +200,13 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   >
                     <span className="w-[min(24vw,calc((100dvh-14rem)/5*0.7))] shrink-0">
                       {shown ? (
-                        <motion.span className="block" initial={{ rotateY: 90, scale: 0.85 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 27 }}>
-                          <DraftCard player={p} rating={r} />
-                        </motion.span>
+                        <DraftCard player={p} rating={r} />
                       ) : (
                         <CardBack />
                       )}
                     </span>
                     {shown ? (
-                      <motion.span className="min-w-0 flex-1" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
+                      <motion.span className="min-w-0 flex-1">
                         <span className="flex min-w-0 items-center gap-1.5">
                           <span className="display min-w-0 flex-1 truncate text-lg uppercase italic leading-tight">{p.name}</span>
                           {!taken && seat(p) && (
@@ -234,26 +247,24 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                 <motion.li
                   key={p.id}
                   className={`relative min-w-0 flex-1 ${on ? 'z-20' : ''}`}
-                  initial={{ opacity: 0, y: -70, scale: 0.45, rotate: (i - 2) * 16 }}
+                  initial={false}
                   // La elegida vuela al centro y crece; las demás se apartan
                   animate={taken
-                    ? on ? { opacity: 1, x: `${(2 - i) * 108}%`, y: 22, scale: 1.5, rotate: 0 } : { opacity: 0, x: 0, y: 36, scale: 0.8, rotate: 0 }
-                    : { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
-                  transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 300, damping: 25, delay: i * 0.05 }}
+                    ? on ? { opacity: 1, x: 0, y: -14, scale: 1.08, rotate: 0 } : { opacity: 0.25, x: 0, y: 0, scale: 0.94, rotate: 0 }
+                    : lit ? (lit.id === p.id ? { opacity: 1, x: 0, y: -14, scale: 1.08, rotate: 0 } : { opacity: 1, x: 0, y: 0, scale: 0.94, rotate: 0 }) : { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+                  onMouseEnter={() => setFocus(i)}
+                  transition={taken ? { type: 'spring', stiffness: 260, damping: 24, opacity: { duration: 0.25 } } : { type: 'spring', stiffness: 380, damping: 28 }}
                 >
-                  {on && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl border-2 border-volt shadow-[0_0_30px_rgb(0_245_140/0.9)]" initial={{ scale: 1, opacity: 1 }} animate={{ scale: 1.7, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />}
                   {revealed > i ? (
                     <motion.button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); if (performance.now() - ready.current > 220) onPick(p); }}
-                      initial={{ rotateY: 90, scale: 0.85 }}
-                      animate={{ rotateY: 0, scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 320, damping: 27 }}
-                      whileHover={opening || taken ? undefined : { y: -10, scale: 1.04 }}
                       whileTap={{ scale: 0.92 }}
+                      onFocus={() => setFocus(i)}
                       disabled={opening || !!taken}
                       aria-label={`${p.name}, ${r}`}
-                      className={`relative block w-full rounded-lg disabled:cursor-default ${on ? 'drop-shadow-[0_0_18px_rgb(0_245_140/0.9)]' : ''}`}
+                      className={`relative block w-full rounded-lg transition-[filter] duration-200 focus-visible:outline-none disabled:cursor-default ${on ? 'drop-shadow-[0_0_18px_rgb(0_245_140/0.9)]' : ''} ${lit && lit.id !== p.id && !taken ? 'brightness-[0.55] saturate-[0.7]' : ''}`}
+                      style={lit?.id === p.id && !taken ? { filter: `drop-shadow(0 0 14px ${glow}) drop-shadow(0 0 32px ${glow}99)` } : undefined}
                     >
                       <DraftCard player={p} rating={r} />
                     </motion.button>
@@ -262,7 +273,7 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                   )}
                   {revealed > i && !taken && (
                     // Dónde entraría y cuánta química suma, como en el FUT Draft
-                    <motion.span initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
+                    <motion.span className="mt-2 flex min-h-5 flex-wrap items-center justify-center gap-1">
                       {seat(p) && (
                         <span className="display rounded-full border border-night px-1.5 text-[10px] leading-4 text-night pc:px-2.5 pc:text-sm pc:leading-6" style={{ background: FIT_COLOR[fitIn(p, seat(p)!)] }}>
                           {t(SPOT_LABEL[seat(p)!.spot!])}
@@ -283,9 +294,35 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
         )}
 
         {torn && (
-          <div className="mt-3 flex h-14 items-end justify-center pc:mt-6 pc:h-28">
+          <div className="mt-3 flex h-14 items-end justify-center pc:mt-6 pc:h-28 lg:h-32">
             {taken ? (
               <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }} className="display pb-1 text-center text-3xl uppercase italic text-volt">{taken.name}</motion.p>
+            ) : lit ? (
+              // La ficha de la carta encendida, como el panel del EA FC
+              <motion.div key={lit.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="flex items-center gap-6 self-start rounded-2xl border bg-[#0c121b]/90 px-5 py-3" style={{ borderColor: `${glow}99`, boxShadow: `0 0 28px ${glow}40` }}>
+                <span className="min-w-0 max-w-[32rem]">
+                  <span className="flex items-center gap-2">
+                    <span className="display truncate text-[1.7rem] uppercase italic leading-tight">{lit.name}</span>
+                    {seat(lit) && (
+                      <span className="display shrink-0 rounded-full border border-night px-2.5 text-sm leading-6 text-night" style={{ background: FIT_COLOR[fitIn(lit, seat(lit)!)] }}>
+                        {t(SPOT_LABEL[seat(lit)!.spot!])}
+                      </span>
+                    )}
+                    {(bonus?.(lit) ?? 0) > 0 && (
+                      <span className="display inline-flex shrink-0 items-center gap-0.5 rounded-full bg-volt/15 px-2.5 text-base leading-6 text-volt ring-1 ring-volt/40">
+                        <Link2 {...ICON} size={13} aria-hidden />+{bonus!(lit)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-1 flex min-w-0 items-center gap-2 text-sm font-bold text-muted">
+                    <TeamCrest team={lit.team} size={20} />
+                    <span className="truncate">{teamById(lit.team).name}</span>
+                    {lit.nation && <Flag nation={lit.nation} size={20} />}
+                    {lit.nation && <span className="truncate">{countryEs(lit.nation)}</span>}
+                  </span>
+                </span>
+                <RowStats player={lit} rating={rating(lit)} big />
+              </motion.div>
             ) : (
               <p className={`self-start pt-4 text-center text-[11px] font-extrabold uppercase tracking-widest ${opening ? 'animate-pulse text-gold motion-reduce:animate-none' : 'text-muted'}`}>
                 {opening ? t('Abriendo el sobre…') : t('Toca un jugador y entra en tu equipo')}
@@ -350,9 +387,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** La carta recién elegida: se queda marcada un momento antes de cerrar el sobre */
   const [taken, setTaken] = useState<GamePlayer>();
   /** Falso mientras el sobre recién abierto aún no ha reventado */
-  const [torn, setTorn] = useState(true);
   /** La leyenda que está saliendo a escena */
-  const [walkout, setWalkout] = useState<GamePlayer>();
   /** El primer jugador tocado para hacer un cambio */
   const [swap, setSwap] = useState<string>();
   /** Con los 22, el draft se finaliza con su puesta en escena y entonces sale el torneo */
@@ -437,38 +472,6 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     if (started && cast.ready && !rivals.length) setRivals(buildRivals());
   }, [started, cast.ready, rivals.length]);
 
-  // El sobre tiembla un momento antes de reventar
-  useEffect(() => {
-    if (torn || !target) return;
-    const timer = setTimeout(() => {
-      setTorn(true);
-      play('reveal');
-      vibrate(60);
-    }, TEAR * 1000);
-    return () => clearTimeout(timer);
-  }, [torn, target]);
-
-  /** Salen a escena las leyendas y, si es la mejor del sobre, una gran figura */
-  const showpiece = (p: GamePlayer, i: number) => isTopCard(p) || !!p.promo || (i === pack.length - 1 && !!walkoutOf(rating(p), false));
-  /** Se destapan de izquierda a derecha; la mejor está a la derecha y sale la última */
-  const turn = (n: number) => n;
-
-  // Las cartas se dan la vuelta de una en una; las grandes salen antes a escena
-  useEffect(() => {
-    if (!torn || !pack.length || revealed >= pack.length || walkout) return;
-    const card = pack[turn(revealed)];
-    const big = showpiece(card, turn(revealed));
-    const timer = setTimeout(() => {
-      if (big) return setWalkout(card);
-      setRevealed((n) => n + 1);
-      // Las cartas de nivel top suenan un poco más
-      const top = rating(card) >= 90;
-      play(top ? 'goal' : 'card');
-      if (top) vibrate([30, 40, 60]);
-    }, big ? (walkoutOf(rating(card), isTopCard(card)) === 'flash' ? 280 : 500) : revealed === 0 ? 280 : 160);
-    return () => clearTimeout(timer);
-  }, [target, pack, revealed, walkout, torn]);
-
   if (pool.length < 60) return <p className="card p-5 text-center text-sm text-muted">{t('Todavía no hay suficientes jugadores para este juego.')}</p>;
 
   const wantsFor = (key: string): Want[] => {
@@ -506,9 +509,10 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     const owned = new Set([...Object.values(picks), ...Object.values(extras)].map((p) => p.id));
     const dealt = packs[key]?.some((p) => owned.has(p.id)) ? undefined : packs[key];
     if (!dealt) setPacks({ ...packs, [key]: dealPack(key) });
-    setRevealed(dealt ? dealt.length : 0);
-    setTorn(!!dealt);
+    // Como en el FUT Draft del EA FC: sin sobre ni animaciones, las cinco a la vista desde el principio
+    setRevealed(PACK);
     setTarget(key);
+    play('card');
   }
 
   /** Un rival: el mejor de un sobre de `pick` cartas para cada puesto, y su banquillo y su reserva. */
@@ -564,7 +568,6 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     setCaptain(undefined);
     setTarget(undefined);
     setTaken(undefined);
-    setWalkout(undefined);
     setSwap(undefined);
     setFinishing(false);
     setFinished(false);
@@ -642,7 +645,6 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     setCaptain(undefined);
     setTarget(undefined);
     setTaken(undefined);
-    setWalkout(undefined);
     setSwap(undefined);
     setFinishing(false);
     setFinished(false);
@@ -792,31 +794,18 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
           seat={(p) => (target === 'captain' ? slots.find((x) => x.id === seatOf(p)) : slots.find((x) => x.id === target))}
           revealed={revealed}
           taken={taken}
-          torn={torn}
+          torn
           rating={rating}
           bonus={slots.some((s) => s.id === target) && !picks[target] ? (p) => chemistryOf({ ...picks, [target]: p }, slots).total - links.total : undefined}
           // Solo en los huecos del once, mientras la misión del país siga sin cobrar
           wanted={(target === 'captain' || slots.some((s) => s.id === target)) && !quests.done.includes('nation') ? (p) => p.nation === quests.missions[0].nation : undefined}
           onPick={choose}
           // Al saltar la apertura no se salta a las leyendas
-          onSkip={() => {
-            if (!torn) return setTorn(true);
-            if (revealed >= pack.length) return;
-            const icon = pack.findIndex((_, n) => n >= revealed && showpiece(pack[turn(n)], turn(n)));
-            setRevealed(icon < 0 ? pack.length : icon);
-          }}
-          onClose={target === 'captain' ? undefined : () => { if (taken) return; setWalkout(undefined); setTarget(undefined); }}
+          onSkip={() => {}}
+          onClose={target === 'captain' ? undefined : () => { if (!taken) setTarget(undefined); }}
         />
       )}
 
-      {walkout && target && (
-        <DraftWalkout
-          key={walkout.id}
-          player={walkout}
-          rating={rating(walkout)}
-          onDone={() => { setWalkout(undefined); setRevealed((n) => n + 1); }}
-        />
-      )}
 
       {finishing && (
         <DraftFinish
