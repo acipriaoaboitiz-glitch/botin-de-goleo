@@ -3,7 +3,7 @@
  * juegos y tu colección con todas las cartas que hay. Todo se guarda en este dispositivo.
  */
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Clock, Coins, LayoutGrid, Lock, Package, Play, Shirt, Swords, Trophy } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Lock, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ScreenProps } from '../App';
 import { PlayerCrest, TeamCrest } from '../components/club';
@@ -13,6 +13,7 @@ import { DraftMissions } from '../components/DraftMissions';
 import { DraftRewards } from '../components/DraftRewards';
 import { LegendSheet } from '../components/LegendSheet';
 import { PackArt } from '../components/PackArt';
+import { IconBall, IconCards, CoinPill, IconCoin, IconJersey, IconPack, IconTrophy, IconVersus, MiniPitch } from '../components/draftIcons';
 import { PackOpening } from '../components/PackOpening';
 import { PROMO_SKINS } from '../components/promoSkins';
 import { Button, EmptyState, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
@@ -54,13 +55,7 @@ export function DraftHub({ go }: ScreenProps) {
         title={t('Draft')}
         kicker={t('Sobres y colección')}
         right={
-          <span
-            className="display flex items-center gap-1.5 rounded-2xl border-2 border-[#ffe08a] px-3 py-1 text-2xl text-[#3a2300]"
-            style={{ background: 'linear-gradient(180deg, #ffe08a, #f5a623)', boxShadow: '0 4px 0 #a8650a, 0 10px 22px -10px #f5b73b' }}
-            aria-label={`${t('Monedas')}: ${coins}`}
-          >
-            <Coins {...ICON} size={20} strokeWidth={2.6} />{coins}
-          </span>
+          <span aria-label={`${t('Monedas')}: ${coins}`}><CoinPill coins={coins} big /></span>
         }
       />
       {/* El menú, a lo Pacybits: cuatro botones gordos de colores */}
@@ -74,25 +69,25 @@ export function DraftHub({ go }: ScreenProps) {
               aria-current={on ? 'page' : undefined}
               onClick={() => (item.id === 'team' ? go('draft/equipo') : setTab(item.id))}
               initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: on ? -3 : 0, scale: on ? 1.04 : 1 }}
+              animate={{ opacity: 1, y: on ? -3 : 0 }}
               whileTap={{ y: 4, scale: 0.97 }}
               transition={{ ...spring, delay: i * 0.03 }}
-              className={`relative flex min-h-[4.6rem] flex-col items-center justify-center gap-1 overflow-hidden rounded-[1.2rem] border-2 px-1 pb-1.5 pt-2 text-white pc:min-h-24 ${on ? '' : 'saturate-[0.75] brightness-90'}`}
+              className="relative flex min-h-[5.2rem] flex-col items-center justify-end gap-1 overflow-hidden rounded-[1.2rem] border-2 px-1 pb-2 pt-1 pc:min-h-28"
               style={{
-                background: `linear-gradient(170deg, ${item.color[0]}, ${item.color[1]})`,
-                borderColor: on ? '#fff' : `${item.color[0]}`,
-                boxShadow: `0 5px 0 ${item.color[2]}${on ? `, 0 0 26px -4px ${item.color[0]}` : ''}`,
+                borderColor: on ? item.color[0] : 'rgb(255 255 255 / 0.1)',
+                background: on ? `radial-gradient(90% 70% at 50% 30%, ${item.color[0]}77, transparent 70%), linear-gradient(180deg, #1b2742, #0b111f)` : 'linear-gradient(180deg, #151f35, #0b111f)',
+                boxShadow: `0 5px 0 ${on ? item.color[1] : '#05080f'}${on ? `, 0 0 24px -6px ${item.color[0]}` : ''}`,
               }}
             >
-              <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-white/15" />
-              <item.icon {...ICON} size={26} strokeWidth={2.4} className="relative drop-shadow-[0_2px_0_rgb(0_0_0/0.35)] pc:size-8" />
-              <span className="display relative text-[13px] uppercase leading-none drop-shadow-[0_2px_0_rgb(0_0_0/0.35)] pc:text-lg">{t(item.label)}</span>
+              <item.icon className={`size-11 drop-shadow-[0_4px_4px_rgb(0_0_0/0.5)] transition-transform pc:size-14 ${on ? 'scale-110' : 'opacity-85 grayscale-[0.3]'}`} />
+              <span className={`display text-[13px] uppercase leading-none pc:text-lg ${on ? 'text-white' : 'text-white/60'}`}>{t(item.label)}</span>
+              {on && <span aria-hidden className="absolute inset-x-3 bottom-0 h-1 rounded-t-full" style={{ background: item.color[0] }} />}
             </motion.button>
           );
         })}
       </nav>
       <div className="mt-4">
-        {tab === 'play' ? <PlayTab go={go} setTab={setTab} />
+        {tab === 'play' ? <PlayTab go={go} setTab={setTab} pool={pool} rating={rating} />
           : ready ? (tab === 'packs' ? <Store pool={pool} rating={rating} /> : <Album pool={pool} rating={rating} />)
           : data.error ? <EmptyState art="red" title={t('Sin jugadores')} text={t('No se pudo descargar la lista de jugadores. Revisa tu conexión.')} action={<Button onClick={data.reload}>{t('Reintentar')}</Button>} />
           : <SkeletonRows rows={4} />}
@@ -101,88 +96,214 @@ export function DraftHub({ go }: ScreenProps) {
   );
 }
 
-/** Las secciones del draft, cada una con su color: claro, oscuro y el del relieve */
-const MENU: { id: Tab | 'team'; label: string; icon: typeof Play; color: [string, string, string] }[] = [
-  { id: 'play', label: m('Jugar'), icon: Play, color: ['#34d058', '#13843a', '#0a4f22'] },
-  { id: 'team', label: m('Mi equipo'), icon: Shirt, color: ['#3b9cff', '#1554c0', '#0b2f73'] },
-  { id: 'packs', label: m('Sobres'), icon: Package, color: ['#ffb02e', '#e0590b', '#8a3205'] },
-  { id: 'cards', label: m('Colección'), icon: LayoutGrid, color: ['#c06bff', '#6d28d9', '#3b1280'] },
+/** Las secciones del draft, cada una con su color: el de acento y el del relieve */
+const MENU: { id: Tab | 'team'; label: string; icon: (p: { className?: string }) => ReactNode; color: [string, string] }[] = [
+  { id: 'play', label: m('Jugar'), icon: IconBall, color: ['#34d058', '#0a4f22'] },
+  { id: 'team', label: m('Mi equipo'), icon: IconJersey, color: ['#3b9cff', '#0b2f73'] },
+  { id: 'packs', label: m('Sobres'), icon: IconPack, color: ['#ffb02e', '#8a3205'] },
+  { id: 'cards', label: m('Colección'), icon: IconCards, color: ['#c06bff', '#3b1280'] },
 ];
 
-/** Una baldosa gorda y con relieve, como los menús de los juegos de sobres */
-function Chunky({ color, onClick, delay = 0, className = '', children }: { color: [string, string, string]; onClick: () => void; delay?: number; className?: string; children: ReactNode }) {
+/**
+ * Una baldosa como las de la app del FUT o Pacybits: panel oscuro con un foco de su color,
+ * el dibujo grande y el título abajo sobre una franja del color.
+ */
+function Panel({ color, onClick, delay = 0, className = '', art, title, sub, badge }: {
+  color: [string, string];
+  onClick: () => void;
+  delay?: number;
+  className?: string;
+  art: ReactNode;
+  title: ReactNode;
+  sub?: ReactNode;
+  badge?: ReactNode;
+}) {
   return (
     <motion.button
       type="button"
       onClick={onClick}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -3 }}
-      whileTap={{ y: 5, scale: 0.98 }}
+      whileHover={{ y: -4 }}
+      whileTap={{ y: 4, scale: 0.98 }}
       transition={{ ...spring, delay }}
-      className={`relative block overflow-hidden rounded-[1.6rem] border-2 p-4 text-left text-white ${className}`}
-      style={{ background: `linear-gradient(165deg, ${color[0]}, ${color[1]} 75%)`, borderColor: color[0], boxShadow: `0 7px 0 ${color[2]}, 0 18px 34px -16px ${color[0]}` }}
+      className={`group relative flex flex-col overflow-hidden rounded-[1.4rem] border-2 text-left ${className}`}
+      style={{
+        borderColor: `${color[0]}aa`,
+        background: `radial-gradient(110% 85% at 70% 25%, ${color[0]}66, transparent 62%), linear-gradient(180deg, #18233d, #0a0f1c 85%)`,
+        boxShadow: `0 6px 0 ${color[1]}, 0 20px 36px -20px ${color[0]}`,
+      }}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[45%] rounded-b-[50%] bg-white/[0.13]" />
-      <span aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.09]" style={{ backgroundImage: 'repeating-linear-gradient(115deg, #fff 0 16px, transparent 16px 32px)' }} />
-      {children}
+      {/* Rayos de luz detrás del dibujo */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 opacity-25 mix-blend-screen" style={{ background: `repeating-conic-gradient(from 0deg at 70% 30%, ${color[0]}55 0deg 8deg, transparent 8deg 22deg)` }} />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/[0.08] to-transparent" />
+      {badge}
+      <span className="relative flex min-h-0 flex-1 items-center justify-center p-2 transition-transform duration-300 group-hover:scale-105">{art}</span>
+      <span className="relative block border-t-2 px-3.5 pb-3 pt-2" style={{ borderColor: color[0], background: `linear-gradient(90deg, ${color[0]}38, ${color[0]}10)` }}>
+        <span className="display block text-2xl uppercase italic leading-none text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.5)] pc:text-3xl">{title}</span>
+        {sub && <span className="mt-1 block text-xs font-bold text-white/75">{sub}</span>}
+      </span>
     </motion.button>
   );
 }
 
-const pop = 'drop-shadow-[0_3px_0_rgb(0_0_0/0.35)]';
+/** Cartas en abanico, como en las portadas */
+function Fan({ cards, rating, width = 'w-20 pc:w-24' }: { cards: GamePlayer[]; rating: (p: GamePlayer) => number; width?: string }) {
+  const n = cards.length;
+  const angles = cards.map((_, i) => (n === 1 ? 0 : (i - (n - 1) / 2) * (n > 3 ? 11 : 14)));
+  const mid = (n - 1) / 2;
+  return (
+    <span className="relative flex items-end justify-center py-2">
+      {cards.map((p, i) => (
+        <span key={p.id} className={`${width} -mx-4 block drop-shadow-[0_10px_14px_rgb(0_0_0/0.6)]`} style={{ transform: `rotate(${angles[i]}deg) translateY(${Math.abs(i - mid) * 7 - 10}px)`, zIndex: 10 - Math.round(Math.abs(i - mid) * 2) }}>
+          <DraftCard player={p} rating={rating(p)} />
+        </span>
+      ))}
+    </span>
+  );
+}
 
-function PlayTab({ go, setTab }: Pick<ScreenProps, 'go'> & { setTab: (tab: Tab) => void }) {
+/** La portada del draft como su pantalla de selección: un campo en perspectiva con el once de leyendas en cartas */
+function DraftPreview({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
+  const xi = useMemo(() => {
+    const top = pool.filter((p) => isTopCard(p)).sort((a, b) => rating(b) - rating(a));
+    const pick = (line: string, n: number) => top.filter((p) => p.position === line).slice(0, n);
+    return { DEL: pick('DEL', 3), MED: pick('MED', 3), DEF: pick('DEF', 4), POR: pick('POR', 1) };
+  }, [pool]);
+  const all = [...xi.DEL, ...xi.MED, ...xi.DEF, ...xi.POR];
+  if (all.length < 11) return <IconTrophy className="size-32" />;
+  const avg = Math.round(all.reduce((t, p) => t + rating(p), 0) / all.length);
+  // Filas de delante a atrás: en perspectiva, las de atrás algo más pequeñas
+  const rows: [GamePlayer[], number, number][] = [[xi.DEL, 5, 0.84], [xi.MED, 27, 0.9], [xi.DEF, 49, 0.97], [xi.POR, 70, 1]];
+  return (
+    <span className="relative block h-full min-h-52 w-full pc:min-h-80">
+      {/* El campo, tumbado como en la selección del FUT Draft */}
+      <span aria-hidden className="absolute inset-x-[3%] bottom-[4%] top-0 [perspective:800px]">
+        <span className="absolute inset-0 origin-bottom rounded-xl border-2 border-white/40 [transform:rotateX(26deg)]" style={{ background: 'repeating-linear-gradient(180deg, #1f9a4c 0 12%, #188a42 12% 24%)', boxShadow: '0 20px 40px -10px rgb(0 0 0 / 0.8)' }}>
+          <span className="absolute inset-x-0 top-1/2 h-0.5 bg-white/50" />
+          <span className="absolute left-1/2 top-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/50" />
+          <span className="absolute bottom-0 left-1/2 h-[16%] w-[44%] -translate-x-1/2 border-2 border-b-0 border-white/50" />
+          <span className="absolute left-1/2 top-0 h-[16%] w-[44%] -translate-x-1/2 border-2 border-t-0 border-white/50" />
+        </span>
+      </span>
+      {rows.map(([line, top, scale], r) => (
+        <span key={r} className="absolute inset-x-0 flex justify-center gap-[2%]" style={{ top: `${top}%` }}>
+          {line.map((p, i) => (
+            <motion.span
+              key={p.id}
+              className="block w-[15%] max-w-[5.5rem] drop-shadow-[0_6px_6px_rgb(0_0_0/0.6)]"
+              style={{ scale }}
+              initial={{ opacity: 0, y: -14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...spring, delay: 0.15 + (r * 3 + i) * 0.04 }}
+            >
+              <DraftCard player={p} rating={rating(p)} />
+            </motion.span>
+          ))}
+        </span>
+      ))}
+      {/* Los marcadores de arriba de la pantalla del draft */}
+      <span className="absolute left-1 top-1 z-10 flex flex-col gap-1.5">
+        {[[t('Nivel'), avg, '#ffe08a'], [t('Química'), 100, '#34d058']].map(([label, value, color]) => (
+          <span key={String(label)} className="rounded-lg border-2 bg-[#0b111f]/90 px-2 py-0.5 text-center leading-none shadow-[0_3px_0_#05080f]" style={{ borderColor: String(color) }}>
+            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-white/70">{label}</span>
+            <b className="display text-lg" style={{ color: String(color) }}>{value}</b>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTab: (tab: Tab) => void; pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
   const [best] = useBest('draft');
   const [cups] = useStored<number>('draft-cups', 0);
   const [saved] = useStored<object | null>('draft-partida', null);
   const [daily] = useStored<string>('draft-sobre-diario', '');
   const [collection] = useCollection();
   const free = daily !== today();
+  // Las tres mejores leyendas para la portada; y tus tres mejores cartas para la colección
+  const mine = useMemo(() => {
+    const owned = new Set(collection.cards);
+    return pool.filter((p) => owned.has(p.id)).sort((a, b) => rating(b) - rating(a)).slice(0, 3);
+  }, [pool, collection.cards]);
+  const order = (list: GamePlayer[]) => (list.length === 3 ? [list[1], list[0], list[2]] : list);
+  const total = pool.length;
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-4xl space-y-4">
       <div className="grid grid-cols-2 gap-3 pb-1 pc:grid-cols-4 pc:gap-4">
-        <Chunky color={['#ffc53d', '#e8650f', '#8f3606']} onClick={() => go('draft/jugar')} className="col-span-2 min-h-44 pc:row-span-2 pc:min-h-0">
-          {/* Un sobre asomando por la esquina, como en la portada de los juegos de sobres */}
-          <span aria-hidden className="pointer-events-none absolute -bottom-12 -right-5 w-24 rotate-[16deg] opacity-90 pc:-bottom-8 pc:w-36">
-            <PackArt foil={['#fff1b8', '#b8620a']} shine={false} />
-          </span>
-          <span className={`relative block text-[11px] font-extrabold uppercase tracking-[0.24em] text-[#fff3c4]`}>{t('Monta tu once con sobres')}</span>
-          <span className={`display relative mt-1 block text-[2.6rem] uppercase italic leading-[0.95] pc:text-6xl ${pop}`}>{saved ? t('Tu draft a medias') : t('Jugar draft')}</span>
-          <span className="relative mt-2 block max-w-[70%] text-sm font-semibold text-white/85 pc:max-w-[22rem]">{t('Formación, capitán, un sobre por puesto y un torneo de tres rondas.')}</span>
-          <span className="display relative mt-4 inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-white bg-white px-5 text-xl uppercase text-[#b34706] shadow-[0_4px_0_#8f3606]">
-            <Play {...ICON} size={18} className="fill-current" />{saved ? t('Continuar') : t('Empezar')}
-          </span>
-        </Chunky>
-        <Chunky color={['#34d058', '#13843a', '#0a4f22']} onClick={() => go('draft/online')} delay={0.05} className="col-span-2 pc:col-span-2">
-          <span className={`relative block text-[11px] font-extrabold uppercase tracking-[0.24em] text-[#d6ffe0]`}>{t('Con Mi equipo')}</span>
-          <span className={`display relative mt-1 flex items-center gap-2 text-3xl uppercase italic leading-none pc:text-4xl ${pop}`}><Swords {...ICON} size={28} />{t('Partidos online')}</span>
-          <span className="relative mt-1.5 block text-[13px] font-semibold text-white/85">{t('Reta a tus amigos con un código o busca un rival de tu nivel. Clasificación, monedas y penaltis que tiras tú.')}</span>
-        </Chunky>
-        <Chunky color={['#ffb02e', '#e0590b', '#8a3205']} onClick={() => setTab('packs')} delay={0.1} className="min-h-36">
-          {free && <span className="display absolute right-2 top-2 z-10 rotate-6 rounded-lg border-2 border-white bg-[#ff2e6a] px-2 text-sm uppercase leading-6 shadow-[0_3px_0_#8a0a32]">{t('Gratis')}</span>}
-          <span aria-hidden className="relative mx-auto block w-16 -rotate-6 pc:w-20"><PackArt foil={['#38bdf8', '#0c3a63']} shine={false} /></span>
-          <span className={`display relative mt-2 block text-center text-2xl uppercase italic leading-none ${pop}`}>{t('Sobres')}</span>
-        </Chunky>
-        <Chunky color={['#c06bff', '#6d28d9', '#3b1280']} onClick={() => setTab('cards')} delay={0.15} className="min-h-36">
-          <span aria-hidden className="relative mx-auto grid h-[5.4rem] w-16 place-items-center pc:w-20">
-            {[-12, 0, 12].map((r, k) => (
-              <span key={r} className="absolute h-[5rem] w-[3.6rem] rounded-lg border-2 border-white/70" style={{ transform: `rotate(${r}deg) translateX(${(k - 1) * 6}px)`, background: k === 1 ? 'linear-gradient(160deg, #fff3c4, #f2b630)' : 'linear-gradient(160deg, #e9d5ff, #8b5cf6)', boxShadow: '0 3px 0 rgb(0 0 0 / 0.3)' }} />
-            ))}
-            <LayoutGrid {...ICON} size={22} className="relative text-[#5b21b6]" />
-          </span>
-          <span className={`display relative mt-2 block text-center text-2xl uppercase italic leading-none ${pop}`}>{t('Colección')}</span>
-          <span className="relative block text-center text-xs font-extrabold text-white/80">{t('{n} cartas', { n: collection.cards.length })}</span>
-        </Chunky>
-        <Chunky color={['#3b9cff', '#1554c0', '#0b2f73']} onClick={() => go('draft/equipo')} delay={0.2} className="col-span-2 flex items-center gap-3 pc:col-span-4">
-          <span className="relative flex items-center gap-3">
-            <Shirt {...ICON} size={40} strokeWidth={2.2} className={pop} />
-            <span>
-              <span className={`display block text-3xl uppercase italic leading-none ${pop}`}>{t('Mi equipo')}</span>
-              <span className="block text-[13px] font-semibold text-white/85">{t('Abre sobres y monta tu equipo con las cartas que te salgan. El sobre de cada día es gratis.')}</span>
+        <Panel
+          color={['#ffb02e', '#8a3205']}
+          onClick={() => go('draft/jugar')}
+          className="col-span-2 min-h-[22rem] pc:row-span-2 pc:min-h-[28rem]"
+          art={<DraftPreview pool={pool} rating={rating} />}
+          title={saved ? t('Tu draft a medias') : t('Jugar draft')}
+          sub={
+            <span className="flex items-center justify-between gap-2">
+              <span>{t('Formación, capitán, un sobre por puesto y un torneo de tres rondas.')}</span>
+              <span className="display inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-[#ffe08a] bg-gradient-to-b from-[#ffe08a] to-[#f5a623] px-3 py-1 text-base uppercase not-italic text-[#3a2300] shadow-[0_3px_0_#a8650a]">
+                <Play {...ICON} size={14} className="fill-current" />{saved ? t('Continuar') : t('Empezar')}
+              </span>
             </span>
-          </span>
-        </Chunky>
+          }
+        />
+        <Panel
+          color={['#34d058', '#0a4f22']}
+          onClick={() => go('draft/online')}
+          delay={0.05}
+          className="col-span-2 min-h-36"
+          art={<IconVersus className="h-24 w-32 drop-shadow-[0_6px_8px_rgb(0_0_0/0.5)] pc:h-28 pc:w-40" />}
+          title={t('Partidos online')}
+          sub={t('Con Mi equipo')}
+        />
+        <Panel
+          color={['#ff8a1f', '#8a3205']}
+          onClick={() => setTab('packs')}
+          delay={0.1}
+          className="min-h-48"
+          badge={free && <span className="display absolute right-2 top-2 z-10 rotate-6 rounded-lg border-2 border-white bg-[#ff2e6a] px-2 text-sm uppercase leading-6 shadow-[0_3px_0_#8a0a32]">{t('Gratis')}</span>}
+          art={
+            <span className="relative flex items-end justify-center">
+              {([['#c9a6ff', '#15103a', -14], ['#ffe08a', '#7a4f0a', 0], ['#38bdf8', '#0c3a63', 14]] as const).map(([a, b, r], i) => (
+                <span key={a} className="-mx-3 block w-14 drop-shadow-[0_8px_10px_rgb(0_0_0/0.6)] pc:w-16" style={{ transform: `rotate(${r}deg) translateY(${i === 1 ? -8 : 0}px)`, zIndex: i === 1 ? 2 : 1 }}>
+                  <PackArt foil={[a, b]} shine={false} />
+                </span>
+              ))}
+            </span>
+          }
+          title={t('Sobres')}
+          sub={free ? t('Gratis') : undefined}
+        />
+        <Panel
+          color={['#c06bff', '#3b1280']}
+          onClick={() => setTab('cards')}
+          delay={0.15}
+          className="min-h-48"
+          art={mine.length ? <Fan cards={order(mine)} rating={rating} width="w-[4.2rem] pc:w-20" /> : <IconCards className="size-24" />}
+          title={t('Colección')}
+          sub={
+            <span className="block">
+              <span>{collection.cards.length}/{total}</span>
+              <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-black/40">
+                <span className="block h-full rounded-full bg-[#c06bff]" style={{ width: `${total ? Math.min(100, (collection.cards.length / total) * 100) : 0}%` }} />
+              </span>
+            </span>
+          }
+        />
+        <Panel
+          color={['#3b9cff', '#0b2f73']}
+          onClick={() => go('draft/equipo')}
+          delay={0.2}
+          className="col-span-2 min-h-40 pc:col-span-4"
+          art={
+            <span className="flex items-center gap-3">
+              <MiniPitch className="h-28 w-28 -rotate-6 drop-shadow-[0_8px_10px_rgb(0_0_0/0.55)]" />
+              <IconJersey className="size-20 rotate-6 drop-shadow-[0_8px_10px_rgb(0_0_0/0.55)]" />
+            </span>
+          }
+          title={t('Mi equipo')}
+          sub={t('Abre sobres y monta tu equipo con las cartas que te salgan. El sobre de cada día es gratis.')}
+        />
       </div>
       <DraftMissions />
       <div className="grid grid-cols-2 gap-2 text-center">
@@ -191,7 +312,7 @@ function PlayTab({ go, setTab }: Pick<ScreenProps, 'go'> & { setTab: (tab: Tab) 
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Mejor nivel')}</span>
         </span>
         <span className="rounded-2xl border-2 border-gold/40 bg-[#1f1708] p-3 shadow-[0_5px_0_#05080f]">
-          <span className="display flex items-center justify-center gap-1.5 text-3xl text-gold"><Trophy {...ICON} size={22} />{cups}</span>
+          <span className="display flex items-center justify-center gap-1.5 text-3xl text-gold"><IconTrophy className="size-8" />{cups}</span>
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Copas ganadas')}</span>
         </span>
       </div>
@@ -289,7 +410,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
                   <span className="display flex items-center gap-1 text-[13px] leading-tight tabular-nums text-ink pc:text-[15px]"><Clock {...ICON} size={13} className="text-gold" />{s.open ? countdown(s.until - now.getTime()) : t('Empieza en {time}', { time: countdown(s.until - now.getTime()) })}</span>
                 </>
               }
-              label={!s.open ? <><Lock {...ICON} size={15} />{t('Pronto')}</> : !left ? t('Agotado') : <><Coins {...ICON} size={16} />{s.price}</>}
+              label={!s.open ? <><Lock {...ICON} size={15} />{t('Pronto')}</> : !left ? t('Agotado') : <><IconCoin className="size-[20px] shrink-0" />{s.price}</>}
             />
           );
         })}
@@ -305,7 +426,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
               dim={off}
               free={free && !claimed}
               onBuy={() => buy(pack)}
-              label={free ? (claimed ? t('Mañana otro') : t('Gratis')) : complete ? t('Completas') : <><Coins {...ICON} size={16} />{pack.price}</>}
+              label={free ? (claimed ? t('Mañana otro') : t('Gratis')) : complete ? t('Completas') : <><IconCoin className="size-[20px] shrink-0" />{pack.price}</>}
             />
           );
         })}
@@ -515,11 +636,27 @@ function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
 
   return (
     <>
-      <div className="card p-4">
-        <span className="display block text-4xl">{mine.length}<span className="text-muted">/{pool.length}</span></span>
-        <span className="text-xs font-bold uppercase tracking-widest text-muted">{t('Cartas conseguidas')}</span>
-        <span className="mt-2 block h-2 overflow-hidden rounded-full bg-white/10">
-          <span className="block h-full rounded-full bg-gold" style={{ width: `${(mine.length / pool.length) * 100}%`, minWidth: mine.length ? 8 : 0 }} />
+      {/* Tus mejores cartas, fuera y en abanico, encima del recuento */}
+      <div
+        className="relative overflow-hidden rounded-[1.4rem] border-2 border-[#c06bff]/70 p-4 shadow-[0_6px_0_#3b1280,0_20px_36px_-20px_#c06bff]"
+        style={{ background: 'radial-gradient(90% 80% at 50% 20%, #c06bff55, transparent 65%), linear-gradient(180deg, #18233d, #0a0f1c 85%)' }}
+      >
+        <span aria-hidden className="pointer-events-none absolute inset-0 opacity-25 mix-blend-screen" style={{ background: 'repeating-conic-gradient(from 0deg at 50% 30%, #c06bff55 0deg 8deg, transparent 8deg 22deg)' }} />
+        {best.length > 0 && (
+          <>
+            <span className="relative block text-center text-[11px] font-extrabold uppercase tracking-[0.24em] text-[#e9d5ff]">{t('Tus mejores cartas')}</span>
+            <Fan cards={best.length >= 3 ? [best[3], best[1], best[0], best[2], best[4]].filter(Boolean) : best.slice(0, 2)} rating={rating} width="w-[4.6rem] pc:w-28" />
+          </>
+        )}
+        <span className="relative mt-1 flex items-end justify-between gap-3">
+          <span>
+            <span className="display block text-4xl leading-none">{mine.length}<span className="text-white/50">/{pool.length}</span></span>
+            <span className="text-xs font-bold uppercase tracking-widest text-white/70">{t('Cartas conseguidas')}</span>
+          </span>
+          <IconCards className="size-12 shrink-0" />
+        </span>
+        <span className="relative mt-2 block h-2.5 overflow-hidden rounded-full bg-black/40">
+          <span className="block h-full rounded-full bg-gradient-to-r from-[#c06bff] to-[#ffe08a]" style={{ width: `${(mine.length / pool.length) * 100}%`, minWidth: mine.length ? 8 : 0 }} />
         </span>
       </div>
 

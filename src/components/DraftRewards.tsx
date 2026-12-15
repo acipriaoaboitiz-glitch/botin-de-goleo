@@ -1,5 +1,5 @@
 /* Los premios que quedan sin abrir: los del torneo (campeón, subcampeón y semifinalista) y los sobres de la racha diaria. */
-import { Coins, Gift, Trophy } from 'lucide-react';
+import { Gift, Trophy } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { GamePlayer } from '../data/pools';
 import { isTopCard } from '../data/pools';
@@ -17,6 +17,7 @@ import { ChampionPack, usePrizes, useRunnerPrizes, useSemiPrizes, type Pick4 } f
 import { useStreakPacks } from './DailyStreak';
 import { PackOpening } from './PackOpening';
 import { Button, ICON } from './ui';
+import { IconCoin } from './draftIcons';
 
 /** Abre un premio del torneo donde haga falta: el de campeón y subcampeón con su player pick; el de semifinalista, de golpe */
 export function usePrizeOpener() {
@@ -122,7 +123,7 @@ export function PrizeLadder({ at }: { at?: Round }) {
           const live = at === round;
           return (
             <li key={where} className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-1.5 ${top ? 'border-gold/70 bg-gold/15' : live ? 'border-white/25 bg-white/[0.07]' : 'border-white/[0.06] bg-white/[0.03]'}`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: `${color}26`, color }}>{top ? <Trophy {...ICON} size={15} /> : i ? <Gift {...ICON} size={15} /> : <Coins {...ICON} size={15} />}</span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: `${color}26`, color }}>{top ? <Trophy {...ICON} size={15} /> : i ? <Gift {...ICON} size={15} /> : <IconCoin className="size-[19px] shrink-0" />}</span>
               <span className="shrink-0 text-[11px] font-bold text-muted">{where}</span>
               <span className={`min-w-0 flex-1 text-right font-extrabold leading-tight ${top ? 'display text-sm uppercase pc:text-base' : 'text-xs'}`} style={{ color }}>{prize}</span>
             </li>

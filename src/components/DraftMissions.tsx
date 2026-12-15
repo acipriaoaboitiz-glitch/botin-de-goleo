@@ -1,5 +1,5 @@
 /* Las misiones del día del draft: la tarjeta con las tres metas y la tira que acompaña mientras se monta el equipo. */
-import { Check, ChevronsRight, Coins, Flame, Link2, Star, Target, Trophy } from 'lucide-react';
+import { Check, ChevronsRight, Flame, Link2, Star, Target, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { countryEs } from '../data/countries';
 import { m, t } from '../i18n';
@@ -10,6 +10,7 @@ import { chainMission, chainValue, type ChainMission, type Tier } from '../logic
 import { ALL_BONUS, dailyMissions, doneOn, meets, NO_MISSIONS, valueOf, type Mission, type MissionLog, type Side } from '../logic/missions';
 import { Flag } from './club';
 import { ICON, Sheet } from './ui';
+import { IconCoin } from './draftIcons';
 
 export const MISSIONS_KEY = 'draft-misiones';
 export const CHAIN_KEY = 'draft-cadena';
@@ -58,7 +59,7 @@ function ChainCard({ side }: { side?: Side }) {
             </span>
           )}
         </span>
-        <span className="display flex shrink-0 items-center gap-1 text-lg text-gold"><Coins {...ICON} size={15} />+{now.coins}</span>
+        <span className="display flex shrink-0 items-center gap-1 text-lg text-gold"><IconCoin className="size-[19px] shrink-0" />+{now.coins}</span>
       </div>
       <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-muted">
         <ChevronsRight {...ICON} size={13} />{t('Siguiente')}: <span style={{ color: TIER[next.tier].color }}>{t(TIER[next.tier].name)}</span> · +{next.coins}
@@ -116,14 +117,14 @@ export function DraftMissions({ side, className = '' }: { side?: Side; className
               </span>
               {got
                 ? <span className="display flex shrink-0 items-center gap-1 text-base uppercase text-volt"><Check {...ICON} size={16} />{t('Cobrada')}</span>
-                : <span className="display flex shrink-0 items-center gap-1 text-lg text-gold"><Coins {...ICON} size={15} />+{m.coins}</span>}
+                : <span className="display flex shrink-0 items-center gap-1 text-lg text-gold"><IconCoin className="size-[19px] shrink-0" />+{m.coins}</span>}
             </li>
           );
         })}
       </ul>
       <p className={`mt-2 flex items-center justify-between gap-2 text-[12px] font-bold ${bonus ? 'text-volt' : 'text-ink'}`}>
         <span>{t('Las tres en el mismo draft: premio extra')}</span>
-        <span className={`display flex shrink-0 items-center gap-1 text-lg ${bonus ? 'text-volt' : 'text-gold'}`}>{bonus ? <Check {...ICON} size={16} /> : <Coins {...ICON} size={15} />}+{ALL_BONUS}</span>
+        <span className={`display flex shrink-0 items-center gap-1 text-lg ${bonus ? 'text-volt' : 'text-gold'}`}>{bonus ? <Check {...ICON} size={16} /> : <IconCoin className="size-[19px] shrink-0" />}+{ALL_BONUS}</span>
       </p>
       <p className="mt-1 text-[11px] leading-snug text-muted">{t('Se cobran solas al finalizar el draft. Cada día hay otras nuevas.')}</p>
     </section>

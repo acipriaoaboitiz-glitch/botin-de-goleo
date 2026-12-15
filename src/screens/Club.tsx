@@ -1,6 +1,6 @@
 /* La quinta pestaña: tu perfil, tus ligas, la clasificación general y tu colección. */
 import { motion } from 'framer-motion';
-import { BookOpen, Camera, ChevronRight, Coins, Flame, GalleryVerticalEnd, Palette, Settings as Gear, Shirt } from 'lucide-react';
+import { BookOpen, Camera, ChevronRight, Flame, GalleryVerticalEnd, Palette, Settings as Gear, Shirt } from 'lucide-react';
 import { useState } from 'react';
 import type { ScreenProps } from '../App';
 import { InviteCard, LeagueBar, ProfileGate } from '../components/Account';
@@ -22,6 +22,7 @@ import { writeStored } from '../lib/storage';
 import { levelOf } from '../logic/arcade';
 import { FantasyRules } from './Fantasy';
 import { PorraRules } from './Porra';
+import { IconCoin } from '../components/draftIcons';
 
 const Title = ({ children }: { children: string }) => (
   <h2 className="mb-2 mt-6 text-[11px] font-extrabold uppercase tracking-widest text-volt">{children}</h2>
@@ -127,7 +128,7 @@ function Profile() {
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-center">
         <span className="rounded-2xl bg-black/30 p-2">
-          <span className="display flex items-center justify-center gap-1 text-2xl text-gold"><Coins {...ICON} size={18} />{coins}</span>
+          <span className="display flex items-center justify-center gap-1 text-2xl text-gold"><IconCoin className="size-[22px] shrink-0" />{coins}</span>
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Monedas')}</span>
         </span>
         <span className="rounded-2xl bg-black/30 p-2">

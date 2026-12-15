@@ -4,7 +4,7 @@
  * tarjetas; al acabar, las estadísticas y la figura. Ganar la final da la copa y un sobre de premio.
  */
 import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, Coins, FastForward, Link2, Lock, Trophy } from 'lucide-react';
+import { Check, FastForward, Link2, Lock, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { GamePlayer } from '../data/pools';
 import { m, t } from '../i18n';
@@ -25,6 +25,7 @@ import { Shootout } from './Shootout';
 import { shapeName } from './DraftIntro';
 import { ResultCard } from './gamekit';
 import { Button, ICON } from './ui';
+import { IconCoin } from './draftIcons';
 
 /** Un titular, con su carta */
 export type Starter = Footballer & { card: GamePlayer };
@@ -226,7 +227,7 @@ export function DraftTournament({ mine, chemistry, shape, squad, lead, rivals, w
           {/* Lo que te llevas si ganas este partido, bien a la vista */}
           <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-gold/60 bg-[linear-gradient(110deg,rgb(245_183_59/0.22),transparent_70%)] px-4 py-2.5">
             <span className="text-[11px] font-extrabold uppercase tracking-widest text-gold">{t('Si ganas')}</span>
-            <span className="display flex items-center gap-1.5 text-3xl leading-none text-gold"><Coins {...ICON} size={24} />+{coinsFor(round, true)}</span>
+            <span className="display flex items-center gap-1.5 text-3xl leading-none text-gold"><IconCoin className="size-[28px] shrink-0" />+{coinsFor(round, true)}</span>
           </div>
           <Button onClick={kickOff} className="mt-3 w-full">{t('Jugar partido')}</Button>
         </>
@@ -426,7 +427,7 @@ function RewardBurst({ coins, prize }: { coins: number; prize?: Prize }) {
     <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="relative mt-3 overflow-hidden rounded-3xl border-2 border-gold bg-[radial-gradient(70%_90%_at_50%_0%,rgb(245_183_59/0.35),#0b0f19_75%)] p-4 text-center shadow-[0_0_40px_-12px_#f5b73b]">
       <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-[-60%] size-[220%] -translate-x-1/2 bg-[repeating-conic-gradient(from_0deg,rgb(245_183_59/0.14)_0_8deg,transparent_8deg_20deg)]" animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }} />
       <p className="relative text-[11px] font-extrabold uppercase tracking-[0.3em] text-gold">{t('Recompensa')}</p>
-      <p className="display relative mt-2 flex items-center justify-center gap-2 text-5xl leading-none text-gold tabular-nums pc:text-6xl"><Coins {...ICON} size={40} />+{shown}</p>
+      <p className="display relative mt-2 flex items-center justify-center gap-2 text-5xl leading-none text-gold tabular-nums pc:text-6xl"><IconCoin className="size-[44px] shrink-0" />+{shown}</p>
       <p className="relative mt-1 text-sm font-bold">{t('monedas')}</p>
       {pack && (
         <>

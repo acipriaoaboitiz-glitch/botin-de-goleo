@@ -2,7 +2,7 @@
    monedas, los avisos, el silencio y el idioma. Todo lo que lleva `data-nav` suena con el clic del
    menú y no con el de los demás botones. */
 import { motion } from 'framer-motion';
-import { Bell, Coins, User, Volume2, VolumeX } from 'lucide-react';
+import { Bell, User, Volume2, VolumeX } from 'lucide-react';
 import { LANGS, locale, t } from '../../i18n';
 import { useRewards } from '../../lib/arcade';
 import { play, unlockAudio } from '../../lib/audio';
@@ -16,6 +16,7 @@ import { levelOf } from '../../logic/arcade';
 import { Flag } from '../club';
 import { KitArt, useMyKit } from '../kits';
 import { ICON, Sheet } from '../ui';
+import { IconCoin } from '../draftIcons';
 
 /** El clic del menú: grave, seco, y un toque en la mano donde el móvil sabe vibrar */
 export function navFeedback() {
@@ -56,11 +57,11 @@ export const roundButton = 'press edge relative grid size-11 shrink-0 place-item
 export function CoinsChip({ onClick }: { onClick: () => void }) {
   const { coins, club } = useWho();
   return (
-    <button type="button" data-nav onClick={onClick} aria-label={t('Tus monedas: {n}', { n: coins })} className="press flex h-11 shrink-0 flex-col items-end justify-center rounded-2xl border border-gold/35 bg-gradient-to-b from-gold/20 to-gold/5 px-2.5">
-      <span className="flex items-center gap-1">
-        <Coins {...ICON} size={14} className="text-gold" />
-        <motion.b key={coins} initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={spring} className={`display text-gold ${club ? 'text-base' : 'text-xl'}`}>{coins}</motion.b>
-      </span>
+    <button type="button" data-nav onClick={onClick} aria-label={t('Tus monedas: {n}', { n: coins })} className="press flex h-11 shrink-0 flex-col items-end justify-center rounded-2xl border-2 border-[#ffc93c]/70 bg-gradient-to-b from-[#2a1d06] to-[#120c02] px-2.5 shadow-[0_3px_0_#6b3f04,inset_0_2px_0_rgb(255_225_122/0.2)]">
+      <motion.span key={coins} initial={{ scale: 1.25 }} animate={{ scale: 1 }} transition={spring} className="flex items-center gap-1">
+        <IconCoin className={`${club ? 'size-5' : 'size-7'} shrink-0 drop-shadow-[0_2px_2px_rgb(0_0_0/0.5)]`} />
+        <b className={`display bg-gradient-to-b from-[#fff3b0] via-[#ffc93c] to-[#e08a0a] bg-clip-text leading-none text-transparent tabular-nums ${club ? 'text-base' : 'text-xl'}`}>{coins}</b>
+      </motion.span>
       {club && <span className={`display text-sm ${club.balance < 0 ? 'text-crimson' : 'text-volt'}`}>{money(club.balance)}</span>}
     </button>
   );

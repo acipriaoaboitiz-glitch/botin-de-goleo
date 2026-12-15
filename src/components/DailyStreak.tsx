@@ -3,7 +3,7 @@
  * se quedan guardados para abrirlos en el Draft. Todo en este dispositivo.
  */
 import { motion } from 'framer-motion';
-import { Check, Coins, Flame, Gift } from 'lucide-react';
+import { Check, Flame, Gift } from 'lucide-react';
 import { useState } from 'react';
 import type { Route } from '../App';
 import { t } from '../i18n';
@@ -18,6 +18,7 @@ import { readStored, useStored, writeStored } from '../lib/storage';
 import { PACKS } from '../logic/packs';
 import { enter, NO_ENTRY, prizeOf, slotOf, WEEK, type Prize } from '../logic/streak';
 import { Button, ICON, Sheet } from './ui';
+import { IconCoin } from './draftIcons';
 
 /** Los sobres ganados con la racha y aún sin abrir, por su código */
 export const useStreakPacks = () => useStored<string[]>('racha-sobres', NONE);
@@ -78,7 +79,7 @@ export function DailyStreak({ route, go }: { route: Route; go: (r: Route) => voi
             return (
               <li key={i} className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 ${i === WEEK.length - 1 ? 'col-span-2' : ''} ${now ? 'border-gold bg-gold/15 shadow-[0_0_18px_rgb(245_183_59/0.5)]' : 'border-white/10 bg-white/[0.04]'}`}>
                 <span className="text-[9px] font-extrabold uppercase tracking-widest text-muted">{t('Día {n}', { n: i + 1 })}</span>
-                {done ? <Check {...ICON} size={20} className="text-volt" /> : 'coins' in p ? <Coins {...ICON} size={20} className="text-gold" /> : <Gift {...ICON} size={20} className="text-gold" />}
+                {done ? <Check {...ICON} size={20} className="text-volt" /> : 'coins' in p ? <IconCoin className="size-[24px] shrink-0" /> : <Gift {...ICON} size={20} className="text-gold" />}
                 <span className="text-[10px] font-bold leading-tight">{nameOf(p)}</span>
               </li>
             );
