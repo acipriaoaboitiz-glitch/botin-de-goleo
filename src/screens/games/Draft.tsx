@@ -44,7 +44,7 @@ import { BENCH, drawOptions, RESERVE, type Want } from '../../logic/draft';
 import { FIT_COLOR, type Fit } from '../../logic/positions';
 import { claim, NO_MISSIONS, type MissionLog, type Side } from '../../logic/missions';
 import { benchKey, chemistryOf, fitIn, levelOfSquad, lineup, reserveKey } from '../../logic/squad';
-import { CAPTAIN_MIN, CAPTAIN_ODDS, PACK_ODDS, ratingsFor } from '../../logic/ratings';
+import { CAPTAIN_MIN, CAPTAIN_ODDS, PACK_ODDS, cardName, ratingsFor } from '../../logic/ratings';
 import { CONSOLATION, prizeFor, ROUND_COINS, ROUNDS, type Round } from '../../logic/tournament';
 import { fmtCoins, paid } from '../../logic/arcade';
 
@@ -447,6 +447,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   /** La leyenda que está saliendo a escena */
   /** El primer jugador tocado para hacer un cambio */
   const [swap, setSwap] = useState<string>();
+  /** El jugador del que se miran las estadísticas */
+  const [viewing, setViewing] = useState<GamePlayer>();
   /** Con los 22, el draft se finaliza con su puesta en escena y entonces sale el torneo */
   const [finishing, setFinishing] = useState(false);
   const [finished, setFinished] = useState(saved?.finished ?? false);
@@ -803,7 +805,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       links={pitchLinks}
       slots={slots}
       nodes={nodesOf(picks)}
-      onSlot={open4swap ? (slot) => (picks[slot.id] ? tap(slot.id) : empty(slot.id)) : undefined}
+      onSlot={open4swap ? (slot) => (picks[slot.id] ? tap(slot.id) : empty(slot.id)) : (slot) => picks[slot.id] && setViewing(picks[slot.id])}
       drop={open4swap}
       active={drag?.over ?? slotOpen?.id}
       pulse={!!captain && !target && !done}
@@ -819,7 +821,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       target={target}
       keys={Array.from({ length: count }, (_, i) => key(i))}
       onOpen={open4swap ? empty : undefined}
-      onTap={open4swap ? tap : undefined}
+      onTap={open4swap ? tap : (key) => playerAt(key) && setViewing(playerAt(key))}
       onGrab={open4swap ? (at) => grab(at, 'x') : undefined}
       selected={drag?.over ?? swap}
       lifted={drag?.from}
@@ -830,9 +832,36 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const benchRow = (strip: boolean) => row(t('Banquillo'), BENCH.length, benchKey, BENCH.map((role) => t(role)), strip);
   const reserveRow = (strip: boolean) => row(t('Reserva'), RESERVE, reserveKey, Array.from({ length: RESERVE }, () => '+'), strip);
 
+  const chosen = swap ? playerAt(swap) : undefined;
   /** Lo que va por encima de todo, sea cual sea la vista */
   const overlays = (
     <>
+      {/* Con un jugador tocado: verle las estadísticas o, tocando a otro, cambiarlos */}
+      {createPortal(
+        <AnimatePresence>
+          {chosen && !drag && !target && !viewing && (
+            <motion.div key="chosen" className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] z-[80] flex justify-center px-3 lg:bottom-6" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={spring}>
+              <div className="flex max-w-full items-center gap-2 rounded-2xl border-2 border-volt/60 bg-[#0a0f1a]/95 p-1.5 pl-3 shadow-[0_12px_30px_-8px_rgb(0_0_0/0.9)]">
+                <span className="min-w-0 truncate text-sm font-extrabold">{cardName(chosen.name)} <span className="text-volt">{rating(chosen)}</span></span>
+                <Button className="!min-h-10 shrink-0 !px-3 !text-sm" onClick={() => setViewing(chosen)}>{t('Ver estadísticas')}</Button>
+                <button type="button" aria-label={t('Cerrar')} onClick={() => setSwap(undefined)} className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-lg font-extrabold">×</button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+      <AnimatePresence>
+        {viewing && (
+          <PlayerStats
+            key={viewing.id}
+            player={viewing}
+            rating={rating(viewing)}
+            onClose={() => setViewing(undefined)}
+            actions={open4swap && chosen?.id === viewing.id && <Button onClick={() => setViewing(undefined)}>{t('Cambiar de sitio')}</Button>}
+          />
+        )}
+      </AnimatePresence>
       {/* La carta que va en la mano */}
       {drag && carried && createPortal(
         <div aria-hidden className="pointer-events-none fixed z-[90]" style={{ left: drag.x - Math.max(drag.width, 68) / 2, top: drag.y - Math.max(drag.width, 68) * 0.95, width: Math.max(drag.width, 68) }}>
