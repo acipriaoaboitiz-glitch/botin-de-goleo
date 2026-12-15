@@ -29,15 +29,50 @@ function subscribe(listener: () => void) {
 export const readStored = <T>(key: string, fallback: T): T => read(key, fallback);
 export const onStored = subscribe;
 
-/** Guarda un valor y avisa a quien lo esté mirando. */
-export function writeStored<T>(key: string, value: T) {
-  cache.set(key, value);
+const writeHooks = new Set<(key: string) => void>();
+/** Avisa de cada cambio guardado desde la app (para subirlo a la cuenta). */
+export function onWrite(hook: (key: string) => void) {
+  writeHooks.add(hook);
+  return () => {
+    writeHooks.delete(hook);
+  };
+}
+
+function put(key: string, value: unknown) {
+  if (value === undefined) cache.delete(key);
+  else cache.set(key, value);
   try {
-    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    if (value === undefined) localStorage.removeItem(PREFIX + key);
+    else localStorage.setItem(PREFIX + key, JSON.stringify(value));
   } catch {
     /* almacenamiento lleno o bloqueado: queda solo en memoria */
   }
   listeners.forEach((l) => l());
+}
+
+/** Guarda un valor y avisa a quien lo esté mirando. */
+export function writeStored<T>(key: string, value: T) {
+  put(key, value);
+  writeHooks.forEach((h) => h(key));
+}
+
+/** Pone lo que llega de la cuenta sin volver a subirlo. `undefined` lo borra. */
+export function applyRemote(key: string, value: unknown) {
+  put(key, value);
+}
+
+/** Lo guardado en este dispositivo, sin pasar por la copia en memoria. */
+export function storedKeys(): string[] {
+  const keys: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(PREFIX)) keys.push(k.slice(PREFIX.length));
+    }
+  } catch {
+    /* sin almacenamiento */
+  }
+  return keys;
 }
 
 /** Estado que se guarda en este dispositivo y se comparte entre pantallas. */

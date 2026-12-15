@@ -9,6 +9,7 @@ import './index.css';
 import './lib/install';
 import App from './App';
 import { redirectTarget } from './lib/redirect';
+import { startCloud } from './lib/cloud';
 
 // Si falta un trozo de la app (se ha publicado una versión nueva con esta abierta), se vuelve a
 // cargar entera. Una sola vez cada medio minuto, para no quedarse dando vueltas sin conexión
@@ -29,6 +30,8 @@ if (target) {
       <App />
     </StrictMode>,
   );
+  // El progreso se guarda también en la cuenta
+  startCloud();
 
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

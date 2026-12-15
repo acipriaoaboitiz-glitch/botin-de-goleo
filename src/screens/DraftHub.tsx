@@ -181,7 +181,8 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
           </span>
         ))}
       </span>
-      <span className="relative block h-[22rem] w-full [container-type:size] pc:h-[27rem]">
+      {/* Con más líneas el campo crece, para que las cartas midan lo mismo en cualquier formación */}
+      <span className="relative block w-full [--pitch:22rem] [container-type:size] pc:[--pitch:27rem]" style={{ height: `calc(var(--pitch) * ${Math.max(1, (ys.length - 1) / 3).toFixed(3)})` }}>
       {/* El campo, con sus líneas */}
       <span aria-hidden className="absolute inset-[2%] overflow-hidden rounded-2xl border-2 border-white/40 shadow-[0_14px_30px_-10px_rgb(0_0_0/0.8)]" style={{ background: 'repeating-linear-gradient(180deg, #1f9a4c 0 12.5%, #188a42 12.5% 25%)' }}>
         <span className="absolute inset-x-0 top-1/2 h-0.5 bg-white/45" />
