@@ -50,6 +50,7 @@ const IDOLS: Record<string, string> = {
 const FIXED: Record<string, string> = {
   '257390': 'EI,DC', // Luis Díaz
   '231388': 'DC,EI', // Mbappé: delantero centro que también juega de extremo izquierdo
+  '238262': 'MCD,MC', // Declan Rice: mediocentro defensivo que también juega de MC
   '252107': 'EI,MI,DC', // Vinícius: extremo izquierdo que también juega de interior izquierdo y de delantero centro
 };
 

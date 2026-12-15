@@ -114,6 +114,9 @@ describe('las bandas', () => {
     expect(sameFlank(parsePositions('MCD')).other).toEqual(['MC']);
     expect(sameFlank(parsePositions('MCD,MC')).other).toEqual(['MC']);
     expect(fitOf(sameFlank(parsePositions('MCD')), 'MC')).toBe('green');
+    const rice = positionsOf({ id: '238262', position: 'MED' as never });
+    expect(rice.main).toBe('MCD');
+    expect(rice.other).toContain('MC');
   });
 });
 
