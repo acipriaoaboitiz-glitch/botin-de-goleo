@@ -23,19 +23,19 @@ import { TINTS } from '../data/gameTints';
 import { groupOf, isTopCard, type GamePlayer } from '../data/pools';
 import { baseId } from '../data/promo';
 import { teamById } from '../data/teams';
-import type { Spot } from '../data/formations';
+import { DRAFT_SHAPES } from '../data/formations';
 import { m, t } from '../i18n';
 import { castFrom, today, useBest, useGamePlayers, useRewards } from '../lib/arcade';
 import { useIdols } from '../lib/idols';
 import { useCollection } from '../lib/collection';
 import { toast } from '../lib/fx';
 import { openOnServer } from '../lib/wallet';
-import { shuffle, spring } from '../lib/core';
+import { spring } from '../lib/core';
 import { useStadiumTint } from '../lib/fx';
 import { useStored } from '../lib/storage';
 import { countdown, openPack, PACKS, spare, specials, type PackType, type Special } from '../logic/packs';
 import { PROMOS } from '../logic/promo';
-import { positionsOf } from '../logic/positions';
+import { chemistryOf } from '../logic/squad';
 import { ratingsFor } from '../logic/ratings';
 
 type Tab = 'play' | 'packs' | 'cards';
@@ -81,7 +81,7 @@ export function DraftHub({ go }: ScreenProps) {
                 boxShadow: `0 5px 0 ${on ? item.color[1] : '#05080f'}${on ? `, 0 0 24px -6px ${item.color[0]}` : ''}`,
               }}
             >
-              <item.icon className={`size-11 drop-shadow-[0_4px_4px_rgb(0_0_0/0.5)] transition-transform pc:size-14 ${on ? 'scale-110' : 'opacity-85 grayscale-[0.3]'}`} />
+              <span style={{ color: on ? item.color[0] : undefined }} className={on ? '' : 'text-white/55'}><item.icon className="size-8 transition-transform pc:size-10" /></span>
               <span className={`display text-[13px] uppercase leading-none pc:text-lg ${on ? 'text-white' : 'text-white/60'}`}>{t(item.label)}</span>
               {on && <span aria-hidden className="absolute inset-x-3 bottom-0 h-1 rounded-t-full" style={{ background: item.color[0] }} />}
             </motion.button>
@@ -165,36 +165,38 @@ function Fan({ cards, rating, width = 'w-20 pc:w-24' }: { cards: GamePlayer[]; r
   );
 }
 
-/** La portada del draft como su pantalla de selección: un campo en perspectiva con el once de leyendas en cartas */
-function DraftPreview({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
-  const xi = useMemo(() => {
-    // De todo un poco, como un draft de verdad: leyendas, ídolos, Halloween, Navidad, otras promos y oros, distinto cada vez
-    const kindOf = (p: GamePlayer) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : p.promo === 'halloween' || p.promo === 'xmas' ? p.promo : p.promo ? 'promo' : 'gold');
-    // Los oros, solo estrellas del momento (85 o más); lo especial, de 86 para arriba
-    const good = pool.filter((p) => rating(p) >= (kindOf(p) === 'gold' ? 85 : 86));
-    const used = new Set<string>();
-    const kinds = shuffle(['legend', 'legend', 'idol', 'idol', 'halloween', 'xmas', 'promo', 'gold', 'gold', 'gold', 'xmas']);
-    let k = 0;
-    // Cada uno en su sitio: laterales fuera, centrales dentro, extremos a los lados y el nueve en medio
-    const pick = (spots: Spot[]) =>
-      spots.flatMap((spot) => {
-        const want = kinds[k++ % kinds.length];
-        const fits = good.filter((p) => positionsOf(p).main === spot && !used.has(baseId(p.id)));
-        const list = fits.filter((p) => kindOf(p) === want);
-        const [p] = shuffle(list.length ? list : fits);
-        if (!p) return [];
-        used.add(baseId(p.id));
-        return [p];
-      });
-    return { DEL: pick(['EI', 'DC', 'ED']), MED: pick(['MC', 'MCO', 'MC']), DEF: pick(['LI', 'DFC', 'DFC', 'LD']), POR: pick(['POR']) };
-  }, [pool]);
-  const all = [...xi.DEL, ...xi.MED, ...xi.DEF, ...xi.POR];
-  if (all.length < 11) return <IconTrophy className="size-32" />;
-  const avg = Math.round(all.reduce((t, p) => t + rating(p), 0) / all.length);
-  // Cuatro filas iguales, de delante a atrás; cada carta cabe entera en su fila, sin montarse
-  const rows = [xi.DEL, xi.MED, xi.DEF, xi.POR];
+/** El draft guardado a medias: lo justo para pintarlo en la portada */
+interface SavedDraft {
+  shape?: string;
+  captain?: string;
+  picks?: Record<string, GamePlayer>;
+  ratings?: Record<string, number>;
+}
+
+/**
+ * La portada del draft como su pantalla de selección: tu draft de verdad. Sin empezar, el campo
+ * vacío con los huecos de cada puesto; a medias, la formación y las cartas que ya llevas.
+ */
+function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p: GamePlayer) => number }) {
+  const shape = saved?.shape && DRAFT_SHAPES[saved.shape] ? saved.shape : '4-3-3';
+  const slots = DRAFT_SHAPES[shape];
+  const picks = saved?.picks ?? {};
+  const rate = (p: GamePlayer) => saved?.ratings?.[p.id] ?? rating(p);
+  const placed = slots.flatMap((s) => (picks[s.id] ? [picks[s.id]] : []));
+  const level = placed.length ? Math.round(placed.reduce((t, p) => t + rate(p), 0) / placed.length) : 0;
+  const chemistry = placed.length ? chemistryOf(Object.fromEntries(slots.flatMap((s) => (picks[s.id] ? [[s.id, picks[s.id]]] : []))), slots).total : 0;
   return (
-    <span className="relative block h-[19rem] w-full [container-type:size] pc:h-[25rem]">
+    <span className="block w-full space-y-2">
+      {/* Los marcadores de la pantalla del draft, encima del campo para no tapar a nadie */}
+      <span className="flex w-full justify-center gap-2">
+        {[[t('Nivel'), level || '—', '#ffe08a'], [t('Química'), placed.length ? chemistry : '—', '#34d058'], [t('Formación'), shape, '#7cc9f0']].map(([label, value, color]) => (
+          <span key={String(label)} className="min-w-[5.5rem] rounded-lg border-2 bg-[#0b111f]/90 px-2 py-0.5 text-center leading-none shadow-[0_3px_0_#05080f]" style={{ borderColor: String(color) }}>
+            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-white/70">{label}</span>
+            <b className="display text-base" style={{ color: String(color) }}>{value}</b>
+          </span>
+        ))}
+      </span>
+      <span className="relative block h-[18rem] w-full [container-type:size] pc:h-[22rem]">
       {/* El campo, con sus líneas */}
       <span aria-hidden className="absolute inset-[2%] overflow-hidden rounded-2xl border-2 border-white/40 shadow-[0_14px_30px_-10px_rgb(0_0_0/0.8)]" style={{ background: 'repeating-linear-gradient(180deg, #1f9a4c 0 12.5%, #188a42 12.5% 25%)' }}>
         <span className="absolute inset-x-0 top-1/2 h-0.5 bg-white/45" />
@@ -202,32 +204,26 @@ function DraftPreview({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePl
         <span className="absolute bottom-0 left-1/2 h-[14%] w-[40%] -translate-x-1/2 border-2 border-b-0 border-white/45" />
         <span className="absolute left-1/2 top-0 h-[14%] w-[40%] -translate-x-1/2 border-2 border-t-0 border-white/45" />
       </span>
-      <span className="absolute inset-[4%] grid grid-rows-4 gap-[2%]">
-        {rows.map((line, r) => (
-          <span key={r} className="flex items-center justify-center gap-[2.5cqw]">
-            {line.map((p, i) => (
-              <motion.span
-                key={p.id}
-                // El ancho que deja entrar la carta entera en su fila (la carta es algo más alta que ancha)
-                className="block w-[min(16cqw,15.5cqh)] drop-shadow-[0_5px_5px_rgb(0_0_0/0.6)]"
-                initial={{ opacity: 0, scale: 0.6 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ ...spring, delay: 0.15 + (r * 3 + i) * 0.04 }}
-              >
-                <DraftCard player={p} rating={rating(p)} />
-              </motion.span>
-            ))}
-          </span>
-        ))}
+      {/* Cada puesto donde lo pone la formación: su carta o, si aún no hay, el hueco */}
+      <span className="absolute inset-x-[4%] bottom-[3%] top-[3%]">
+        {slots.map((slot, i) => {
+          const p = picks[slot.id];
+          return (
+            <span key={slot.id} className="absolute block w-[min(14cqw,12.5cqh)] -translate-x-1/2 -translate-y-1/2" style={{ left: `${slot.x}%`, top: `${slot.y}%` }}>
+              {p ? (
+                <motion.span className="relative block drop-shadow-[0_5px_5px_rgb(0_0_0/0.6)]" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...spring, delay: 0.1 + i * 0.03 }}>
+                  <DraftCard player={p} rating={rate(p)} />
+                  {saved?.captain === p.id && <span className="display absolute -right-1 -top-1 grid size-[4.2cqh] place-items-center rounded-full border-2 border-[#0b1220] bg-gold text-[2.6cqh] text-night">C</span>}
+                </motion.span>
+              ) : (
+                <span className="grid aspect-[0.74] w-full place-items-center rounded-[18%] border-2 border-dashed border-white/55 bg-black/25">
+                  <span className="display text-[3.4cqh] leading-none text-white/85">{t(slot.spot ?? slot.role)}</span>
+                </span>
+              )}
+            </span>
+          );
+        })}
       </span>
-      {/* Los marcadores de arriba de la pantalla del draft */}
-      <span className="absolute left-1 top-1 z-10 flex flex-col gap-1.5">
-        {[[t('Nivel'), avg, '#ffe08a'], [t('Química'), 100, '#34d058']].map(([label, value, color]) => (
-          <span key={String(label)} className="rounded-lg border-2 bg-[#0b111f]/90 px-2 py-0.5 text-center leading-none shadow-[0_3px_0_#05080f]" style={{ borderColor: String(color) }}>
-            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-white/70">{label}</span>
-            <b className="display text-lg" style={{ color: String(color) }}>{value}</b>
-          </span>
-        ))}
       </span>
     </span>
   );
@@ -236,7 +232,7 @@ function DraftPreview({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePl
 function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTab: (tab: Tab) => void; pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
   const [best] = useBest('draft');
   const [cups] = useStored<number>('draft-cups', 0);
-  const [saved] = useStored<object | null>('draft-partida', null);
+  const [saved] = useStored<SavedDraft | null>('draft-partida', null);
   const [daily] = useStored<string>('draft-sobre-diario', '');
   const [collection] = useCollection();
   const free = daily !== today();
@@ -254,7 +250,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           color={['#ffb02e', '#8a3205']}
           onClick={() => go('draft/jugar')}
           className="col-span-2 min-h-[22rem] pc:row-span-2 pc:min-h-[28rem]"
-          art={<DraftPreview pool={pool} rating={rating} />}
+          art={<DraftPreview saved={saved} rating={rating} />}
           title={saved ? t('Tu draft a medias') : t('Jugar draft')}
           sub={
             <span className="flex items-center justify-between gap-2">
@@ -270,7 +266,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           onClick={() => go('draft/online')}
           delay={0.05}
           className="col-span-2 min-h-36"
-          art={<IconVersus className="h-24 w-32 drop-shadow-[0_6px_8px_rgb(0_0_0/0.5)] pc:h-28 pc:w-40" />}
+          art={<IconVersus className="size-20 text-[#34d058] pc:size-24" />}
           title={t('Partidos online')}
           sub={t('Reta a tus amigos con un código o busca un rival de tu nivel. Clasificación, monedas y penaltis que tiras tú.')}
         />
@@ -297,7 +293,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           onClick={() => setTab('cards')}
           delay={0.15}
           className="min-h-48"
-          art={mine.length ? <Fan cards={order(mine)} rating={rating} width="w-[4.2rem] pc:w-20" /> : <IconCards className="size-24" />}
+          art={mine.length ? <Fan cards={order(mine)} rating={rating} width="w-[4.2rem] pc:w-20" /> : <IconCards className="size-20 text-[#c06bff]" />}
           title={t('Colección')}
           sub={
             <span className="block">
@@ -314,9 +310,9 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           delay={0.2}
           className="col-span-2 min-h-40 pc:col-span-4"
           art={
-            <span className="flex items-center gap-3">
-              <MiniPitch className="h-28 w-28 -rotate-6 drop-shadow-[0_8px_10px_rgb(0_0_0/0.55)]" />
-              <IconJersey className="size-20 rotate-6 drop-shadow-[0_8px_10px_rgb(0_0_0/0.55)]" />
+            <span className="flex items-center gap-5 text-[#3b9cff]">
+              <MiniPitch className="size-20" />
+              <IconJersey className="size-16" />
             </span>
           }
           title={t('Mi equipo')}
@@ -330,7 +326,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Mejor nivel')}</span>
         </span>
         <span className="rounded-2xl border-2 border-gold/40 bg-[#1f1708] p-3 shadow-[0_5px_0_#05080f]">
-          <span className="display flex items-center justify-center gap-1.5 text-3xl text-gold"><IconTrophy className="size-8" />{cups}</span>
+          <span className="display flex items-center justify-center gap-1.5 text-3xl text-gold"><IconTrophy className="size-7" />{cups}</span>
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Copas ganadas')}</span>
         </span>
       </div>
@@ -671,7 +667,7 @@ function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
             <span className="display block text-4xl leading-none">{mine.length}<span className="text-white/50">/{pool.length}</span></span>
             <span className="text-xs font-bold uppercase tracking-widest text-white/70">{t('Cartas conseguidas')}</span>
           </span>
-          <IconCards className="size-12 shrink-0" />
+          <IconCards className="size-10 shrink-0 text-[#c06bff]" />
         </span>
         <span className="relative mt-2 block h-2.5 overflow-hidden rounded-full bg-black/40">
           <span className="block h-full rounded-full bg-gradient-to-r from-[#c06bff] to-[#ffe08a]" style={{ width: `${(mine.length / pool.length) * 100}%`, minWidth: mine.length ? 8 : 0 }} />

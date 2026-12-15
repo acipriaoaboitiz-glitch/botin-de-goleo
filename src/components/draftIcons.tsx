@@ -1,157 +1,94 @@
 /*
- * Iconos ilustrados del draft, rellenos y con volumen, como los de los juegos de sobres
- * (Pacybits, FIFA Companion): no son de línea, llevan degradado, brillo y un contorno oscuro.
+ * Iconos del draft: minimalistas, de línea fina y redondeada en un solo color (el del texto),
+ * sin degradados ni volumen. La moneda sí va en dorado porque es la moneda.
  */
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 
 type Props = { className?: string };
 
 /** Un degradado con su id propio, para que varios iconos en pantalla no se pisen */
 const useIds = () => useId().replace(/:/g, '');
 
+/** El lienzo común: 24×24, trazo de 1.75 con puntas redondas, color del texto */
+const Line = ({ className, children }: Props & { children: ReactNode }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    {children}
+  </svg>
+);
+
+/** Balón: círculo con el pentágono del centro y sus costuras */
 export function IconBall({ className }: Props) {
-  const id = useIds();
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <defs>
-        <radialGradient id={`${id}b`} cx="38%" cy="32%" r="70%">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.6" stopColor="#e6ecf5" />
-          <stop offset="1" stopColor="#9fb0c8" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="32" cy="58" rx="16" ry="3.5" fill="#000" opacity="0.35" />
-      <circle cx="32" cy="30" r="24" fill={`url(#${id}b)`} stroke="#0b1220" strokeWidth="3" />
-      {/* El pentágono del centro y los trozos de los de alrededor, como un balón clásico */}
-      <path d="M32 20l9 6.5-3.4 10.5H26.4L23 26.5z" fill="#111827" />
-      <path d="M32 20v-6M41 26.5l6-2M37.6 37l4 5M26.4 37l-4 5M23 26.5l-6-2" stroke="#111827" strokeWidth="2.2" />
-      <path d="M26 7.6a24 24 0 0 1 12 0L36 14h-8z" fill="#111827" />
-      <path d="M54.2 22a24 24 0 0 1 1.5 12l-6.4-1.5 -2.3-8z" fill="#111827" />
-      <path d="M8.3 34a24 24 0 0 1 1.5-12l5.2 2.5-2.3 8z" fill="#111827" />
-      <path d="M17 48.5l4.5-6.5 7 1.5-1 9.5a24 24 0 0 1-10.5-4.5z" fill="#111827" />
-      <path d="M47 48.5l-4.5-6.5-7 1.5 1 9.5a24 24 0 0 0 10.5-4.5z" fill="#111827" />
-      <ellipse cx="23" cy="18" rx="7" ry="4" fill="#fff" opacity="0.7" transform="rotate(-30 23 18)" />
-    </svg>
+    <Line className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" fill="currentColor" stroke="none" />
+      <path d="M12 8.2V3M15.6 10.8l4.9-1.6M14.2 15l3 4.2M9.8 15l-3 4.2M8.4 10.8L3.5 9.2" />
+    </Line>
   );
 }
 
-export function IconJersey({ className, color = ['#4fb0ff', '#1554c0'] }: Props & { color?: [string, string] }) {
-  const id = useIds();
+/** Camiseta */
+export function IconJersey({ className }: Props & { color?: [string, string]; number?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={`${id}j`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={color[0]} />
-          <stop offset="1" stopColor={color[1]} />
-        </linearGradient>
-      </defs>
-      <ellipse cx="32" cy="59" rx="17" ry="3" fill="#000" opacity="0.35" />
-      <path d="M22 6l-15 8 5 13 6-3v31h28V24l6 3 5-13-15-8c-1 4.5-5 7-10 7s-9-2.5-10-7z" fill={`url(#${id}j)`} stroke="#0b1220" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M29 13v42M35 13v42" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" />
-      <path d="M22 6c1 4.5 5 7 10 7s9-2.5 10-7" fill="none" stroke="#fff" strokeWidth="3" />
-      <text x="32" y="43" textAnchor="middle" fontSize="16" fontWeight="900" fill="#fff" stroke="#0b1220" strokeWidth="1.2" fontFamily="system-ui, sans-serif">10</text>
-      <path d="M12 16l8-4" stroke="#fff" strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" />
-    </svg>
+    <Line className={className}>
+      <path d="M9 3.5L4 6l-1.5 4.5 3 1V20.5h13v-9l3-1L20 6l-5-2.5a3 3 0 0 1-6 0z" />
+    </Line>
   );
 }
 
-export function IconPack({ className, color = ['#ffe08a', '#d97706'] }: Props & { color?: [string, string] }) {
-  const id = useIds();
+/** Sobre: una carta con su solapa y una chispa */
+export function IconPack({ className }: Props & { color?: [string, string] }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={`${id}p`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={color[0]} />
-          <stop offset="1" stopColor={color[1]} />
-        </linearGradient>
-      </defs>
-      <ellipse cx="32" cy="60" rx="15" ry="3" fill="#000" opacity="0.35" />
-      <g transform="rotate(-8 32 32)">
-        <path d="M16 5h32l3 4v46l-3 4H16l-3-4V9z" fill={`url(#${id}p)`} stroke="#0b1220" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M13 13h38M13 51h38" stroke="#0b1220" strokeWidth="2" strokeDasharray="3 2" opacity="0.5" />
-        <path d="M32 20l10 4v9c0 6-4 10-10 13-6-3-10-7-10-13v-9z" fill="#0b1220" opacity="0.85" />
-        <path d="M32 25l3 6 6 .5-4.5 4 1.5 6-6-3.5-6 3.5 1.5-6-4.5-4 6-.5z" fill={color[0]} />
-        <path d="M20 8l-4 44" stroke="#fff" strokeOpacity="0.5" strokeWidth="4" strokeLinecap="round" />
-      </g>
-    </svg>
+    <Line className={className}>
+      <rect x="5" y="3" width="12" height="18" rx="2" />
+      <path d="M5 7.5h12" />
+      <path d="M11 11.5l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3z" />
+      <path d="M20 3.5v3M18.5 5h3" />
+    </Line>
   );
 }
 
+/** Colección: dos cartas, una detrás de otra */
 export function IconCards({ className }: Props) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <ellipse cx="32" cy="60" rx="20" ry="3" fill="#000" opacity="0.35" />
-      {[
-        { r: -18, x: -9, a: '#e9d5ff', b: '#7c3aed' },
-        { r: 18, x: 9, a: '#dbe4f0', b: '#64748b' },
-        { r: 0, x: 0, a: '#fff1b8', b: '#d99a0b' },
-      ].map((c, i) => (
-        <g key={i} transform={`translate(${c.x} 0) rotate(${c.r} 32 56)`}>
-          <path d="M19 9l13-4 13 4v38l-13 9-13-9z" fill={c.b} stroke="#0b1220" strokeWidth="2.6" strokeLinejoin="round" />
-          <path d="M22 12l10-3 10 3v33l-10 7-10-7z" fill={c.a} />
-          <circle cx="32" cy="25" r="5" fill={c.b} opacity="0.8" />
-          <path d="M25 40h14M27 44h10" stroke={c.b} strokeWidth="2.4" strokeLinecap="round" />
-        </g>
-      ))}
-    </svg>
+    <Line className={className}>
+      <rect x="8" y="4" width="11" height="16" rx="2" />
+      <path d="M5.5 6.5l-.9.3a1.5 1.5 0 0 0-1 1.9l3.6 11a1.5 1.5 0 0 0 1.9 1l1.4-.5" />
+      <circle cx="13.5" cy="10.5" r="2" />
+      <path d="M10.8 16a3 3 0 0 1 5.4 0" />
+    </Line>
   );
 }
 
+/** Partidos online: dos rayas que se cruzan (un duelo) */
 export function IconVersus({ className }: Props) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <ellipse cx="32" cy="59" rx="24" ry="3" fill="#000" opacity="0.35" />
-      <path d="M4 14l12-5 12 5v14c0 10-6 17-12 21C10 45 4 38 4 28z" fill="#2fd16b" stroke="#0b1220" strokeWidth="2.6" strokeLinejoin="round" />
-      <path d="M36 14l12-5 12 5v14c0 10-6 17-12 21-6-4-12-11-12-21z" fill="#ff4d6a" stroke="#0b1220" strokeWidth="2.6" strokeLinejoin="round" />
-      <path d="M9 17l7-3v26" stroke="#fff" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d="M41 17l7-3v26" stroke="#fff" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <text x="32" y="44" textAnchor="middle" fontSize="20" fontWeight="900" fontStyle="italic" fill="#ffe08a" stroke="#0b1220" strokeWidth="2.4" paintOrder="stroke" fontFamily="system-ui, sans-serif">VS</text>
-    </svg>
+    <Line className={className}>
+      <path d="M4 4l9 9M4 4v3.5M4 4h3.5M20 4l-9 9M20 4v3.5M20 4h-3.5" />
+      <path d="M8 16l-3 3M16 16l3 3M6.5 14.5l3 3M17.5 14.5l-3 3" />
+    </Line>
   );
 }
 
+/** Copa */
 export function IconTrophy({ className }: Props) {
-  const id = useIds();
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={`${id}t`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff1b8" />
-          <stop offset="0.5" stopColor="#f5b73b" />
-          <stop offset="1" stopColor="#a8650a" />
-        </linearGradient>
-      </defs>
-      <path d="M18 8h28v12c0 9-6 16-14 16s-14-7-14-16z" fill={`url(#${id}t)`} stroke="#0b1220" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M18 12H9c0 8 4 13 10 14M46 12h9c0 8-4 13-10 14" fill="none" stroke="#0b1220" strokeWidth="5" />
-      <path d="M18 12H9c0 8 4 13 10 14M46 12h9c0 8-4 13-10 14" fill="none" stroke="#f5b73b" strokeWidth="2.5" />
-      <path d="M28 36h8v8h-8z" fill="#d99a0b" stroke="#0b1220" strokeWidth="2.5" />
-      <path d="M19 44h26v10H19z" fill="#3b2a12" stroke="#0b1220" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M24 11v10" stroke="#fff" strokeOpacity="0.7" strokeWidth="3.5" strokeLinecap="round" />
-    </svg>
+    <Line className={className}>
+      <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+      <path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 4M17 6h2.5a2.5 2.5 0 0 1-2.6 4M12 14v3.5M8.5 20.5h7M9.5 20.5l.5-3h4l.5 3" />
+    </Line>
   );
 }
 
-/** Un campo visto desde arriba con once puntos, para «Mi equipo» */
+/** Mi equipo: campo visto desde arriba con once puntos en 4-3-3 */
 export function MiniPitch({ className }: Props) {
-  const dots = [[50, 88], [18, 68], [39, 72], [61, 72], [82, 68], [28, 48], [50, 52], [72, 48], [22, 24], [50, 18], [78, 24]];
+  const dots: [number, number][] = [[12, 21], [4.5, 16.5], [9, 17], [15, 17], [19.5, 16.5], [7, 12], [12, 12.5], [17, 12], [6, 6.5], [12, 5], [18, 6.5]];
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden>
-      <rect x="2" y="2" width="96" height="96" rx="8" fill="#14803c" stroke="#0b1220" strokeWidth="3" />
-      {[0, 1, 2, 3, 4].map((i) => <rect key={i} x="2" y={2 + i * 19.2} width="96" height="9.6" fill="#1b9a4a" />)}
-      <g fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="1.6">
-        <rect x="8" y="8" width="84" height="84" rx="2" />
-        <path d="M8 50h84" />
-        <circle cx="50" cy="50" r="10" />
-        <rect x="30" y="78" width="40" height="14" />
-        <rect x="30" y="8" width="40" height="14" />
-      </g>
-      {dots.map(([x, y], i) => (
-        <g key={i}>
-          <circle cx={x} cy={y + 1.5} r="5.5" fill="#000" opacity="0.35" />
-          <circle cx={x} cy={y} r="5.5" fill={i ? '#ffe08a' : '#4fb0ff'} stroke="#0b1220" strokeWidth="1.8" />
-        </g>
-      ))}
-    </svg>
+    <Line className={className}>
+      <rect x="2" y="2" width="20" height="20" rx="2.5" />
+      <path d="M2 12h20" opacity="0.4" />
+      {dots.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="currentColor" stroke="none" />)}
+    </Line>
   );
 }
 
