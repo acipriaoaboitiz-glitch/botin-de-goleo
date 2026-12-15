@@ -8,6 +8,8 @@
  */
 import { useEffect, useSyncExternalStore } from 'react';
 import { hasServer, rpc } from './server';
+import { toast } from './fx';
+import { t } from '../i18n';
 import type { Session } from './session';
 import { onStored, readStored, writeStored } from './storage';
 
@@ -95,10 +97,14 @@ export async function earn(amount: number, reason: EarnReason = 'game') {
   const me = session();
   const n = Math.round(amount);
   if (!me || !hasServer || n <= 0) return;
+  const before = state.wallet.earned;
   state = { ...state, wallet: { ...state.wallet, coins: state.wallet.coins + n, earned: state.wallet.earned + n } };
   emit();
   try {
-    set(me.id, await rpc<Wallet>('botin_earn', { p_token: me.token, p_amount: n, p_reason: reason }));
+    const w = await rpc<Wallet>('botin_earn', { p_token: me.token, p_amount: n, p_reason: reason });
+    set(me.id, w);
+    // Si el servidor no las ha sumado todas es que se ha llegado al tope: se avisa en vez de no hacer nada
+    if (w.earned - before < n) toast(t('Tope de monedas de hoy'), t('Hoy ya has ganado el máximo de monedas. Mañana vuelves a ganar.'), 'gold');
   } catch {
     void refreshWallet();
   }

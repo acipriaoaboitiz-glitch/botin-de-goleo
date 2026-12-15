@@ -210,6 +210,8 @@ export const WORDS: Record<string, [string, string, string, string, string]> = {
   "+{n} monedas y un sobre en Mis sobres": ["+{n} coins and a pack in My packs", "+{n} txanpon eta sorta bat Nire sortetan", "+{n} pièces et une pochette dans Mes pochettes", "+{n} Münzen und ein Pack in Meine Packs", "+{n} monete e un pacchetto nei tuoi pacchetti"],
   "Ver estadísticas": ["See stats", "Estatistikak ikusi", "Voir les stats", "Werte ansehen", "Vedi statistiche"],
   "Cambiar de sitio": ["Move him", "Lekuz aldatu", "Changer de place", "Umstellen", "Cambia posizione"],
+  "Tope de monedas de hoy": ["Today's coin limit", "Gaurko txanpon muga", "Limite de pièces du jour", "Münzlimit für heute", "Limite di monete di oggi"],
+  "Hoy ya has ganado el máximo de monedas. Mañana vuelves a ganar.": ["You've earned the most coins you can today. You can earn more tomorrow.", "Gaur ahal den txanpon gehienak irabazi dituzu. Bihar gehiago irabaziko dituzu.", "Tu as gagné le maximum de pièces aujourd'hui. Tu pourras en gagner demain.", "Du hast heute die maximalen Münzen verdient. Morgen geht es weiter.", "Oggi hai guadagnato il massimo di monete. Domani potrai guadagnarne ancora."],
   "Elige a quien quieras de reserva": ["Pick anyone you like as a reserve", "Aukeratu nahi duzuna erreserbarako", "Choisis qui tu veux en réserve", "Wähle einen beliebigen Reservespieler", "Scegli chi vuoi come riserva"],
   "Reserva": ["Reserve", "Erreserba", "Réserve", "Reserve", "Riserva"],
   "Elige un portero": ["Pick a goalkeeper", "Aukeratu atezain bat", "Choisis un gardien", "Wähle einen Torwart", "Scegli un portiere"],
