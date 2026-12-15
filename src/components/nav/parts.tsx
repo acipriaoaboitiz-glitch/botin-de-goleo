@@ -12,7 +12,7 @@ import { vibrate } from '../../lib/fx';
 import { useNotices } from '../../lib/notices';
 import { useSession } from '../../lib/session';
 import { useSettings } from '../../lib/settings';
-import { levelOf } from '../../logic/arcade';
+import { fmtCoins, levelOf } from '../../logic/arcade';
 import { Flag } from '../club';
 import { KitArt, useMyKit } from '../kits';
 import { ICON, Sheet } from '../ui';
@@ -60,7 +60,7 @@ export function CoinsChip({ onClick }: { onClick: () => void }) {
     <button type="button" data-nav onClick={onClick} aria-label={t('Tus monedas: {n}', { n: coins })} className="press flex h-11 shrink-0 flex-col items-end justify-center rounded-2xl border-2 border-[#ffc93c]/70 bg-gradient-to-b from-[#2a1d06] to-[#120c02] px-2.5 shadow-[0_3px_0_#6b3f04,inset_0_2px_0_rgb(255_225_122/0.2)]">
       <motion.span key={coins} initial={{ scale: 1.25 }} animate={{ scale: 1 }} transition={spring} className="flex items-center gap-1">
         <IconCoin className={`${club ? 'size-5' : 'size-7'} shrink-0 drop-shadow-[0_2px_2px_rgb(0_0_0/0.5)]`} />
-        <b className={`display bg-gradient-to-b from-[#fff3b0] via-[#ffc93c] to-[#e08a0a] bg-clip-text leading-none text-transparent tabular-nums ${club ? 'text-base' : 'text-xl'}`}>{coins}</b>
+        <b className={`display bg-gradient-to-b from-[#fff3b0] via-[#ffc93c] to-[#e08a0a] bg-clip-text leading-none text-transparent tabular-nums ${club ? 'text-base' : 'text-xl'}`}>{fmtCoins(coins)}</b>
       </motion.span>
       {club && <span className={`display text-sm ${club.balance < 0 ? 'text-crimson' : 'text-volt'}`}>{money(club.balance)}</span>}
     </button>

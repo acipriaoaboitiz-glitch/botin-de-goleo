@@ -45,6 +45,7 @@ import { claim, NO_MISSIONS, type MissionLog, type Side } from '../../logic/miss
 import { benchKey, chemistryOf, fitIn, levelOfSquad, lineup, reserveKey } from '../../logic/squad';
 import { CAPTAIN_MIN, CAPTAIN_ODDS, PACK_ODDS, ratingsFor } from '../../logic/ratings';
 import { CONSOLATION, prizeFor, ROUND_COINS, ROUNDS, type Round } from '../../logic/tournament';
+import { fmtCoins, paid } from '../../logic/arcade';
 
 export function Draft({ go }: ScreenProps) {
   return (
@@ -485,7 +486,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     if (!got.done.length) return;
     writeStored(CHAIN_KEY, got.level);
     award(got.coins);
-    toast(t('¡Misión en cadena cumplida!'), t('+{n} monedas', { n: got.coins }), 'gold');
+    toast(t('¡Misión en cadena cumplida!'), t('+{n} monedas', { n: fmtCoins(paid(got.coins)) }), 'gold');
     celebrate('correct', got.done.some((m) => m.tier === 3));
   };
 
@@ -500,7 +501,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     writeStored(MISSIONS_KEY, got.log);
     award(got.coins);
     const all = got.fresh.includes('all');
-    toast(all ? t('¡Pleno de misiones!') : t('¡Misión cumplida!'), t('+{n} monedas', { n: got.coins }), 'gold');
+    toast(all ? t('¡Pleno de misiones!') : t('¡Misión cumplida!'), t('+{n} monedas', { n: fmtCoins(paid(got.coins)) }), 'gold');
     celebrate('correct', all);
   }, [finished, cast.ready, picks, extras, captain]);
   // Se guarda cada cambio; el torneo ya terminado (copa o eliminado) no: al volver se empieza otro

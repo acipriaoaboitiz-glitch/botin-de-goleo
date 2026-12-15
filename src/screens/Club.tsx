@@ -19,7 +19,7 @@ import { money } from '../lib/fantasy';
 import { usePorra } from '../lib/porra';
 import { useSession } from '../lib/session';
 import { writeStored } from '../lib/storage';
-import { levelOf } from '../logic/arcade';
+import { fmtCoins, levelOf } from '../logic/arcade';
 import { FantasyRules } from './Fantasy';
 import { PorraRules } from './Porra';
 import { IconCoin } from '../components/draftIcons';
@@ -128,7 +128,7 @@ function Profile() {
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-center">
         <span className="rounded-2xl bg-black/30 p-2">
-          <span className="display flex items-center justify-center gap-1 text-2xl text-gold"><IconCoin className="size-[22px] shrink-0" />{coins}</span>
+          <span className="display flex items-center justify-center gap-1 text-2xl text-gold"><IconCoin className="size-[22px] shrink-0" />{fmtCoins(coins)}</span>
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Monedas')}</span>
         </span>
         <span className="rounded-2xl bg-black/30 p-2">

@@ -43,21 +43,21 @@ export interface PackType {
 }
 
 export const PACKS: PackType[] = [
-  { id: 'once', name: m('Sobre Once del Año'), detail: m('Promo: cinco cartas, una del Once del Año segura'), price: 900, cards: 5, odds: [[86, 0.08], [80, 0.4], [71, 0.52]], legend: 0.03, idol: 0.06, promo: 1, only: 'once', foil: ['#4a78f0', '#050c33'] },
-  { id: 'goleadores', name: m('Sobre promo Goleadores'), detail: m('Promo: cinco cartas, un goleador seguro'), price: 380, cards: 5, odds: [[86, 0.03], [80, 0.25], [71, 0.72]], legend: 0.015, idol: 0.04, promo: 1, only: 'goleadores', foil: ['#ff9ad8', '#5a0d3c'] },
-  { id: 'promesas', name: m('Sobre de promesas'), detail: m('Promo: cinco cartas, una promesa segura'), price: 380, cards: 5, odds: [[86, 0.03], [80, 0.25], [71, 0.72]], legend: 0.015, idol: 0.04, promo: 1, only: 'promesas', foil: ['#c9a6ff', '#15103a'] },
-  { id: 'halloween', name: m('Sobre promo Halloween'), detail: m('Promo: cinco cartas, una de Halloween segura'), price: 380, cards: 5, odds: [[86, 0.03], [80, 0.25], [71, 0.72]], legend: 0.015, idol: 0.04, promo: 1, only: 'halloween', foil: ['#ff8a1f', '#2a0a3d'] },
+  { id: 'once', name: m('Sobre Once del Año'), detail: m('Promo: cinco cartas, una del Once del Año segura'), price: 80_000, cards: 5, odds: [[86, 0.08], [80, 0.4], [71, 0.52]], legend: 0.03, idol: 0.06, promo: 1, only: 'once', foil: ['#4a78f0', '#050c33'] },
+  { id: 'goleadores', name: m('Sobre promo Goleadores'), detail: m('Promo: cinco cartas, un goleador seguro'), price: 15_000, cards: 5, odds: [[86, 0.03], [80, 0.25], [71, 0.72]], legend: 0.015, idol: 0.04, promo: 1, only: 'goleadores', foil: ['#ff9ad8', '#5a0d3c'] },
+  { id: 'promesas', name: m('Sobre de promesas'), detail: m('Promo: cinco cartas, una promesa segura'), price: 15_000, cards: 5, odds: [[86, 0.03], [80, 0.25], [71, 0.72]], legend: 0.015, idol: 0.04, promo: 1, only: 'promesas', foil: ['#c9a6ff', '#15103a'] },
+  { id: 'halloween', name: m('Sobre promo Halloween'), detail: m('Promo: cinco cartas, una de Halloween segura'), price: 15_000, cards: 5, odds: [[86, 0.03], [80, 0.25], [71, 0.72]], legend: 0.015, idol: 0.04, promo: 1, only: 'halloween', foil: ['#ff8a1f', '#2a0a3d'] },
   { id: 'daily', name: m('Sobre del día'), detail: m('Cinco cartas gratis, una vez al día'), price: 0, cards: 5, odds: [[86, 0.005], [80, 0.05], [71, 0.25], [0, 0.695]], legend: 0.002, idol: 0.01, promo: 0.04, foil: ['#38bdf8', '#0c3a63'] },
-  { id: 'bronze', name: m('Sobre de bronce'), detail: m('Cinco cartas, casi todas de bronce'), price: 50, cards: 5, odds: [[80, 0.01], [71, 0.12], [0, 0.87]], legend: 0, idol: 0, promo: 0.01, foil: ['#d08a52', '#4a2a14'] },
-  { id: 'silver', name: m('Sobre de plata'), detail: m('Cinco cartas, una de 80 o más segura'), price: 120, cards: 5, odds: [[86, 0.015], [80, 0.1], [71, 0.885]], legend: 0.003, idol: 0.015, sure: 80, promo: 0.05, foil: ['#e2e8f0', '#475569'] },
-  { id: 'gold', name: m('Sobre de oro'), detail: m('Cinco cartas, una de 86 o más segura'), price: 300, cards: 5, odds: [[86, 0.04], [80, 0.35], [71, 0.61]], legend: 0.015, idol: 0.05, sure: 86, promo: 0.12, foil: ['#f5b73b', '#7a4f0a'] },
-  { id: 'attack', name: m('Sobre goleador'), detail: m('Cinco delanteros, uno de 86 o más seguro'), price: 330, cards: 5, odds: [[86, 0.05], [80, 0.32], [71, 0.63]], legend: 0.015, idol: 0.05, sure: 86, positions: ['DEL'], promo: 0.08, foil: ['#fb7185', '#7f1d1d'] },
-  { id: 'creators', name: m('Sobre de creadores'), detail: m('Cinco centrocampistas, uno de 86 o más seguro'), price: 330, cards: 5, odds: [[86, 0.05], [80, 0.32], [71, 0.63]], legend: 0.015, idol: 0.05, sure: 86, positions: ['MED'], promo: 0.08, foil: ['#a3e635', '#2f5d0b'] },
-  { id: 'wall', name: m('Sobre muralla'), detail: m('Porteros y defensas, uno de 86 o más seguro'), price: 330, cards: 5, odds: [[86, 0.05], [80, 0.32], [71, 0.63]], legend: 0.015, idol: 0.05, sure: 86, positions: ['POR', 'DEF'], promo: 0.08, foil: ['#94a3b8', '#0f2a4a'] },
-  { id: 'elite', name: m('Sobre de élite'), detail: m('Tres cartas, todas de 86 o más'), price: 500, cards: 3, odds: [[90, 0.05], [88, 0.17], [86, 0.78]], legend: 0.03, idol: 0.07, promo: 0.12, foil: ['#f43f5e', '#3f0720'] },
-  { id: 'idols', name: m('Sobre de ídolos'), detail: m('Tres cartas y un ídolo seguro'), price: 700, cards: 3, odds: [[86, 0.08], [80, 0.92]], legend: 0.01, idol: 0, sureIdol: true, promo: 0.08, foil: ['#ff8a1f', '#7a1460'] },
-  { id: 'stars', name: m('Sobre de estrellas'), detail: m('Cinco cartas de 80 o más y opción alta de leyenda'), price: 650, cards: 5, odds: [[88, 0.07], [86, 0.13], [80, 0.8]], legend: 0.06, idol: 0.12, sure: 88, promo: 0.2, foil: ['#ff4d6a', '#5b0a1c'] },
-  { id: 'legend', name: m('Sobre de leyenda'), detail: m('Una leyenda que todavía no tienes'), price: 1000, cards: 1, odds: [[0, 1]], legend: 1, idol: 0, foil: ['#8ff4ff', '#3b1d99'] },
+  { id: 'bronze', name: m('Sobre de bronce'), detail: m('Cinco cartas, casi todas de bronce'), price: 500, cards: 5, odds: [[80, 0.01], [71, 0.12], [0, 0.87]], legend: 0, idol: 0, promo: 0.01, foil: ['#d08a52', '#4a2a14'] },
+  { id: 'silver', name: m('Sobre de plata'), detail: m('Cinco cartas, una de 80 o más segura'), price: 2_500, cards: 5, odds: [[86, 0.015], [80, 0.1], [71, 0.885]], legend: 0.003, idol: 0.015, sure: 80, promo: 0.05, foil: ['#e2e8f0', '#475569'] },
+  { id: 'gold', name: m('Sobre de oro'), detail: m('Cinco cartas, una de 86 o más segura'), price: 7_500, cards: 5, odds: [[86, 0.04], [80, 0.35], [71, 0.61]], legend: 0.015, idol: 0.05, sure: 86, promo: 0.12, foil: ['#f5b73b', '#7a4f0a'] },
+  { id: 'attack', name: m('Sobre goleador'), detail: m('Cinco delanteros, uno de 86 o más seguro'), price: 10_000, cards: 5, odds: [[86, 0.05], [80, 0.32], [71, 0.63]], legend: 0.015, idol: 0.05, sure: 86, positions: ['DEL'], promo: 0.08, foil: ['#fb7185', '#7f1d1d'] },
+  { id: 'creators', name: m('Sobre de creadores'), detail: m('Cinco centrocampistas, uno de 86 o más seguro'), price: 10_000, cards: 5, odds: [[86, 0.05], [80, 0.32], [71, 0.63]], legend: 0.015, idol: 0.05, sure: 86, positions: ['MED'], promo: 0.08, foil: ['#a3e635', '#2f5d0b'] },
+  { id: 'wall', name: m('Sobre muralla'), detail: m('Porteros y defensas, uno de 86 o más seguro'), price: 10_000, cards: 5, odds: [[86, 0.05], [80, 0.32], [71, 0.63]], legend: 0.015, idol: 0.05, sure: 86, positions: ['POR', 'DEF'], promo: 0.08, foil: ['#94a3b8', '#0f2a4a'] },
+  { id: 'elite', name: m('Sobre de élite'), detail: m('Tres cartas, todas de 86 o más'), price: 35_000, cards: 3, odds: [[90, 0.05], [88, 0.17], [86, 0.78]], legend: 0.03, idol: 0.07, promo: 0.12, foil: ['#f43f5e', '#3f0720'] },
+  { id: 'idols', name: m('Sobre de ídolos'), detail: m('Tres cartas y un ídolo seguro'), price: 60_000, cards: 3, odds: [[86, 0.08], [80, 0.92]], legend: 0.01, idol: 0, sureIdol: true, promo: 0.08, foil: ['#ff8a1f', '#7a1460'] },
+  { id: 'stars', name: m('Sobre de estrellas'), detail: m('Cinco cartas de 80 o más y opción alta de leyenda'), price: 50_000, cards: 5, odds: [[88, 0.07], [86, 0.13], [80, 0.8]], legend: 0.06, idol: 0.12, sure: 88, promo: 0.2, foil: ['#ff4d6a', '#5b0a1c'] },
+  { id: 'legend', name: m('Sobre de leyenda'), detail: m('Una leyenda que todavía no tienes'), price: 100_000, cards: 1, odds: [[0, 1]], legend: 1, idol: 0, foil: ['#8ff4ff', '#3b1d99'] },
 ];
 
 /** El player pick de quien pierde la final: tres figuras, casi siempre sin ídolo y nunca leyenda */
@@ -146,23 +146,23 @@ export function specials(now: Date = new Date()): Special[] {
   const weekend = now >= friday;
   return [
     {
-      id: 'flash', tag: m('Relámpago'), name: m('Sobre relámpago'), detail: m('Tres cartas de 86 o más, más barato que nunca'), price: 350, cards: 3,
+      id: 'flash', tag: m('Relámpago'), name: m('Sobre relámpago'), detail: m('Tres cartas de 86 o más, más barato que nunca'), price: 20_000, cards: 3,
       odds: [[90, 0.05], [88, 0.15], [86, 0.8]], legend: 0.05, idol: 0.12, promo: 0.12, foil: ['#fde047', '#6d28d9'],
       limit: 1, period: `flash:${y}-${mo}-${d}-${slot}`, open: true, until: flashEnd.getTime(),
     },
     {
-      id: 'week', tag: m('Esta semana'), name: weekName, detail: m('Cinco cartas de esa liga, una de 86 o más segura'), price: 300, cards: 5,
+      id: 'week', tag: m('Esta semana'), name: weekName, detail: m('Cinco cartas de esa liga, una de 86 o más segura'), price: 7_500, cards: 5,
       odds: [[86, 0.05], [80, 0.35], [71, 0.6]], legend: 0, idol: 0.06, promo: 0.08, sure: 86, league, foil: ['#22d3ee', '#0b3b7a'],
       limit: 5, period: `week:${week}`, open: true, until: nextMonday.getTime(),
     },
     {
-      id: 'weekend', tag: m('Fin de semana'), name: m('Finde de leyendas'), detail: m('Tres cartas, un ídolo seguro y media opción de leyenda'), price: 800, cards: 3,
+      id: 'weekend', tag: m('Fin de semana'), name: m('Finde de leyendas'), detail: m('Tres cartas, un ídolo seguro y media opción de leyenda'), price: 75_000, cards: 3,
       odds: [[88, 0.15], [86, 0.85]], legend: 0.2, idol: 0, promo: 0.08, sureIdol: true, foil: ['#8ff4ff', '#7d1d9c'],
       limit: 2, period: `weekend:${week}`, open: weekend, until: (weekend ? nextMonday : friday).getTime(),
     },
     {
       id: 'month', tag: promoActive(now) ? m('Promo de Navidad') : m('Edición del mes'), name: monthName(mo),
-      detail: promoActive(now) ? m('Cinco cartas y una carta de Navidad segura') : m('Cinco cartas, una de 88 o más y muchas opciones de figura'), price: 700, cards: 5,
+      detail: promoActive(now) ? m('Cinco cartas y una carta de Navidad segura') : m('Cinco cartas, una de 88 o más y muchas opciones de figura'), price: 50_000, cards: 5,
       odds: [[88, 0.06], [86, 0.14], [80, 0.8]], legend: 0.08, idol: 0.18, promo: 0.12, sure: promoActive(now) ? undefined : 88, surePromo: promoActive(now),
       foil: promoActive(now) ? ['#d8f4ff', '#1b6aa8'] : ['#f9a8d4', '#1e3a8a'],
       limit: 3, period: `month:${y}-${mo}`, open: true, until: new Date(y, mo + 1, 1).getTime(),
@@ -193,4 +193,4 @@ export function championPick<T extends { id: string; idol?: number }>(pool: T[],
 }
 
 /** Las monedas que devuelve una carta repetida */
-export const spare = (rating: number, legend: boolean) => (legend ? 60 : rating >= 90 ? 25 : rating >= 86 ? 12 : rating >= 80 ? 5 : rating >= 71 ? 2 : 1);
+export const spare = (rating: number, legend: boolean) => (legend ? 1500 : rating >= 90 ? 625 : rating >= 86 ? 300 : rating >= 80 ? 125 : rating >= 71 ? 50 : 25);

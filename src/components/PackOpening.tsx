@@ -16,6 +16,7 @@ import { CardSpots, cardFlare, DraftCard } from './DraftCard';
 import { RowStats } from './RowStats';
 import { DraftPack, FLARE_TEAR } from './DraftPack';
 import { DraftWalkout } from './DraftWalkout';
+import { fmtCoins } from '../logic/arcade';
 
 export function PackOpening({ pack, cards, repeated, rating, onClose }: {
   pack: PackType;
@@ -79,7 +80,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
               <span className="mx-auto mt-3 block w-fit">
                 <RowStats player={seen} rating={rating(seen)} big />
               </span>
-              {back > 0 && <p className="mt-3 text-sm font-bold text-gold">{t('Repetidas cambiadas por {n} monedas', { n: back })}</p>}
+              {back > 0 && <p className="mt-3 text-sm font-bold text-gold">{t('Repetidas cambiadas por {n} monedas', { n: fmtCoins(back) })}</p>}
               <button type="button" onClick={onClose} className="display mx-auto mt-4 flex min-h-12 w-full max-w-sm items-center justify-center rounded-2xl bg-volt text-xl uppercase text-night">
                 {t('Guardar en mi colección')}
               </button>

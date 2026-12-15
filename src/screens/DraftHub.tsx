@@ -13,7 +13,8 @@ import { DraftMissions } from '../components/DraftMissions';
 import { DraftRewards } from '../components/DraftRewards';
 import { LegendSheet } from '../components/LegendSheet';
 import { PackArt } from '../components/PackArt';
-import { IconBall, IconCards, CoinPill, IconCoin, IconJersey, IconPack, IconTrophy, IconVersus, MiniPitch } from '../components/draftIcons';
+import { fmtCoins } from '../logic/arcade';
+import { IconBall, IconCards, CoinPill, IconCoin, IconJersey, IconPack, IconTrophy, IconVersus } from '../components/draftIcons';
 import { PackOpening } from '../components/PackOpening';
 import { PROMO_SKINS } from '../components/promoSkins';
 import { Button, EmptyState, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
@@ -310,10 +311,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           delay={0.2}
           className="col-span-2 min-h-40 pc:col-span-4"
           art={
-            <span className="flex items-center gap-5 text-[#3b9cff]">
-              <MiniPitch className="size-20" />
-              <IconJersey className="size-16" />
-            </span>
+<IconJersey className="size-20 text-[#3b9cff]" />
           }
           title={t('Mi equipo')}
           sub={t('Abre sobres y monta tu equipo con las cartas que te salgan. El sobre de cada día es gratis.')}
@@ -424,7 +422,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
                   <span className="display flex items-center gap-1 text-[13px] leading-tight tabular-nums text-ink pc:text-[15px]"><Clock {...ICON} size={13} className="text-gold" />{s.open ? countdown(s.until - now.getTime()) : t('Empieza en {time}', { time: countdown(s.until - now.getTime()) })}</span>
                 </>
               }
-              label={!s.open ? <><Lock {...ICON} size={15} />{t('Pronto')}</> : !left ? t('Agotado') : <><IconCoin className="size-[20px] shrink-0" />{s.price}</>}
+              label={!s.open ? <><Lock {...ICON} size={15} />{t('Pronto')}</> : !left ? t('Agotado') : <><IconCoin className="size-[20px] shrink-0" />{fmtCoins(s.price)}</>}
             />
           );
         })}
@@ -440,7 +438,7 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
               dim={off}
               free={free && !claimed}
               onBuy={() => buy(pack)}
-              label={free ? (claimed ? t('Mañana otro') : t('Gratis')) : complete ? t('Completas') : <><IconCoin className="size-[20px] shrink-0" />{pack.price}</>}
+              label={free ? (claimed ? t('Mañana otro') : t('Gratis')) : complete ? t('Completas') : <><IconCoin className="size-[20px] shrink-0" />{fmtCoins(pack.price)}</>}
             />
           );
         })}

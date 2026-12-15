@@ -13,8 +13,18 @@ export interface Rewards {
 
 export const NO_REWARDS: Rewards = { coins: 0, streak: 0, day: '' };
 
-/** Un nivel cada 100 monedas ganadas. */
-export const levelOf = (coins: number) => 1 + Math.floor(coins / 100);
+/**
+ * Las monedas van en miles, como en el FIFA: los juegos cuentan en puntos pequeños
+ * y cada punto vale COIN_RATE monedas al cobrarlo.
+ */
+export const COIN_RATE = 25;
+/** Lo que se cobra de verdad por unos puntos de juego */
+export const paid = (points: number) => Math.round(points * COIN_RATE);
+/** Una cifra de monedas con sus puntos de miles: 7.500, 100.000 */
+export const fmtCoins = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Un nivel cada 2.500 monedas ganadas. */
+export const levelOf = (coins: number) => 1 + Math.floor(coins / 2500);
 
 export const previousDay = (day: string) => {
   const date = new Date(`${day}T12:00:00Z`);

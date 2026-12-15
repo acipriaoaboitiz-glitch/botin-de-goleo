@@ -10,6 +10,7 @@ import { m, t } from '../i18n';
 import { currentGame } from '../data/gameTints';
 import { GamePreview } from './GamePreview';
 import { Button, CountUp, ICON, Sheet } from './ui';
+import { fmtCoins, paid } from '../logic/arcade';
 
 const HELP: Record<string, string[]> = {
   contrarreloj: [m('Club o país: responde todo lo que puedas en 60 segundos. Encadenar multiplica los puntos y fallar quita tiempo.'), m('Cada cinco aciertos seguidos ganas tres segundos.')],
@@ -128,7 +129,7 @@ export function ResultCard({
       </div>
       <motion.p initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.45 }} className={`display relative mt-2 text-balance text-4xl uppercase italic ${good ? 'text-volt drop-shadow-[0_0_18px_rgb(0_245_140/0.55)]' : 'text-crimson'}`}>{title}</motion.p>
       {children}
-      {!!coins && <p className="mt-1 text-sm font-bold text-gold">+{coins} {t('monedas')}</p>}
+      {!!coins && <p className="mt-1 text-sm font-bold text-gold">+{fmtCoins(paid(coins))} {t('monedas')}</p>}
       <div className="mt-3 flex gap-2">
         <Button variant="ghost" className="flex-1" onClick={() => void send()}>
           <Share2 {...ICON} size={16} /> {copied ? t('Copiado') : t('Compartir')}

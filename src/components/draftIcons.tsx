@@ -3,6 +3,7 @@
  * sin degradados ni volumen. La moneda sí va en dorado porque es la moneda.
  */
 import { useId, type ReactNode } from 'react';
+import { fmtCoins } from '../logic/arcade';
 
 type Props = { className?: string };
 
@@ -80,42 +81,22 @@ export function IconTrophy({ className }: Props) {
   );
 }
 
-/** Mi equipo: campo visto desde arriba con once puntos en 4-3-3 */
-export function MiniPitch({ className }: Props) {
-  const dots: [number, number][] = [[12, 21], [4.5, 16.5], [9, 17], [15, 17], [19.5, 16.5], [7, 12], [12, 12.5], [17, 12], [6, 6.5], [12, 5], [18, 6.5]];
-  return (
-    <Line className={className}>
-      <rect x="2" y="2" width="20" height="20" rx="2.5" />
-      <path d="M2 12h20" opacity="0.4" />
-      {dots.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="currentColor" stroke="none" />)}
-    </Line>
-  );
-}
-
-/** La moneda del juego: dorada, con canto, relieve de estrella y brillo */
+/** La moneda del juego, estilo FIFA: un disco dorado plano, con su aro y la B de Botín en relieve */
 export function IconCoin({ className }: Props) {
   const id = useIds();
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
       <defs>
-        <linearGradient id={`${id}c`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff3b0" />
-          <stop offset="0.45" stopColor="#ffc93c" />
-          <stop offset="1" stopColor="#c27a0a" />
-        </linearGradient>
-        <linearGradient id={`${id}f`} x1="1" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#ffe17a" />
-          <stop offset="1" stopColor="#e09412" />
+        <linearGradient id={`${id}c`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffe58a" />
+          <stop offset="0.5" stopColor="#f6c23c" />
+          <stop offset="1" stopColor="#d99a14" />
         </linearGradient>
       </defs>
-      {/* El canto */}
-      <ellipse cx="32" cy="36" rx="27" ry="27" fill="#8a4f05" stroke="#3a2100" strokeWidth="3" />
-      <circle cx="32" cy="31" r="27" fill={`url(#${id}c)`} stroke="#3a2100" strokeWidth="3" />
-      <circle cx="32" cy="31" r="20" fill={`url(#${id}f)`} stroke="#a8650a" strokeWidth="2.5" />
-      <path d="M32 18.5l3.8 7.7 8.5 1.2-6.2 6 1.5 8.4L32 37.8l-7.6 4 1.5-8.4-6.2-6 8.5-1.2z" fill="#b06a06" stroke="#7a4300" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M32 18.5l3.8 7.7 8.5 1.2-6.2 6" fill="none" stroke="#fff3b0" strokeWidth="1.2" opacity="0.8" />
-      <path d="M14 22a20 20 0 0 1 12-11" stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.75" />
-      <circle cx="47" cy="14" r="2.2" fill="#fff" />
+      <circle cx="32" cy="32" r="29" fill={`url(#${id}c)`} stroke="#8a5a04" strokeWidth="3" />
+      <circle cx="32" cy="32" r="22" fill="none" stroke="#b07806" strokeWidth="2.5" opacity="0.8" />
+      <text x="32" y="33" textAnchor="middle" dominantBaseline="central" fontFamily="inherit" fontWeight="900" fontSize="30" fill="#8a5a04" style={{ fontStyle: 'italic' }}>B</text>
+      <path d="M13 26a20 20 0 0 1 14-14" stroke="#fff8d6" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.7" />
     </svg>
   );
 }
@@ -132,7 +113,7 @@ export function CoinPill({ coins, big }: { coins: number; big?: boolean }) {
         className={`display bg-gradient-to-b from-[#fff3b0] via-[#ffc93c] to-[#e08a0a] bg-clip-text leading-none text-transparent tabular-nums ${big ? 'text-3xl' : 'text-xl'}`}
         style={{ filter: 'drop-shadow(0 2px 0 #3a2100)' }}
       >
-        {coins.toLocaleString('es-ES')}
+        {fmtCoins(coins)}
       </b>
     </span>
   );

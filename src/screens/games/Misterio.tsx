@@ -22,7 +22,7 @@ import { shuffle, spring, type Rng } from '../../lib/core';
 import { useRound } from '../../lib/round';
 import { useArt } from '../../lib/fantasy';
 import { useStored } from '../../lib/storage';
-import { mysteryCoins, MYSTERY_TRIES, PIXELS } from '../../logic/arcade';
+import { fmtCoins, mysteryCoins, MYSTERY_TRIES, paid, PIXELS } from '../../logic/arcade';
 import { t } from '../../i18n';
 
 export function Misterio({ go }: ScreenProps) {
@@ -115,7 +115,7 @@ function Play({ data, daily }: { data: ReturnType<typeof useGamePlayers>; daily:
 
       {over && (
         <ResultCard
-          title={won ? t('¡Es él! +{n} monedas', { n: mysteryCoins(guesses.length) }) : t('Se te escapó')}
+          title={won ? t('¡Es él! +{n} monedas', { n: fmtCoins(paid(mysteryCoins(guesses.length))) }) : t('Se te escapó')}
           good={won}
           stars={won ? (guesses.length <= 2 ? 3 : guesses.length <= 4 ? 2 : 1) : 0}
           share={`${t('¿Quién es?')} ${daily ? new Date().toLocaleDateString() : ''}: ${won ? guesses.length : 'X'}/${MYSTERY_TRIES}\n${guesses.map((g) => (g.id === target.id ? '🟩' : '🟥')).join('')}`}

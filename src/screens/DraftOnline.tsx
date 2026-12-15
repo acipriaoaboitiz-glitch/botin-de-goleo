@@ -25,6 +25,7 @@ import { useSession } from '../lib/session';
 import { useStored } from '../lib/storage';
 import { ratingsFor } from '../logic/ratings';
 import { BENCH_KEYS, chemistryOf, levelOfSquad, RESERVE_KEYS, resolve, type MyTeam } from '../logic/squad';
+import { fmtCoins, paid } from '../logic/arcade';
 
 /** Monedas por partido online */
 const WIN_COINS = 40;
@@ -197,7 +198,7 @@ function Lobby({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scre
 
       <section className="card p-4">
         <h2 className="display flex items-center gap-2 text-2xl uppercase italic"><Search {...ICON} size={22} className="text-volt" />{t('Rival de tu nivel')}</h2>
-        <p className="mt-1 text-sm text-muted">{t('Juega contra el equipo de otra persona con una media parecida a la tuya. Ganar da 3 puntos y {n} monedas.', { n: WIN_COINS })}</p>
+        <p className="mt-1 text-sm text-muted">{t('Juega contra el equipo de otra persona con una media parecida a la tuya. Ganar da 3 puntos y {n} monedas.', { n: fmtCoins(paid(WIN_COINS)) })}</p>
         <Button className="mt-3 w-full" disabled={!record || finding.busy} onClick={() => void find(() => randomOpponent(token))}><Swords {...ICON} size={18} />{t('Buscar rival')}</Button>
       </section>
 
