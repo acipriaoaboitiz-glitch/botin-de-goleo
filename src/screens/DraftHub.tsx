@@ -117,8 +117,9 @@ function Panel({ color, onClick, delay = 0, className = '', art, title, sub, bad
       <span aria-hidden className="pointer-events-none absolute inset-0 opacity-25 mix-blend-screen" style={{ background: `repeating-conic-gradient(from 0deg at 70% 30%, ${color[0]}55 0deg 8deg, transparent 8deg 22deg)` }} />
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/[0.08] to-transparent" />
       {badge}
-      <span className={`relative flex min-h-0 flex-1 justify-center p-2 transition-transform duration-300 group-hover:scale-105 ${top ? 'items-start' : 'items-center'}`}>{art}</span>
-      <span className="relative block border-t-2 px-3.5 pb-3 pt-2" style={{ borderColor: color[0], background: `linear-gradient(90deg, ${color[0]}38, ${color[0]}10)` }}>
+      {/* Con `top`, el título va arriba y el dibujo debajo */}
+      <span className={`relative flex min-h-0 flex-1 justify-center p-2 transition-transform duration-300 group-hover:scale-105 ${top ? 'order-2 items-start' : 'items-center'}`}>{art}</span>
+      <span className={`relative block px-3.5 pb-3 pt-2 ${top ? 'order-1 border-b-2 pt-3 pc:min-h-[6.25rem]' : 'border-t-2'}`} style={{ borderColor: color[0], background: `linear-gradient(90deg, ${color[0]}38, ${color[0]}10)` }}>
         <span className="display block text-2xl uppercase italic leading-none text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.5)] pc:text-3xl">{title}</span>
         {sub && <span className="mt-1 block text-xs font-bold text-white/75">{sub}</span>}
       </span>
@@ -174,15 +175,6 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
   const chemistry = placed.length ? chemistryOf(Object.fromEntries(slots.flatMap((s) => (picks[s.id] ? [[s.id, picks[s.id]]] : []))), slots).total : 0;
   return (
     <span className="block w-full space-y-2">
-      {/* Los marcadores de la pantalla del draft, encima del campo para no tapar a nadie */}
-      <span className="flex w-full justify-center gap-2">
-        {[[t('Nivel'), level || '—', '#ffe08a'], [t('Química'), placed.length ? chemistry : '—', '#34d058'], [t('Formación'), shape, '#7cc9f0']].map(([label, value, color]) => (
-          <span key={String(label)} className="min-w-[5.5rem] rounded-lg border-2 bg-[#0b111f]/90 px-2 py-0.5 text-center leading-none shadow-[0_3px_0_#05080f]" style={{ borderColor: String(color) }}>
-            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-white/70">{label}</span>
-            <b className="display text-base" style={{ color: String(color) }}>{value}</b>
-          </span>
-        ))}
-      </span>
       {/* El mismo campo para todas las formaciones: el draft y tu equipo se ven iguales */}
       <span className="relative block h-[30rem] w-full [container-type:size] pc:h-[36rem]">
       {/* El campo, con sus líneas */}
@@ -213,6 +205,15 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
           );
         })}
       </span>
+      </span>
+      {/* Los marcadores de la pantalla del draft, debajo del campo para no tapar a nadie */}
+      <span className="flex w-full justify-center gap-2">
+        {[[t('Nivel'), level || '—', '#ffe08a'], [t('Química'), placed.length ? chemistry : '—', '#34d058'], [t('Formación'), shape, '#7cc9f0']].map(([label, value, color]) => (
+          <span key={String(label)} className="min-w-[5.5rem] rounded-lg border-2 bg-[#0b111f]/90 px-2 py-0.5 text-center leading-none shadow-[0_3px_0_#05080f]" style={{ borderColor: String(color) }}>
+            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-white/70">{label}</span>
+            <b className="display text-base" style={{ color: String(color) }}>{value}</b>
+          </span>
+        ))}
       </span>
     </span>
   );
