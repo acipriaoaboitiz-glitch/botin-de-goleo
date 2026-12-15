@@ -42,11 +42,9 @@ describe('química del draft', () => {
     expect(linkBetween(mate('x', '1', false, 'rma'), mate('y', '1', false, 'bar'))).toBe('weak');
   });
 
-  it('una leyenda o un ídolo, como un icono: verde con los de su país y naranja con el resto', () => {
-    expect(linkBetween(mate('x', 'leyendas', true), mate('y', '2'))).toBe('weak');
-    expect(linkBetween(mate('y', '2'), mate('x', 'ido', true))).toBe('weak');
-    expect(linkBetween(mate('x', 'leyendas', true), mate('x', '2'))).toBe('strong');
-    expect(linkBetween(mate('x', 'leyendas', true), mate('y', 'leyendas', true))).toBe('weak');
+  it('una leyenda o un ídolo va en verde con cualquiera', () => {
+    expect(linkBetween(mate('x', 'leyendas', true), mate('y', '2'))).toBe('strong');
+    expect(linkBetween(mate('y', '2'), mate('x', 'ido', true))).toBe('strong');
   });
 
   it('en el 4-1-2-1-2 abierto los interiores no se cruzan el campo: se unen con el MCD y el MCO', () => {

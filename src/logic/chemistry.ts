@@ -29,8 +29,8 @@ export type Link = 'strong' | 'weak' | 'none';
 export function linkBetween(a: Mate, b: Mate): Link {
   if (a.club === b.club) return 'strong';
   const shared = Number(!!a.nation && a.nation === b.nation) + Number(a.league === b.league);
-  // Leyendas e ídolos, como los iconos del FIFA: verde con los de su país y con el resto naranja
-  if (a.wild || b.wild) return !!a.nation && a.nation === b.nation ? 'strong' : 'weak';
+  // Leyendas e ídolos: verde con cualquiera
+  if (a.wild || b.wild) return 'strong';
   return shared === 2 ? 'strong' : shared === 1 ? 'weak' : 'none';
 }
 
