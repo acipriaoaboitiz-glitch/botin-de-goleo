@@ -59,7 +59,8 @@ describe('verde, naranja y rojo', () => {
   it('un centrocampista se mueve en naranja por el medio', () => {
     const pivot = parsePositions('MCD');
     for (const spot of ['MC', 'MCO', 'MD', 'MI'] as const) expect(fitOf(pivot, spot)).toBe('orange');
-    expect(fitOf(pivot, 'DFC')).toBe('red');
+    expect(fitOf(pivot, 'DFC')).toBe('orange');
+    expect(fitOf(pivot, 'LD')).toBe('red');
   });
 
   it('cualquiera de los puestos que juega va en verde; la banda con su extremo, en naranja', () => {
