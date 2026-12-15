@@ -29,7 +29,7 @@ import { useIdols } from '../lib/idols';
 import { useCollection } from '../lib/collection';
 import { toast } from '../lib/fx';
 import { openOnServer } from '../lib/wallet';
-import { spring } from '../lib/core';
+import { shuffle, spring } from '../lib/core';
 import { useStadiumTint } from '../lib/fx';
 import { useStored } from '../lib/storage';
 import { countdown, openPack, PACKS, spare, specials, type PackType, type Special } from '../logic/packs';
@@ -166,42 +166,55 @@ function Fan({ cards, rating, width = 'w-20 pc:w-24' }: { cards: GamePlayer[]; r
 /** La portada del draft como su pantalla de selección: un campo en perspectiva con el once de leyendas en cartas */
 function DraftPreview({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
   const xi = useMemo(() => {
-    const top = pool.filter((p) => isTopCard(p)).sort((a, b) => rating(b) - rating(a));
-    const pick = (line: string, n: number) => top.filter((p) => p.position === line).slice(0, n);
+    // De todo un poco, como un draft de verdad: leyendas, ídolos, promos y oros, distinto cada vez
+    const kindOf = (p: GamePlayer) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : p.promo ? 'promo' : 'gold');
+    const good = pool.filter((p) => rating(p) >= 80);
+    const used = new Set<string>();
+    const kinds = shuffle(['legend', 'idol', 'promo', 'gold', 'gold', 'legend', 'idol', 'promo', 'gold', 'legend', 'gold']);
+    let k = 0;
+    const pick = (line: string, n: number) =>
+      Array.from({ length: n }, () => {
+        const want = kinds[k++ % kinds.length];
+        const fits = good.filter((p) => p.position === line && !used.has(baseId(p.id)));
+        const list = fits.filter((p) => kindOf(p) === want);
+        const [p] = shuffle(list.length ? list : fits);
+        if (p) used.add(baseId(p.id));
+        return p;
+      }).filter((p): p is GamePlayer => !!p);
     return { DEL: pick('DEL', 3), MED: pick('MED', 3), DEF: pick('DEF', 4), POR: pick('POR', 1) };
   }, [pool]);
   const all = [...xi.DEL, ...xi.MED, ...xi.DEF, ...xi.POR];
   if (all.length < 11) return <IconTrophy className="size-32" />;
   const avg = Math.round(all.reduce((t, p) => t + rating(p), 0) / all.length);
-  // Filas de delante a atrás: en perspectiva, las de atrás algo más pequeñas
-  const rows: [GamePlayer[], number, number][] = [[xi.DEL, 5, 0.84], [xi.MED, 27, 0.9], [xi.DEF, 49, 0.97], [xi.POR, 70, 1]];
+  // Cuatro filas iguales, de delante a atrás; cada carta cabe entera en su fila, sin montarse
+  const rows = [xi.DEL, xi.MED, xi.DEF, xi.POR];
   return (
-    <span className="relative block h-full min-h-52 w-full pc:min-h-80">
-      {/* El campo, tumbado como en la selección del FUT Draft */}
-      <span aria-hidden className="absolute inset-x-[3%] bottom-[4%] top-0 [perspective:800px]">
-        <span className="absolute inset-0 origin-bottom rounded-xl border-2 border-white/40 [transform:rotateX(26deg)]" style={{ background: 'repeating-linear-gradient(180deg, #1f9a4c 0 12%, #188a42 12% 24%)', boxShadow: '0 20px 40px -10px rgb(0 0 0 / 0.8)' }}>
-          <span className="absolute inset-x-0 top-1/2 h-0.5 bg-white/50" />
-          <span className="absolute left-1/2 top-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/50" />
-          <span className="absolute bottom-0 left-1/2 h-[16%] w-[44%] -translate-x-1/2 border-2 border-b-0 border-white/50" />
-          <span className="absolute left-1/2 top-0 h-[16%] w-[44%] -translate-x-1/2 border-2 border-t-0 border-white/50" />
-        </span>
+    <span className="relative block h-[19rem] w-full [container-type:size] pc:h-[25rem]">
+      {/* El campo, con sus líneas */}
+      <span aria-hidden className="absolute inset-[2%] overflow-hidden rounded-2xl border-2 border-white/40 shadow-[0_14px_30px_-10px_rgb(0_0_0/0.8)]" style={{ background: 'repeating-linear-gradient(180deg, #1f9a4c 0 12.5%, #188a42 12.5% 25%)' }}>
+        <span className="absolute inset-x-0 top-1/2 h-0.5 bg-white/45" />
+        <span className="absolute left-1/2 top-1/2 size-[18cqh] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/45" />
+        <span className="absolute bottom-0 left-1/2 h-[14%] w-[40%] -translate-x-1/2 border-2 border-b-0 border-white/45" />
+        <span className="absolute left-1/2 top-0 h-[14%] w-[40%] -translate-x-1/2 border-2 border-t-0 border-white/45" />
       </span>
-      {rows.map(([line, top, scale], r) => (
-        <span key={r} className="absolute inset-x-0 flex justify-center gap-[2%]" style={{ top: `${top}%` }}>
-          {line.map((p, i) => (
-            <motion.span
-              key={p.id}
-              className="block w-[15%] max-w-[5.5rem] drop-shadow-[0_6px_6px_rgb(0_0_0/0.6)]"
-              style={{ scale }}
-              initial={{ opacity: 0, y: -14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...spring, delay: 0.15 + (r * 3 + i) * 0.04 }}
-            >
-              <DraftCard player={p} rating={rating(p)} />
-            </motion.span>
-          ))}
-        </span>
-      ))}
+      <span className="absolute inset-[4%] grid grid-rows-4 gap-[2%]">
+        {rows.map((line, r) => (
+          <span key={r} className="flex items-center justify-center gap-[2.5cqw]">
+            {line.map((p, i) => (
+              <motion.span
+                key={p.id}
+                // El ancho que deja entrar la carta entera en su fila (la carta es algo más alta que ancha)
+                className="block w-[min(16cqw,15.5cqh)] drop-shadow-[0_5px_5px_rgb(0_0_0/0.6)]"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ ...spring, delay: 0.15 + (r * 3 + i) * 0.04 }}
+              >
+                <DraftCard player={p} rating={rating(p)} />
+              </motion.span>
+            ))}
+          </span>
+        ))}
+      </span>
       {/* Los marcadores de arriba de la pantalla del draft */}
       <span className="absolute left-1 top-1 z-10 flex flex-col gap-1.5">
         {[[t('Nivel'), avg, '#ffe08a'], [t('Química'), 100, '#34d058']].map(([label, value, color]) => (
