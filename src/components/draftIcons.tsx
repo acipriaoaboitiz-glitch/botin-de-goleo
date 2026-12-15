@@ -17,38 +17,6 @@ const Line = ({ className, children }: Props & { children: ReactNode }) => (
   </svg>
 );
 
-/** Balón: círculo con el pentágono del centro y sus costuras */
-export function IconBall({ className }: Props) {
-  return (
-    <Line className={className}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" fill="currentColor" stroke="none" />
-      <path d="M12 8.2V3M15.6 10.8l4.9-1.6M14.2 15l3 4.2M9.8 15l-3 4.2M8.4 10.8L3.5 9.2" />
-    </Line>
-  );
-}
-
-/** Camiseta */
-export function IconJersey({ className }: Props & { color?: [string, string]; number?: string }) {
-  return (
-    <Line className={className}>
-      <path d="M9 3.5L4 6l-1.5 4.5 3 1V20.5h13v-9l3-1L20 6l-5-2.5a3 3 0 0 1-6 0z" />
-    </Line>
-  );
-}
-
-/** Sobre: una carta con su solapa y una chispa */
-export function IconPack({ className }: Props & { color?: [string, string] }) {
-  return (
-    <Line className={className}>
-      <rect x="5" y="3" width="12" height="18" rx="2" />
-      <path d="M5 7.5h12" />
-      <path d="M11 11.5l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3z" />
-      <path d="M20 3.5v3M18.5 5h3" />
-    </Line>
-  );
-}
-
 /** Colección: dos cartas, una detrás de otra */
 export function IconCards({ className }: Props) {
   return (

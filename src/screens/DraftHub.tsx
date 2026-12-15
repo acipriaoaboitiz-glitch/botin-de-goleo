@@ -15,7 +15,7 @@ import { PICKS_KEY } from '../lib/myPacks';
 import { LegendSheet } from '../components/LegendSheet';
 import { PackArt } from '../components/PackArt';
 import { fmtCoins } from '../logic/arcade';
-import { IconBall, IconCards, CoinPill, IconCoin, IconJersey, IconPack, IconTrophy, IconVersus } from '../components/draftIcons';
+import { IconCards, CoinPill, IconCoin, IconTrophy, IconVersus } from '../components/draftIcons';
 import { PackOpening } from '../components/PackOpening';
 import { PROMO_SKINS } from '../components/promoSkins';
 import { Button, EmptyState, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
@@ -46,7 +46,6 @@ export function DraftHub({ go }: ScreenProps) {
   useStadiumTint(TINTS.draft);
   const [tab, setTab] = useStored<Tab>('draft-pestana', 'play');
   const { coins } = useRewards();
-  const unopened = usePackCount();
   const data = useGamePlayers('todo');
   const cast = useIdols(data);
   const pool = useMemo(() => castFrom(cast), [cast]);
@@ -63,36 +62,14 @@ export function DraftHub({ go }: ScreenProps) {
           <span aria-label={`${t('Monedas')}: ${coins}`}><CoinPill coins={coins} big /></span>
         }
       />
-      {/* El menú, a lo Pacybits: cuatro botones gordos de colores */}
-      <nav aria-label={t('Draft')} className="mx-auto grid max-w-4xl grid-cols-4 gap-2 pc:gap-4">
-        {MENU.map((item, i) => {
-          const on = item.id === tab;
-          return (
-            <motion.button
-              key={item.id}
-              type="button"
-              aria-current={on ? 'page' : undefined}
-              onClick={() => (item.id === 'team' ? go('draft/equipo') : setTab(item.id))}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: on ? -3 : 0 }}
-              whileTap={{ y: 4, scale: 0.97 }}
-              transition={{ ...spring, delay: i * 0.03 }}
-              className="relative flex min-h-[5.2rem] flex-col items-center justify-end gap-1 overflow-hidden rounded-[1.2rem] border-2 px-1 pb-2 pt-1 pc:min-h-28"
-              style={{
-                borderColor: on ? item.color[0] : 'rgb(255 255 255 / 0.1)',
-                background: on ? `radial-gradient(90% 70% at 50% 30%, ${item.color[0]}77, transparent 70%), linear-gradient(180deg, #1b2742, #0b111f)` : 'linear-gradient(180deg, #151f35, #0b111f)',
-                boxShadow: `0 5px 0 ${on ? item.color[1] : '#05080f'}${on ? `, 0 0 24px -6px ${item.color[0]}` : ''}`,
-              }}
-            >
-              <span style={{ color: on ? item.color[0] : undefined }} className={on ? '' : 'text-white/55'}><item.icon className="size-8 transition-transform pc:size-10" /></span>
-              <span className={`display text-[13px] uppercase leading-none pc:text-lg ${on ? 'text-white' : 'text-white/60'}`}>{t(item.label)}</span>
-              {on && <span aria-hidden className="absolute inset-x-3 bottom-0 h-1 rounded-t-full" style={{ background: item.color[0] }} />}
-              {/* Los sobres sin abrir, con su numerito rojo como en el FIFA */}
-              {item.id === 'packs' && unopened > 0 && <span aria-label={t('Tienes {n} sin abrir', { n: unopened })} className="display absolute right-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full border-2 border-white bg-[#ff2e6a] px-1 text-sm leading-none text-white shadow-[0_2px_0_#8a0a32]">{unopened}</span>}
-            </motion.button>
-          );
-        })}
-      </nav>
+      {/* Dentro de Sobres o de Colección, un botón para volver a la portada del draft */}
+      {tab !== 'play' && (
+        <div className="mx-auto max-w-4xl">
+          <button type="button" onClick={() => setTab('play')} className="display inline-flex min-h-10 items-center gap-1 rounded-xl border-2 border-white/15 bg-[#162036] px-3 text-base uppercase text-ink shadow-[0_4px_0_#05080f] transition-transform active:translate-y-1">
+            <ChevronLeft {...ICON} size={18} />{t('Volver')}
+          </button>
+        </div>
+      )}
       <div className="mt-4">
         {tab === 'play' ? <PlayTab go={go} setTab={setTab} pool={pool} rating={rating} />
           : ready ? (tab === 'packs' ? <Store pool={pool} rating={rating} /> : <Album pool={pool} rating={rating} />)
@@ -103,13 +80,6 @@ export function DraftHub({ go }: ScreenProps) {
   );
 }
 
-/** Las secciones del draft, cada una con su color: el de acento y el del relieve */
-const MENU: { id: Tab | 'team'; label: string; icon: (p: { className?: string }) => ReactNode; color: [string, string] }[] = [
-  { id: 'play', label: m('Jugar'), icon: IconBall, color: ['#34d058', '#0a4f22'] },
-  { id: 'team', label: m('Mi equipo'), icon: IconJersey, color: ['#3b9cff', '#0b2f73'] },
-  { id: 'packs', label: m('Sobres'), icon: IconPack, color: ['#ffb02e', '#8a3205'] },
-  { id: 'cards', label: m('Colección'), icon: IconCards, color: ['#c06bff', '#3b1280'] },
-];
 
 /**
  * Una baldosa como las de la app del FUT o Pacybits: panel oscuro con un foco de su color,

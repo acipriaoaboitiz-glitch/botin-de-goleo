@@ -31,7 +31,10 @@ import { originOf } from './origin';
 import { Button, ICON, SkeletonRows } from './ui';
 
 /** Lo que tarda la elegida en irse al centro antes de salir a escena, en milisegundos */
-const PICKED_MS = 800;
+const PICKED_MS = 1300;
+
+/** El color de cada carta para su brillo: leyenda morada, ídolo naranja, promo azul, oro y plata */
+const glowOf = (p?: GamePlayer) => (!p ? '#f5b73b' : isTopCard(p) ? '#a27bff' : p.idol ? '#ff8a2a' : p.promo ? '#7fd3f5' : '#f5c84c');
 
 /** Sobres de campeón ganados y sin abrir */
 export const usePrizes = () => useStored<number>('draft-premios', 0);
@@ -114,7 +117,7 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
       setShown((n) => n + 1);
       play('card');
       vibrate(25);
-    }, shown ? 420 : 500);
+    }, shown ? 520 : 650);
     return () => clearTimeout(timer);
   }, [step, shown, turning]);
 
@@ -154,7 +157,7 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
   const empty = !done && !loading && (!prizes || (!store && !missing.length));
 
   return (
-    <motion.div role="dialog" aria-modal="true" aria-label={name} className="fixed inset-0 z-[75] flex overflow-y-auto bg-[#04060a]/[0.98] px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-[calc(env(safe-area-inset-top)+1rem)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div role="dialog" aria-modal="true" aria-label={name} className="fixed inset-0 z-[75] flex overflow-y-auto bg-[#04060a] px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-[calc(env(safe-area-inset-top)+1rem)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <span aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 size-[80vmax] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: champion ? 'radial-gradient(circle, rgb(245 183 59 / 0.22), rgb(138 92 255 / 0.1) 40%, transparent 65%)' : 'radial-gradient(circle, rgb(226 232 240 / 0.18), transparent 62%)' }} />
       <button type="button" onClick={onClose} aria-label={t('Cerrar')} className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-10 grid size-10 place-items-center rounded-full border border-white/15 bg-white/[0.06]">
         <X {...ICON} size={20} />
@@ -194,36 +197,66 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
           <DraftPack tone={tone} foil={champion ? undefined : foil} kind="captain" onSkip={() => setStep('pick')} />
         ) : step === 'pick' ? (
           <>
-            {/* Las cuatro en la misma fila y en medio de la pantalla */}
-            <ul className={`-mx-1 mt-6 grid gap-1.5 pc:mx-auto pc:mt-8 pc:gap-5 ${cards.length === 3 ? 'grid-cols-3 pc:max-w-[40rem]' : 'grid-cols-4 pc:max-w-[54rem]'}`}>
-              {cards.map((p, i) => {
-                const on = marked?.id === p.id;
-                const legend = isTopCard(p);
-                return (
-                  <motion.li
-                    key={p.id}
-                    className={`relative min-w-0 ${on ? 'z-20' : ''}`}
-                    initial={{ opacity: 0, y: -50, scale: 0.6 }}
-                    // La elegida va al centro y crece; las demás se apartan
-                    animate={marked
-                      ? on ? { opacity: 1, x: `${((cards.length - 1) / 2 - i) * 108}%`, y: 0, scale: 1.5 } : { opacity: 0, x: 0, y: 30, scale: 0.8 }
-                      : { opacity: 1, x: 0, y: 0, scale: 1 }}
-                    transition={{ ...spring, delay: marked ? 0 : i * 0.07 }}
-                  >
-                    {shown > i ? (
-                      <motion.button type="button" onClick={() => pick(p)} disabled={turning || !!marked} aria-label={`${p.name}, ${rating(p)}`} initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }} whileTap={{ scale: 0.95 }} className={`block w-full rounded-lg disabled:!cursor-default ${on ? 'drop-shadow-[0_0_18px_rgb(0_245_140/0.95)]' : legend ? 'drop-shadow-[0_0_12px_rgb(138_92_255/0.55)]' : p.idol ? 'drop-shadow-[0_0_12px_rgb(255_122_31/0.5)]' : 'drop-shadow-[0_0_12px_rgb(226_232_240/0.35)]'}`}>
-                        <DraftCard player={p} rating={rating(p)} />
-                      </motion.button>
-                    ) : (
-                      <CardBack />
-                    )}
-                    <span className={`display mx-auto mt-1 block w-fit rounded-full px-2 text-[11px] uppercase leading-5 pc:px-3 pc:text-[13px] ${shown <= i || marked || (!legend && !p.idol) ? 'invisible' : legend ? 'bg-[#8a5cff]/30 text-ink' : 'bg-[#ff7a1f]/30 text-ink'}`}>
-                      {legend ? t('Leyenda') : t('Ídolo')}
-                    </span>
-                  </motion.li>
-                );
-              })}
-            </ul>
+            {/* Las cartas en fila, en medio de la pantalla, sobre un foco con rayos que giran */}
+            <div className="relative">
+              <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 [mask-image:radial-gradient(circle,#000_25%,transparent_68%)]" style={{ background: `repeating-conic-gradient(from 0deg, ${glowOf(marked ?? cards[0])}40 0deg 7deg, transparent 7deg 18deg)` }} animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} />
+              <ul className={`relative -mx-1 mt-6 grid gap-1.5 [perspective:1000px] pc:mx-auto pc:mt-8 pc:gap-5 ${cards.length === 2 ? 'mx-auto max-w-[22rem] grid-cols-2 pc:max-w-[28rem]' : cards.length === 3 ? 'grid-cols-3 pc:max-w-[40rem]' : 'grid-cols-4 pc:max-w-[54rem]'}`}>
+                {cards.map((p, i) => {
+                  const on = marked?.id === p.id;
+                  const legend = isTopCard(p);
+                  const open = shown > i;
+                  const glow = glowOf(p);
+                  const mid = (cards.length - 1) / 2;
+                  return (
+                    <motion.li
+                      key={p.id}
+                      className={`relative min-w-0 [transform-style:preserve-3d] ${on ? 'z-20' : ''}`}
+                      // Salen del sobre: desde abajo, en abanico, y se colocan en su sitio
+                      initial={{ opacity: 0, y: 160, scale: 0.35, rotate: (i - mid) * 14 }}
+                      // La elegida va al centro y crece; las demás se dan la vuelta y caen
+                      animate={marked
+                        ? on ? { opacity: 1, x: `${(mid - i) * 108}%`, y: 34, scale: 1.55, rotate: 0, rotateY: 0 } : { opacity: 0, x: `${(i - mid) * 20}%`, y: 120, scale: 0.7, rotate: (i - mid) * 18, rotateY: 180 }
+                        : { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+                      transition={marked ? { type: 'spring', stiffness: 170, damping: 18 } : { ...spring, delay: i * 0.09 }}
+                    >
+                      {/* El destello al darse la vuelta, del color de la carta */}
+                      {open && !marked && (
+                        <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-[45%] size-[160%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, ${glow}cc, ${glow}33 40%, transparent 66%)` }} initial={{ scale: 0.2, opacity: 1 }} animate={{ scale: 1.5, opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} />
+                      )}
+                      {/* La elegida, con sus rayos detrás */}
+                      {on && (
+                        <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-[45%] size-[230%] -translate-x-1/2 -translate-y-1/2 rounded-full [mask-image:radial-gradient(circle,#000_20%,transparent_65%)]" style={{ background: `repeating-conic-gradient(from 0deg, ${glow} 0deg 6deg, transparent 6deg 16deg)` }} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 0.85, scale: 1, rotate: 180 }} transition={{ duration: 1.4, ease: 'easeOut' }} />
+                      )}
+                      {open ? (
+                        <motion.button
+                          type="button"
+                          onClick={() => pick(p)}
+                          disabled={turning || !!marked}
+                          aria-label={`${p.name}, ${rating(p)}`}
+                          initial={{ rotateY: 180, scale: 0.9 }}
+                          animate={marked ? { rotateY: 0, scale: 1 } : { rotateY: 0, scale: 1, y: [0, -5, 0] }}
+                          transition={{ rotateY: { type: 'spring', stiffness: 220, damping: 20 }, scale: { type: 'spring', stiffness: 300, damping: 20 }, y: { duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.6 + i * 0.35 } }}
+                          whileHover={marked ? undefined : { scale: 1.05, y: -8 }}
+                          whileTap={{ scale: 0.95 }}
+                          className="relative block w-full rounded-lg disabled:!cursor-default"
+                          style={{ filter: `drop-shadow(0 0 ${on ? 26 : 14}px ${on ? '#00f58c' : glow}${on ? 'ff' : '99'})` }}
+                        >
+                          <DraftCard player={p} rating={rating(p)} />
+                          <span aria-hidden className="shine pointer-events-none absolute inset-0 rounded-lg" />
+                        </motion.button>
+                      ) : (
+                        <motion.span className="block" animate={{ y: [0, -4, 0] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut', delay: i * 0.15 }}>
+                          <CardBack />
+                        </motion.span>
+                      )}
+                      <span className={`display mx-auto mt-1 block w-fit rounded-full px-2 text-[11px] uppercase leading-5 pc:px-3 pc:text-[13px] ${!open || marked || (!legend && !p.idol) ? 'invisible' : legend ? 'bg-[#8a5cff]/30 text-ink' : 'bg-[#ff7a1f]/30 text-ink'}`}>
+                        {legend ? t('Leyenda') : t('Ídolo')}
+                      </span>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+            </div>
             <div className="mt-6 flex h-16 items-end justify-center pc:mt-10">
               {marked ? (
                 <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="display text-3xl uppercase italic text-volt">{marked.name}</motion.p>
