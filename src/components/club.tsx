@@ -139,6 +139,13 @@ export interface PortraitPlayer {
 /** Dónde está la cabeza en cada foto (`npm run encuadres`) */
 const FRAMES = facesFrame as unknown as Record<string, HeadBox>;
 
+/**
+ * Una medida de cabeza enorme en la foto de un jugador de ahora es que el pelo o el cuerpo
+ * engañaron a la medida: con ella la foto se alejaba y el jugador salía de pie, de cuerpo entero.
+ * Esas se ignoran y la foto se encuadra con el ajuste de su web (cabeza y hombros).
+ */
+const trusted = (id: string, box: HeadBox | undefined) => (box && box[2] > 0.42 && !/^(leg|ido):/.test(id) ? undefined : box);
+
 /** Para las que no están medidas, cada fuente con su ajuste: se deja en cabeza y hombros. */
 const frame = (url: string) => {
   if (url.includes('thesportsdb')) return 'left-[-30%] top-[-1%] w-[160%]';
@@ -185,7 +192,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
   const shrink = studio && shot && box && !shot.cut ? Math.max(0.8, Math.min(1, 0.58 / (shot.at[2] / box.side))) : 1;
   // La foto medida se coloca con la cabeza centrada y del mismo tamaño que las demás
   // La tabla general no distingue temporadas de la UEFA: los retratos de época llevan lo suyo
-  const measured = url && !shot ? (colourBackdrop(url) ? eraBox(url) ?? headOf(url) : FRAMES[photoKey(url)] ?? headOf(url)) : undefined;
+  const measured = url && !shot ? (colourBackdrop(url) ? eraBox(url) ?? headOf(url) : trusted(player.id, FRAMES[photoKey(url)]) ?? headOf(url)) : undefined;
   const closeUp = !!studio && !!measured && isCloseUp(measured);
   const place = measured && (closeUp ? placeCloseUp : placeHead)(measured);
   // Hasta que llega la imagen se ve la camiseta, no un hueco
