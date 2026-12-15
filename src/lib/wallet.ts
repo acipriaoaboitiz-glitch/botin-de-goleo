@@ -1,7 +1,7 @@
 /*
  * Monedas y cartas, guardadas en el servidor: desde el navegador no se pueden tocar.
- * El servidor pone los precios de los sobres, no deja ganar más de 60.000 monedas de golpe
- * ni más de 200.000 al día, y el sobre del día solo se abre una vez.
+ * El servidor pone los precios de los sobres, no deja ganar más de unas pocas monedas de golpe (según
+ * cómo se ganen) ni más deprisa de lo que se gana jugando, y el sobre del día solo se abre una vez.
  * Además revisa qué cartas caben en cada sobre (en los baratos no hay leyendas ni ídolos, y por suerte
  * solo salen unas pocas al día) y solo devuelve monedas por las repetidas que de verdad ya tenías. Aquí se guarda una copia
  * para enseñarla al momento, pero manda lo que diga el servidor.
@@ -103,8 +103,8 @@ export async function earn(amount: number, reason: EarnReason = 'game') {
   try {
     const w = await rpc<Wallet>('botin_earn', { p_token: me.token, p_amount: n, p_reason: reason });
     set(me.id, w);
-    // Si el servidor no las ha sumado todas es que se ha llegado al tope: se avisa en vez de no hacer nada
-    if (w.earned - before < n) toast(t('Tope de monedas de hoy'), t('Hoy ya has ganado el máximo de monedas. Mañana vuelves a ganar.'), 'gold');
+    // Si el servidor no las ha sumado todas es que van demasiado rápido: se avisa en vez de no hacer nada
+    if (w.earned - before < n) toast(t('Demasiadas monedas de golpe'), t('Espera un poco y sigue jugando: las monedas vuelven a sumar enseguida.'), 'gold');
   } catch {
     void refreshWallet();
   }
