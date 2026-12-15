@@ -544,7 +544,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     return Array<Want>(PACK).fill(want);
   };
 
-  /** Cinco cartas para ese hueco, de mayor a menor media; a veces cuela una leyenda. */
+  /** Cinco cartas para ese hueco, mezcladas; a veces cuela una leyenda. */
   const dealPack = (key: string) => {
     const wants = wantsFor(key);
     // El capitán siempre es bueno: en los puestos con pocas figuras, salen las del puesto más parecido
@@ -560,8 +560,8 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
       const friend = drawOptions(linked, rating, [wants[0]], new Set([...used, ...cards.map((c) => c.id)]))[0];
       if (friend) cards[spare[Math.floor(Math.random() * spare.length)]] = friend;
     }
-    // De menos a más: se destapan de izquierda a derecha y la mejor (a igual media, la leyenda) queda a la derecha, para el final
-    return shuffle(cards).sort((a, b) => rating(a) - rating(b) || Number(isTopCard(a)) - Number(isTopCard(b)));
+    // En cualquier orden: la mejor no sale siempre en el mismo sitio
+    return shuffle(cards);
   };
 
   /** Abrir el sobre de un hueco: la primera vez se reparte, y las siguientes salen las mismas cartas. */
