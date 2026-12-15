@@ -11,6 +11,7 @@ import { useClubs } from '../data/live/store';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
 import { isoOf } from '../i18n/countries';
+import { countryEs } from '../data/countries';
 import { specialOf } from '../logic/special';
 import { SpecialBadge } from './badges';
 import { Crest } from './ui';
@@ -290,7 +291,9 @@ const FLAGS: Record<string, string> = {
 
 const HOME_NATIONS: Record<string, string> = { Inglaterra: 'gb-eng', Escocia: 'gb-sct', Gales: 'gb-wls', 'Irlanda del Norte': 'gb-nir', URSS: 'ru', 'Unión Soviética': 'ru' };
 
-const flagUrl = (nation: string) => {
+const flagUrl = (given: string) => {
+  // Vale con el nombre en español o tal como viene de los datos (en inglés)
+  const nation = isoOf(given) || HOME_NATIONS[given] || FLAGS[given] ? given : countryEs(given);
   const code = HOME_NATIONS[nation] ?? isoOf(nation)?.toLowerCase();
   if (code) return `https://flagcdn.com/w80/${code}.png`;
   return FLAGS[nation] && `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(`Flag of ${FLAGS[nation]}.svg`)}?width=120`;
