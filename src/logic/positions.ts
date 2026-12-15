@@ -110,12 +110,15 @@ export type Fit = 'green' | 'orange' | 'red';
 
 /** La banda y su extremo se parecen aunque sean de líneas distintas */
 const SAME_FLANK: Partial<Record<Spot, Spot>> = { MD: 'ED', ED: 'MD', MI: 'EI', EI: 'MI' };
+/** Puestos de líneas distintas que se parecen: un central de mediocentro defensivo rinde a medias (el puesto, y quién vale para él) */
+const NEAR: Partial<Record<Spot, Spot>> = { MCD: 'DFC' };
 
 export function fitOf(positions: Positions, spot: Spot): Fit {
   if (positions.natural.includes(spot) || positions.other.includes(spot)) return 'green';
   if (spot === 'POR' || positions.main === 'POR') return 'red';
   const flank = SAME_FLANK[spot];
-  if (LINE_OF[spot] === LINE_OF[positions.main] || (flank && positions.natural.includes(flank))) return 'orange';
+  const near = NEAR[spot];
+  if (LINE_OF[spot] === LINE_OF[positions.main] || (flank && positions.natural.includes(flank)) || (near && positions.natural.includes(near))) return 'orange';
   return 'red';
 }
 

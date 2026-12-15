@@ -110,3 +110,11 @@ describe('las bandas', () => {
     expect(sameFlank(parsePositions('DFC')).other).toEqual([]);
   });
 });
+
+describe('central de mediocentro', () => {
+  it('un DFC de MCD sale en naranja', () => {
+    expect(fitOf(parsePositions('DFC'), 'MCD')).toBe('orange');
+    expect(fitOf(parsePositions('LD'), 'MCD')).toBe('red');
+    expect(fitOf(parsePositions('DFC'), 'MCO')).toBe('red');
+  });
+});

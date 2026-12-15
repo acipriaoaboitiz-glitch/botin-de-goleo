@@ -1,7 +1,7 @@
 /*
  * Monedas y cartas, guardadas en el servidor: desde el navegador no se pueden tocar.
- * El servidor pone los precios de los sobres, no deja ganar más de 10.000 monedas de golpe
- * ni más de 40.000 al día, y el sobre del día solo se abre una vez. Aquí se guarda una copia
+ * El servidor pone los precios de los sobres, no deja ganar más de 40.000 monedas de golpe
+ * ni más de 200.000 al día, y el sobre del día solo se abre una vez. Aquí se guarda una copia
  * para enseñarla al momento, pero manda lo que diga el servidor.
  */
 import { useEffect, useSyncExternalStore } from 'react';

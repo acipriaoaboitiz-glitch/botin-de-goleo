@@ -4,10 +4,13 @@ import type { Rng } from '../lib/core';
 export const ROUNDS = ['quarter', 'semi', 'final'] as const;
 export type Round = (typeof ROUNDS)[number];
 
-/** Monedas por ganar cada ronda; la final, además, da la copa. */
-export const ROUND_COINS: Record<Round, number> = { quarter: 30, semi: 60, final: 200 };
-/** Monedas por quedar eliminado */
-export const CONSOLATION = 15;
+/**
+ * Monedas por ganar cada ronda (en puntos: se cobran por 25); la final, además, da la copa.
+ * Con lo de caer eliminado, en total: cuartos 10.000, semis 20.000, final perdida 35.000 y campeón 60.000.
+ */
+export const ROUND_COINS: Record<Round, number> = { quarter: 400, semi: 600, final: 1400 };
+/** Monedas por quedar eliminado: el premio más pequeño de un draft, 10.000 */
+export const CONSOLATION = 400;
 
 /** El premio en cartas según dónde acabes: caer en cuartos no da ninguno */
 export type Prize = 'champion' | 'runner' | 'semi';
