@@ -85,7 +85,7 @@ export function DraftHub({ go }: ScreenProps) {
  * Una baldosa como las de la app del FUT o Pacybits: panel oscuro con un foco de su color,
  * el dibujo grande y el título abajo sobre una franja del color.
  */
-function Panel({ color, onClick, delay = 0, className = '', art, title, sub, badge }: {
+function Panel({ color, onClick, delay = 0, className = '', art, title, sub, badge, top = false }: {
   color: [string, string];
   onClick: () => void;
   delay?: number;
@@ -94,6 +94,8 @@ function Panel({ color, onClick, delay = 0, className = '', art, title, sub, bad
   title: ReactNode;
   sub?: ReactNode;
   badge?: ReactNode;
+  /** El dibujo pegado arriba en vez de en medio */
+  top?: boolean;
 }) {
   return (
     <motion.button
@@ -115,7 +117,7 @@ function Panel({ color, onClick, delay = 0, className = '', art, title, sub, bad
       <span aria-hidden className="pointer-events-none absolute inset-0 opacity-25 mix-blend-screen" style={{ background: `repeating-conic-gradient(from 0deg at 70% 30%, ${color[0]}55 0deg 8deg, transparent 8deg 22deg)` }} />
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/[0.08] to-transparent" />
       {badge}
-      <span className="relative flex min-h-0 flex-1 items-center justify-center p-2 transition-transform duration-300 group-hover:scale-105">{art}</span>
+      <span className={`relative flex min-h-0 flex-1 justify-center p-2 transition-transform duration-300 group-hover:scale-105 ${top ? 'items-start' : 'items-center'}`}>{art}</span>
       <span className="relative block border-t-2 px-3.5 pb-3 pt-2" style={{ borderColor: color[0], background: `linear-gradient(90deg, ${color[0]}38, ${color[0]}10)` }}>
         <span className="display block text-2xl uppercase italic leading-none text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.5)] pc:text-3xl">{title}</span>
         {sub && <span className="mt-1 block text-xs font-bold text-white/75">{sub}</span>}
@@ -244,6 +246,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           color={['#ffb02e', '#8a3205']}
           onClick={() => go('draft/jugar')}
           className="col-span-2 pc:row-span-2"
+          top
           art={<DraftPreview saved={saved} rating={rating} />}
           title={saved ? t('Tu draft a medias') : t('Jugar draft')}
           sub={
@@ -261,6 +264,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           onClick={() => go('draft/equipo')}
           delay={0.05}
           className="col-span-2 pc:row-span-2"
+          top
           art={<DraftPreview saved={myTeam} rating={rating} />}
           title={t('Mi equipo')}
           sub={t('Abre sobres y monta tu equipo con las cartas que te salgan. El sobre de cada día es gratis.')}
