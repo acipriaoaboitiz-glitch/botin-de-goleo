@@ -31,7 +31,7 @@ const LEGENDS: Record<string, string> = {
   distefano: 'DC,MCO', kahn: 'POR', torres: 'DC', villa: 'DC,EI', cantona: 'DC',
   bergkamp: 'DC,MCO', nesta: 'DFC', ribery: 'EI,MI', hazard: 'EI,MCO', aguero: 'DC', davidsilva: 'MCO,MD,MI',
   lahm: 'LD/LI,MCD', vandersar: 'POR', zanetti: 'LD,MCD,MC,LI', vannistelrooy: 'DC', bale: 'ED,EI', xabialonso: 'MCD,MC',
-  schweinsteiger: 'MC,MCD', marcelo: 'LI', vanpersie: 'DC', ferdinand: 'DFC', yayatoure: 'MC,MCD', klose: 'DC',
+  schweinsteiger: 'MC,MCD,MD', marcelo: 'LI', vanpersie: 'DC', ferdinand: 'DFC', yayatoure: 'MC,MCD', klose: 'DC',
   owen: 'DC', essien: 'MCD,MC', vidic: 'DFC', ashleycole: 'LI', crespo: 'DC',
   cech: 'POR', hierro: 'DFC,MCD',
 };
