@@ -23,6 +23,7 @@ import { TINTS } from '../data/gameTints';
 import { groupOf, isTopCard, type GamePlayer } from '../data/pools';
 import { baseId } from '../data/promo';
 import { teamById } from '../data/teams';
+import type { Spot } from '../data/formations';
 import { m, t } from '../i18n';
 import { castFrom, today, useBest, useGamePlayers, useRewards } from '../lib/arcade';
 import { useIdols } from '../lib/idols';
@@ -34,6 +35,7 @@ import { useStadiumTint } from '../lib/fx';
 import { useStored } from '../lib/storage';
 import { countdown, openPack, PACKS, spare, specials, type PackType, type Special } from '../logic/packs';
 import { PROMOS } from '../logic/promo';
+import { positionsOf } from '../logic/positions';
 import { ratingsFor } from '../logic/ratings';
 
 type Tab = 'play' | 'packs' | 'cards';
@@ -166,23 +168,25 @@ function Fan({ cards, rating, width = 'w-20 pc:w-24' }: { cards: GamePlayer[]; r
 /** La portada del draft como su pantalla de selección: un campo en perspectiva con el once de leyendas en cartas */
 function DraftPreview({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) => number }) {
   const xi = useMemo(() => {
-    // De todo un poco, como un draft de verdad: leyendas, ídolos, promos y oros, distinto cada vez
-    const kindOf = (p: GamePlayer) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : p.promo ? 'promo' : 'gold');
+    // De todo un poco, como un draft de verdad: leyendas, ídolos, Halloween, Navidad, otras promos y oros, distinto cada vez
+    const kindOf = (p: GamePlayer) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : p.promo === 'halloween' || p.promo === 'xmas' ? p.promo : p.promo ? 'promo' : 'gold');
     // Los oros, solo estrellas del momento (85 o más); lo especial, de 86 para arriba
     const good = pool.filter((p) => rating(p) >= (kindOf(p) === 'gold' ? 85 : 86));
     const used = new Set<string>();
-    const kinds = shuffle(['legend', 'idol', 'promo', 'gold', 'gold', 'legend', 'idol', 'promo', 'gold', 'legend', 'gold']);
+    const kinds = shuffle(['legend', 'legend', 'idol', 'idol', 'halloween', 'xmas', 'promo', 'gold', 'gold', 'gold', 'xmas']);
     let k = 0;
-    const pick = (line: string, n: number) =>
-      Array.from({ length: n }, () => {
+    // Cada uno en su sitio: laterales fuera, centrales dentro, extremos a los lados y el nueve en medio
+    const pick = (spots: Spot[]) =>
+      spots.flatMap((spot) => {
         const want = kinds[k++ % kinds.length];
-        const fits = good.filter((p) => p.position === line && !used.has(baseId(p.id)));
+        const fits = good.filter((p) => positionsOf(p).main === spot && !used.has(baseId(p.id)));
         const list = fits.filter((p) => kindOf(p) === want);
         const [p] = shuffle(list.length ? list : fits);
-        if (p) used.add(baseId(p.id));
-        return p;
-      }).filter((p): p is GamePlayer => !!p);
-    return { DEL: pick('DEL', 3), MED: pick('MED', 3), DEF: pick('DEF', 4), POR: pick('POR', 1) };
+        if (!p) return [];
+        used.add(baseId(p.id));
+        return [p];
+      });
+    return { DEL: pick(['EI', 'DC', 'ED']), MED: pick(['MC', 'MCO', 'MC']), DEF: pick(['LI', 'DFC', 'DFC', 'LD']), POR: pick(['POR']) };
   }, [pool]);
   const all = [...xi.DEL, ...xi.MED, ...xi.DEF, ...xi.POR];
   if (all.length < 11) return <IconTrophy className="size-32" />;
