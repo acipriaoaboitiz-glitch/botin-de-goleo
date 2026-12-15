@@ -53,6 +53,19 @@ const FIXED: Record<string, string> = {
   '252107': 'EI,MI,DC', // Vinícius: extremo izquierdo que también juega de interior izquierdo y de delantero centro
 };
 
+/** El extremo y el interior de una misma banda: quien juega en uno juega también en el otro */
+const FLANK_PAIR: Partial<Record<Spot, Spot>> = { EI: 'MI', MI: 'EI', ED: 'MD', MD: 'ED' };
+
+/** Como en el FIFA: un EI lleva también MI de segunda posición (y al revés), y lo mismo en la derecha */
+export function sameFlank(found: Positions): Positions {
+  const all = [...found.natural, ...found.other];
+  const extra = all.flatMap((s) => {
+    const pair = FLANK_PAIR[s];
+    return pair && !all.includes(pair) ? [pair] : [];
+  });
+  return extra.length ? { ...found, other: [...new Set([...found.other, ...extra])] } : found;
+}
+
 /** Cartas que juegan en un puesto distinto al de la de siempre: Mbappé, de extremo en el Once del Año */
 const CARDS: Record<string, string> = {
   'onc:231388': 'EI,DC',
@@ -83,6 +96,7 @@ export function positionsOf(player: { id: string; position: Role }): Positions {
     const text = CARDS[player.id] ?? (legend ? LEGENDS[id.slice(4)] : past ? IDOLS[id.slice(4)] : FIXED[id] ?? (data as Record<string, string>)[id]);
     found = parsePositions(text ?? PLAIN[player.position]);
     if (!legend && !past) found = upFront(found, player.position);
+    found = sameFlank(found);
     cache.set(player.id, found);
   }
   return found;

@@ -76,8 +76,8 @@ describe('todas las promos', () => {
   });
 
   it('Mbappé juega de extremo izquierdo solo en su carta del Once', () => {
-    expect(positionsOf({ id: 'onc:231388', position: 'DEL' })).toMatchObject({ main: 'EI', other: ['DC'] });
-    expect(positionsOf({ id: '231388', position: 'DEL' })).toMatchObject({ main: 'DC', other: ['EI'] });
+    expect(positionsOf({ id: 'onc:231388', position: 'DEL' })).toMatchObject({ main: 'EI', other: ['DC', 'MI'] });
+    expect(positionsOf({ id: '231388', position: 'DEL' })).toMatchObject({ main: 'DC', other: ['EI', 'MI'] });
   });
 
   it('mezclado con las demás promos, el Once sale mucho menos', () => {

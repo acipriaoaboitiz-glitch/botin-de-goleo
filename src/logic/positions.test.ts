@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import legends from '../data/legends.json';
-import { fitOf, parsePositions, positionsOf, sideSpots, upFront } from './positions';
+import { fitOf, parsePositions, positionsOf, sameFlank, sideSpots, upFront } from './positions';
 import { positionsFor, readLabel, splitPositions } from './positionLabels.js';
 
 const read = (line: string, wiki: string, uefa?: string) => positionsFor(line, splitPositions(wiki), uefa);
@@ -98,5 +98,15 @@ describe('verde, naranja y rojo', () => {
 
   it('sin datos, el puesto sale de la línea', () => {
     expect(positionsOf({ id: 'no-existe', position: 'DEF' }).main).toBe('DFC');
+  });
+});
+
+describe('las bandas', () => {
+  it('un EI juega también de MI, un MD de ED, y al revés', () => {
+    expect(sameFlank(parsePositions('EI')).other).toEqual(['MI']);
+    expect(sameFlank(parsePositions('MD,MC')).other).toEqual(['MC', 'ED']);
+    expect(sameFlank(parsePositions('DC,EI')).other).toEqual(['EI', 'MI']);
+    expect(sameFlank(parsePositions('EI,MI,DC')).other).toEqual(['MI', 'DC']);
+    expect(sameFlank(parsePositions('DFC')).other).toEqual([]);
   });
 });
