@@ -38,8 +38,8 @@ export function usePackCount() {
 export function usePrizeOpener() {
   const [champion] = usePrizes();
   const [runner] = useRunnerPrizes();
-  const [semi, setSemi] = useSemiPrizes();
-  const [gifts, setGifts] = useStreakPacks();
+  const [semi] = useSemiPrizes();
+  const [gifts] = useStreakPacks();
   const [picks] = useStored<string[]>(PICKS_KEY, NO_PICKS);
   const [pick, setPick] = useState<Pick4>();
   const [collection] = useCollection();
@@ -51,7 +51,7 @@ export function usePrizeOpener() {
   const [opened, setOpened] = useState<{ pack: PackType; cards: GamePlayer[]; repeated: Set<string> }>();
 
   /** Abre un sobre regalado y, si ha salido algo, lo descuenta */
-  const openFree = async (pack: PackType, used: () => void, kind: 'semi' | 'gift') => {
+  const openFree = async (pack: PackType, kind: 'semi' | 'gift') => {
     const owned = new Set(collection.cards);
     const cards = openPack(pack, pool, rating, owned);
     if (!cards.length) return;
@@ -59,18 +59,18 @@ export function usePrizeOpener() {
     const back = cards.reduce((total, p) => total + (repeated.has(p.id) ? spare(rating(p), isTopCard(p)) : 0), 0);
     // Se guarda en el servidor al abrirlo: cerrar a media apertura no pierde nada
     try {
-      await openOnServer(kind, cards.map((p) => p.id), back);
+      // El servidor descuenta el sobre de la cuenta
+      await openOnServer(kind, cards.map((p) => p.id), back, kind === 'gift' ? pack.id : undefined);
     } catch (e) {
       toast(t('No se ha podido abrir'), (e as Error).message, 'gold');
       return;
     }
-    used();
     setOpened({ pack, cards, repeated });
   };
-  const openSemi = () => semi > 0 && openFree(SEMI, () => setSemi((n) => Math.max(0, n - 1)), 'semi');
+  const openSemi = () => semi > 0 && openFree(SEMI, 'semi');
   const openGift = (index = 0) => {
     const pack = PACKS.find((p) => p.id === gifts[index]);
-    if (pack) openFree({ ...pack, price: 0 }, () => setGifts((list) => list.filter((_, i) => i !== index)), 'gift');
+    if (pack) openFree({ ...pack, price: 0 }, 'gift');
   };
 
   const ready = pool.length >= 60 && cast.ready;

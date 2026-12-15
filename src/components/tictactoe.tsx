@@ -132,7 +132,7 @@ export function DuelView({ players, duel, me, names, locked, onClaim, onPass, on
     const key = `${grid}:${duel.score.X}-${duel.score.O}`;
     if (paid.has(key)) return;
     paid.add(key);
-    award(ROOM_COINS);
+    award(ROOM_COINS, 'online');
   }, [won?.mark, me]);
 
   const who = (mark: Mark) => names[mark];

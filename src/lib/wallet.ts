@@ -9,7 +9,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { hasServer, rpc } from './server';
 import type { Session } from './session';
-import { onStored, readStored } from './storage';
+import { onStored, readStored, writeStored } from './storage';
 
 export interface Wallet {
   coins: number;
@@ -18,7 +18,12 @@ export interface Wallet {
   cards: string[];
   /** El día en que se abrió el último sobre del día */
   dailyPack?: string | null;
+  /** Los sobres ganados y sin abrir: 'champion', 'runner', 'semi' y 'gift:<sobre>' */
+  packs?: Record<string, number>;
 }
+
+/** Por qué se ganan: el servidor pone a cada forma su tope */
+export type EarnReason = 'game' | 'online' | 'mission' | 'chain' | 'draft' | 'streak';
 
 const EMPTY: Wallet = { coins: 0, earned: 0, cards: [] };
 let state: { owner?: string; wallet: Wallet; ready: boolean } = { wallet: EMPTY, ready: false };
@@ -54,7 +59,10 @@ export function refreshWallet() {
     emit();
   }
   loading ??= rpc<Wallet>('botin_wallet', { p_token: me.token })
-    .then((w) => set(me.id, w))
+    .then((w) => {
+      set(me.id, w);
+      moveLocalPacks();
+    })
     .catch(() => undefined)
     .finally(() => (loading = undefined));
   return loading;
@@ -83,22 +91,57 @@ export function useWallet() {
 }
 
 /** Suma monedas. Se ve al momento y el servidor confirma (con sus límites) */
-export async function earn(amount: number) {
+export async function earn(amount: number, reason: EarnReason = 'game') {
   const me = session();
   const n = Math.round(amount);
   if (!me || !hasServer || n <= 0) return;
   state = { ...state, wallet: { ...state.wallet, coins: state.wallet.coins + n, earned: state.wallet.earned + n } };
   emit();
   try {
-    set(me.id, await rpc<Wallet>('botin_earn', { p_token: me.token, p_amount: n }));
+    set(me.id, await rpc<Wallet>('botin_earn', { p_token: me.token, p_amount: n, p_reason: reason }));
   } catch {
     void refreshWallet();
   }
 }
 
 /** Abre un sobre en el servidor: cobra su precio, guarda las cartas y devuelve lo de las repetidas. Falla con el motivo. */
-export async function openOnServer(pack: string, cards: string[], back = 0) {
+export async function openOnServer(pack: string, cards: string[], back = 0, gift?: string) {
   const me = session();
   if (!me || !hasServer) throw new Error('Inicia sesión primero');
-  set(me.id, await rpc<Wallet>('botin_open', { p_token: me.token, p_pack: pack, p_cards: cards, p_back: Math.round(back) }));
+  set(me.id, await rpc<Wallet>('botin_open', { p_token: me.token, p_pack: pack, p_cards: cards, p_back: Math.round(back), p_gift: gift ?? null }));
+}
+
+/** Lo que se gana en sobres va a la cuenta: el servidor lo apunta (con sus topes) */
+async function packCall(name: string, args: Record<string, unknown>) {
+  const me = session();
+  if (!me || !hasServer) return;
+  try {
+    set(me.id, await rpc<Wallet>(name, { p_token: me.token, ...args }));
+  } catch {
+    void refreshWallet();
+  }
+}
+/** El premio en cartas de un torneo del draft */
+export const grantPrize = (kind: 'champion' | 'runner' | 'semi') => packCall('botin_prize', { p_kind: kind });
+/** Sobres regalados por misiones y racha */
+export const grantGifts = (packs: string[]) => (packs.length ? packCall('botin_gift', { p_packs: packs }) : Promise.resolve());
+
+/** Una vez: los sobres que se guardaban en el dispositivo pasan a la cuenta */
+export async function migratePacks(local: Record<string, number>) {
+  if (!Object.values(local).some((n) => n > 0)) return;
+  await packCall('botin_migrate_packs', { p_packs: local });
+}
+
+/** Los sobres ganados que se guardaban en el dispositivo (versiones de antes): a la cuenta, una vez */
+function moveLocalPacks() {
+  const local: Record<string, number> = {
+    champion: readStored<number>('draft-premios', 0),
+    runner: readStored<number>('draft-premios-final', 0),
+    semi: readStored<number>('draft-premios-semi', 0),
+  };
+  for (const id of readStored<string[]>('racha-sobres', [])) local[`gift:${id}`] = (local[`gift:${id}`] ?? 0) + 1;
+  if (!Object.values(local).some((n) => n > 0)) return;
+  for (const key of ['draft-premios', 'draft-premios-final', 'draft-premios-semi']) writeStored(key, 0);
+  writeStored('racha-sobres', []);
+  void migratePacks(local);
 }

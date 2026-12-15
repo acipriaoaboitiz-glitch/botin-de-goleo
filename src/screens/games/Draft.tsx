@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom';
 import type { ScreenProps } from '../../App';
 import { GameShell } from '../../components/arcade';
 import { DraftBoard } from '../../components/DraftBoard';
-import { usePrizes, useRunnerPrizes, useSemiPrizes } from '../../components/ChampionPack';
+import { grantPrize } from '../../lib/wallet';
 import { CardBack, cardFlare, DraftCard } from '../../components/DraftCard';
 import { Flag, TeamCrest } from '../../components/club';
 import { countryEs } from '../../data/countries';
@@ -457,9 +457,6 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
   const { drag, grab } = useCardDrag((from, to) => dropped.current?.(from, to));
   /** La pestaña de suplentes y reservas, abierta */
   const [dugout, setDugout] = useState(false);
-  const [, setPrizes] = usePrizes();
-  const [, setRunner] = useRunnerPrizes();
-  const [, setSemi] = useSemiPrizes();
   const [, offerBest] = useBest('draft');
   const { award } = useRewards();
   const quests = useMissions();
@@ -488,7 +485,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     const got = claimChain(level, sideNow(), won);
     if (!got.done.length) return;
     writeStored(CHAIN_KEY, got.level);
-    award(got.coins);
+    award(got.coins, 'chain');
     // Las difíciles y las épicas dan además un sobre, que va a Mis sobres
     const packs = got.done.flatMap((m) => (m.pack ? [m.pack] : []));
     giftPacks(packs);
@@ -505,7 +502,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     const got = claim(readStored<MissionLog>(MISSIONS_KEY, NO_MISSIONS), today(), sideNow());
     if (!got.coins) return;
     writeStored(MISSIONS_KEY, got.log);
-    award(got.coins);
+    award(got.coins, 'mission');
     const all = got.fresh.includes('all');
     // El pleno da además un sobre de oro
     if (all) giftPacks(['elite']);
@@ -685,15 +682,15 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     if (won) {
       setWins((w) => w + 1);
       advanceChain(wins + 1);
-      award(ROUND_COINS[round]);
+      award(ROUND_COINS[round], 'draft');
       if (round === 'final') setCups((n) => n + 1);
     } else {
       setOut(true);
-      award(CONSOLATION);
+      award(CONSOLATION, 'draft');
     }
     // El premio en cartas, según dónde se acabe
     const prize = prizeFor(round, won);
-    if (prize) ({ champion: setPrizes, runner: setRunner, semi: setSemi })[prize]((n) => n + 1);
+    if (prize) void grantPrize(prize);
   };
 
   const again = () => {

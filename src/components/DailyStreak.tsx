@@ -14,7 +14,7 @@ import { celebrate, vibrate } from '../lib/fx';
 import { hasServer } from '../lib/server';
 import { earn } from '../lib/wallet';
 import { useSession } from '../lib/session';
-import { giftPacks, GIFTS_KEY } from '../lib/myPacks';
+import { giftPacks, useGifts } from '../lib/myPacks';
 import { readStored, useStored, writeStored } from '../lib/storage';
 import { PACKS } from '../logic/packs';
 import { enter, NO_ENTRY, prizeOf, slotOf, WEEK, type Prize } from '../logic/streak';
@@ -23,8 +23,7 @@ import { IconCoin } from './draftIcons';
 import { fmtCoins, paid } from '../logic/arcade';
 
 /** Los sobres ganados con la racha y aún sin abrir, por su código */
-export const useStreakPacks = () => useStored<string[]>(GIFTS_KEY, NONE);
-const NONE: string[] = [];
+export const useStreakPacks = () => [useGifts()] as const;
 
 const nameOf = (prize: Prize) => ('coins' in prize ? t('{n} monedas', { n: fmtCoins(paid(prize.coins)) }) : t(PACKS.find((p) => p.id === prize.pack)!.name));
 
@@ -54,7 +53,7 @@ export function DailyStreak({ route, go }: { route: Route; go: (r: Route) => voi
     writeStored('racha-entrada', next);
     if ('coins' in won) {
       // Solo monedas, que van al servidor: la racha de jugar no se toca
-      void earn(paid(won.coins));
+      void earn(paid(won.coins), 'streak');
     } else giftPacks([won.pack]);
     setGot(next.streak);
     play('sparkle');

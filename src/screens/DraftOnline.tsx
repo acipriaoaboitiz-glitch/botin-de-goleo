@@ -130,7 +130,7 @@ function Lobby({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scre
   };
 
   const onResult = (_round: unknown, won: boolean) => {
-    award(won ? WIN_COINS : LOSS_COINS);
+    award(won ? WIN_COINS : LOSS_COINS, 'online');
     const played = last.current;
     if (!rival || !played) return;
     const shootout = played.score.penalties ? played.story.shootout : undefined;

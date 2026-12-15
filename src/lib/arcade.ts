@@ -5,7 +5,7 @@ import { photoOf, usePortraitVersion, useRetiredFaces } from '../data/live/portr
 import { fame, groupOf, loadLegends, loadSquads, OTHER_LEAGUES, type GamePlayer } from '../data/pools';
 import { rarity } from '../logic/modes';
 import { currentStreak, NO_REWARDS, paid, reward, type Rewards } from '../logic/arcade';
-import { earn, useWallet } from './wallet';
+import { earn, useWallet, type EarnReason } from './wallet';
 import { usePlayerList } from './fantasy';
 import { pickFresh, remember } from '../logic/fresh';
 import { readStored, useStored, writeStored } from './storage';
@@ -99,10 +99,10 @@ export const castFrom = (data: { all: GamePlayer[]; faces: GamePlayer[] }) => (d
 export function useRewards() {
   const [rewards, setRewards] = useStored<Rewards>('rewards', NO_REWARDS);
   const wallet = useWallet();
-  const award = useCallback((coins: number) => {
+  const award = useCallback((coins: number, reason: EarnReason = 'game') => {
     // Aquí solo cuenta la racha: las monedas las suma el servidor
     setRewards((r) => reward(r, 0, today()));
-    void earn(paid(coins));
+    void earn(paid(coins), reason);
   }, [setRewards]);
   // `coins` son las que quedan; `earned`, todas las ganadas (dan el nivel)
   return { coins: wallet.coins, earned: wallet.earned, streak: currentStreak(rewards, today()), playedToday: rewards.day === today(), award, signedIn: wallet.signedIn };

@@ -19,7 +19,7 @@ import { openOnServer } from '../lib/wallet';
 import { useIdols } from '../lib/idols';
 import { useStored } from '../lib/storage';
 import { championPick, isPick, openPack, pickFits, PICKS, PLAYER_PICKS, playerPick, RUNNER, type PickId } from '../logic/packs';
-import { PICKS_KEY } from '../lib/myPacks';
+import { PICKS_KEY, usePrizeCount } from '../lib/myPacks';
 import { fmtCoins } from '../logic/arcade';
 import { IconCoin } from './draftIcons';
 import { ratingsFor } from '../logic/ratings';
@@ -36,11 +36,12 @@ const PICKED_MS = 1100;
 /** El color de cada carta para su brillo: leyenda morada, ídolo naranja, promo azul, oro y plata */
 const glowOf = (p?: GamePlayer) => (!p ? '#f5b73b' : isTopCard(p) ? '#a27bff' : p.idol ? '#ff8a2a' : p.promo ? '#7fd3f5' : '#f5c84c');
 
-/** Sobres de campeón ganados y sin abrir */
-export const usePrizes = () => useStored<number>('draft-premios', 0);
+/** Sobres de campeón ganados y sin abrir: los lleva la cuenta (al abrir, los descuenta el servidor) */
+const noop = () => {};
+export const usePrizes = () => [usePrizeCount('champion'), noop] as const;
 /** Los de subcampeón y los de semifinalista */
-export const useRunnerPrizes = () => useStored<number>('draft-premios-final', 0);
-export const useSemiPrizes = () => useStored<number>('draft-premios-semi', 0);
+export const useRunnerPrizes = () => [usePrizeCount('runner'), noop] as const;
+export const useSemiPrizes = () => [usePrizeCount('semi'), noop] as const;
 
 /** De quién es el premio, o qué player pick de la tienda es */
 export type Pick4 = 'champion' | 'runner' | PickId;
