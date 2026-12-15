@@ -56,13 +56,15 @@ const FIXED: Record<string, string> = {
 /** El extremo y el interior de una misma banda: quien juega en uno juega también en el otro */
 const FLANK_PAIR: Partial<Record<Spot, Spot>> = { EI: 'MI', MI: 'EI', ED: 'MD', MD: 'ED' };
 
-/** Como en el FIFA: un EI lleva también MI de segunda posición (y al revés), y lo mismo en la derecha */
+/** Como en el FIFA: un EI lleva también MI de segunda posición (y al revés), y lo mismo en la derecha;
+ *  y un mediocentro defensivo, MC */
 export function sameFlank(found: Positions): Positions {
   const all = [...found.natural, ...found.other];
   const extra = all.flatMap((s) => {
     const pair = FLANK_PAIR[s];
     return pair && !all.includes(pair) ? [pair] : [];
   });
+  if (found.natural.includes('MCD') && !all.includes('MC')) extra.push('MC');
   return extra.length ? { ...found, other: [...new Set([...found.other, ...extra])] } : found;
 }
 

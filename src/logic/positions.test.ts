@@ -109,6 +109,12 @@ describe('las bandas', () => {
     expect(sameFlank(parsePositions('EI,MI,DC')).other).toEqual(['MI', 'DC']);
     expect(sameFlank(parsePositions('DFC')).other).toEqual([]);
   });
+
+  it('un MCD juega también de MC', () => {
+    expect(sameFlank(parsePositions('MCD')).other).toEqual(['MC']);
+    expect(sameFlank(parsePositions('MCD,MC')).other).toEqual(['MC']);
+    expect(fitOf(sameFlank(parsePositions('MCD')), 'MC')).toBe('green');
+  });
 });
 
 describe('central de mediocentro', () => {
