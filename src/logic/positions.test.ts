@@ -126,4 +126,8 @@ describe('central de mediocentro', () => {
     expect(fitOf(parsePositions('LD'), 'MCD')).toBe('red');
     expect(fitOf(parsePositions('DFC'), 'MCO')).toBe('red');
   });
+  it('un MCD de DFC sale en naranja', () => {
+    expect(fitOf(parsePositions('MCD'), 'DFC')).toBe('orange');
+    expect(fitOf(parsePositions('MC'), 'DFC')).toBe('red');
+  });
 });
