@@ -37,15 +37,14 @@ async function enter(access: string, user: AuthUser | undefined, link?: string):
   return { ...session, email: user?.email };
 }
 
-export async function signIn(email: string, password: string, link?: string): Promise<Session> {
-  const data = await auth('token?grant_type=password', { email: email.trim(), password });
-  return enter(data.access_token!, data.user, link);
+/** Entrar: lo comprueba el servidor del juego (también las cuentas antiguas de Supabase Auth), sin correos de por medio. */
+export async function signIn(email: string, password: string, _link?: string): Promise<Session> {
+  return rpc<Session>('botin_login', { p_email: email.trim(), p_password: password });
 }
 
-/** Si el proyecto pide confirmar el correo, no devuelve sesión: hay que pulsar el enlace. */
+/** Crear cuenta: al momento, sin correo de confirmación. Con `link`, la cuenta de este móvil se queda con sus ligas. */
 export async function signUp(email: string, password: string, name: string, link?: string): Promise<Session | 'confirm'> {
-  const data = await auth(`signup?redirect_to=${back()}`, { email: email.trim(), password, data: { name: name.trim() } });
-  return data.access_token ? enter(data.access_token, data.user, link) : 'confirm';
+  return rpc<Session>('botin_signup', { p_email: email.trim(), p_password: password, p_name: name.trim(), p_token: link ?? null });
 }
 
 export const askReset = (email: string) => auth(`recover?redirect_to=${back()}`, { email: email.trim() });
