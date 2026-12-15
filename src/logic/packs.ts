@@ -10,7 +10,10 @@ import { shuffle, type Rng } from '../lib/core';
 import { personId, type ListPromo } from './promo';
 import { drawPack, type Odds } from './ratings';
 
-export type PackId = ListPromo | 'runner' | 'semi' | 'daily' | 'bronze' | 'silver' | 'gold' | 'attack' | 'creators' | 'wall' | 'elite' | 'idols' | 'stars' | 'legend' | 'flash' | 'week' | 'weekend' | 'month';
+/** Los player pick de la tienda: eliges una carta entre unas pocas */
+export type PickId = 'pick_gold' | 'pick_stars' | 'pick_promo' | 'pick_idol' | 'pick_legend';
+
+export type PackId = PickId | ListPromo | 'runner' | 'semi' | 'daily' | 'bronze' | 'silver' | 'gold' | 'attack' | 'creators' | 'wall' | 'elite' | 'idols' | 'stars' | 'legend' | 'flash' | 'week' | 'weekend' | 'month';
 
 export interface PackType {
   id: PackId;
@@ -194,3 +197,50 @@ export function championPick<T extends { id: string; idol?: number }>(pool: T[],
 
 /** Las monedas que devuelve una carta repetida */
 export const spare = (rating: number, legend: boolean) => (legend ? 1500 : rating >= 90 ? 625 : rating >= 86 ? 300 : rating >= 80 ? 125 : rating >= 71 ? 50 : 25);
+
+/** Un player pick de la tienda: salen unas cartas que no tienes y te quedas con una */
+export interface PlayerPick {
+  id: PickId;
+  name: string;
+  detail: string;
+  price: number;
+  /** Entre cuántas eliges */
+  cards: number;
+  foil: [string, string];
+}
+
+export const PLAYER_PICKS: PlayerPick[] = [
+  { id: 'pick_gold', name: m('Player pick de oro'), detail: m('Elige 1 de 3 oros de 84 o más'), price: 12_000, cards: 3, foil: ['#f5b73b', '#7a4f0a'] },
+  { id: 'pick_stars', name: m('Player pick de figuras'), detail: m('Elige 1 de 3 figuras de 87 o más'), price: 40_000, cards: 3, foil: ['#ff4d6a', '#5b0a1c'] },
+  { id: 'pick_promo', name: m('Player pick de promo'), detail: m('Elige 1 de 3 cartas de promo'), price: 55_000, cards: 3, foil: ['#9fdcff', '#1b4f9e'] },
+  { id: 'pick_idol', name: m('Player pick de ídolo'), detail: m('Elige 1 de 2 ídolos'), price: 80_000, cards: 2, foil: ['#ff8a1f', '#7a1460'] },
+  { id: 'pick_legend', name: m('Player pick de leyenda'), detail: m('Elige 1 de 3 leyendas'), price: 100_000, cards: 3, foil: ['#8ff4ff', '#3b1d99'] },
+];
+
+export const isPick = (id: string): id is PickId => PLAYER_PICKS.some((p) => p.id === id);
+
+/** Qué cartas pueden salir en cada player pick */
+export function pickFits<T extends { id: string; idol?: number; promo?: Promo }>(id: PickId, p: T, rating: (p: T) => number): boolean {
+  const special = isTopCard(p) || !!p.idol;
+  if (id === 'pick_legend') return isTopCard(p);
+  if (id === 'pick_idol') return !!p.idol && !isTopCard(p);
+  if (id === 'pick_promo') return !!p.promo && !special;
+  if (id === 'pick_stars') return !special && rating(p) >= 87;
+  return !special && !p.promo && rating(p) >= 84;
+}
+
+/** Las cartas de un player pick: de las que no tienes, sin repetir persona */
+export function playerPick<T extends { id: string; idol?: number; promo?: Promo }>(id: PickId, pool: T[], rating: (p: T) => number, owned: Set<string>, rng: Rng = Math.random): T[] {
+  const size = PLAYER_PICKS.find((p) => p.id === id)!.cards;
+  const fits = pool.filter((p) => pickFits(id, p, rating));
+  const missing = fits.filter((p) => !owned.has(p.id));
+  const out: T[] = [];
+  const people = new Set<string>();
+  for (const p of shuffle(missing.length >= size ? missing : fits, rng)) {
+    if (people.has(personId(p.id))) continue;
+    people.add(personId(p.id));
+    out.push(p);
+    if (out.length === size) break;
+  }
+  return out;
+}

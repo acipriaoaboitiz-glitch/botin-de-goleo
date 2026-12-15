@@ -33,6 +33,7 @@ import { m, t } from '../../i18n';
 import { castFrom, today, useBest, useRewards, type useGamePlayers } from '../../lib/arcade';
 import { useIdols } from '../../lib/idols';
 import { teamById } from '../../data/teams';
+import { giftPacks } from '../../lib/myPacks';
 import { readStored, useStored, writeStored } from '../../lib/storage';
 import { shuffle, spring } from '../../lib/core';
 import { celebrate, toast, vibrate } from '../../lib/fx';
@@ -486,7 +487,10 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     if (!got.done.length) return;
     writeStored(CHAIN_KEY, got.level);
     award(got.coins);
-    toast(t('¡Misión en cadena cumplida!'), t('+{n} monedas', { n: fmtCoins(paid(got.coins)) }), 'gold');
+    // Las difíciles y las épicas dan además un sobre, que va a Mis sobres
+    const packs = got.done.flatMap((m) => (m.pack ? [m.pack] : []));
+    giftPacks(packs);
+    toast(t('¡Misión en cadena cumplida!'), packs.length ? t('+{n} monedas y un sobre en Mis sobres', { n: fmtCoins(paid(got.coins)) }) : t('+{n} monedas', { n: fmtCoins(paid(got.coins)) }), 'gold');
     celebrate('correct', got.done.some((m) => m.tier === 3));
   };
 
@@ -501,7 +505,9 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     writeStored(MISSIONS_KEY, got.log);
     award(got.coins);
     const all = got.fresh.includes('all');
-    toast(all ? t('¡Pleno de misiones!') : t('¡Misión cumplida!'), t('+{n} monedas', { n: fmtCoins(paid(got.coins)) }), 'gold');
+    // El pleno da además un sobre de oro
+    if (all) giftPacks(['gold']);
+    toast(all ? t('¡Pleno de misiones!') : t('¡Misión cumplida!'), all ? t('+{n} monedas y un sobre en Mis sobres', { n: fmtCoins(paid(got.coins)) }) : t('+{n} monedas', { n: fmtCoins(paid(got.coins)) }), 'gold');
     celebrate('correct', all);
   }, [finished, cast.ready, picks, extras, captain]);
   // Se guarda cada cambio; el torneo ya terminado (copa o eliminado) no: al volver se empieza otro

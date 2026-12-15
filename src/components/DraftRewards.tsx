@@ -5,12 +5,14 @@ import type { GamePlayer } from '../data/pools';
 import { isTopCard } from '../data/pools';
 import { teamById } from '../data/teams';
 import { t } from '../i18n';
-import { castFrom, useGamePlayers } from '../lib/arcade';
+import { castFrom, today, useGamePlayers } from '../lib/arcade';
 import { useCollection } from '../lib/collection';
 import { toast } from '../lib/fx';
 import { openOnServer } from '../lib/wallet';
 import { useIdols } from '../lib/idols';
-import { openPack, PACKS, SEMI, spare, type PackType } from '../logic/packs';
+import { isPick, openPack, PACKS, SEMI, spare, type PackType, type PickId } from '../logic/packs';
+import { PICKS_KEY } from '../lib/myPacks';
+import { useStored } from '../lib/storage';
 import type { Prize, Round } from '../logic/tournament';
 import { ratingsFor } from '../logic/ratings';
 import { ChampionPack, usePrizes, useRunnerPrizes, useSemiPrizes, type Pick4 } from './ChampionPack';
@@ -19,12 +21,26 @@ import { PackOpening } from './PackOpening';
 import { Button, ICON } from './ui';
 import { IconCoin } from './draftIcons';
 
+const NO_PICKS: string[] = [];
+
+/** Cuántos sobres tienes sin abrir (Mis sobres), para el numerito rojo como en el FIFA */
+export function usePackCount() {
+  const [champion] = usePrizes();
+  const [runner] = useRunnerPrizes();
+  const [semi] = useSemiPrizes();
+  const [gifts] = useStreakPacks();
+  const [picks] = useStored<string[]>(PICKS_KEY, NO_PICKS);
+  const [daily] = useStored<string>('draft-sobre-diario', '');
+  return champion + runner + semi + gifts.length + picks.length + (daily === today() ? 0 : 1);
+}
+
 /** Abre un premio del torneo donde haga falta: el de campeón y subcampeón con su player pick; el de semifinalista, de golpe */
 export function usePrizeOpener() {
   const [champion] = usePrizes();
   const [runner] = useRunnerPrizes();
   const [semi, setSemi] = useSemiPrizes();
   const [gifts, setGifts] = useStreakPacks();
+  const [picks] = useStored<string[]>(PICKS_KEY, NO_PICKS);
   const [pick, setPick] = useState<Pick4>();
   const [collection] = useCollection();
   const data = useGamePlayers('todo');
@@ -52,16 +68,17 @@ export function usePrizeOpener() {
     setOpened({ pack, cards, repeated });
   };
   const openSemi = () => semi > 0 && openFree(SEMI, () => setSemi((n) => Math.max(0, n - 1)), 'semi');
-  const openGift = () => {
-    const pack = PACKS.find((p) => p.id === gifts[0]);
-    if (pack) openFree({ ...pack, price: 0 }, () => setGifts((list) => list.slice(1)), 'gift');
+  const openGift = (index = 0) => {
+    const pack = PACKS.find((p) => p.id === gifts[index]);
+    if (pack) openFree({ ...pack, price: 0 }, () => setGifts((list) => list.filter((_, i) => i !== index)), 'gift');
   };
 
   const ready = pool.length >= 60 && cast.ready;
-  const open = (prize: Prize | 'gift') => {
-    if (prize === 'champion' || prize === 'runner') setPick(prize);
+  /** Abre lo que toque; de los regalados, el de esa posición en la lista */
+  const open = (prize: Prize | 'gift' | PickId, index = 0) => {
+    if (prize === 'champion' || prize === 'runner' || isPick(prize)) setPick(prize);
     else if (prize === 'semi') openSemi();
-    else openGift();
+    else openGift(index);
   };
   const view = (
     <>
@@ -69,7 +86,7 @@ export function usePrizeOpener() {
       {opened && <PackOpening {...opened} rating={rating} onClose={() => setOpened(undefined)} />}
     </>
   );
-  return { champion, runner, semi, gifts, ready, open, view };
+  return { champion, runner, semi, gifts, picks, ready, open, view };
 }
 
 export function DraftRewards({ className = '' }: { className?: string }) {

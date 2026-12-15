@@ -38,19 +38,35 @@ const PLACE: Record<Fit, [number, number]> = { green: [3, MAX_PLAYER], orange: [
 /** Con las líneas así de bien (de media) ya se llega al tope */
 const FULL = 0.75;
 
-/** Qué huecos del campo van unidos: los vecinos de cada línea y los más cercanos de la línea siguiente. */
-export function neighbours(slots: { id: string; x: number; y: number }[]): [string, string][] {
+/** Hasta qué distancia de lado a lado se une un hueco con los de la línea de al lado */
+const REACH = 26;
+
+/**
+ * Qué huecos del campo van unidos, como las líneas de química del FIFA: los vecinos de cada línea y,
+ * hacia delante y hacia atrás, los más cercanos de la primera línea que tenga alguno a mano (un
+ * lateral salta al interior de su banda si en medio solo hay un mediocentro). El portero solo se une
+ * con los centrales, nunca con los laterales.
+ */
+export function neighbours(slots: { id: string; x: number; y: number; role?: string; spot?: string }[]): [string, string][] {
   const rows = [...new Set(slots.map((s) => s.y))].sort((a, b) => a - b).map((y) => slots.filter((s) => s.y === y).sort((a, b) => a.x - b.x));
   const pairs = new Map<string, [string, string]>();
   const add = (a: string, b: string) => pairs.set([a, b].sort().join('|'), [a, b]);
+  const keeper = (s: { id: string; role?: string; spot?: string }) => s.role === 'POR' || s.spot === 'POR' || s.id.startsWith('POR');
+  const central = (s: { x: number; spot?: string }) => (s.spot ? s.spot === 'DFC' : Math.abs(s.x - 50) <= REACH);
   rows.forEach((row, i) => {
     row.slice(1).forEach((s, j) => add(row[j].id, s.id));
-    const next = rows[i + 1];
-    if (!next) return;
-    for (const [from, to] of [[row, next], [next, row]]) {
-      for (const s of from) {
-        const closest = Math.min(...to.map((o) => Math.abs(o.x - s.x)));
-        to.filter((o) => Math.abs(o.x - s.x) <= closest + 1).forEach((o) => add(s.id, o.id));
+    for (const s of row) {
+      for (const step of [1, -1]) {
+        for (let j = i + step; j >= 0 && j < rows.length; j += step) {
+          let near = rows[j].filter((o) => Math.abs(o.x - s.x) <= REACH);
+          if (keeper(s)) near = rows[j].filter(central);
+          else near = near.filter((o) => !keeper(o) || central(s));
+          if (!near.length) continue;
+          const closest = Math.min(...near.map((o) => Math.abs(o.x - s.x)));
+          // El portero, con todos los centrales; los demás, con los más cercanos
+          near.filter((o) => keeper(s) || keeper(o) || Math.abs(o.x - s.x) <= closest + 1).forEach((o) => add(s.id, o.id));
+          break;
+        }
       }
     }
   });

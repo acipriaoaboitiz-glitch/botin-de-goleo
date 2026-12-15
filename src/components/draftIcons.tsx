@@ -81,7 +81,7 @@ export function IconTrophy({ className }: Props) {
   );
 }
 
-/** La moneda del juego, estilo FIFA: un disco dorado plano, con su aro y la B de Botín en relieve */
+/** La moneda del juego, estilo FIFA: un disco dorado con su aro y el logo de la app en el centro */
 export function IconCoin({ className }: Props) {
   const id = useIds();
   return (
@@ -92,11 +92,13 @@ export function IconCoin({ className }: Props) {
           <stop offset="0.5" stopColor="#f6c23c" />
           <stop offset="1" stopColor="#d99a14" />
         </linearGradient>
+        <clipPath id={`${id}l`}><circle cx="32" cy="32" r="21" /></clipPath>
       </defs>
       <circle cx="32" cy="32" r="29" fill={`url(#${id}c)`} stroke="#8a5a04" strokeWidth="3" />
-      <circle cx="32" cy="32" r="22" fill="none" stroke="#b07806" strokeWidth="2.5" opacity="0.8" />
-      <text x="32" y="33" textAnchor="middle" dominantBaseline="central" fontFamily="inherit" fontWeight="900" fontSize="30" fill="#8a5a04" style={{ fontStyle: 'italic' }}>B</text>
-      <path d="M13 26a20 20 0 0 1 14-14" stroke="#fff8d6" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.7" />
+      {/* El logo, centrado y recortado en redondo */}
+      <image href="./icon.svg" x="8" y="8" width="48" height="48" clipPath={`url(#${id}l)`} preserveAspectRatio="xMidYMid slice" />
+      <circle cx="32" cy="32" r="21" fill="none" stroke="#b07806" strokeWidth="2.5" />
+      <path d="M12 25a21 21 0 0 1 13-13" stroke="#fff8d6" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.75" />
     </svg>
   );
 }

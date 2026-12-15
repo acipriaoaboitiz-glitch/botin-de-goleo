@@ -18,7 +18,10 @@ import { celebrate, toast, vibrate } from '../lib/fx';
 import { openOnServer } from '../lib/wallet';
 import { useIdols } from '../lib/idols';
 import { useStored } from '../lib/storage';
-import { championPick, openPack, PICKS, RUNNER } from '../logic/packs';
+import { championPick, isPick, openPack, pickFits, PICKS, PLAYER_PICKS, playerPick, RUNNER, type PickId } from '../logic/packs';
+import { PICKS_KEY } from '../lib/myPacks';
+import { fmtCoins } from '../logic/arcade';
+import { IconCoin } from './draftIcons';
 import { ratingsFor } from '../logic/ratings';
 import { PlayerCrest } from './club';
 import { CardBack, CardSpots, DraftCard } from './DraftCard';
@@ -36,8 +39,21 @@ export const usePrizes = () => useStored<number>('draft-premios', 0);
 export const useRunnerPrizes = () => useStored<number>('draft-premios-final', 0);
 export const useSemiPrizes = () => useStored<number>('draft-premios-semi', 0);
 
-/** De quién es el premio */
-export type Pick4 = 'champion' | 'runner';
+/** De quién es el premio, o qué player pick de la tienda es */
+export type Pick4 = 'champion' | 'runner' | PickId;
+
+const NO_PICKS: string[] = [];
+
+/** Cuántos quedan sin abrir de cada uno; los de la tienda, en su lista */
+function useLeft(kind: Pick4): [number, (f: (n: number) => number) => void] {
+  const [champion, setChampion] = usePrizes();
+  const [runner, setRunner] = useRunnerPrizes();
+  const [list, setList] = useStored<string[]>(PICKS_KEY, NO_PICKS);
+  if (kind === 'champion') return [champion, setChampion];
+  if (kind === 'runner') return [runner, setRunner];
+  const n = list.filter((k) => k === kind).length;
+  return [n, (f) => setList((l) => [...l.filter((k) => k !== kind), ...Array<string>(Math.max(0, f(n))).fill(kind)])];
+}
 
 export function ChampionPack({ open, kind = 'champion', onClose }: { open: boolean; kind?: Pick4; onClose: () => void }) {
   if (!open) return null;
@@ -48,15 +64,17 @@ type Step = 'sealed' | 'tearing' | 'pick' | 'walkout' | 'won';
 
 function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
   const champion = kind === 'champion';
-  const [prizes, setPrizes] = (champion ? usePrizes : useRunnerPrizes)();
-  const size = champion ? PICKS : RUNNER.cards;
-  const name = champion ? t('Sobre de campeón') : t(RUNNER.name);
-  const tone = champion ? t('Campeón') : t('Subcampeón');
-  const foil: [string, string] = champion ? ['#f5b73b', '#7a4f0a'] : RUNNER.foil;
-  const intro = champion ? t('Salen cuatro leyendas o ídolos que aún no tienes. Solo puedes quedarte con uno.') : t(RUNNER.detail);
+  /** Un player pick de la tienda: se cobra al elegir la carta */
+  const store = isPick(kind) ? PLAYER_PICKS.find((p) => p.id === kind) : undefined;
+  const [prizes, setPrizes] = useLeft(kind);
+  const size = store ? store.cards : champion ? PICKS : RUNNER.cards;
+  const name = store ? t(store.name) : champion ? t('Sobre de campeón') : t(RUNNER.name);
+  const tone = store ? 'Player pick' : champion ? t('Campeón') : t('Subcampeón');
+  const foil: [string, string] = store ? store.foil : champion ? ['#f5b73b', '#7a4f0a'] : RUNNER.foil;
+  const intro = store ? t(store.detail) : champion ? t('Salen cuatro leyendas o ídolos que aún no tienes. Solo puedes quedarte con uno.') : t(RUNNER.detail);
   const [collection] = useCollection();
   /** Las cartas que han salido: se guardan para que cerrar y volver no cambie el sobre */
-  const [options, setOptions] = useStored<string[]>(champion ? 'draft-premio-cartas' : 'draft-premio-final-cartas', []);
+  const [options, setOptions] = useStored<string[]>(store ? `draft-pick-${kind}-cartas` : champion ? 'draft-premio-cartas' : 'draft-premio-final-cartas', NO_PICKS);
   const data = useGamePlayers('todo');
   const cast = useIdols(data);
   const pool = useMemo(() => castFrom(cast), [cast]);
@@ -68,8 +86,9 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
   const [marked, setMarked] = useState<GamePlayer>();
 
   const owned = new Set(collection.cards);
-  const missing = pool.filter((p) => !owned.has(p.id) && (!champion || isTopCard(p) || !!p.idol));
-  const cards = options.flatMap((id) => missing.find((p) => p.id === id) ?? []);
+  const missing = pool.filter((p) => !owned.has(p.id) && (store ? pickFits(store.id, p, rating) : !champion || isTopCard(p) || !!p.idol));
+  // Los de la tienda pueden traer alguna repetida si ya casi las tienes todas
+  const cards = options.flatMap((id) => (store ? pool : missing).find((p) => p.id === id) ?? []);
   const loading = !cast.ready || !pool.length;
   const turning = shown < cards.length;
 
@@ -100,15 +119,21 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
   }, [step, shown, turning]);
 
   const unseal = () => {
-    if (cards.length < Math.min(size, missing.length)) setOptions((champion ? championPick(pool, owned) : openPack(RUNNER, missing, rating, owned)).map((p) => p.id));
+    if (cards.length < Math.min(size, store ? size : missing.length)) setOptions((store ? playerPick(store.id, pool, rating, owned) : champion ? championPick(pool, owned) : openPack(RUNNER, missing, rating, owned)).map((p) => p.id));
     setShown(0);
     setMarked(undefined);
     setStep('tearing');
   };
-  const keep = () => {
+  const keep = async () => {
     if (!marked) return;
-    // La carta la guarda el servidor
-    openOnServer(champion ? 'champion' : 'runner', [marked.id]).catch((e: Error) => toast(t('No se ha podido guardar'), e.message, 'gold'));
+    // La carta la guarda el servidor; el de la tienda, además, se cobra ahora
+    try {
+      await openOnServer(kind, [marked.id]);
+    } catch (e) {
+      toast(t('No se ha podido guardar'), (e as Error).message, 'gold');
+      setMarked(undefined);
+      return;
+    }
     setPrizes((n) => Math.max(0, n - 1));
     setOptions([]);
     setStep('walkout');
@@ -121,12 +146,12 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
   };
   useEffect(() => {
     if (step !== 'pick' || !marked) return;
-    const timer = setTimeout(keep, PICKED_MS);
+    const timer = setTimeout(() => void keep(), PICKED_MS);
     return () => clearTimeout(timer);
   }, [step, marked]);
 
   const done = step === 'walkout' || step === 'won';
-  const empty = !done && !loading && (!prizes || !missing.length);
+  const empty = !done && !loading && (!prizes || (!store && !missing.length));
 
   return (
     <motion.div role="dialog" aria-modal="true" aria-label={name} className="fixed inset-0 z-[75] flex overflow-y-auto bg-[#04060a]/[0.98] px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-[calc(env(safe-area-inset-top)+1rem)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -145,7 +170,7 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
           <div className="mx-auto mt-8 max-w-sm"><SkeletonRows rows={3} /></div>
         ) : empty ? (
           <div className="mx-auto mt-8 max-w-sm">
-            <p className="text-sm text-muted">{!missing.length ? t('Ya tienes todas las leyendas y los ídolos. ¡Colección completa!') : t('No te queda ningún sobre de campeón.')}</p>
+            <p className="text-sm text-muted">{!store && !missing.length ? t('Ya tienes todas las leyendas y los ídolos. ¡Colección completa!') : t('No te queda ninguno por abrir.')}</p>
             <Button className="mt-5 w-full" onClick={onClose}>{t('Cerrar')}</Button>
           </div>
         ) : step === 'sealed' ? (
@@ -161,6 +186,7 @@ function Overlay({ kind, onClose }: { kind: Pick4; onClose: () => void }) {
               </span>
             </motion.button>
             <p className="mt-5 text-sm text-ink pc:text-base">{intro}</p>
+            {store && <p className="mt-1 flex items-center justify-center gap-1 text-xs font-bold text-gold"><IconCoin className="size-4" />{t('Se cobran {n} monedas al elegir la carta', { n: fmtCoins(store.price) })}</p>}
             <Button className="mt-4 w-full !bg-gold !text-night" onClick={unseal}>{t('Abrir sobre')}</Button>
             {prizes > 1 && <p className="mt-2 text-xs text-muted">{t('Te quedan sin abrir: {n}', { n: prizes })}</p>}
           </div>

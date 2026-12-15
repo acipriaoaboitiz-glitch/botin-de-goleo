@@ -16,6 +16,8 @@ export interface ChainMission {
   tier: Tier;
   target: number;
   coins: number;
+  /** Las difíciles dan además un sobre de plata y las épicas, uno de oro */
+  pack?: 'silver' | 'gold';
   /** El país que se pide, en inglés como en los jugadores */
   nation?: string;
 }
@@ -36,10 +38,11 @@ export function chainMission(level: number): ChainMission {
   // Dos seguidas nunca son del mismo tipo
   const kind = KINDS[(level + Math.floor(level / KINDS.length)) % KINDS.length];
   const coins = COINS[tier] + Math.min(MAX_RAISE, Math.floor(level / PATTERN.length) * RAISE);
-  if (kind !== 'nation') return { level, kind, tier, target: TARGETS[kind][tier], coins };
+  const pack = tier === 3 ? 'gold' : tier === 2 ? 'silver' : undefined;
+  if (kind !== 'nation') return { level, kind, tier, target: TARGETS[kind][tier], coins, pack };
   const [nation, common] = MISSION_NATIONS[Math.floor(seeded(`cadena:${level}`)() * MISSION_NATIONS.length)];
   const most = Math.max(...MISSION_NATIONS.map(([, n]) => n));
-  return { level, kind, tier, nation, target: Math.max(1, Math.round((NATION[tier] * common) / most)), coins };
+  return { level, kind, tier, nation, target: Math.max(1, Math.round((NATION[tier] * common) / most)), coins, pack };
 }
 
 /** Por dónde va un draft en la misión (las del torneo, con las rondas ganadas) */

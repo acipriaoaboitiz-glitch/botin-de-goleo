@@ -10,7 +10,8 @@ import { PlayerCrest, TeamCrest } from '../components/club';
 import { originOf } from '../components/origin';
 import { CardSpots, DraftCard } from '../components/DraftCard';
 import { DraftMissions } from '../components/DraftMissions';
-import { DraftRewards } from '../components/DraftRewards';
+import { usePackCount, usePrizeOpener } from '../components/DraftRewards';
+import { PICKS_KEY } from '../lib/myPacks';
 import { LegendSheet } from '../components/LegendSheet';
 import { PackArt } from '../components/PackArt';
 import { fmtCoins } from '../logic/arcade';
@@ -34,9 +35,9 @@ import { openOnServer } from '../lib/wallet';
 import { spring } from '../lib/core';
 import { useStadiumTint } from '../lib/fx';
 import { useStored } from '../lib/storage';
-import { countdown, openPack, PACKS, spare, specials, type PackType, type Special } from '../logic/packs';
+import { countdown, openPack, PACKS, PLAYER_PICKS, RUNNER, SEMI, spare, specials, type PackType, type PlayerPick, type Special } from '../logic/packs';
 import { PROMOS } from '../logic/promo';
-import { chemistryOf } from '../logic/squad';
+import { chemistryOf, resolve, type MyTeam } from '../logic/squad';
 import { ratingsFor } from '../logic/ratings';
 
 type Tab = 'play' | 'packs' | 'cards';
@@ -45,6 +46,7 @@ export function DraftHub({ go }: ScreenProps) {
   useStadiumTint(TINTS.draft);
   const [tab, setTab] = useStored<Tab>('draft-pestana', 'play');
   const { coins } = useRewards();
+  const unopened = usePackCount();
   const data = useGamePlayers('todo');
   const cast = useIdols(data);
   const pool = useMemo(() => castFrom(cast), [cast]);
@@ -62,7 +64,7 @@ export function DraftHub({ go }: ScreenProps) {
         }
       />
       {/* El menú, a lo Pacybits: cuatro botones gordos de colores */}
-      <nav aria-label={t('Draft')} className="mx-auto grid max-w-3xl grid-cols-4 gap-2 pc:gap-3">
+      <nav aria-label={t('Draft')} className="mx-auto grid max-w-4xl grid-cols-4 gap-2 pc:gap-4">
         {MENU.map((item, i) => {
           const on = item.id === tab;
           return (
@@ -85,6 +87,8 @@ export function DraftHub({ go }: ScreenProps) {
               <span style={{ color: on ? item.color[0] : undefined }} className={on ? '' : 'text-white/55'}><item.icon className="size-8 transition-transform pc:size-10" /></span>
               <span className={`display text-[13px] uppercase leading-none pc:text-lg ${on ? 'text-white' : 'text-white/60'}`}>{t(item.label)}</span>
               {on && <span aria-hidden className="absolute inset-x-3 bottom-0 h-1 rounded-t-full" style={{ background: item.color[0] }} />}
+              {/* Los sobres sin abrir, con su numerito rojo como en el FIFA */}
+              {item.id === 'packs' && unopened > 0 && <span aria-label={t('Tienes {n} sin abrir', { n: unopened })} className="display absolute right-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full border-2 border-white bg-[#ff2e6a] px-1 text-sm leading-none text-white shadow-[0_2px_0_#8a0a32]">{unopened}</span>}
             </motion.button>
           );
         })}
@@ -166,6 +170,8 @@ function Fan({ cards, rating, width = 'w-20 pc:w-24' }: { cards: GamePlayer[]; r
   );
 }
 
+const NO_TEAM = { shape: '4-3-3', at: {} as Record<string, string> };
+
 /** El draft guardado a medias: lo justo para pintarlo en la portada */
 interface SavedDraft {
   shape?: string;
@@ -185,6 +191,14 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
   const rate = (p: GamePlayer) => saved?.ratings?.[p.id] ?? rating(p);
   const placed = slots.flatMap((s) => (picks[s.id] ? [picks[s.id]] : []));
   const level = placed.length ? Math.round(placed.reduce((t, p) => t + rate(p), 0) / placed.length) : 0;
+  /** Cada línea, a su altura: de punta a punta del campo, con el mismo hueco entre ellas */
+  const ys = [...new Set(slots.map((s) => s.y))].sort((a, b) => a - b);
+  const gap = 76 / Math.max(1, ys.length - 1);
+  const rowsY = new Map(ys.map((y, i) => [y, 12 + i * gap]));
+  /** Lo que mide una carta (0,74 de ancho por alto) para que dos líneas no se toquen, y lo mismo de lado */
+  const tallest = Math.round(gap * 0.74 * 0.82 * 10) / 10;
+  const most = Math.max(...ys.map((y) => slots.filter((s) => s.y === y).length));
+  const widest = most >= 5 ? 15 : 17;
   const chemistry = placed.length ? chemistryOf(Object.fromEntries(slots.flatMap((s) => (picks[s.id] ? [[s.id, picks[s.id]]] : []))), slots).total : 0;
   return (
     <span className="block w-full space-y-2">
@@ -197,7 +211,7 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
           </span>
         ))}
       </span>
-      <span className="relative block h-[18rem] w-full [container-type:size] pc:h-[22rem]">
+      <span className="relative block h-[22rem] w-full [container-type:size] pc:h-[27rem]">
       {/* El campo, con sus líneas */}
       <span aria-hidden className="absolute inset-[2%] overflow-hidden rounded-2xl border-2 border-white/40 shadow-[0_14px_30px_-10px_rgb(0_0_0/0.8)]" style={{ background: 'repeating-linear-gradient(180deg, #1f9a4c 0 12.5%, #188a42 12.5% 25%)' }}>
         <span className="absolute inset-x-0 top-1/2 h-0.5 bg-white/45" />
@@ -210,7 +224,8 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
         {slots.map((slot, i) => {
           const p = picks[slot.id];
           return (
-            <span key={slot.id} className="absolute block w-[min(14cqw,12.5cqh)] -translate-x-1/2 -translate-y-1/2" style={{ left: `${slot.x}%`, top: `${slot.y}%` }}>
+            // Las líneas repartidas por todo el campo y las cartas lo más grandes que quepan sin pisarse
+            <span key={slot.id} className="absolute block -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + (slot.x - 50) * 0.9}%`, top: `${rowsY.get(slot.y)}%`, width: `min(${widest}cqw, ${tallest}cqh)` }}>
               {p ? (
                 <motion.span className="relative block drop-shadow-[0_5px_5px_rgb(0_0_0/0.6)]" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...spring, delay: 0.1 + i * 0.03 }}>
                   <DraftCard player={p} rating={rate(p)} />
@@ -234,9 +249,8 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
   const [best] = useBest('draft');
   const [cups] = useStored<number>('draft-cups', 0);
   const [saved] = useStored<SavedDraft | null>('draft-partida', null);
-  const [daily] = useStored<string>('draft-sobre-diario', '');
   const [collection] = useCollection();
-  const free = daily !== today();
+  const unopened = usePackCount();
   // Las tres mejores leyendas para la portada; y tus tres mejores cartas para la colección
   const mine = useMemo(() => {
     const owned = new Set(collection.cards);
@@ -244,6 +258,14 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
   }, [pool, collection.cards]);
   const order = (list: GamePlayer[]) => (list.length === 3 ? [list[1], list[0], list[2]] : list);
   const total = pool.length;
+  /** Mi equipo, con las cartas que sigues teniendo */
+  const [team] = useStored<{ shape: string; at: Record<string, string> }>('mi-equipo', NO_TEAM);
+  const myTeam = useMemo<SavedDraft>(() => {
+    const owned = new Set(collection.cards);
+    const cards = new Map(pool.filter((p) => owned.has(p.id)).map((p) => [p.id, p]));
+    const shape = DRAFT_SHAPES[team.shape] ? team.shape : NO_TEAM.shape;
+    return { shape, picks: resolve({ shape, at: team.at } as MyTeam, cards) };
+  }, [team, pool, collection.cards]);
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <div className="grid grid-cols-2 gap-3 pb-1 pc:grid-cols-4 pc:gap-4">
@@ -262,6 +284,16 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
             </span>
           }
         />
+        {/* Tu equipo de verdad, en su campo, al lado del draft */}
+        <Panel
+          color={['#3b9cff', '#0b2f73']}
+          onClick={() => go('draft/equipo')}
+          delay={0.05}
+          className="col-span-2 min-h-[22rem] pc:row-span-2 pc:min-h-[28rem]"
+          art={<DraftPreview saved={myTeam} rating={rating} />}
+          title={t('Mi equipo')}
+          sub={t('Abre sobres y monta tu equipo con las cartas que te salgan. El sobre de cada día es gratis.')}
+        />
         <Panel
           color={['#34d058', '#0a4f22']}
           onClick={() => go('draft/online')}
@@ -276,7 +308,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           onClick={() => setTab('packs')}
           delay={0.1}
           className="min-h-48"
-          badge={free && <span className="display absolute right-2 top-2 z-10 rotate-6 rounded-lg border-2 border-white bg-[#ff2e6a] px-2 text-sm uppercase leading-6 shadow-[0_3px_0_#8a0a32]">{t('Gratis')}</span>}
+          badge={unopened > 0 && <span className="display absolute right-2 top-2 z-10 grid h-8 min-w-8 place-items-center rounded-full border-2 border-white bg-[#ff2e6a] px-1.5 text-lg leading-none shadow-[0_3px_0_#8a0a32]">{unopened}</span>}
           art={
             <span className="relative flex items-end justify-center">
               {([['#c9a6ff', '#15103a', -14], ['#ffe08a', '#7a4f0a', 0], ['#38bdf8', '#0c3a63', 14]] as const).map(([a, b, r], i) => (
@@ -287,7 +319,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
             </span>
           }
           title={t('Sobres')}
-          sub={free ? t('Gratis') : undefined}
+          sub={unopened ? t('Tienes {n} sin abrir', { n: unopened }) : undefined}
         />
         <Panel
           color={['#c06bff', '#3b1280']}
@@ -305,17 +337,6 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
             </span>
           }
         />
-        <Panel
-          color={['#3b9cff', '#0b2f73']}
-          onClick={() => go('draft/equipo')}
-          delay={0.2}
-          className="col-span-2 min-h-40 pc:col-span-4"
-          art={
-<IconJersey className="size-20 text-[#3b9cff]" />
-          }
-          title={t('Mi equipo')}
-          sub={t('Abre sobres y monta tu equipo con las cartas que te salgan. El sobre de cada día es gratis.')}
-        />
       </div>
       <DraftMissions />
       <div className="grid grid-cols-2 gap-2 text-center">
@@ -328,7 +349,6 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted">{t('Copas ganadas')}</span>
         </span>
       </div>
-      <DraftRewards />
     </div>
   );
 }
@@ -352,7 +372,17 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
     return () => clearInterval(timer);
   }, []);
   const limited = specials(now);
-  const [aisle, setAisle] = useStored<Shelf>('draft-tienda', 'featured');
+  const [aisle, setAisle] = useStored<Shelf>('draft-tienda', 'mine');
+  const opener = usePrizeOpener();
+  const unopened = usePackCount();
+  const [pendingPicks, setPendingPicks] = useStored<string[]>(PICKS_KEY, NO_LIST);
+  /** Un player pick: se aparta en Mis sobres y se cobra al elegir la carta */
+  const buyPick = (pick: PlayerPick) => {
+    if (!signedIn) return toast(t('Inicia sesión primero'), t('Las monedas y las cartas se guardan en tu cuenta.'), 'gold');
+    if (coins < pick.price || !opener.ready) return;
+    if (!pendingPicks.includes(pick.id)) setPendingPicks((l) => [...l, pick.id]);
+    opener.open(pick.id);
+  };
   const leftOf = (s: Special) => Math.max(0, s.limit - (bought[s.period] ?? 0));
 
   const [busy, setBusy] = useState(false);
@@ -390,11 +420,13 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
       <div role="tablist" aria-label={t('Sobres')} className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 pc:mx-0 pc:justify-center pc:px-0">
         {SHELVES.map((shelf) => {
           const on = shelf.id === aisle;
-          const hot = shelf.id === 'featured' && (!claimed || limited.some((s) => s.open && leftOf(s) > 0));
+          const hot = shelf.id === 'featured' && limited.some((s) => s.open && leftOf(s) > 0);
+          const count = shelf.id === 'mine' ? unopened : 0;
           return (
             <button key={shelf.id} type="button" role="tab" aria-selected={on} onClick={() => setAisle(shelf.id)} className={`display relative mb-1.5 flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border-2 px-4 text-base uppercase tracking-wide transition-transform active:translate-y-1 ${on ? 'border-[#ffe08a] bg-gradient-to-b from-[#ffe08a] to-[#f5a623] text-[#3a2300] shadow-[0_4px_0_#a8650a]' : 'border-white/15 bg-[#162036] text-ink/80 shadow-[0_4px_0_#05080f] hover:text-ink'}`}>
               {t(shelf.name)}
               {hot && !on && <span aria-hidden className="size-1.5 rounded-full bg-volt shadow-[0_0_6px_#00f58c]" />}
+              {count > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-white bg-[#ff2e6a] px-1 text-sm leading-none text-white shadow-[0_2px_0_#8a0a32]">{count}</span>}
             </button>
           );
         })}
@@ -426,7 +458,24 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
             />
           );
         })}
-        {PACKS.filter((pack) => shelfOf(pack) === aisle).map((pack) => {
+        {aisle === 'mine' && <MyPacks opener={opener} pending={pendingPicks} />}
+        {aisle === 'mine' && unopened === 0 && (
+          <li className="!w-full rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-center text-sm text-muted pc:col-span-4">{t('No tienes sobres sin abrir. Gánalos en el draft, en las misiones y en la racha diaria.')}</li>
+        )}
+        {aisle === 'picks' && PLAYER_PICKS.map((pick) => {
+          const off = coins < pick.price || !opener.ready;
+          return (
+            <PackTile
+              key={pick.id}
+              pack={pickPack(pick)}
+              off={off}
+              dim={coins < pick.price}
+              onBuy={() => buyPick(pick)}
+              label={<><IconCoin className="size-[20px] shrink-0" />{fmtCoins(pick.price)}</>}
+            />
+          );
+        })}
+        {PACKS.filter((pack) => shelfOf(pack) === aisle && !(pack.id === 'daily' && claimed)).map((pack) => {
           const free = pack.id === 'daily';
           const complete = pack.id === 'legend' && allLegends;
           const off = free ? claimed : coins < pack.price || complete;
@@ -444,6 +493,38 @@ function Store({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
         })}
       </ul>
       {opened && <PackOpening {...opened} rating={rating} onClose={() => setOpened(undefined)} />}
+      {opener.view}
+    </>
+  );
+}
+
+const NO_LIST: string[] = [];
+
+/** Un player pick con la forma de un sobre, para pintarlo en el escaparate */
+const pickPack = (pick: PlayerPick): PackType => ({ id: pick.id, name: pick.name, detail: pick.detail, price: pick.price, cards: pick.cards, odds: [[0, 1]], legend: 0, idol: 0, foil: pick.foil });
+/** El sobre de campeón, para el escaparate de Mis sobres */
+const CHAMPION: PackType = { ...RUNNER, name: m('Sobre de campeón'), detail: m('Eliges 1 de 4 leyendas o ídolos'), cards: 4, foil: ['#f5b73b', '#7a4f0a'] };
+
+/** Mis sobres: los ganados sin abrir (racha, misiones y torneo) y los player pick por elegir */
+function MyPacks({ opener, pending }: { opener: ReturnType<typeof usePrizeOpener>; pending: string[] }) {
+  const tiles: { key: string; pack: PackType; open: () => void; label: ReactNode }[] = [];
+  const open = t('Abrir');
+  for (let i = 0; i < opener.champion; i++) tiles.push({ key: `c${i}`, pack: CHAMPION, open: () => opener.open('champion'), label: open });
+  for (let i = 0; i < opener.runner; i++) tiles.push({ key: `r${i}`, pack: RUNNER, open: () => opener.open('runner'), label: open });
+  for (let i = 0; i < opener.semi; i++) tiles.push({ key: `s${i}`, pack: SEMI, open: () => opener.open('semi'), label: open });
+  opener.gifts.forEach((id, i) => {
+    const pack = PACKS.find((p) => p.id === id);
+    if (pack) tiles.push({ key: `g${i}`, pack, open: () => opener.open('gift', i), label: open });
+  });
+  pending.forEach((id, i) => {
+    const pick = PLAYER_PICKS.find((p) => p.id === id);
+    if (pick) tiles.push({ key: `p${i}`, pack: pickPack(pick), open: () => opener.open(pick.id), label: <>{t('Elegir')} · <IconCoin className="size-[18px] shrink-0" />{fmtCoins(pick.price)}</> });
+  });
+  return (
+    <>
+      {tiles.map((tile) => (
+        <PackTile key={tile.key} pack={tile.pack} off={!opener.ready} dim={false} free onBuy={tile.open} label={tile.label} />
+      ))}
     </>
   );
 }
@@ -591,10 +672,12 @@ function ScrollRow({ watch, children }: { watch: string; children: ReactNode }) 
   );
 }
 
-type Shelf = 'featured' | 'promos' | 'classic' | 'spots' | 'special';
+type Shelf = 'mine' | 'featured' | 'picks' | 'promos' | 'classic' | 'spots' | 'special';
 /** Las pestañas de la tienda, como en el Ultimate Team */
 const SHELVES: { id: Shelf; name: string }[] = [
+  { id: 'mine', name: m('Mis sobres') },
   { id: 'featured', name: m('Destacados') },
+  { id: 'picks', name: m('Player picks') },
   { id: 'promos', name: m('Promos') },
   { id: 'classic', name: m('Clásicos') },
   { id: 'spots', name: m('Por puesto') },
@@ -602,7 +685,7 @@ const SHELVES: { id: Shelf; name: string }[] = [
 ];
 /** En qué pestaña va cada sobre de siempre: el del día, con los destacados */
 const shelfOf = (pack: PackType): Shelf =>
-  pack.id === 'daily' ? 'featured' : pack.only ? 'promos' : pack.positions ? 'spots' : pack.sureIdol || pack.legend === 1 ? 'special' : 'classic';
+  pack.id === 'daily' ? 'mine' : pack.only ? 'promos' : pack.positions ? 'spots' : pack.sureIdol || pack.legend === 1 ? 'special' : 'classic';
 
 const LEGENDS = 'leyendas';
 const IDOLS = 'idolos';
