@@ -165,10 +165,10 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
   const ys = [...new Set(slots.map((s) => s.y))].sort((a, b) => a - b);
   const gap = 76 / Math.max(1, ys.length - 1);
   const rowsY = new Map(ys.map((y, i) => [y, 12 + i * gap]));
-  /** Lo que mide una carta (0,74 de ancho por alto) para que dos líneas no se toquen, y lo mismo de lado */
-  const tallest = Math.round(gap * 0.74 * 0.82 * 10) / 10;
+  /** Las cartas miden siempre lo mismo, en cualquier formación: lo que cabe con cinco líneas sin pisarse */
   const most = Math.max(...ys.map((y) => slots.filter((s) => s.y === y).length));
   const widest = most >= 5 ? 15 : 17;
+  const tallest = Math.round((76 / 4) * 0.74 * 0.95 * 10) / 10;
   const chemistry = placed.length ? chemistryOf(Object.fromEntries(slots.flatMap((s) => (picks[s.id] ? [[s.id, picks[s.id]]] : []))), slots).total : 0;
   return (
     <span className="block w-full space-y-2">
@@ -181,8 +181,8 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
           </span>
         ))}
       </span>
-      {/* Con más líneas el campo crece, para que las cartas midan lo mismo en cualquier formación */}
-      <span className="relative block w-full [--pitch:22rem] [container-type:size] pc:[--pitch:27rem]" style={{ height: `calc(var(--pitch) * ${Math.max(1, (ys.length - 1) / 3).toFixed(3)})` }}>
+      {/* El mismo campo para todas las formaciones: el draft y tu equipo se ven iguales */}
+      <span className="relative block h-[30rem] w-full [container-type:size] pc:h-[36rem]">
       {/* El campo, con sus líneas */}
       <span aria-hidden className="absolute inset-[2%] overflow-hidden rounded-2xl border-2 border-white/40 shadow-[0_14px_30px_-10px_rgb(0_0_0/0.8)]" style={{ background: 'repeating-linear-gradient(180deg, #1f9a4c 0 12.5%, #188a42 12.5% 25%)' }}>
         <span className="absolute inset-x-0 top-1/2 h-0.5 bg-white/45" />
@@ -243,7 +243,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
         <Panel
           color={['#ffb02e', '#8a3205']}
           onClick={() => go('draft/jugar')}
-          className="col-span-2 min-h-[22rem] pc:row-span-2 pc:min-h-[28rem]"
+          className="col-span-2 pc:row-span-2"
           art={<DraftPreview saved={saved} rating={rating} />}
           title={saved ? t('Tu draft a medias') : t('Jugar draft')}
           sub={
@@ -260,7 +260,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           color={['#3b9cff', '#0b2f73']}
           onClick={() => go('draft/equipo')}
           delay={0.05}
-          className="col-span-2 min-h-[22rem] pc:row-span-2 pc:min-h-[28rem]"
+          className="col-span-2 pc:row-span-2"
           art={<DraftPreview saved={myTeam} rating={rating} />}
           title={t('Mi equipo')}
           sub={t('Abre sobres y monta tu equipo con las cartas que te salgan. El sobre de cada día es gratis.')}
