@@ -288,7 +288,7 @@ const FLAGS: Record<string, string> = {
   'Kosovo': 'Kosovo', 'Bosnia y Herzegovina': 'Bosnia and Herzegovina', 'Gambia': 'The Gambia', 'Túnez': 'Tunisia', 'Congo': 'the Republic of the Congo', 'Surinam': 'Suriname', 'Burkina Faso': 'Burkina Faso', 'Montenegro': 'Montenegro', 'Jamaica': 'Jamaica', 'Uzbekistán': 'Uzbekistan', 'Zambia': 'Zambia', 'Lituania': 'Lithuania', 'Mauritania': 'Mauritania', 'Benín': 'Benin', 'República Centroafricana': 'the Central African Republic', 'Jordania': 'Jordan', 'Curazao': 'Curaçao', 'Haití': 'Haiti', 'Armenia': 'Armenia', 'Guinea Ecuatorial': 'Equatorial Guinea', 'Luxemburgo': 'Luxembourg', 'Tanzania': 'Tanzania', 'Panamá': 'Panama', 'Emiratos Árabes': 'the United Arab Emirates', 'Liberia': 'Liberia', 'Azerbaiyán': 'Azerbaijan', 'Nueva Zelanda': 'New Zealand', 'Mozambique': 'Mozambique', 'Níger': 'Niger', 'Letonia': 'Latvia', 'Estonia': 'Estonia', 'Filipinas': 'the Philippines', 'Tailandia': 'Thailand', 'Sierra Leona': 'Sierra Leone', 'Burundi': 'Burundi', 'Martinica': 'France', 'Madagascar': 'Madagascar', 'Honduras': 'Honduras', 'Irak': 'Iraq', 'Nueva Caledonia': 'New Caledonia', 'Ruanda': 'Rwanda', 'Guayana Francesa': 'France', 'República Dominicana': 'the Dominican Republic', Togo: 'Togo', 'País Vasco': 'the Basque Country',
 };
 
-const HOME_NATIONS: Record<string, string> = { Inglaterra: 'gb-eng', Escocia: 'gb-sct', Gales: 'gb-wls', 'Irlanda del Norte': 'gb-nir' };
+const HOME_NATIONS: Record<string, string> = { Inglaterra: 'gb-eng', Escocia: 'gb-sct', Gales: 'gb-wls', 'Irlanda del Norte': 'gb-nir', URSS: 'ru', 'Unión Soviética': 'ru' };
 
 const flagUrl = (nation: string) => {
   const code = HOME_NATIONS[nation] ?? isoOf(nation)?.toLowerCase();
