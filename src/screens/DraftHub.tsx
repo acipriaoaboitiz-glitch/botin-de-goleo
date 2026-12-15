@@ -168,7 +168,8 @@ function DraftPreview({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePl
   const xi = useMemo(() => {
     // De todo un poco, como un draft de verdad: leyendas, ídolos, promos y oros, distinto cada vez
     const kindOf = (p: GamePlayer) => (isTopCard(p) ? 'legend' : p.idol ? 'idol' : p.promo ? 'promo' : 'gold');
-    const good = pool.filter((p) => rating(p) >= 80);
+    // Los oros, solo estrellas del momento (85 o más); lo especial, de 86 para arriba
+    const good = pool.filter((p) => rating(p) >= (kindOf(p) === 'gold' ? 85 : 86));
     const used = new Set<string>();
     const kinds = shuffle(['legend', 'idol', 'promo', 'gold', 'gold', 'legend', 'idol', 'promo', 'gold', 'legend', 'gold']);
     let k = 0;
@@ -267,7 +268,7 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
           className="col-span-2 min-h-36"
           art={<IconVersus className="h-24 w-32 drop-shadow-[0_6px_8px_rgb(0_0_0/0.5)] pc:h-28 pc:w-40" />}
           title={t('Partidos online')}
-          sub={t('Con Mi equipo')}
+          sub={t('Reta a tus amigos con un código o busca un rival de tu nivel. Clasificación, monedas y penaltis que tiras tú.')}
         />
         <Panel
           color={['#ff8a1f', '#8a3205']}
