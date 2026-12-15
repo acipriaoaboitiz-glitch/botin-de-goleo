@@ -38,7 +38,7 @@ const LEGENDS: Record<string, string> = {
 
 /** Los ídolos retirados, también a mano */
 const IDOLS: Record<string, string> = {
-  godin: 'DFC', guti: 'MCO,MC', joaquin: 'MD,ED', morientes: 'DC', ginola: 'MI,EI', kohler: 'DFC',
+  godin: 'DFC', pires: 'MI,MD', guti: 'MCO,MC', joaquin: 'MD,ED', morientes: 'DC', ginola: 'MI,EI', kohler: 'DFC',
   abedipele: 'MCO,MI', vialli: 'DC', voller: 'DC', litmanen: 'MCO,DC', zola: 'DC,MCO', larsson: 'DC,EI',
   kluivert: 'DC', suker: 'DC', veron: 'MC,MCO', nedved: 'MI,MCO', batistuta: 'DC', riquelme: 'MCO',
   busquets: 'MCD', sneijder: 'MCO,MC', alves: 'LD', ballack: 'MC,MCO', terry: 'DFC', fabregas: 'MC,MCO',
