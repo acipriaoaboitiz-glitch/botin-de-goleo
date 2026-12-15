@@ -107,9 +107,9 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         <b className="display text-[9px] uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
 
-      {/* Los otros puestos que juega, en columna pegados al borde derecho para no tapar la cara: en cualquiera de ellos va en verde */}
+      {/* Los otros puestos que juega, en columna abajo a la derecha, justo encima del nombre, para no tapar la cara: en cualquiera de ellos va en verde */}
       {others.length > 0 && (
-        <span className="absolute z-10 flex flex-col gap-[1.5px]" style={{ right: 1.8, top: 14 }}>
+        <span className="absolute z-10 flex flex-col gap-[1.5px]" style={{ right: 1.8, bottom: 41.5 }}>
           {others.map((spot) => (
             <b key={spot} className="display block min-w-[13px] rounded-[2.5px] border bg-[#04060a]/85 px-px text-center text-[7px] uppercase leading-[8.5px] text-white" style={{ borderColor: look.rim[2] }}>{t(SPOT_LABEL[spot])}</b>
           ))}
