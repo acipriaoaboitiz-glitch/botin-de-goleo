@@ -7,6 +7,7 @@ import { countryName } from '../i18n/countries';
 import { today } from '../lib/arcade';
 import { useStored } from '../lib/storage';
 import { chainMission, chainValue, type ChainMission, type Tier } from '../logic/chain';
+import { PACKS } from '../logic/packs';
 import { ALL_BONUS, dailyMissions, doneOn, meets, NO_MISSIONS, valueOf, type Mission, type MissionLog, type Side } from '../logic/missions';
 import { Flag } from './club';
 import { ICON, Sheet } from './ui';
@@ -38,12 +39,15 @@ function ChainBadge({ mission, size }: { mission: ChainMission; size: number }) 
 
 /** La misión en cadena de ahora, con la dificultad de la siguiente para picar */
 /** El sobre que da una misión, además de las monedas */
-function PackChip({ pack }: { pack: 'silver' | 'gold' }) {
-  const color = pack === 'gold' ? ['#ffe08a', '#d97706'] : ['#f1f5f9', '#94a3b8'];
+const CHIP = { gold: ['#ffe08a', '#d97706'], elite: ['#fda4af', '#e11d48'], stars: ['#ffb4c2', '#ff4d6a'] } as const;
+const packName = (pack: keyof typeof CHIP) => t(PACKS.find((p) => p.id === pack)!.name);
+
+function PackChip({ pack }: { pack: keyof typeof CHIP }) {
+  const color = CHIP[pack];
   return (
     <span className="display flex items-center gap-1 rounded-md px-1.5 text-[10px] uppercase leading-4 text-night" style={{ background: `linear-gradient(180deg, ${color[0]}, ${color[1]})` }}>
       <span aria-hidden className="block h-2.5 w-2 rounded-[2px] border border-night/60 bg-white/50" />
-      {t(pack === 'gold' ? 'Sobre de oro' : 'Sobre de plata')}
+      {packName(pack)}
     </span>
   );
 }
@@ -77,7 +81,7 @@ function ChainCard({ side }: { side?: Side }) {
         </span>
       </div>
       <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-muted">
-        <ChevronsRight {...ICON} size={13} />{t('Siguiente')}: <span style={{ color: TIER[next.tier].color }}>{t(TIER[next.tier].name)}</span> · +{fmtCoins(paid(next.coins))}{next.pack ? ` + ${t(next.pack === 'gold' ? 'Sobre de oro' : 'Sobre de plata')}` : ''}
+        <ChevronsRight {...ICON} size={13} />{t('Siguiente')}: <span style={{ color: TIER[next.tier].color }}>{t(TIER[next.tier].name)}</span> · +{fmtCoins(paid(next.coins))}{next.pack ? ` + ${packName(next.pack)}` : ''}
       </p>
     </div>
   );
@@ -141,7 +145,7 @@ export function DraftMissions({ side, className = '' }: { side?: Side; className
         <span>{t('Las tres en el mismo draft: premio extra')}</span>
         <span className="flex shrink-0 flex-col items-end gap-0.5">
           <span className={`display flex items-center gap-1 text-lg leading-none ${bonus ? 'text-volt' : 'text-gold'}`}>{bonus ? <Check {...ICON} size={16} /> : <IconCoin className="size-[19px] shrink-0" />}+{fmtCoins(paid(ALL_BONUS))}</span>
-          <PackChip pack="gold" />
+          <PackChip pack="elite" />
         </span>
       </p>
       <p className="mt-1 text-[11px] leading-snug text-muted">{t('Se cobran solas al finalizar el draft. Cada día hay otras nuevas.')}</p>

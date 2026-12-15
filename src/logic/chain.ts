@@ -16,8 +16,8 @@ export interface ChainMission {
   tier: Tier;
   target: number;
   coins: number;
-  /** Las difíciles dan además un sobre de plata y las épicas, uno de oro */
-  pack?: 'silver' | 'gold';
+  /** Las normales dan además un sobre de oro, las difíciles uno de élite y las épicas uno de estrellas */
+  pack?: 'gold' | 'elite' | 'stars';
   /** El país que se pide, en inglés como en los jugadores */
   nation?: string;
 }
@@ -28,17 +28,17 @@ const KINDS: ChainKind[] = ['chemistry', 'nation', 'rating', 'wins'];
 const TARGETS: Record<Exclude<ChainKind, 'nation'>, number[]> = { chemistry: [60, 75, 88, 100], rating: [80, 84, 87, 89], wins: [1, 2, 2, 3] };
 /** Jugadores del país pedido, para el país que más sale; los demás, en proporción */
 const NATION = [2, 3, 5, 7];
-const COINS = [30, 60, 110, 250];
+const COINS = [80, 160, 300, 600];
 /** Cada vuelta entera paga un poco más, hasta un tope */
-const RAISE = 10;
-const MAX_RAISE = 60;
+const RAISE = 20;
+const MAX_RAISE = 120;
 
 export function chainMission(level: number): ChainMission {
   const tier = PATTERN[level % PATTERN.length];
   // Dos seguidas nunca son del mismo tipo
   const kind = KINDS[(level + Math.floor(level / KINDS.length)) % KINDS.length];
   const coins = COINS[tier] + Math.min(MAX_RAISE, Math.floor(level / PATTERN.length) * RAISE);
-  const pack = tier === 3 ? 'gold' : tier === 2 ? 'silver' : undefined;
+  const pack = tier === 3 ? 'stars' : tier === 2 ? 'elite' : tier === 1 ? 'gold' : undefined;
   if (kind !== 'nation') return { level, kind, tier, target: TARGETS[kind][tier], coins, pack };
   const [nation, common] = MISSION_NATIONS[Math.floor(seeded(`cadena:${level}`)() * MISSION_NATIONS.length)];
   const most = Math.max(...MISSION_NATIONS.map(([, n]) => n));

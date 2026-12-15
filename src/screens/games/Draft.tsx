@@ -508,7 +508,7 @@ function Play({ data, go }: { data: ReturnType<typeof useGamePlayers>; go: Scree
     award(got.coins);
     const all = got.fresh.includes('all');
     // El pleno da además un sobre de oro
-    if (all) giftPacks(['gold']);
+    if (all) giftPacks(['elite']);
     toast(all ? t('¡Pleno de misiones!') : t('¡Misión cumplida!'), all ? t('+{n} monedas y un sobre en Mis sobres', { n: fmtCoins(paid(got.coins)) }) : t('+{n} monedas', { n: fmtCoins(paid(got.coins)) }), 'gold');
     celebrate('correct', all);
   }, [finished, cast.ready, picks, extras, captain]);

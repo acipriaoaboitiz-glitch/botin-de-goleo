@@ -15,7 +15,7 @@ export interface Mission {
 }
 
 /** Extra por cumplir las tres con el mismo draft */
-export const ALL_BONUS = 100;
+export const ALL_BONUS = 400;
 
 /** Los países que más salen en los sobres, con cuántos se piden en el once: hay que buscarlos, pero salen */
 export const MISSION_NATIONS: [string, number][] = [['Spain', 5], ['France', 4], ['Brazil', 3], ['England', 5], ['Italy', 3], ['Germany', 4], ['Netherlands', 2]];
@@ -33,9 +33,9 @@ export function dailyMissions(day: string): Mission[] {
   // Las dos más duras a la vez no se piden
   if (chemistry === CHEMISTRY.length - 1 && rating === RATING.length - 1) rating--;
   return [
-    { id: 'nation', nation, target: wanted, coins: 60 },
-    { id: 'chemistry', target: CHEMISTRY[chemistry], coins: 40 },
-    { id: 'rating', target: RATING[rating], coins: 40 },
+    { id: 'nation', nation, target: wanted, coins: 200 },
+    { id: 'chemistry', target: CHEMISTRY[chemistry], coins: 120 },
+    { id: 'rating', target: RATING[rating], coins: 120 },
   ];
 }
 
