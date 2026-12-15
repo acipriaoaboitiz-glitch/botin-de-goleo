@@ -42,6 +42,8 @@ const FULL = 0.75;
 
 /** Hasta qué distancia de lado a lado se une un hueco con los de la línea de al lado */
 const REACH = 26;
+/** Más separados que esto, dos de la misma línea ya no se unen entre ellos */
+const GAP = 45;
 
 /**
  * Qué huecos del campo van unidos, como las líneas de química del FIFA: los vecinos de cada línea y,
@@ -56,7 +58,18 @@ export function neighbours(slots: { id: string; x: number; y: number; role?: str
   const keeper = (s: { id: string; role?: string; spot?: string }) => s.role === 'POR' || s.spot === 'POR' || s.id.startsWith('POR');
   const central = (s: { x: number; spot?: string }) => (s.spot ? s.spot === 'DFC' : Math.abs(s.x - 50) <= REACH);
   rows.forEach((row, i) => {
-    row.slice(1).forEach((s, j) => add(row[j].id, s.id));
+    row.slice(1).forEach((s, j) => {
+      // Dos de la misma línea con el campo entero en medio no se unen (la línea cruzaría a otras):
+      // cada uno se une con el más cercano de la línea de arriba y de la de abajo
+      if (s.x - row[j].x <= GAP) return add(row[j].id, s.id);
+      for (const lone of [row[j], s]) {
+        for (const next of [rows[i - 1], rows[i + 1]]) {
+          if (!next?.length) continue;
+          const d = Math.min(...next.map((o) => Math.abs(o.x - lone.x)));
+          next.filter((o) => !keeper(o) && Math.abs(o.x - lone.x) <= d + 1).forEach((o) => add(lone.id, o.id));
+        }
+      }
+    });
     for (const s of row) {
       for (const step of [1, -1]) {
         for (let j = i + step; j >= 0 && j < rows.length; j += step) {

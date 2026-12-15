@@ -49,6 +49,15 @@ describe('química del draft', () => {
     expect(linkBetween(mate('x', 'leyendas', true), mate('y', 'leyendas', true))).toBe('weak');
   });
 
+  it('en el 4-1-2-1-2 abierto los interiores no se cruzan el campo: se unen con el MCD y el MCO', () => {
+    const slots = DRAFT_SHAPES['4-1-2-1-2 abierta'];
+    const spot = Object.fromEntries(slots.map((s) => [s.id, s.spot]));
+    const pairs = neighbours(slots).map(([a, b]) => [spot[a], spot[b]].sort().join('-'));
+    expect(pairs).not.toContain('MD-MI');
+    expect(pairs).toContain('MCD-MI');
+    expect(pairs).toContain('MCD-MD');
+  });
+
   it('en todas las formaciones nadie se queda suelto', () => {
     for (const slots of Object.values(DRAFT_SHAPES)) {
       const joined = new Set(neighbours(slots).flat());
