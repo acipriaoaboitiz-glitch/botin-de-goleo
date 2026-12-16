@@ -75,7 +75,7 @@ export function CardBack() {
 /** Dónde va la cara: grande, como en el FIFA, con los hombros hasta el nombre y el centro de la cabeza donde la aureola del fondo */
 const FACE = { x: 12.5, y: 3.5, size: 53 };
 /** El hexágono de los otros puestos */
-const HEX = 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)';
+const HEX = 'polygon(20% 0, 80% 0, 100% 50%, 80% 100%, 20% 100%, 0 50%)';
 
 /** El color de la luz de una carta, como el destello de los sobres del EA FC: bronce, plata, oro, ídolo, leyenda… */
 export function cardFlare(player: GamePlayer, rating: number) {
@@ -103,14 +103,13 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
       special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}
       // Los otros puestos que juega: hexágonos del metal de la carta, asomando por el borde derecho para no tapar la cara
       outside={others.length > 0 && (
-          <span className="absolute flex flex-col gap-[2.5px]" style={{ right: -3.6, top: 22.5 }}>
+          <span className="absolute flex flex-col gap-[2px]" style={{ right: -4.6, top: 22 }}>
             {others.map((spot) => (
-              <b
-                key={spot}
-                className="card-font grid h-[9.6px] w-[13.6px] place-items-center text-[5.6px] font-bold uppercase leading-none"
-                style={{ clipPath: HEX, background: `linear-gradient(180deg, ${look.rim[0]}, ${look.rim[2]})`, color: look.dark ? look.ink : '#1a1206', filter: 'drop-shadow(0 0.5px 0.6px rgb(0 0 0 / 0.45))' }}
-              >
-                <span className="grid size-full place-items-center" style={{ clipPath: HEX, background: look.dark ? `linear-gradient(180deg, ${look.fill[0]}, ${look.fill[1]})` : `linear-gradient(180deg, ${look.rim[2]}, ${look.rim[1]})`, transform: 'scale(0.86)' }}>{t(SPOT_LABEL[spot])}</span>
+              <b key={spot} className="relative grid h-[11px] w-[17.5px] place-items-center" style={{ filter: 'drop-shadow(0 0.6px 0.8px rgb(0 0 0 / 0.55))' }}>
+                {/* El canto, del metal de la carta, y dentro el hexágono claro con la letra oscura: se lee en cualquier carta */}
+                <span aria-hidden className="absolute inset-0" style={{ clipPath: HEX, background: `linear-gradient(180deg, ${look.rim[1]}, ${look.rim[1]}cc)` }} />
+                <span aria-hidden className="absolute inset-[0.8px]" style={{ clipPath: HEX, background: 'linear-gradient(180deg, #fffdf6, #efe3c4)' }} />
+                <span className="card-font relative text-[6.2px] font-bold uppercase leading-none tracking-[-0.03em] text-[#1a1206]">{t(SPOT_LABEL[spot])}</span>
               </b>
             ))}
           </span>
