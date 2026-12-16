@@ -170,17 +170,37 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
 
       {style === 'bronze' && <path d="M-2 54L38 -2H46L-2 66Z" fill={look.shine} opacity="0.1" />}
 
-      {/* El pico: una cuña encendida y las líneas que lo acompañan (en todas las cartas) */}
+    </>
+  );
+}
+
+/**
+ * Lo que comparten todas las cartas, también las de promo, por encima de su fondo: el pico encendido
+ * y la placa del nombre, oscura y con filos.
+ */
+export function CardPlate({ look, id, dark = 0.4, thin }: { look: Look; id: string; /** Cuánto se oscurece la placa */ dark?: number; /** Con una sola línea en el pico */ thin?: boolean }) {
+  const [light, , accent] = look.rim;
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}n`} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor={accent} stopOpacity="0" />
+          <stop offset="0.45" stopColor={accent} stopOpacity="0.95" />
+          <stop offset="0.75" stopColor={light} stopOpacity="0.8" />
+          <stop offset="1" stopColor={light} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* El pico: una cuña encendida y las líneas que lo acompañan */}
       <path d={`${vee(73.6, 2)}V96H3Z`} fill={`url(#${id}r)`} opacity="0.34" />
       <path d="M32 92L21 80.5M32 92L43 80.5M32 92V82.5M32 92L26.5 82M32 92L37.5 82" fill="none" stroke={light} strokeWidth="0.22" opacity="0.55" />
       <g fill="none" stroke={`url(#${id}r)`}>
         <path d={vee(70.5, 0)} strokeWidth={0.7} opacity="0.85" />
-        {style !== 'bronze' && <path d={vee(73.6, 2)} strokeWidth="0.3" opacity="0.6" />}
+        {!thin && <path d={vee(73.6, 2)} strokeWidth="0.3" opacity="0.6" />}
       </g>
 
       {/* La placa del nombre: oscura, con filo y un reflejo arriba */}
-      <path d="M6 51.6H58L62.5 58.8L58 66H6L1.5 58.8Z" fill="#05030a" opacity={hero ? 0.52 : 0.4} />
-      <path d="M6 51.6H58M6 66H58" fill="none" stroke={`url(#${id}s)`} strokeWidth={0.8} />
+      <path d="M6 51.6H58L62.5 58.8L58 66H6L1.5 58.8Z" fill="#05030a" opacity={dark} />
+      <path d="M6 51.6H58M6 66H58" fill="none" stroke={`url(#${id}n)`} strokeWidth={0.8} />
       <path d="M6 51.6L1.5 58.8L6 66M58 51.6L62.5 58.8L58 66" fill="none" stroke={light} strokeWidth="0.6" />
       <path d="M8 53.3H56L59.4 58.8L56 64.3H8L4.6 58.8Z" fill="none" stroke={accent} strokeWidth="0.2" opacity="0.6" />
       <path d="M10 52.2H30L27 65.4H7Z" fill="#fff" opacity="0.07" />
@@ -189,12 +209,11 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
 }
 
 /** El remate del marco, por encima del borde: filetes en los hombros y los costados */
-export function CardFiligree({ metal, look, id }: { metal: PlainMetal; look: Look; id: string }) {
-  const style = STYLES[metal];
+export function CardFiligree({ look, id, thin }: { look: Look; id: string; /** El bronce, con un filete menos */ thin?: boolean }) {
   return (
     <g fill="none" stroke={`url(#${id}r)`} strokeLinecap="round">
       <path d="M3 14V9.6C8.5 9.6 14 8.6 18.5 5M61 14V9.6C55.5 9.6 50 8.6 45.5 5" strokeWidth="0.5" />
-      {style !== 'bronze' && <path d="M4.8 13V11.8C10 11.7 15.5 10.4 20.5 7M59.2 13V11.8C54 11.7 48.5 10.4 43.5 7" strokeWidth="0.35" opacity="0.7" />}
+      {!thin && <path d="M4.8 13V11.8C10 11.7 15.5 10.4 20.5 7M59.2 13V11.8C54 11.7 48.5 10.4 43.5 7" strokeWidth="0.35" opacity="0.7" />}
       <path d="M21 5.6C25 7 29 6.8 32 5.2C35 6.8 39 7 43 5.6" strokeWidth="0.4" />
       <path d="M2.9 20V46M61.1 20V46" strokeWidth="0.9" strokeDasharray="12 2.5 1.2 2.5" />
       <path d="M4.7 24V42M59.3 24V42" strokeWidth="0.25" opacity="0.8" />

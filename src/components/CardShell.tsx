@@ -6,7 +6,7 @@
 import { motion } from 'framer-motion';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Level } from '../logic/tiers';
-import { CardFiligree, CardTexture } from './CardArt';
+import { CardFiligree, CardPlate, CardTexture } from './CardArt';
 import { Bevel, Brushed, Glare, Reflection, useTilt } from './CardSheen';
 
 export const CARD_W = 64;
@@ -345,11 +345,12 @@ export function CardShell({ metal, special, showcase, children }: {
               )}
               {look.art ? <Back motif={look.art.motif} color={look.art.color} id={id} /> : <CardTexture metal={metal as PlainMetal} look={look} id={id} />}
               {brushed && <Brushed id={id} />}
+              <CardPlate look={look} id={id} dark={metal === 'legend' || metal === 'idol' || look.art ? 0.52 : 0.4} thin={metal === 'bronze'} />
               <Reflection id={id} sway={showcase} />
             </g>
-            <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={look.art ? 1.5 * (look.edge ?? 1) : 2} />
+            <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={Math.max(2, 1.5 * (look.edge ?? 1))} />
             <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={0.5 * (look.edge ?? 1)} opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
-            {!look.art && <CardFiligree metal={metal as PlainMetal} look={look} id={id} />}
+            <CardFiligree look={look} id={id} thin={metal === 'bronze'} />
             <Bevel id={id} shape={SHAPE} width={0.75 * (look.edge ?? 1)} />
           </svg>
           {metal === 'goat' && (
