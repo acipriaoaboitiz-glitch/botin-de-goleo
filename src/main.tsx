@@ -6,6 +6,9 @@ import '@fontsource/barlow-condensed/800.css';
 import '@fontsource/kanit/500.css';
 import '@fontsource/kanit/600.css';
 import '@fontsource/kanit/700.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import '@fontsource-variable/plus-jakarta-sans';
 import './index.css';
 // Se carga ya: el aviso para instalar la app llega al principio y no se repite

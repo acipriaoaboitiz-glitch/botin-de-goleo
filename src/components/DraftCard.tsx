@@ -37,7 +37,7 @@ export function Name({ name, color, light }: { name: string; color: string; /** 
     void document.fonts?.ready.then(fit);
   }, [name]);
   return (
-    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 font-semibold uppercase leading-[12.5px] tracking-[0.02em]" style={{ color, fontSize: nameSize(name), textShadow: light ? '0 0.5px 0 rgb(255 255 255 / 0.6)' : '0 1px 2px rgb(0 0 0 / 0.7)' }}>
+    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 font-bold leading-[12.5px] tracking-[-0.01em]" style={{ color, fontSize: nameSize(name), textShadow: light ? '0 0.5px 0 rgb(255 255 255 / 0.6)' : '0 1px 2px rgb(0 0 0 / 0.7)' }}>
       {name}
     </span>
   );
@@ -126,7 +126,7 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
 
       {/* La media grande y, justo debajo, su puesto */}
       <span className="absolute flex w-[21px] flex-col items-center leading-none" style={{ left: 5.6, top: 11.6, color: look.ink, textShadow: look.dark ? '0 0.5px 0 rgb(255 255 255 / 0.7)' : '0 1px 2px rgb(0 0 0 / 0.65)' }}>
-        <b className="card-font text-[21px] leading-[0.92] tracking-[-0.04em]">{rating}</b>
+        <b className="card-font text-[19.5px] font-bold leading-[0.92] tracking-[-0.05em]">{rating}</b>
         <b className="card-font mt-[1px] text-[8.4px] font-semibold uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
 
@@ -142,7 +142,7 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         {stats.values.map((value, i) => (
           <g key={i} fill={look.ink} textAnchor="middle" style={{ fontFamily: 'var(--font-card)' }}>
             <text x={4.25 + i * 8.5} y={3.1} fontSize={3} fontWeight={500} opacity={0.85} letterSpacing={0.05}>{t(stats.labels[i])}</text>
-            <text x={4.25 + i * 8.5} y={8.3} fontSize={5.4} fontWeight={600} letterSpacing={-0.1} style={{ paintOrder: 'stroke' }} stroke={look.dark ? 'rgb(255 255 255 / 0.35)' : 'rgb(0 0 0 / 0.3)'} strokeWidth={0.3}>{value}</text>
+            <text x={4.25 + i * 8.5} y={8.3} fontSize={5.2} fontWeight={700} letterSpacing={-0.15} style={{ paintOrder: 'stroke' }} stroke={look.dark ? 'rgb(255 255 255 / 0.35)' : 'rgb(0 0 0 / 0.3)'} strokeWidth={0.3}>{value}</text>
           </g>
         ))}
       </svg>
