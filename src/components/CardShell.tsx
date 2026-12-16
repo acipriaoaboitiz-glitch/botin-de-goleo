@@ -35,7 +35,7 @@ export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string
   top: { rim: ['#ffe3e6', '#d02542', '#ffb0bb'], fill: ['#d42c4a', '#7c1128', '#2d050e'], shine: '#ffc2cb', ink: '#fff0f2' },
   idol: { rim: ['#fff1cf', '#ff6a1a', '#ffc04d'], fill: ['#a3211d', '#520a19', '#120207'], shine: '#ff6a2a', ink: '#fff3e0' },
   legend: { rim: ['#fffbe6', '#b8862a', '#f7d77a'], fill: ['#fffaf0', '#f0dfb4', '#b98f3e'], shine: '#fff1c2', ink: '#2c1f06', dark: true },
-  xmas: { rim: ['#ffffff', '#d4203f', '#ffe0e5'], fill: ['#3fa9f5', '#0b3d8c', '#020a24'], shine: '#bfe6ff', ink: '#ffffff', art: { motif: 'frost', color: '#ffffff' }, edge: 1.2 },
+  xmas: { rim: ['#ffffff', '#7cc9f0', '#e9f7ff'], fill: ['#3fa9f5', '#0b3d8c', '#020a24'], shine: '#bfe6ff', ink: '#ffffff', art: { motif: 'frost', color: '#ffffff' }, edge: 1.2 },
   scorer: { rim: ['#ffffff', '#ff1f7a', '#ffd1e8'], fill: ['#6a0c47', '#22041a', '#050105'], shine: '#ff3d9a', ink: '#ffffff', art: { motif: 'blades', color: '#ff6cbf' }, edge: 1.2 },
   once: { rim: ['#fff3b0', '#e3a30f', '#ffe27a'], fill: ['#12287a', '#060f3d', '#010312'], shine: '#3f6dff', ink: '#ffe9a0', art: { motif: 'sapphire', color: '#ffd35a' }, edge: 1.35 },
   young: { rim: ['#e6dcff', '#6a3cff', '#6ff3ff'], fill: ['#4a25c4', '#170b5c', '#03020f'], shine: '#6ff0ff', ink: '#ffffff', art: { motif: 'aurora', color: '#ffffff' }, edge: 1.2 },
