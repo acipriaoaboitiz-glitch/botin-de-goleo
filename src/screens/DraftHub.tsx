@@ -176,7 +176,7 @@ function DraftPreview({ saved, rating }: { saved: SavedDraft | null; rating: (p:
   return (
     <span className="block w-full space-y-2">
       {/* El mismo campo para todas las formaciones: el draft y tu equipo se ven iguales */}
-      <span className="relative block h-[30rem] w-full [container-type:size] pc:h-[36rem]">
+      <span className="relative block h-[24rem] w-full [container-type:size] pc:h-[36rem]">
       {/* El campo, con sus líneas */}
       <span aria-hidden className="absolute inset-[2%] overflow-hidden rounded-2xl border-2 border-white/40 shadow-[0_14px_30px_-10px_rgb(0_0_0/0.8)]" style={{ background: 'repeating-linear-gradient(180deg, #1f9a4c 0 12.5%, #188a42 12.5% 25%)' }}>
         <span className="absolute inset-x-0 top-1/2 h-0.5 bg-white/45" />
