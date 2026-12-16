@@ -34,6 +34,8 @@ export interface Who {
   team: string;
   /** Colores sueltos, para equipos que no están en la lista (Tu carrera) */
   colors?: [string, string];
+  /** La camiseta del portero de ese equipo, si va de uniforme propio */
+  keeperShirt?: string;
   player?: Pick<FPlayer, 'name' | 'number'>;
 }
 
@@ -59,13 +61,13 @@ function picture(src: string | undefined) {
 }
 
 /** La equipación del club, con su dibujo real si lo hay */
-function lookOf({ team, colors, player }: Who, role: 'kicker' | 'keeper' | 'wall'): Look {
+function lookOf({ team, colors, keeperShirt: gk, player }: Who, role: 'kicker' | 'keeper' | 'wall'): Look {
   const [main, second] = colors ?? teamById(team).colors;
   const skin = '#c68e6c';
   const hair = '#2a1c14';
   const name = (player?.name ?? '').trim().split(/\s+/).at(-1)?.toUpperCase().slice(0, 11);
   if (role === 'keeper') {
-    const shirt = keeperShirt(team);
+    const shirt = gk ?? keeperShirt(team);
     return { shirt, sleeve: shirt, shorts: '#111827', socks: shirt, number: player?.number ?? 1, keeper: true, skin, hair };
   }
   const real = colors ? undefined : realKit(team);

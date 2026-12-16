@@ -31,7 +31,16 @@ interface Shot {
   mine: boolean;
 }
 
+/** Cada equipo con su uniforme, como en un partido: solo cambian el nombre y el dorsal */
+const KITS = {
+  mine: { colors: ['#1d4ed8', '#ffffff'] as [string, string], keeperShirt: '#facc15' },
+  theirs: { colors: ['#dc2626', '#ffffff'] as [string, string], keeperShirt: '#16a34a' },
+};
+
 const scored = (list: PenaltyResult[]) => list.filter((r) => r === 'gol').length;
+
+/** El dorsal en la tanda: el suyo si lo tiene; si no, el de su sitio en el once (el portero, el 1) */
+const dorsal = (xi: Starter[], p: Starter) => p.card.number ?? (p.position === 'POR' ? 1 : [...xi].filter((q) => q.position !== 'POR').indexOf(p) + 2);
 
 export function Shootout({ mine: own, theirs: rival, rivalName, onDone, onSkip }: {
   mine: Starter[];
@@ -120,8 +129,8 @@ export function Shootout({ mine: own, theirs: rival, rivalName, onDone, onSkip }
       <Pitch3D
         stage={PENALTY_STAGE}
         move={shot?.move}
-        taker={{ team: taker.card.team, player: taker.card }}
-        goalie={{ team: stopper.card.team, player: stopper.card }}
+        taker={{ team: taker.card.team, ...KITS[kicking ? 'mine' : 'theirs'], player: { name: taker.card.name, number: dorsal(kicking ? own : rival, taker) } }}
+        goalie={{ team: stopper.card.team, ...KITS[kicking ? 'theirs' : 'mine'], player: { name: stopper.card.name, number: 1 } }}
         onSwipe={kicking && !shot && !champion ? kick : undefined}
         onTap={!kicking && !shot && !champion ? dive : undefined}
         onDone={land}
