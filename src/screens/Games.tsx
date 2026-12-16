@@ -150,7 +150,7 @@ export function Games({ go }: ScreenProps) {
               type="button"
               aria-current={on ? 'true' : undefined}
               onClick={() => jump(i)}
-              className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-bold ${on ? 'border-volt bg-volt/15 text-volt' : 'border-white/[0.08] bg-surface/80 text-muted'}`}
+              className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-bold transition-colors ${on ? 'border-volt/70 bg-volt/15 text-volt shadow-[0_0_20px_-8px_rgb(0_245_140)]' : 'border-white/[0.07] bg-white/[0.035] text-muted hover:text-ink'}`}
             >
               <Icon {...ICON} size={15} /> {t(section.title)}
             </button>

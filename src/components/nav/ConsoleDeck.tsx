@@ -64,7 +64,7 @@ export function ConsoleDeck({ route, onSelect, onStep, onProfile, onAlerts, onBo
                   {on && <motion.span aria-hidden layoutId="deck-light" transition={run} className="deck-light absolute inset-0 rounded-2xl" />}
                   <Icon {...ICON} size={big ? 22 : 17} className="relative shrink-0" style={on ? { color: ACCENTS[tab], filter: `drop-shadow(0 0 8px ${ACCENTS[tab]})` } : undefined} />
                   <span className="relative min-w-0 max-w-full">
-                    <span className={`display block truncate px-1 text-center uppercase italic leading-none ${big ? 'text-[15px] ancho:text-lg' : 'text-[11.5px] tracking-normal ancho:text-[12.5px]'}`}>
+                    <span className={`display block truncate px-1 text-center uppercase italic leading-none ${big ? 'text-[13px] ancho:text-[15px]' : 'text-[11.5px] tracking-normal ancho:text-[12.5px]'}`}>
                       {/* Donde falta sitio, el nombre corto */}
                       <span className="ancho:hidden">{t(short ?? label)}</span>
                       <span className="hidden ancho:inline">{t(label)}</span>

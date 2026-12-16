@@ -35,10 +35,10 @@ export function LeagueCarousel({ value, onChange, modes, allLabel }: {
   const options = [
     ...(modes
       ? [
-          { code: 'todo', name: allLabel ?? t('Todo'), color: '#00f58c', icon: <Globe2 size={20} className="text-volt" /> },
+          { code: 'todo', name: allLabel ?? t('Todo'), color: '#00f58c', icon: <Globe2 size={17} className="text-volt" /> },
         ]
       : []),
-    ...COMPETITIONS.map((c) => ({ code: c.code, name: c.name, color: c.color, icon: <LeagueLogo competition={c} /> })),
+    ...COMPETITIONS.map((c) => ({ code: c.code, name: c.name, color: c.color, icon: <LeagueLogo competition={c} size={18} /> })),
   ];
 
   // Se desplaza solo la tira: scrollIntoView movería también la pantalla
@@ -59,17 +59,17 @@ export function LeagueCarousel({ value, onChange, modes, allLabel }: {
             aria-pressed={active}
             onClick={() => onChange(o.code)}
             whileTap={{ scale: 0.94 }}
-            className={`relative flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-3 text-[13px] font-bold ${active ? 'border-transparent text-ink' : 'border-white/[0.08] bg-surface/80 text-muted'}`}
+            className={`relative flex min-h-11 shrink-0 items-center gap-2 rounded-full border pl-2 pr-3.5 text-[13px] font-bold transition-colors ${active ? 'border-transparent text-ink' : 'border-white/[0.07] bg-white/[0.035] text-muted hover:text-ink'}`}
           >
             {active && (
               <motion.span
                 layoutId={id}
                 transition={spring}
-                className="absolute inset-0 rounded-2xl border-2"
-                style={{ borderColor: o.color, background: `linear-gradient(160deg, ${o.color}59, ${o.color}14)` }}
+                className="absolute inset-0 rounded-full border"
+                style={{ borderColor: `${o.color}cc`, background: `linear-gradient(180deg, ${o.color}4d, ${o.color}14)`, boxShadow: `inset 0 1px 0 rgb(255 255 255 / 0.18), 0 0 24px -8px ${o.color}` }}
               />
             )}
-            <span aria-hidden className="relative">{o.icon}</span>
+            <span aria-hidden className="relative grid size-7 place-items-center rounded-full bg-black/25">{o.icon}</span>
             <span className="relative whitespace-nowrap">{o.name}</span>
           </motion.button>
         );

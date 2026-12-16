@@ -38,10 +38,10 @@ export function ModeChips({ hideLegends, line }: { hideLegends?: boolean; /** To
             aria-pressed={on}
             onClick={() => setMode(o)}
             whileTap={{ scale: 0.94 }}
-            className={`relative flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-3 text-[13px] font-bold ${on ? 'border-transparent text-ink' : 'border-white/[0.08] bg-surface/80 text-muted'}`}
+            className={`relative flex min-h-11 shrink-0 items-center gap-2 rounded-full border pl-2 pr-3.5 text-[13px] font-bold transition-colors ${on ? 'border-transparent text-ink' : 'border-white/[0.07] bg-white/[0.035] text-muted hover:text-ink'}`}
           >
-            {on && <motion.span layoutId={id} transition={spring} className="absolute inset-0 rounded-2xl border-2" style={{ borderColor: color, background: `linear-gradient(160deg, ${color}59, ${color}14)` }} />}
-            <span aria-hidden className="relative"><ModeIcon mode={o} /></span>
+            {on && <motion.span layoutId={id} transition={spring} className="absolute inset-0 rounded-full border" style={{ borderColor: `${color}cc`, background: `linear-gradient(180deg, ${color}4d, ${color}14)`, boxShadow: `inset 0 1px 0 rgb(255 255 255 / 0.18), 0 0 24px -8px ${color}` }} />}
+            <span aria-hidden className="relative grid size-7 place-items-center rounded-full bg-black/25"><ModeIcon mode={o} size={17} /></span>
             <span className="relative whitespace-nowrap">{modeLabel(o)}</span>
           </motion.button>
         );

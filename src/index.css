@@ -13,7 +13,8 @@
   --color-muted: #94a3b8;
   --color-faint: #475569;
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Oswald', system-ui, sans-serif;
+  /* Títulos y números grandes: la misma letra que las cartas (la del EA FC) */
+  --font-display: 'Kanit', 'Barlow Condensed', system-ui, sans-serif;
   /* La de las cartas: geométrica, la más parecida a la del EA FC */
   --font-card: 'Kanit', 'Barlow Condensed', system-ui, sans-serif;
 }
@@ -294,8 +295,8 @@ body::after {
 @utility display {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.005em;
   line-height: 1;
 }
 

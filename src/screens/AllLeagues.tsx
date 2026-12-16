@@ -1,6 +1,6 @@
 /* El directo de "Todas": lo más inmediato de cada liga. Y la galería de leyendas. */
 import { motion } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
+import { CalendarClock, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { TeamCrest } from '../components/club';
 import { FutCard } from '../components/FutCard';
@@ -84,30 +84,48 @@ function Abroad({ competition, onOpen }: { competition: Competition; onOpen: () 
 
 function Block({ competition, loading, lines, onOpen }: { competition: Competition; loading: boolean; lines: Line[]; onOpen: () => void }) {
   return (
-    <section className="card overflow-hidden" style={{ backgroundImage: `linear-gradient(160deg, ${competition.color}26, transparent 55%)` }}>
-      <motion.button type="button" whileTap={{ scale: 0.96 }} onClick={onOpen} className="flex min-h-12 w-full items-center gap-2 border-b border-white/[0.07] px-3 py-2 text-left">
-        <LeagueLogo competition={competition} size={26} />
-        <span className="display min-w-0 flex-1 truncate text-xl uppercase">{competition.name}</span>
-        <span className="text-[11px] font-bold text-muted">{t('Ver liga')}</span>
-        <ChevronRight {...ICON} size={16} className="text-muted" />
+    <section className="card overflow-hidden" style={{ backgroundImage: `radial-gradient(90% 70% at 0% 0%, ${competition.color}2e, transparent 60%), linear-gradient(to bottom, #131a2b, #0a0e18)` }}>
+      {/* El filo de color de la liga, como en las retransmisiones */}
+      <span aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: `linear-gradient(${competition.color}, transparent 85%)` }} />
+      <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={onOpen} className="flex min-h-[3.25rem] w-full items-center gap-2.5 border-b border-white/[0.06] px-3.5 py-2 text-left">
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04]">
+          <LeagueLogo competition={competition} size={22} />
+        </span>
+        <span className="display min-w-0 flex-1 truncate text-lg uppercase">{competition.name}</span>
+        <span className="flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-white/[0.04] py-1 pl-2.5 pr-1.5 text-[11px] font-bold text-muted">
+          {t('Ver liga')}
+          <ChevronRight {...ICON} size={14} />
+        </span>
       </motion.button>
       {loading && <div className="p-3"><SkeletonRows rows={2} avatar="size-7" /></div>}
-      {!loading && !lines.length && <p className="p-3 text-center text-xs text-muted">{t('Sin partidos que enseñar.')}</p>}
-      <ul className="divide-y divide-white/[0.05]">
+      {!loading && !lines.length && (
+        <p className="flex items-center justify-center gap-2 px-3 py-4 text-xs font-semibold text-muted">
+          <CalendarClock {...ICON} size={15} className="text-faint" />
+          {t('Sin partidos que enseñar.')}
+        </p>
+      )}
+      <ul className="divide-y divide-white/[0.045]">
         {lines.map((line) => (
           <li key={line.id}>
-            <button type="button" onClick={onOpen} className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2">
+            <button type="button" onClick={onOpen} className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-white/[0.025]">
               <span className="flex min-w-0 items-center justify-end gap-2">
                 <span className="truncate text-right text-[13px] font-bold">{teamById(line.home).name}</span>
                 <TeamCrest team={line.home} size={28} />
               </span>
-              <span className="flex w-16 flex-col items-center">
+              <span className="flex w-[4.4rem] flex-col items-center gap-1">
                 {line.score ? (
-                  <b className="display text-2xl">{line.score[0]}-{line.score[1]}</b>
+                  <b className={`display rounded-lg px-2 py-0.5 text-xl tabular-nums ${line.live !== undefined ? 'bg-crimson/15 text-ink ring-1 ring-crimson/40' : 'bg-black/35 ring-1 ring-white/[0.06]'}`}>
+                    {line.score[0]}<span className="px-0.5 opacity-40">-</span>{line.score[1]}
+                  </b>
                 ) : (
-                  <span className="text-center text-[10px] font-bold leading-tight text-muted">{formatWhen(line)}</span>
+                  <span className="w-full rounded-lg bg-white/[0.05] px-1.5 py-1 text-center text-[10px] font-bold leading-tight text-muted ring-1 ring-white/[0.05]">{formatWhen(line)}</span>
                 )}
-                {line.live !== undefined && <span className="whitespace-nowrap text-[11px] font-extrabold text-crimson">● {line.live}</span>}
+                {line.live !== undefined && (
+                  <span className="flex items-center gap-1 whitespace-nowrap text-[10.5px] font-extrabold text-crimson">
+                    <span className="size-1.5 animate-pulse rounded-full bg-crimson shadow-[0_0_8px_currentColor]" />
+                    {line.live}
+                  </span>
+                )}
               </span>
               <span className="flex min-w-0 items-center gap-2">
                 <TeamCrest team={line.away} size={28} />
