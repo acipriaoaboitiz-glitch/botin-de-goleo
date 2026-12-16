@@ -53,7 +53,7 @@ type ButtonProps = {
 };
 
 const VARIANTS = {
-  volt: 'bg-volt text-night border-transparent shadow-[0_8px_30px_-10px_rgb(0_245_140/0.6)]',
+  volt: 'bg-[linear-gradient(180deg,#3dffad,#00e383)] text-night border-transparent shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_8px_30px_-10px_rgb(0_245_140/0.6)]',
   ghost: 'bg-white/[0.05] text-ink border-white/[0.1]',
   danger: 'bg-crimson/15 text-crimson border-crimson/30',
 };
@@ -417,8 +417,11 @@ export function PageHeader({
           </motion.button>
         )}
         <div className="min-w-0">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-volt">{kicker}</p>
-          <h1 className="display text-[2.2rem] uppercase pc:text-[2.6rem]">{title}</h1>
+          <p className="flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-volt">
+            <span aria-hidden className="h-[3px] w-4 rounded-full bg-current shadow-[0_0_10px_currentColor]" />
+            {kicker}
+          </p>
+          <h1 className="display mt-0.5 text-[1.95rem] uppercase pc:text-[2.35rem]">{title}</h1>
         </div>
       </div>
       {right}

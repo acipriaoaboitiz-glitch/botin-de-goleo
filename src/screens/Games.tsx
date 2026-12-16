@@ -214,7 +214,7 @@ function Tile({ game, onClick }: { game: Game; onClick: () => void }) {
         {game.fresh && <span className="absolute left-2 top-2 rounded-full bg-volt px-2 py-0.5 text-[10px] font-extrabold uppercase text-night">{t('Nuevo')}</span>}
       </span>
       <span className="flex flex-1 flex-col p-3 pt-2">
-        <span className="display hyphens-auto break-words text-xl uppercase pc:text-2xl">{t(game.title)}</span>
+        <span className="display break-words text-[1.05rem] uppercase pc:text-xl">{t(game.title)}</span>
         <span className="mt-0.5 block text-[11px] text-muted pc:text-[13px]">{t(game.text)}</span>
         {best > 0 && game.record && <span className="mt-auto block pt-2 text-[11px] font-extrabold text-gold">{t('Récord')} {game.record(best)}</span>}
       </span>

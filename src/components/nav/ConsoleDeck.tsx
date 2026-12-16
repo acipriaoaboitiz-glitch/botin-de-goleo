@@ -59,12 +59,12 @@ export function ConsoleDeck({ route, onSelect, onStep, onProfile, onAlerts, onBo
                   aria-current={on ? 'page' : undefined}
                   aria-label={`${t(label)}. ${status.detail}`}
                   style={{ '--tab': ACCENTS[tab] } as React.CSSProperties}
-                  className={`press deck-tab relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-2xl px-0.5 ${big ? 'h-[66px] gap-0.5' : 'h-11 gap-px ancho:flex-row ancho:gap-2'} ${on ? 'text-ink' : 'text-muted hover:text-ink'}`}
+                  className={`press deck-tab relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-2xl px-0.5 ${big ? 'h-[66px] gap-0.5' : 'h-11 gap-px ancho:flex-row ancho:gap-1.5'} ${on ? 'text-ink' : 'text-muted hover:text-ink'}`}
                 >
                   {on && <motion.span aria-hidden layoutId="deck-light" transition={run} className="deck-light absolute inset-0 rounded-2xl" />}
                   <Icon {...ICON} size={big ? 22 : 17} className="relative shrink-0" style={on ? { color: ACCENTS[tab], filter: `drop-shadow(0 0 8px ${ACCENTS[tab]})` } : undefined} />
                   <span className="relative min-w-0 max-w-full">
-                    <span className={`display block truncate px-1 text-center uppercase italic leading-none tracking-wide ${big ? 'text-[17px] ancho:text-xl' : 'text-[13px] ancho:text-base'}`}>
+                    <span className={`display block truncate px-1 text-center uppercase italic leading-none ${big ? 'text-[15px] ancho:text-lg' : 'text-[11.5px] tracking-normal ancho:text-[12.5px]'}`}>
                       {/* Donde falta sitio, el nombre corto */}
                       <span className="ancho:hidden">{t(short ?? label)}</span>
                       <span className="hidden ancho:inline">{t(label)}</span>
