@@ -164,6 +164,9 @@ const frame = (url: string) => {
   return 'inset-0 size-full object-bottom';
 };
 
+/** Lo que se acercan las caras recortadas en las cartas */
+const ZOOM = 0.88;
+
 /** Busto de carta: recorte de frente que se funde por abajo; sin foto, su camiseta oficial. */
 export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studio }: {
   player: PortraitPlayer;
@@ -188,7 +191,9 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
   // Los de ahora con foto de época propia la tienen por su número de ESPN
   const era = url ? shotOf(player.id) ?? (player.espn ? shotOf(player.espn) : undefined) : undefined;
   const shot = era?.src === url ? era : undefined;
-  const box = shot && headCrop(shot);
+  const crop = shot && headCrop(shot);
+  // En la carta, las caras recortadas un poco más cerca, como en el EA FC (la cabeza sigue arriba y el pecho llega abajo)
+  const box = crop && studio && shot.frame ? { side: crop.side * ZOOM, x: crop.x + (crop.side * (1 - ZOOM)) / 2, y: crop.y + crop.side * (1 - ZOOM) * 0.18 } : crop;
   // Hay fotos tan cerradas que no dan para abrir el plano: en la carta se encoge el óvalo entero
   const shrink = studio && shot && box && !shot.cut ? Math.max(0.8, Math.min(1, 0.58 / (shot.at[2] / box.side))) : 1;
   // La foto medida se coloca con la cabeza centrada y del mismo tamaño que las demás
