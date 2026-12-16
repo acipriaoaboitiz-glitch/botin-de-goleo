@@ -22,7 +22,7 @@ import { PROMO_SKINS } from './promoSkins';
 export const nameSize = (name: string) => (name.length > 13 ? 6 : name.length > 10 ? 7 : name.length > 8 ? 8.2 : 9.2);
 
 /** El nombre, encogido lo justo si aún así se sale: nunca con puntos suspensivos */
-export function Name({ name, color }: { name: string; color: string }) {
+export function Name({ name, color, light }: { name: string; color: string; /** Tinta oscura: sombra clara */ light?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const fit = () => {
@@ -37,7 +37,7 @@ export function Name({ name, color }: { name: string; color: string }) {
     void document.fonts?.ready.then(fit);
   }, [name]);
   return (
-    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 font-semibold uppercase leading-[12.5px] tracking-[0.02em] [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]" style={{ color, fontSize: nameSize(name) }}>
+    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 font-semibold uppercase leading-[12.5px] tracking-[0.02em]" style={{ color, fontSize: nameSize(name), textShadow: light ? '0 0.5px 0 rgb(255 255 255 / 0.6)' : '0 1px 2px rgb(0 0 0 / 0.7)' }}>
       {name}
     </span>
   );
@@ -104,7 +104,7 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         </span>
       </span>
 
-      <span className="absolute flex w-[20px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 6.2, top: 12.6, color: look.ink }}>
+      <span className="absolute flex w-[20px] flex-col items-center leading-none" style={{ left: 6.2, top: 12.6, color: look.ink, textShadow: look.dark ? '0 0.5px 0 rgb(255 255 255 / 0.7)' : '0 1px 2px rgb(0 0 0 / 0.65)' }}>
         <b className="card-font text-[19px] leading-[0.95] tracking-[-0.03em]">{rating}</b>
         <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
         <b className="card-font text-[8px] font-semibold uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
@@ -122,7 +122,7 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
       {/* El nombre, entre dos filetes */}
       <span className="absolute inset-x-[6px] block text-center" style={{ top: 51.5 }}>
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
-        <Name name={name} color={look.ink} />
+        <Name name={name} color={look.ink} light={look.dark} />
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
       </span>
 
@@ -133,7 +133,7 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         {stats.values.map((value, i) => (
           <g key={i} fill={look.ink} textAnchor="middle" style={{ fontFamily: 'var(--font-card)' }}>
             <text x={4.25 + i * 8.5} y={3} fontSize={2.4} fontWeight={500} opacity={0.72} letterSpacing={0.18}>{t(stats.labels[i])}</text>
-            <text x={4.25 + i * 8.5} y={8.3} fontSize={5.4} fontWeight={600} letterSpacing={-0.1} style={{ paintOrder: 'stroke' }} stroke="rgb(0 0 0 / 0.3)" strokeWidth={0.3}>{value}</text>
+            <text x={4.25 + i * 8.5} y={8.3} fontSize={5.4} fontWeight={600} letterSpacing={-0.1} style={{ paintOrder: 'stroke' }} stroke={look.dark ? 'rgb(255 255 255 / 0.35)' : 'rgb(0 0 0 / 0.3)'} strokeWidth={0.3}>{value}</text>
           </g>
         ))}
       </svg>

@@ -16,6 +16,7 @@ interface Look {
   rim: [string, string, string];
   fill: [string, string, string];
   shine: string;
+  dark?: boolean;
 }
 
 /** La trama del metal: ancho y alto de la tesela, su dibujo y cuánto se ve */
@@ -39,15 +40,46 @@ function texture(style: Style, c: string) {
   }
 }
 
-/** Anillos de radios alrededor de la cara */
-const rays = (n: number, from: number, to: number) =>
-  Array.from({ length: n }, (_, i) => {
-    const a = (i * 2 * Math.PI) / n;
-    const at = (r: number) => `${(39 + Math.cos(a) * r).toFixed(2)} ${(29 + Math.sin(a) * r).toFixed(2)}`;
-    return `M${at(from)}L${at(i % 2 ? to : to + 5)}`;
-  }).join('');
+/** Una lengua de fuego: sale de la base (x, y), ancha w, sube h y se tuerce `lean` */
+const tongue = (x: number, y: number, w: number, h: number, lean: number) =>
+  `M${x - w / 2} ${y}C${x - w / 2} ${y - h * 0.45} ${x + lean - w * 0.3} ${y - h * 0.6} ${x + lean} ${y - h}C${x + lean * 0.4 + w * 0.15} ${y - h * 0.62} ${x + w / 2} ${y - h * 0.4} ${x + w / 2} ${y}Z`;
+/** El fuego de los ídolos: varias lenguas a cada lado, que se abren hacia fuera */
+const FLAMES = [
+  tongue(0, 82, 12, 58, -4), tongue(7, 84, 9, 44, 3), tongue(-2, 66, 8, 36, 3), tongue(13, 86, 8, 28, 4), tongue(3, 50, 5, 20, -1),
+  tongue(64, 82, 12, 58, 4), tongue(57, 84, 9, 44, -3), tongue(66, 66, 8, 36, -3), tongue(51, 86, 8, 28, -4), tongue(61, 50, 5, 20, 1),
+].join('');
+/** [x, y, radio, cuánto se ve] */
+const EMBERS: [number, number, number, number][] = [
+  [6, 30, 0.45, 0.9], [10, 22, 0.3, 0.6], [3.5, 40, 0.35, 0.7], [58, 36, 0.45, 0.9], [61, 26, 0.3, 0.7], [55, 20, 0.25, 0.5], [13, 44, 0.25, 0.55], [52, 46, 0.3, 0.6],
+];
 
-const LEGEND_RAYS = rays(40, 24.5, 28);
+/** El sol de las leyendas: cuñas finas desde el centro de la cara */
+const SUN = Array.from({ length: 28 }, (_, i) => {
+  const a = (i * 2 * Math.PI) / 28;
+  const w = 0.045;
+  const at = (r: number, d: number) => `${(39 + Math.cos(a + d) * r).toFixed(2)} ${(29 + Math.sin(a + d) * r).toFixed(2)}`;
+  return `M${at(6, 0)}L${at(60, -w)}L${at(60, w)}Z`;
+});
+
+/** Una hoja de laurel en la circunferencia de la aureola, inclinada con ella */
+const laurel = (deg: number, side: 1 | -1) => {
+  const a = (deg * Math.PI) / 180;
+  const [x, y] = [39 + Math.cos(a) * 22.6, 29 + Math.sin(a) * 22.6];
+  const turn = deg + 90 * side + 25 * side;
+  return leafAt(x, y, turn);
+};
+const leafAt = (x: number, y: number, turn: number) => {
+  const r = (turn * Math.PI) / 180;
+  const [dx, dy] = [Math.cos(r) * 1.7, Math.sin(r) * 1.7];
+  const [nx, ny] = [-Math.sin(r) * 0.7, Math.cos(r) * 0.7];
+  const p = (u: number, v: number) => `${u.toFixed(2)} ${v.toFixed(2)}`;
+  return `M${p(x - dx, y - dy)}Q${p(x + nx, y + ny)} ${p(x + dx, y + dy)}Q${p(x - nx, y - ny)} ${p(x - dx, y - dy)}Z`;
+};
+/** El laurel sube por los dos lados de la aureola, de abajo arriba */
+const WREATH = [
+  ...[150, 162, 174, 186, 198, 210, 222].map((d) => laurel(d, 1)),
+  ...[30, 18, 6, -6, -18, -30, -42].map((d) => laurel(d, -1)),
+].join('');
 
 /** La silueta del pico repetida hacia dentro: líneas que acompañan el borde de abajo */
 const vee = (y: number, inset: number) =>
@@ -58,7 +90,7 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
   const style = STYLES[metal];
   /** Las de metal oscurecen un poco menos el pie: su color es el que manda */
   const hero = style === 'idol' || style === 'legend';
-  const tile = texture(style, look.shine);
+  const tile = texture(style, look.dark ? look.rim[1] : look.shine);
   const [light, , accent] = look.rim;
   return (
     <>
@@ -84,51 +116,56 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
 
       {style === 'legend' && (
         <>
-          {/* Cristal tallado: facetas grandes que cruzan la carta */}
-          <path d="M-2 44L30 -2H40L-2 60Z" fill={light} opacity="0.09" />
-          <path d="M-2 66L52 -2H55L-2 71Z" fill={accent} opacity="0.22" />
-          <path d="M66 30L30 94H44L66 54Z" fill={light} opacity="0.07" />
-          <path d="M66 24L26 94H28L66 29Z" fill={accent} opacity="0.2" />
-          {/* La aureola tras la cara */}
-          <g fill="none" stroke={look.shine}>
-            <circle cx="39" cy="29" r="18" strokeWidth="0.55" opacity="0.8" />
-            <circle cx="39" cy="29" r="20.2" strokeWidth="1.5" strokeDasharray="0.35 1.77" opacity="0.7" />
-            <circle cx="39" cy="29" r="22.8" strokeWidth="0.3" strokeDasharray="14 5" opacity="0.75" />
-            <path d={LEGEND_RAYS} strokeWidth="0.3" opacity="0.4" />
+          {/* Icono: marfil y oro. Un sol de rayos dorados tras la cara */}
+          <g>
+            {SUN.map((d, i) => <path key={i} d={d} fill={i % 2 ? accent : look.rim[1]} opacity={i % 2 ? 0.35 : 0.22} />)}
           </g>
-          {/* Abanicos de líneas en los costados */}
-          <g fill="none" stroke={`url(#${id}s)`} strokeWidth="0.8">
-            {[0, 1, 2, 3].map((i) => (
-              <g key={i} opacity={1 - i * 0.18}>
-                <path d={`M-2 ${88 - i * 3.4}C${14 - i * 2} ${76 - i * 4} ${12 - i * 2} ${54 - i * 4} -2 ${38 - i * 5}`} />
-                <path d={`M66 ${88 - i * 3.4}C${50 + i * 2} ${76 - i * 4} ${52 + i * 2} ${54 - i * 4} 66 ${38 - i * 5}`} />
-              </g>
-            ))}
+          {/* Aureola de oro, doble, con su corona de laurel a los lados */}
+          <g fill="none">
+            <circle cx="39" cy="29" r="19.5" stroke={look.rim[1]} strokeWidth="0.9" opacity="0.8" />
+            <circle cx="39" cy="29" r="21.3" stroke={look.rim[1]} strokeWidth="0.35" strokeDasharray="0.6 1.1" />
+            <circle cx="39" cy="29" r="25" stroke={look.rim[1]} strokeWidth="0.35" opacity="0.6" />
+          </g>
+          <path d={WREATH} fill={look.rim[1]} opacity="0.85" />
+          {/* Facetas de oro en las esquinas y filos que bajan por los costados */}
+          <path d="M-2 -2H22L-2 26Z" fill={accent} opacity="0.22" />
+          <path d="M66 -2H48L66 20Z" fill={accent} opacity="0.18" />
+          <path d="M-2 30L10 44L-2 52Z" fill={look.fill[2]} opacity="0.35" />
+          <path d="M66 34L56 46L66 56Z" fill={look.fill[2]} opacity="0.3" />
+          <g fill="none" stroke={`url(#${id}r)`} strokeWidth="0.45">
+            <path d="M-2 40L6 34V24L2 20" />
+            <path d="M66 40L58 34V24L62 20" />
+            <path d="M-2 47L9 38" opacity="0.6" />
+            <path d="M66 47L55 38" opacity="0.6" />
           </g>
         </>
       )}
 
       {style === 'idol' && (
         <>
-          {/* Focos desde arriba y dos aros partidos tras la cara */}
-          <path d="M-3 -2L33 40L12 52ZM67 -2L45 40L67 52Z" fill={look.shine} opacity="0.14" />
+          <defs>
+            {/* El fuego: amarillo en la raíz, rojo y nada en la punta */}
+            <linearGradient id={`${id}fl`} x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stopColor="#ffe07a" stopOpacity="1" />
+              <stop offset="0.4" stopColor="#ff7a1a" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#c4161c" stopOpacity="0" />
+            </linearGradient>
+            <radialGradient id={`${id}em`} cx="39" cy="29" r="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#ffb347" stopOpacity="0.55" />
+              <stop offset="1" stopColor="#ff4d1a" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* La brasa tras la cara y dos aros partidos */}
+          <circle cx="39" cy="29" r="24" fill={`url(#${id}em)`} />
           <g fill="none">
-            <circle cx="39" cy="29" r="19" stroke={light} strokeWidth="1.3" strokeDasharray="22 6 8 6" opacity="0.6" />
+            <circle cx="39" cy="29" r="19" stroke={light} strokeWidth="1.2" strokeDasharray="22 6 8 6" opacity="0.55" />
             <circle cx="39" cy="29" r="22.5" stroke={accent} strokeWidth="0.6" strokeDasharray="40 12" strokeDashoffset="16" opacity="0.85" />
-            <circle cx="39" cy="29" r="26" stroke={light} strokeWidth="0.3" strokeDasharray="3 2.4" opacity="0.55" />
           </g>
-          {/* Cintas que barren la carta de lado a lado */}
-          <path d="M-3 63C14 49 30 76 67 39V47C34 81 15 58 -3 74Z" fill={`url(#${id}s)`} opacity="0.62" />
-          <path d="M-3 78C18 61 38 91 67 56V61C40 95 20 69 -3 84Z" fill={`url(#${id}s)`} opacity="0.45" />
-          <g fill="none" stroke={`url(#${id}s)`}>
-            <path d="M-3 58C14 44 30 71 67 34" strokeWidth="0.6" />
-            <path d="M-3 78C16 63 32 88 67 52" strokeWidth="0.35" />
-            <path d="M-3 87C20 73 40 97 67 67" strokeWidth="0.7" />
-            <path d="M-3 44C8 36 12 40 22 31" strokeWidth="0.45" />
-          </g>
-          {/* Astillas de color en las esquinas */}
-          <path d="M-2 18L9 33L-2 40ZM66 46L55 56L66 66Z" fill={accent} opacity="0.42" />
-          <path d="M-2 30L5 40L-2 46ZM66 38L58 47L66 52Z" fill={light} opacity="0.3" />
+          {/* Lenguas de fuego que suben por los dos costados */}
+          <path d={FLAMES} fill={`url(#${id}fl)`} />
+          <path d={FLAMES} fill="none" stroke="#ffd25a" strokeWidth="0.25" opacity="0.6" />
+          {/* Brasas que saltan */}
+          {EMBERS.map(([x, y, r, o]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={o > 0.6 ? '#fff1b8' : '#ffb347'} opacity={o} />)}
         </>
       )}
 
@@ -199,7 +236,7 @@ export function CardPlate({ look, id, dark = 0.4, thin }: { look: Look; id: stri
       </g>
 
       {/* La placa del nombre: oscura, con filo y un reflejo arriba */}
-      <path d="M6 51.6H58L62.5 58.8L58 66H6L1.5 58.8Z" fill="#05030a" opacity={dark} />
+      <path d="M6 51.6H58L62.5 58.8L58 66H6L1.5 58.8Z" fill={look.dark ? '#fffdf6' : '#05030a'} opacity={dark} />
       <path d="M6 51.6H58M6 66H58" fill="none" stroke={`url(#${id}n)`} strokeWidth={0.8} />
       <path d="M6 51.6L1.5 58.8L6 66M58 51.6L62.5 58.8L58 66" fill="none" stroke={light} strokeWidth="0.6" />
       <path d="M8 53.3H56L59.4 58.8L56 64.3H8L4.6 58.8Z" fill="none" stroke={accent} strokeWidth="0.2" opacity="0.6" />

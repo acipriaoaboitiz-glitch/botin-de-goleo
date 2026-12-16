@@ -27,14 +27,14 @@ export type Metal = PlainMetal | PromoMetal;
 type Motif = 'frost' | 'blades' | 'sapphire' | 'aurora' | 'haunt';
 
 /** Cada categoría: el borde, el fondo de arriba a abajo, el brillo y la tinta */
-export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string; /** El dibujo de las cartas de promo y su color */ art?: { motif: Motif; color: string }; /** Lo que engorda el borde */ edge?: number }> = {
+export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string; /** Tinta oscura sobre carta clara: sombras claras y placa del nombre clara */ dark?: boolean; /** El dibujo de las cartas de promo y su color */ art?: { motif: Motif; color: string }; /** Lo que engorda el borde */ edge?: number }> = {
   bronze: { rim: ['#ffe1c2', '#b06a35', '#f3b98a'], fill: ['#9a5e32', '#552e14', '#1a0d05'], shine: '#ffb878', ink: '#fff0e0' },
   silver: { rim: ['#ffffff', '#8d9ab3', '#eef3fb'], fill: ['#9aa8bf', '#4d5a72', '#141a26'], shine: '#e8f0ff', ink: '#ffffff' },
   platinum: { rim: ['#d6ffee', '#149a72', '#a8ffdc'], fill: ['#14976f', '#0b5a45', '#052619'], shine: '#9dffd9', ink: '#eafff6' },
   gold: { rim: ['#fff7d6', '#d4a235', '#ffe9a0'], fill: ['#e9bf4f', '#8f6514', '#261904'], shine: '#ffe58a', ink: '#fffbea' },
   top: { rim: ['#ffe3e6', '#d02542', '#ffb0bb'], fill: ['#d42c4a', '#7c1128', '#2d050e'], shine: '#ffc2cb', ink: '#fff0f2' },
   idol: { rim: ['#fff1cf', '#ff6a1a', '#ffc04d'], fill: ['#a3211d', '#520a19', '#120207'], shine: '#ff6a2a', ink: '#fff3e0' },
-  legend: { rim: ['#fff6d6', '#c9962a', '#ffe08a'], fill: ['#4a25b8', '#1d0c5c', '#07031c'], shine: '#a57bff', ink: '#ffeec2' },
+  legend: { rim: ['#fffbe6', '#b8862a', '#f7d77a'], fill: ['#fffaf0', '#f0dfb4', '#b98f3e'], shine: '#fff1c2', ink: '#2c1f06', dark: true },
   xmas: { rim: ['#ffffff', '#7cc9f0', '#ffffff'], fill: ['#7fd3f5', '#1d5f9e', '#061a38'], shine: '#e6f8ff', ink: '#ffffff', art: { motif: 'frost', color: '#ffffff' } },
   scorer: { rim: ['#ffffff', '#ff2d8f', '#ffc4e6'], fill: ['#3b0a2a', '#16040f', '#040104'], shine: '#b3125f', ink: '#ffffff', art: { motif: 'blades', color: '#ff7cc6' } },
   once: { rim: ['#fff3b0', '#e3a30f', '#ffe27a'], fill: ['#12287a', '#060f3d', '#010312'], shine: '#3f6dff', ink: '#ffe9a0', art: { motif: 'sapphire', color: '#ffd35a' }, edge: 1.35 },
@@ -283,6 +283,12 @@ function Back({ motif, color, id }: { motif: Motif; color: string; id: string })
   return <Frost color={color} id={id} />;
 }
 
+/** Un destello de cuatro puntas */
+const spark = (x: number, y: number, r: number) =>
+  `M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z`;
+/** Dónde titilan, lejos de la media, el nombre y las estadísticas: [x, y, tamaño, retraso] */
+const SPARKS: [number, number, number, number][] = [[56, 12, 2.4, 0], [24, 8, 1.6, 1.3], [58.5, 44, 1.8, 2.1], [6, 46, 1.6, 0.7], [47, 5.5, 1.3, 2.8]];
+
 /** Cuánto hay que agrandar lo dibujado para llenar su hueco. */
 export function useScale() {
   const ref = useRef<HTMLSpanElement>(null);
@@ -312,6 +318,7 @@ export function CardShell({ metal, special, showcase, children }: {
   const tilt = useTilt(!!showcase);
   /** Cepillado, solo el metal liso: leyendas, ídolos y promos tienen su dibujo */
   const brushed = !look.art && metal !== 'legend' && metal !== 'idol' && metal !== 'goat';
+  const holo = metal === 'legend' || metal === 'idol' || !!look.art;
   return (
     <span ref={ref} {...tilt.frame} className="relative block w-full select-none [-webkit-touch-callout:none] [&_img]:pointer-events-none" style={{ aspectRatio: `${CARD_W} / ${CARD_H}` }}>
       <span ref={tilt.body} className="absolute inset-0 block transition-transform duration-200 ease-out">
@@ -326,7 +333,7 @@ export function CardShell({ metal, special, showcase, children }: {
               </linearGradient>
               <radialGradient id={`${id}g`} cx="0.66" cy="0.3" r="0.55">
                 {/* En bronce, plata y oro, más suave: que mande el color del metal */}
-                <stop offset="0" stopColor={look.shine} stopOpacity={brushed ? 0.45 : metal === 'once' ? 0.5 : 0.75} />
+                <stop offset="0" stopColor={look.shine} stopOpacity={brushed ? 0.45 : metal === 'once' ? 0.5 : look.dark ? 0.3 : 0.75} />
                 <stop offset="1" stopColor={look.shine} stopOpacity="0" />
               </radialGradient>
               <clipPath id={`${id}c`}><path d={SHAPE} /></clipPath>
@@ -345,7 +352,7 @@ export function CardShell({ metal, special, showcase, children }: {
               )}
               {look.art ? <Back motif={look.art.motif} color={look.art.color} id={id} /> : <CardTexture metal={metal as PlainMetal} look={look} id={id} />}
               {brushed && <Brushed id={id} />}
-              <CardPlate look={look} id={id} dark={metal === 'legend' || metal === 'idol' || look.art ? 0.52 : 0.4} thin={metal === 'bronze'} />
+              <CardPlate look={look} id={id} dark={look.dark ? 0.5 : metal === 'idol' || look.art ? 0.52 : 0.4} thin={metal === 'bronze'} />
               <Reflection id={id} sway={showcase} />
             </g>
             <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={Math.max(2, 1.5 * (look.edge ?? 1))} />
@@ -380,6 +387,19 @@ export function CardShell({ metal, special, showcase, children }: {
                 transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 2.8, ease: 'easeInOut' }}
               />
             </span>
+          )}
+          {/* Leyendas, ídolos y promos: brillo holográfico que se desliza y destellos que titilan */}
+          {holo && (
+            <span aria-hidden className="pointer-events-none absolute inset-0 z-10 overflow-hidden mix-blend-overlay" style={{ clipPath: `path('${SHAPE}')` }}>
+              <span className="card-foil absolute -inset-[60%] block" style={{ backgroundImage: `repeating-linear-gradient(115deg, transparent 0 14%, ${look.rim[0]}99 18%, ${look.shine}66 21%, transparent 26%, transparent 34%, ${look.rim[2]}77 38%, transparent 43%)` }} />
+            </span>
+          )}
+          {holo && (
+            <svg viewBox={`0 0 ${CARD_W} ${CARD_H}`} className="pointer-events-none absolute inset-0 z-10 size-full overflow-visible" aria-hidden>
+              {SPARKS.map(([x, y, r, delay]) => (
+                <path key={`${x}-${y}`} className="card-spark" style={{ animationDelay: `${delay}s`, transformOrigin: `${x}px ${y}px` }} d={spark(x, y, r)} fill={look.rim[0]} />
+              ))}
+            </svg>
           )}
           {showcase && <Glare shape={SHAPE} />}
         </span>

@@ -366,6 +366,27 @@ body::after {
 }
 
 /* El reflejo de las cartas que se enseñan en grande se mece despacio */
+/* El holográfico de las cartas especiales y sus destellos */
+@keyframes card-foil {
+  from { transform: translate3d(-18%, -8%, 0); }
+  to { transform: translate3d(18%, 8%, 0); }
+}
+.card-foil {
+  animation: card-foil 5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes card-spark {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  80% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+.card-spark {
+  opacity: 0;
+  animation: card-spark 3.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-foil, .card-spark { animation: none; }
+}
+
 @keyframes card-sway {
   from { transform: translateX(-9px); }
   to { transform: translateX(9px); }
