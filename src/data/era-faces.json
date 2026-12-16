@@ -130,7 +130,7 @@
 "leg:stoichkov": {"src":"/faces/stoichkov.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[0.006,0.034,0.993]},
 "leg:thuram": {"src":"/faces/thuram.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[0.012,0.02,0.983]},
 "leg:torres": {"src":"https://img.uefa.com/imgml/TP/players/1/2013/324x324/58686.jpg","color":true},
-"leg:totti": {"src":"/faces/totti.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[0.025,0.03,0.9]},
+"leg:totti": {"src":"/faces/totti.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[0.05,0.06,0.9]},
 "leg:vandersar": {"src":"https://img.uefa.com/imgml/TP/players/1/2011/324x324/14622.jpg","color":true},
 "leg:vanpersie": {"src":"https://img.uefa.com/imgml/TP/players/1/2012/324x324/53130.jpg","color":true},
 "leg:vidic": {"src":"https://img.uefa.com/imgml/TP/players/1/2012/324x324/41382.jpg","color":true},
