@@ -25,17 +25,22 @@ const STARS = `
 79 Conor Bradley, Leny Yoro, Kobbie Mainoo, Richarlison, Robert Sánchez, Harry Maguire, Luke Shaw, Robin Roefs, David Alaba, Clément Lenglet, Aitor Paredes, Mikel Jauregizar, Sofyan Amrabat, Natan, Alberto Moleiro, Santi Comesaña, Georges Mikautadze, Loïc Badé, Borja Iglesias, Mauro Arambarri, Augusto Batalla, Isi Palazón, Florian Lejeune, Javi Puado, Javier Puado, Rasmus Højlund, Santiago Giménez, Strahinja Pavlović, Giorgio Scalvini, Lorenzo Pellegrini, Josip Stanišić, Nicolas Jackson, Julian Ryerson, Maximilian Beier, Antonio Nusa, Ritsu Doan, Robin Zentner, Lucas Beraldo, Nicolás Tagliafico, Jonathan Clauss, Aleksandr Golovin, Enzo Millot, Merih Demiral, Nacho Fernández, Alexandre Lacazette, Salem Al-Dawsari, Edson Álvarez, Jhon Durán, Nélson Semedo, Wilfried Singo, Baris Alper Yilmaz, Vedat Muriqi
 `;
 
-/** Ninguna leyenda baja de aquí; las que no estén en la lista se quedan en el mínimo */
-export const LEGEND_MIN = 96;
+/** Ninguna leyenda baja de aquí */
+export const LEGEND_MIN = 95;
 /** Ni la más grande pasa de aquí */
 export const LEGEND_MAX = 99;
 /** Las más grandes, por encima del mínimo */
 const ICONS: Record<string, number> = {
   pele: 99, maradona: 99, messi: 99, cristiano: 99,
   cruyff: 98, zidane: 98, ronaldo: 98, beckenbauer: 98, distefano: 98, puskas: 98, eusebio: 98,
-  maldini: 97, ronaldinho: 97, vanbasten: 97, henry: 97, iniesta: 97, xavi: 97, buffon: 97, casillas: 97, gullit: 97,
-  yashin: 97, gerdmuller: 97, platini: 97, garrincha: 97, baresi: 97, matthaus: 97, romario: 97, charlton: 97, zico: 97,
-  nedved: 97, batistuta: 97,
+  maldini: 97, ronaldinho: 97, vanbasten: 97, platini: 97, garrincha: 97, yashin: 97, gerdmuller: 97, baresi: 97, matthaus: 97,
+  zico: 97, romario: 97, henry: 97, iniesta: 97, xavi: 97, charlton: 97, buffon: 97, casillas: 97, gullit: 97,
+  kaka: 96, rivaldo: 96, figo: 96, raul: 96, ramos: 96, robertocarlos: 96, cafu: 96, lahm: 96, pirlo: 96, totti: 96, kahn: 96,
+  nedved: 96, batistuta: 96, rummenigge: 96, moore: 96, socrates: 96, cannavaro: 96, zlatan: 96, baggio: 96, bergkamp: 96,
+  shevchenko: 96, thuram: 96, puyol: 96, gerrard: 96, lampard: 96, rijkaard: 96, delpiero: 96, vandersar: 96, schmeichel: 96,
+  dalglish: 96, laudrup: 96, zoff: 96, kopa: 96, gento: 96, stoichkov: 96, weah: 96, cantona: 96, etoo: 96, drogba: 96,
+  vieira: 96, nesta: 96, desailly: 96, hierro: 96, zanetti: 96, klose: 96, scholes: 96, rooney: 96, keane: 96, seedorf: 96,
+  busquets: 96, alves: 96,
 };
 
 /** Media de una leyenda por su identificador (sin «leg:») */

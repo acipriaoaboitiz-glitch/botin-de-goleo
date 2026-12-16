@@ -7,30 +7,28 @@ import { normalize } from '../lib/core';
 import { isLegend, type GamePlayer } from './pools';
 import { teamById } from './teams';
 
-/** Entre 93 y 99, como las leyendas por arriba (que van de 96 a 99) */
-export const IDOL_MIN = 93;
-export const IDOL_MAX = 99;
+/** Entre 90 y 95: por debajo de las leyendas (que van de 95 a 99) */
+export const IDOL_MIN = 90;
+export const IDOL_MAX = 95;
 
 /** Los retirados, por su identificador en idols.json */
 export const PAST: Record<string, number> = {
-  sneijder: 96, ballack: 96, redondo: 96, juninho: 96,
-  fabregas: 95, tevez: 95, trezeguet: 95, makelele: 95, cazorla: 95, godin: 95, morientes: 95, larsson: 95,
-  kluivert: 95, suker: 95, deco: 95, adriano: 95, vieri: 95, stam: 95, pires: 95,
-  lucio: 94, gattuso: 94, inzaghi: 94, mendieta: 94,
-  valeron: 94, overmars: 94, berbatov: 94, marquez: 94, ayala: 94,
-  forlan: 93, okocha: 93, park: 93, aimar: 93, guti: 93, joaquin: 93, litmanen: 93, veron: 93, makaay: 93, kanoute: 93,
-  mandzukic: 94, dimaria: 95,
-  butragueno: 96, zola: 96, gascoigne: 95, ginola: 94, kohler: 94, abedipele: 94, vialli: 94, voller: 94, zamorano: 94, valderrama: 94, chilavert: 94, alowairan: 93,
-  toni: 93, dinatale: 93, ljungberg: 93, kanu: 93, saviola: 93, cambiasso: 93, milito: 93, senna: 93,
+  sneijder: 94, ballack: 94,
+  redondo: 93, juninho: 93, butragueno: 93, zola: 93, makelele: 93, fabregas: 93, dimaria: 93, tevez: 93,
+  larsson: 92, trezeguet: 92, kluivert: 92, suker: 92, deco: 92, adriano: 92, vieri: 92, stam: 92, pires: 92, gascoigne: 92,
+  cazorla: 91, godin: 91, morientes: 91, lucio: 91, gattuso: 91, inzaghi: 91, valderrama: 91, vialli: 91, voller: 91, marquez: 91,
+  mendieta: 90, valeron: 90, overmars: 90, berbatov: 90, ayala: 90, ginola: 90, kohler: 90, abedipele: 90, zamorano: 90, chilavert: 90,
+  mandzukic: 90, forlan: 90, okocha: 90, park: 90, aimar: 90, guti: 90, joaquin: 90, litmanen: 90, veron: 90, makaay: 90, kanoute: 90,
+  toni: 90, dinatale: 90, ljungberg: 90, kanu: 90, alowairan: 90, saviola: 90, cambiasso: 90, milito: 90, senna: 90,
 };
 
 /** Leyendas de los demás juegos que en el draft se quedan en ídolo: no salen entre los iconos del juego de referencia */
-export const DEMOTED: Record<string, number> = { ozil: 96 };
+export const DEMOTED: Record<string, number> = { ozil: 93 };
 
 /** Los que siguen jugando, por su nombre en las plantillas */
 export const NOW: Record<string, number> = {
-  'Luka Modrić': 97, 'Kevin De Bruyne': 96, 'Manuel Neuer': 95,
-  "N'Golo Kanté": 93, 'Iago Aspas': 93, 'Koke': 93, 'Sadio Mané': 93, 'Isco': 93, 'David de Gea': 93, 'Paulo Dybala': 93,
+  'Luka Modrić': 95, 'Kevin De Bruyne': 94, 'Manuel Neuer': 94,
+  "N'Golo Kanté": 91, 'David de Gea': 91, 'Iago Aspas': 90, 'Koke': 90, 'Sadio Mané': 90, 'Isco': 90, 'Paulo Dybala': 90,
 };
 
 const BY_NAME = new Map(Object.entries(NOW).map(([name, rating]) => [normalize(name), rating]));

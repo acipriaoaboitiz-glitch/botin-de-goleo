@@ -11,12 +11,12 @@ import { drawPack, LEGEND_MAX, LEGEND_MIN, ratingsFor } from './ratings';
 const squad = (id: string, name: string, idol?: number) => ({ id, name, team: 'x', position: 'MED' as const, played: 1, goals: 0, value: 0, idol }) as unknown as GamePlayer;
 
 describe('los ídolos del draft', () => {
-  it('van de 93 a 99, y las leyendas de 96 a 99', () => {
+  it('van de 90 a 95, y las leyendas de 95 a 99', () => {
     for (const rating of [...Object.values(PAST), ...Object.values(NOW), ...Object.values(DEMOTED)]) {
       expect(rating).toBeGreaterThanOrEqual(IDOL_MIN);
       expect(rating).toBeLessThanOrEqual(IDOL_MAX);
     }
-    expect([IDOL_MIN, IDOL_MAX, LEGEND_MIN, LEGEND_MAX]).toEqual([93, 99, 96, 99]);
+    expect([IDOL_MIN, IDOL_MAX, LEGEND_MIN, LEGEND_MAX]).toEqual([90, 95, 95, 99]);
   });
 
   it('todos los retirados tienen media y puesto, y ninguno es ya leyenda', async () => {
@@ -54,7 +54,7 @@ describe('los ídolos del draft', () => {
       expect(isTopCard(legends.find((p) => p.id === card.id)!), id).toBe(true);
     }
     for (const id of ['messi', 'seedorf', 'vandersar', 'cech']) expect(isTopCard(out.find((p) => p.id === `leg:${id}`)!), id).toBe(true);
-    expect(ratingsFor(out, (t) => t).get('leg:seedorf')).toBe(LEGEND_MIN);
+    expect(ratingsFor(out, (t) => t).get('leg:cech')).toBe(LEGEND_MIN);
   });
 
   it('los ídolos con palmarés de leyenda suben sin cambiar de identificador', async () => {
