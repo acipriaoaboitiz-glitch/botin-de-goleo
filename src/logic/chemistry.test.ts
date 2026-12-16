@@ -56,6 +56,17 @@ describe('química del draft', () => {
     expect(pairs).toContain('MCD-MD');
   });
 
+  it('las bandas de arriba se unen con el delantero centro', () => {
+    for (const slots of Object.values(DRAFT_SHAPES)) {
+      if (!slots.some((s) => s.spot === 'DC')) continue;
+      const pairs = neighbours(slots);
+      for (const w of slots.filter((s) => ['MI', 'MD', 'EI', 'ED'].includes(s.spot ?? ''))) {
+        const mates = pairs.filter((p) => p.includes(w.id)).map(([a, b]) => slots.find((s) => s.id === (a === w.id ? b : a))?.spot);
+        expect(mates).toContain('DC');
+      }
+    }
+  });
+
   it('en todas las formaciones nadie se queda suelto', () => {
     for (const slots of Object.values(DRAFT_SHAPES)) {
       const joined = new Set(neighbours(slots).flat());

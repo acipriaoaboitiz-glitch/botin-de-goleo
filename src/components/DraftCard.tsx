@@ -118,7 +118,7 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
       {/* La cara, fundida por abajo bajo el nombre (leyendas e ídolos, como en el EA FC: sin difuminar, cortada en seco justo encima de la placa del nombre). Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
       <span className={`absolute block ${legend ? 'mix-blend-multiply ' : ''}${legend || idol ? '[clip-path:inset(0_0_9.2%_0)]' : '[mask-image:linear-gradient(to_bottom,black_76%,transparent_96%)]'}`} style={{ left: FACE.x, top: FACE.y, width: FACE.size, height: FACE.size }}>
         {/* Las leyendas, como los Iconos: la foto en blanco y negro; los ídolos, más actuales, en color */}
-        <span className={`relative block ${legend ? '[filter:grayscale(1)_contrast(1.18)_brightness(1.13)]' : ''}`}>
+        <span className={`relative block ${legend ? '[filter:grayscale(1)_contrast(1.2)_brightness(1.04)]' : ''}`}>
           <PlayerPortrait player={art(player)} size={FACE.size} bare studio />
         </span>
       </span>

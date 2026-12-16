@@ -85,6 +85,17 @@ export function neighbours(slots: { id: string; x: number; y: number; role?: str
       }
     }
   });
+  // Como en el FIFA: las bandas de arriba (MI/MD/EI/ED) se unen también con el delantero centro más cercano
+  const striker = (s: { x: number; spot?: string; role?: string }) => (s.spot ? s.spot === 'DC' : s.role === 'DEL' && Math.abs(s.x - 50) <= REACH);
+  const winger = (s: { x: number; spot?: string; role?: string }) =>
+    s.spot ? ['MI', 'MD', 'EI', 'ED'].includes(s.spot) : (s.role === 'MED' || s.role === 'DEL') && Math.abs(s.x - 50) > REACH;
+  const nines = slots.filter(striker);
+  for (const w of slots.filter(winger)) {
+    const ahead = nines.filter((n) => n.y <= w.y);
+    if (!ahead.length) continue;
+    const d = Math.min(...ahead.map((n) => Math.hypot(n.x - w.x, n.y - w.y)));
+    ahead.filter((n) => Math.hypot(n.x - w.x, n.y - w.y) <= d + 1).forEach((n) => add(w.id, n.id));
+  }
   return [...pairs.values()];
 }
 

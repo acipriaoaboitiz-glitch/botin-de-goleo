@@ -23,27 +23,35 @@ export interface Positions {
 
 const LEGENDS: Record<string, string> = {
   cristiano: 'DC,EI', messi: 'ED,DC,MCO', zidane: 'MCO,MC', ronaldinho: 'EI,MCO', ronaldo: 'DC', pele: 'DC,MCO',
-  maradona: 'MCO,DC', cruyff: 'DC,MCO,EI', henry: 'DC,EI', iniesta: 'MC,MCO,EI', xavi: 'MC', ramos: 'DFC,LD',
-  maldini: 'DFC,LI', robertocarlos: 'LI', beckham: 'MD,MC', kaka: 'MCO', casillas: 'POR', buffon: 'POR', zlatan: 'DC',
-  drogba: 'DC', robben: 'ED,MD', ozil: 'MCO,MC', baggio: 'MCO,DC', matthaus: 'MC,DFC,MCD', rivaldo: 'MCO,EI', figo: 'MD,ED', raul: 'DC', puyol: 'DFC,LD', pique: 'DFC',
-  pirlo: 'MC,MCD', totti: 'MCO,DC', delpiero: 'DC,MCO', seedorf: 'MC', cafu: 'LD,MD', etoo: 'DC', rooney: 'DC',
-  gerrard: 'MC', lampard: 'MC,MCO', rijkaard: 'MCD,DFC,MC', vieira: 'MCD,MC', vanbasten: 'DC', gullit: 'MCO,DC', beckenbauer: 'DFC,MCD',
-  distefano: 'DC,MCO', kahn: 'POR', torres: 'DC', villa: 'DC,EI', cantona: 'DC',
+  maradona: 'MCO,DC', cruyff: 'DC,MCO,EI', henry: 'DC,EI', iniesta: 'MC,MCO,EI', xavi: 'MC,MCO', ramos: 'DFC,LD',
+  maldini: 'DFC,LI', robertocarlos: 'LI', beckham: 'MD,MC', kaka: 'MCO,MC', casillas: 'POR', buffon: 'POR', zlatan: 'DC',
+  drogba: 'DC', robben: 'ED,MD', ozil: 'MCO,MC', baggio: 'MCO,DC', matthaus: 'MC,DFC,MCD', rivaldo: 'MCO,EI', figo: 'MD,ED', raul: 'DC,MCO', puyol: 'DFC,LD', pique: 'DFC',
+  pirlo: 'MC,MCD', totti: 'MCO,DC', delpiero: 'DC,MCO', seedorf: 'MC,MCO', cafu: 'LD,MD', etoo: 'DC,EI', rooney: 'DC,MCO',
+  gerrard: 'MC,MCO', lampard: 'MC,MCO', rijkaard: 'MCD,DFC,MC', vieira: 'MCD,MC', vanbasten: 'DC', gullit: 'MCO,DC', beckenbauer: 'DFC,MCD',
+  distefano: 'DC,MCO', kahn: 'POR', torres: 'DC', villa: 'DC,EI', cantona: 'DC,MCO',
   bergkamp: 'DC,MCO', nesta: 'DFC', ribery: 'EI,MI', hazard: 'EI,MCO', aguero: 'DC', davidsilva: 'MCO,MD,MI',
   lahm: 'LD/LI,MCD', vandersar: 'POR', zanetti: 'LD,MCD,MC,LI', vannistelrooy: 'DC', bale: 'ED,EI', xabialonso: 'MCD,MC',
   schweinsteiger: 'MC,MCD,MD', marcelo: 'LI', vanpersie: 'DC', ferdinand: 'DFC', yayatoure: 'MC,MCD', klose: 'DC',
   owen: 'DC', essien: 'MCD,MC', vidic: 'DFC', ashleycole: 'LI', crespo: 'DC',
   cech: 'POR', hierro: 'DFC,MCD',
+  // Las que faltaban, como en el FC
+  thuram: 'DFC,LD', charlton: 'MCO,MC,DC', davids: 'MC,MCD', dalglish: 'DC,MCO', garrincha: 'ED,MD', gento: 'EI,MI',
+  hagi: 'MCO,MC', keane: 'MC,MCD', koeman: 'DFC,MCD', kopa: 'MCO,DC', laudrup: 'MCO,MC', platini: 'MCO,MC',
+  puskas: 'DC,MCO', ruicosta: 'MCO,MC', rummenigge: 'DC,ED', scholes: 'MC,MCO', socrates: 'MCO,MC', stoichkov: 'DC,EI',
+  zico: 'MCO,MC', desailly: 'DFC,MCD', eusebio: 'DC', weah: 'DC,EI', baresi: 'DFC', moore: 'DFC',
 };
 
 /** Los ídolos retirados, también a mano */
 const IDOLS: Record<string, string> = {
   godin: 'DFC', pires: 'MI,MD', guti: 'MCO,MC', joaquin: 'MD,ED', morientes: 'DC', ginola: 'MI,EI', kohler: 'DFC',
   abedipele: 'MCO,MI', vialli: 'DC', voller: 'DC', litmanen: 'MCO,DC', zola: 'DC,MCO', larsson: 'DC,EI',
-  kluivert: 'DC', suker: 'DC', veron: 'MC,MCO', nedved: 'MI,MCO', batistuta: 'DC', riquelme: 'MCO',
-  busquets: 'MCD', sneijder: 'MCO,MC', alves: 'LD', ballack: 'MC,MCO', terry: 'DFC', fabregas: 'MC,MCO',
+  kluivert: 'DC', suker: 'DC', veron: 'MC,MCO', nedved: 'MI,MCO', batistuta: 'DC', riquelme: 'MCO,MC',
+  busquets: 'MCD', sneijder: 'MCO,MC', alves: 'LD,MD', ballack: 'MC,MCO', terry: 'DFC', fabregas: 'MC,MCO',
   tevez: 'DC,MCO', trezeguet: 'DC', makelele: 'MCD', cazorla: 'MC,MCO', forlan: 'DC,MCO',
-  okocha: 'MCO', park: 'MI/MD,MC', aimar: 'MCO', mandzukic: 'DC', alowairan: 'DC,MCO', dimaria: 'ED,EI,MCO',
+  okocha: 'MCO,MC', park: 'MI/MD,MC', aimar: 'MCO,MC', mandzukic: 'DC', alowairan: 'DC,MCO', dimaria: 'ED,EI,MCO',
+  cambiasso: 'MCD,MC', deco: 'MCO,MC', gascoigne: 'MCO,MC', gattuso: 'MCD,MC', juninho: 'MC,MCO', ljungberg: 'MI,MC',
+  mendieta: 'MC,MD', overmars: 'EI,MI', redondo: 'MCD,MC', senna: 'MCD,MC', valderrama: 'MCO,MC', valeron: 'MCO,MC',
+  marquez: 'DFC,MCD', kanu: 'DC,MCO', saviola: 'DC,MCO', ayala: 'DFC',
 };
 
 /** Los que ninguna de las dos listas pone bien */
@@ -52,6 +60,61 @@ const FIXED: Record<string, string> = {
   '231388': 'DC,EI', // Mbappé: delantero centro que también juega de extremo izquierdo
   '238262': 'MCD,MC', // Declan Rice: mediocentro defensivo que también juega de MC
   '252107': 'EI,MI,DC', // Vinícius: extremo izquierdo que también juega de interior izquierdo y de delantero centro
+  // Las secundarias del FC que los datos no traen
+  '203669': 'MCO,MC', // Ødegaard
+  '214596': 'MCD,MC', // Fabián Ruiz
+  '199833': 'MCO,MC,ED', // Bernardo Silva
+  '223532': 'LD,MC', // Alexander-Arnold
+  '231692': 'LD,DFC', // Koundé
+  '219022': 'MC,MCD', // Frenkie de Jong
+  '323703': 'LI,MI', // Balde
+  '228402': 'DFC,LD', // Militão
+  '194748': 'LI,MI', // Dimarco
+  '134947': 'MCO,MC', // De Bruyne
+  '190161': 'MCD,LD,MC', // Kimmich
+  '303821': 'MCO,EI,MC', // Musiala
+  '140791': 'MC,MCD', // Koke
+  '267804': 'ED,EI,DC', // Rodrygo
+  '235818': 'MC,LD,MD', // Valverde
+  '285150': 'MC,MCD,LI', // Camavinga
+  '250465': 'MC,MCO', // Pedri
+  '323702': 'MC,MCO', // Gavi
+  '231050': 'EI,ED,DC', // Raphinha
+  '354334': 'MCO,MC,EI', // Fermín
+  '287266': 'MCD,MC', // Zubimendi
+  '289877': 'MCD,MC,LD', // Caicedo
+  '296395': 'MCO,ED,MC', // Palmer
+  '257206': 'MC,MCO,ED', // Szoboszlai
+  '328238': 'EI,DC', // Barcola
+  '274632': 'MCD,MC', // Gravenberch
+  '298008': 'MCO,ED', // Cherki
+  '266696': 'MC,MCD', // Gallagher
+  '229744': 'DC,ED', // Dembélé
+  '240233': 'LD,MD', // Hakimi
+  '288897': 'MC,MCD', // Vitinha
+  '355061': 'MC,MCD', // João Neves
+  '124091': 'MCO,MC', // Bruno Fernandes
+  '303748': 'MCO,MC,EI', // Wirtz
+  '249299': 'MC,MCD', // Mac Allister
+  '258917': 'EI,DC', // Leão
+  '204441': 'MC,MCO', // Barella
+  '250787': 'MCO,MC,ED', // Foden
+  '285450': 'MC,MCD,MCO', // Enzo Fernández
+  '76762': 'MC,MCO', // Modrić
+  '345581': 'MC,LD', // Zaïre-Emery
+  '312146': 'EI,ED', // Nico Williams
+  '277206': 'DC,MCO', // Julián Álvarez
+  '217331': 'DC,EI', // Marcus Thuram
+  '268782': 'EI,DC', // Anthony Gordon
+  '176203': 'MC,MCD', // Rabiot
+  '261328': 'MC,MCO', // Reijnders
+  '166396': 'LI,MI', // Grimaldo
+  '206474': 'LD,MC,MD', // Llorente
+  '286831': 'ED,MCO', // Olise
+  '281119': 'LD,MD,ED', // Frimpong
+  '265919': 'MCD,DFC,MC', // Tchouaméni
+  '310452': 'MCO,ED,MC', // Arda Güler
+  '291281': 'MCO,MC', // Bellingham
 };
 
 /** El extremo y el interior de una misma banda: quien juega en uno juega también en el otro */
