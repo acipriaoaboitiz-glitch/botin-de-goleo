@@ -96,8 +96,8 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
   const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
     <CardShell metal={metal} showcase={showcase} special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}>
-      {/* La cara, fundida por abajo bajo el nombre. Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
-      <span className="absolute block [mask-image:linear-gradient(to_bottom,black_76%,transparent_96%)]" style={{ left: FACE.x, top: FACE.y, width: FACE.size, height: FACE.size }}>
+      {/* La cara, fundida por abajo bajo el nombre (leyendas e ídolos, como en el EA FC: solo la cabeza, cortada un poco bajo el cuello). Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
+      <span className={`absolute block ${legend || idol ? '[mask-image:linear-gradient(to_bottom,black_57%,transparent_68%)]' : '[mask-image:linear-gradient(to_bottom,black_76%,transparent_96%)]'}`} style={{ left: FACE.x, top: FACE.y, width: FACE.size, height: FACE.size }}>
         {/* Algunas fotos antiguas acaban en un corte recto: los lados se funden */}
         {/* Leyendas e ídolos, como los Iconos y Héroes: la foto en blanco y negro */}
         <span className={`relative block ${legend || idol ? '[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)] [filter:grayscale(1)_contrast(1.08)]' : ''}`}>
