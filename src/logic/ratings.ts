@@ -35,6 +35,7 @@ const ICONS: Record<string, number> = {
   cruyff: 98, zidane: 98, ronaldo: 98, beckenbauer: 98, distefano: 98, puskas: 98, eusebio: 98,
   maldini: 97, ronaldinho: 97, vanbasten: 97, henry: 97, iniesta: 97, xavi: 97, buffon: 97, casillas: 97, gullit: 97,
   yashin: 97, gerdmuller: 97, platini: 97, garrincha: 97, baresi: 97, matthaus: 97, romario: 97, charlton: 97, zico: 97,
+  nedved: 97, batistuta: 97,
 };
 
 /** Media de una leyenda por su identificador (sin «leg:») */

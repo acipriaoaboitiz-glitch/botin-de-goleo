@@ -34,9 +34,9 @@ export interface GamePlayer extends FPlayer {
   promoOvr?: number;
 }
 
-/** Ídolos de los 80 y primeros 90 que suben a leyenda: los ídolos son los de la era moderna. Guardan su identificador para no tocar las colecciones. */
+/** Ídolos que por lo que ganaron son leyenda, tengan la edad que tengan. Guardan su identificador para no tocar las colecciones. */
 export const ELDERS = new Set(
-  ['hugosanchez', 'voller', 'lineker', 'valderrama', 'butragueno', 'vialli', 'abedipele', 'chilavert', 'kohler', 'zola', 'zamorano', 'ginola', 'gascoigne', 'alowairan'].map((id) => `ido:${id}`),
+  ['nedved', 'batistuta', 'riquelme', 'busquets', 'alves', 'terry', 'hugosanchez', 'lineker'].map((id) => `ido:${id}`),
 );
 
 export const isLegend = (id: string) => id.startsWith('leg:') || ELDERS.has(id);

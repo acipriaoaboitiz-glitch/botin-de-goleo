@@ -24,7 +24,7 @@ describe('los ídolos del draft', () => {
     expect(players).toHaveLength(idols.players.length);
     const taken = new Set(legends.players.map((p) => p.name));
     for (const p of players) {
-      // Los veteranos de los 80 suben a leyenda: sin media de ídolo
+      // Los que por lo que ganaron suben a leyenda: sin media de ídolo
       expect(PAST[p.id.slice(4)] === undefined, p.name).toBe(ELDERS.has(p.id));
       expect(taken.has(p.name), p.name).toBe(false);
       if (p.position === 'POR') expect(positionsOf(p).main).toBe('POR');
@@ -57,12 +57,12 @@ describe('los ídolos del draft', () => {
     expect(ratingsFor(out, (t) => t).get('leg:seedorf')).toBe(LEGEND_MIN);
   });
 
-  it('los ídolos de los 80 suben a leyenda sin cambiar de identificador', async () => {
+  it('los ídolos con palmarés de leyenda suben sin cambiar de identificador', async () => {
     const out = withIdols([], (await loadIdols()).players);
     for (const id of ELDERS) {
       const card = out.find((p) => p.id === id)!;
       expect(isTopCard(card), id).toBe(true);
-      expect(ratingsFor(out, (t) => t).get(id)).toBe(LEGEND_MIN);
+      expect(ratingsFor(out, (t) => t).get(id)).toBeGreaterThanOrEqual(LEGEND_MIN);
     }
   });
 
