@@ -21,18 +21,19 @@ const jobs = new Map<string, Promise<void>>();
 /** Si la web no deja leer la foto (CORS) o falla el recorte, se usa la original: mejor la cara con fondo que sin cara. */
 async function cut(url: string): Promise<void> {
   try {
-    await cutOut(url);
+    // Primero por el reenvío de la app (deja leer la foto); si no está, directa
+    await cutOut(url, `/api/foto?u=${encodeURIComponent(url)}`).catch(() => cutOut(url, url));
   } catch {
     raw.add(url);
     ready.set(url, url);
   }
 }
 
-async function cutOut(url: string): Promise<void> {
+async function cutOut(url: string, from: string): Promise<void> {
   const image = new Image();
   image.crossOrigin = 'anonymous';
   image.referrerPolicy = 'no-referrer';
-  image.src = url;
+  image.src = from;
   await image.decode();
   const canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth;
