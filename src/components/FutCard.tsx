@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { countryEs } from '../data/countries';
 import { teamById } from '../data/teams';
+import { isLegend } from '../data/pools';
 import { specialOf } from '../logic/special';
 import { Flag, PlayerCrest, PlayerPortrait, TeamShirt, type PortraitPlayer } from './club';
 import { t } from '../i18n';
@@ -39,7 +40,7 @@ export function FutCard({
 }) {
   const color = teamById(player.team).colors[0];
   // Las leyendas llevan carta dorada y marfil
-  const legend = player.id.startsWith('leg:');
+  const legend = isLegend(player.id);
   return (
     <div
       className={`relative shrink-0 rounded-[20px] ${legend ? 'p-[2px]' : 'p-px'}`}

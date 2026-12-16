@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { atHome, DEMOTED, IDOL_MAX, IDOL_MIN, NOW, PAST, withIdols } from '../data/idols';
 import idols from '../data/idols.json';
-import { groupOf, isTopCard, loadIdols, loadLegends, loadSquads, type GamePlayer } from '../data/pools';
+import { ELDERS, groupOf, isTopCard, loadIdols, loadLegends, loadSquads, type GamePlayer } from '../data/pools';
 import { teamById } from '../data/teams';
 import { seeded } from '../lib/core';
 import { openPack, PACKS } from './packs';
@@ -24,7 +24,8 @@ describe('los ídolos del draft', () => {
     expect(players).toHaveLength(idols.players.length);
     const taken = new Set(legends.players.map((p) => p.name));
     for (const p of players) {
-      expect(PAST[p.id.slice(4)], p.name).toBeDefined();
+      // Los veteranos de los 80 suben a leyenda: sin media de ídolo
+      expect(PAST[p.id.slice(4)] === undefined, p.name).toBe(ELDERS.has(p.id));
       expect(taken.has(p.name), p.name).toBe(false);
       if (p.position === 'POR') expect(positionsOf(p).main).toBe('POR');
     }
@@ -52,8 +53,17 @@ describe('los ídolos del draft', () => {
       // En los demás juegos siguen siendo leyendas
       expect(isTopCard(legends.find((p) => p.id === card.id)!), id).toBe(true);
     }
-    for (const id of ['messi', 'marcelo', 'vandersar', 'cech']) expect(isTopCard(out.find((p) => p.id === `leg:${id}`)!), id).toBe(true);
-    expect(ratingsFor(out, (t) => t).get('leg:marcelo')).toBe(LEGEND_MIN);
+    for (const id of ['messi', 'seedorf', 'vandersar', 'cech']) expect(isTopCard(out.find((p) => p.id === `leg:${id}`)!), id).toBe(true);
+    expect(ratingsFor(out, (t) => t).get('leg:seedorf')).toBe(LEGEND_MIN);
+  });
+
+  it('los ídolos de los 80 suben a leyenda sin cambiar de identificador', async () => {
+    const out = withIdols([], (await loadIdols()).players);
+    for (const id of ELDERS) {
+      const card = out.find((p) => p.id === id)!;
+      expect(isTopCard(card), id).toBe(true);
+      expect(ratingsFor(out, (t) => t).get(id)).toBe(LEGEND_MIN);
+    }
   });
 
   it('el que sigue jugando cambia su carta: no sale dos veces', () => {

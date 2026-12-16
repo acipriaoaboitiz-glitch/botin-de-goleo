@@ -96,7 +96,7 @@ export function positionsOf(player: { id: string; position: Role }): Positions {
     const id = personId(player.id);
     const legend = isLegend(id);
     const past = id.startsWith('ido:');
-    const text = CARDS[player.id] ?? (legend ? LEGENDS[id.slice(4)] : past ? IDOLS[id.slice(4)] : FIXED[id] ?? (data as Record<string, string>)[id]);
+    const text = CARDS[player.id] ?? (past ? IDOLS[id.slice(4)] : legend ? LEGENDS[id.slice(4)] : FIXED[id] ?? (data as Record<string, string>)[id]);
     found = parsePositions(text ?? PLAIN[player.position]);
     if (!legend && !past) found = upFront(found, player.position);
     found = sameFlank(found);

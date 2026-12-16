@@ -34,7 +34,12 @@ export interface GamePlayer extends FPlayer {
   promoOvr?: number;
 }
 
-export const isLegend = (id: string) => id.startsWith('leg:');
+/** Ídolos de los 80 y primeros 90 que suben a leyenda: los ídolos son los de la era moderna. Guardan su identificador para no tocar las colecciones. */
+export const ELDERS = new Set(
+  ['hugosanchez', 'voller', 'lineker', 'valderrama', 'butragueno', 'vialli', 'abedipele', 'chilavert', 'kohler', 'zola', 'zamorano', 'ginola', 'gascoigne', 'alowairan'].map((id) => `ido:${id}`),
+);
+
+export const isLegend = (id: string) => id.startsWith('leg:') || ELDERS.has(id);
 /** Carta de leyenda en el draft: la que allí baja a ídolo ya no la lleva */
 export const isTopCard = (p: { id: string; idol?: number }) => isLegend(p.id) && !p.idol;
 export const legendGoals = (l: Legend) => l.leagueGoals + l.nationalGoals;
