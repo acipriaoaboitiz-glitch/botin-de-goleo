@@ -36,7 +36,7 @@ export interface GamePlayer extends FPlayer {
 
 /** Ídolos que por lo que ganaron son leyenda, tengan la edad que tengan. Guardan su identificador para no tocar las colecciones. */
 export const ELDERS = new Set(
-  ['nedved', 'batistuta', 'riquelme', 'busquets', 'alves', 'terry', 'hugosanchez', 'lineker'].map((id) => `ido:${id}`),
+  ['nedved', 'batistuta', 'riquelme', 'busquets', 'alves', 'terry', 'hugosanchez', 'lineker', 'sneijder', 'ballack', 'makelele', 'fabregas', 'zola', 'redondo', 'deco', 'stam', 'gattuso', 'inzaghi', 'voller', 'dimaria', 'larsson', 'kluivert', 'lucio', 'suker'].map((id) => `ido:${id}`),
 );
 
 export const isLegend = (id: string) => id.startsWith('leg:') || ELDERS.has(id);
