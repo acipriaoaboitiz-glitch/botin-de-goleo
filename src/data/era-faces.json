@@ -74,7 +74,7 @@
 "leg:cech": {"src":"https://img.uefa.com/imgml/TP/players/1/2014/324x324/49029.jpg","color":true},
 "leg:charlton": {"src":"/faces/charlton.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[-0.014,0.032,1.031]},
 "leg:cristiano": {"src":"/faces/cristiano.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[-0.026,-0.009,1.051]},
-"leg:cruyff": {"src":"/faces/cruyff.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[-0.022,0.03,1.042]},
+"leg:cruyff": {"src":"/faces/cruyff.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[0.095,0.055,0.82]},
 "leg:davidsilva": {"src":"https://img.uefa.com/imgml/TP/players/1/2018/324x324/64257.jpg","color":true},
 "leg:delpiero": {"src":"https://img.uefa.com/imgml/TP/players/14/2010/324x324/13768.jpg","color":true},
 "leg:desailly": {"src":"/faces/desailly.webp","ratio":1,"at":[0.505,0.43,0.84],"head":0.84,"cut":true,"frame":[0.091,0.138,0.81]},
