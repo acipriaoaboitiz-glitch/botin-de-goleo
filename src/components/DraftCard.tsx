@@ -126,13 +126,14 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
       </span>
 
-      {/* Las seis estadísticas, como en el FIFA: la sigla encima y el número debajo. En SVG, que no tiene tamaño mínimo de letra */}
-      <svg className="absolute" style={{ left: 7, top: 67.9, width: 50, height: 8 }} viewBox="0 0 50 8" role="img" aria-label={stats.labels.map((l, i) => `${t(l)} ${stats.values[i]}`).join(', ')}>
-        <rect x="1" y="0" width="48" height="8" rx="2" fill="rgb(0 0 0 / 0.22)" />
+      {/* Las seis estadísticas. En SVG, que no tiene tamaño mínimo de letra */}
+      <svg className="absolute" style={{ left: 6.5, top: 67.4, width: 51, height: 9 }} viewBox="0 0 51 9" role="img" aria-label={stats.labels.map((l, i) => `${t(l)} ${stats.values[i]}`).join(', ')}>
+        {/* Como en el EA FC: la sigla fina encima, el número grueso debajo y finas rayas entre columnas */}
+        {stats.values.slice(1).map((_, i) => <path key={i} d={`M${8.5 * (i + 1)} 1.2V8.2`} stroke={look.rim[2]} strokeWidth={0.15} opacity={0.35} />)}
         {stats.values.map((value, i) => (
-          <g key={i} fill={look.ink} textAnchor="middle" style={{ paintOrder: 'stroke' }} stroke="rgb(0 0 0 / 0.35)" strokeWidth={0.35}>
-            <text x={4.17 + i * 8.33} y={2.95} fontSize={2.6} fontWeight={600} opacity={0.8} letterSpacing={0.12} style={{ fontFamily: 'var(--font-card)' }}>{t(stats.labels[i])}</text>
-            <text x={4.17 + i * 8.33} y={7.45} fontSize={4.6} fontWeight={700} style={{ fontFamily: 'var(--font-card)' }}>{value}</text>
+          <g key={i} fill={look.ink} textAnchor="middle" style={{ fontFamily: 'var(--font-card)' }}>
+            <text x={4.25 + i * 8.5} y={3} fontSize={2.5} fontWeight={600} opacity={0.72} letterSpacing={0.18}>{t(stats.labels[i])}</text>
+            <text x={4.25 + i * 8.5} y={8.3} fontSize={5.4} fontWeight={800} letterSpacing={-0.1} style={{ paintOrder: 'stroke' }} stroke="rgb(0 0 0 / 0.3)" strokeWidth={0.3}>{value}</text>
           </g>
         ))}
       </svg>
