@@ -99,14 +99,9 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
       {/* La cara, fundida por abajo bajo el nombre. Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
       <span className="absolute block [mask-image:linear-gradient(to_bottom,black_76%,transparent_96%)]" style={{ left: FACE.x, top: FACE.y, width: FACE.size, height: FACE.size }}>
         {/* Algunas fotos antiguas acaban en un corte recto: los lados se funden */}
-        <span className={`relative block ${legend || idol ? '[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]' : ''}`}>
+        {/* Leyendas e ídolos, como los Iconos y Héroes: la foto en blanco y negro */}
+        <span className={`relative block ${legend || idol ? '[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)] [filter:grayscale(1)_contrast(1.08)]' : ''}`}>
           <PlayerPortrait player={art(player)} size={FACE.size} bare studio />
-          {/* Leyendas e ídolos, como los Iconos: la camiseta en negro, sin equipo. La misma foto, ennegrecida solo de los hombros para abajo */}
-          {(legend || idol) && (
-            <span className="absolute inset-0 block [filter:grayscale(1)_brightness(0.16)_contrast(1.3)] [mask-image:linear-gradient(to_bottom,transparent_60%,black_68%)]">
-              <PlayerPortrait player={art(player)} size={FACE.size} bare studio quiet />
-            </span>
-          )}
         </span>
       </span>
 
