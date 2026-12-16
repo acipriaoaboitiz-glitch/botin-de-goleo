@@ -8,7 +8,7 @@ import { PackArt } from './PackArt';
 /** Cuánto tarda en reventar, en segundos */
 export const TEAR = 0.65;
 /** El sobre del FUT Draft, con su túnel de luz y el color de la mejor carta: más largo */
-export const FLARE_TEAR = 1.8;
+export const FLARE_TEAR = 3;
 
 /** El color del sobre según para qué hueco sea */
 const FOIL: Record<string, [string, string]> = {
@@ -85,7 +85,7 @@ function Rings({ color, speed, still }: { color: string; speed: number; still?: 
   );
 }
 
-export function Tunnel({ color, still, speed = 1.3 }: { color: string; still?: boolean; speed?: number }) {
+export function Tunnel({ color, still, speed = 2.4 }: { color: string; still?: boolean; speed?: number }) {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* La luz al fondo del túnel */}
@@ -113,8 +113,8 @@ function FlarePack({ tone, onSkip, foil, flare }: { tone: string; onSkip: () => 
   return (
     <button type="button" onClick={onSkip} aria-label={t('Abriendo el sobre…')} className="relative mx-auto mt-4 grid h-80 w-full place-items-center pc:h-[26rem]">
       <span aria-hidden className="pointer-events-none fixed inset-0 bg-[#04060a]">
-        {/* El túnel, blanco y, a mitad, de golpe del color de la mejor carta */}
-        <Tunnel color={tinted ? flare : '#dfe8f7'} speed={1} />
+        {/* El túnel, gris y, a mitad, de golpe del color de la mejor carta */}
+        <Tunnel color={tinted ? flare : '#5f6d88'} speed={2} />
         <motion.span className="absolute inset-0 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 0.55, 0] }} transition={{ duration: d, times: [0, AT.tint - 0.01, AT.tint, AT.tint + 0.08] }} />
       </span>
 
