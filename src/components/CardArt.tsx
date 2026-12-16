@@ -56,6 +56,7 @@ const vee = (y: number, inset: number) =>
 /** Lo que va dentro de la silueta, detrás de todo */
 export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look; id: string }) {
   const style = STYLES[metal];
+  /** Las de metal oscurecen un poco menos el pie: su color es el que manda */
   const hero = style === 'idol' || style === 'legend';
   const tile = texture(style, look.shine);
   const [light, , accent] = look.rim;
@@ -79,7 +80,7 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
         </linearGradient>
       </defs>
       <rect width="64" height="92" fill={`url(#${id}p)`} opacity={tile.seen} />
-      <rect y="44" width="64" height="48" fill={`url(#${id}d)`} opacity={hero ? 0.9 : 0.5} />
+      <rect y="44" width="64" height="48" fill={`url(#${id}d)`} opacity={hero ? 0.9 : 0.75} />
 
       {style === 'legend' && (
         <>
@@ -169,28 +170,20 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
 
       {style === 'bronze' && <path d="M-2 54L38 -2H46L-2 66Z" fill={look.shine} opacity="0.1" />}
 
-      {/* El pico: una cuña encendida y las líneas que lo acompañan */}
-      {hero && (
-        <>
-          <path d={`${vee(73.6, 2)}V96H3Z`} fill={`url(#${id}r)`} opacity="0.34" />
-          <path d="M32 92L21 80.5M32 92L43 80.5M32 92V82.5M32 92L26.5 82M32 92L37.5 82" fill="none" stroke={light} strokeWidth="0.22" opacity="0.55" />
-        </>
-      )}
+      {/* El pico: una cuña encendida y las líneas que lo acompañan (en todas las cartas) */}
+      <path d={`${vee(73.6, 2)}V96H3Z`} fill={`url(#${id}r)`} opacity="0.34" />
+      <path d="M32 92L21 80.5M32 92L43 80.5M32 92V82.5M32 92L26.5 82M32 92L37.5 82" fill="none" stroke={light} strokeWidth="0.22" opacity="0.55" />
       <g fill="none" stroke={`url(#${id}r)`}>
-        <path d={vee(70.5, 0)} strokeWidth={hero ? 0.7 : 0.45} opacity="0.85" />
+        <path d={vee(70.5, 0)} strokeWidth={0.7} opacity="0.85" />
         {style !== 'bronze' && <path d={vee(73.6, 2)} strokeWidth="0.3" opacity="0.6" />}
-              </g>
+      </g>
 
       {/* La placa del nombre: oscura, con filo y un reflejo arriba */}
-      <path d="M6 51.6H58L62.5 58.8L58 66H6L1.5 58.8Z" fill="#05030a" opacity={hero ? 0.52 : 0.22} />
-      <path d="M6 51.6H58M6 66H58" fill="none" stroke={`url(#${id}s)`} strokeWidth={hero ? 0.8 : 0.35} />
-      {hero && (
-        <>
-          <path d="M6 51.6L1.5 58.8L6 66M58 51.6L62.5 58.8L58 66" fill="none" stroke={light} strokeWidth="0.6" />
-          <path d="M8 53.3H56L59.4 58.8L56 64.3H8L4.6 58.8Z" fill="none" stroke={accent} strokeWidth="0.2" opacity="0.6" />
-          <path d="M10 52.2H30L27 65.4H7Z" fill="#fff" opacity="0.07" />
-        </>
-      )}
+      <path d="M6 51.6H58L62.5 58.8L58 66H6L1.5 58.8Z" fill="#05030a" opacity={hero ? 0.52 : 0.4} />
+      <path d="M6 51.6H58M6 66H58" fill="none" stroke={`url(#${id}s)`} strokeWidth={0.8} />
+      <path d="M6 51.6L1.5 58.8L6 66M58 51.6L62.5 58.8L58 66" fill="none" stroke={light} strokeWidth="0.6" />
+      <path d="M8 53.3H56L59.4 58.8L56 64.3H8L4.6 58.8Z" fill="none" stroke={accent} strokeWidth="0.2" opacity="0.6" />
+      <path d="M10 52.2H30L27 65.4H7Z" fill="#fff" opacity="0.07" />
     </>
   );
 }
@@ -198,22 +191,17 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
 /** El remate del marco, por encima del borde: filetes en los hombros y los costados */
 export function CardFiligree({ metal, look, id }: { metal: PlainMetal; look: Look; id: string }) {
   const style = STYLES[metal];
-  const hero = style === 'idol' || style === 'legend';
   return (
     <g fill="none" stroke={`url(#${id}r)`} strokeLinecap="round">
       <path d="M3 14V9.6C8.5 9.6 14 8.6 18.5 5M61 14V9.6C55.5 9.6 50 8.6 45.5 5" strokeWidth="0.5" />
       {style !== 'bronze' && <path d="M4.8 13V11.8C10 11.7 15.5 10.4 20.5 7M59.2 13V11.8C54 11.7 48.5 10.4 43.5 7" strokeWidth="0.35" opacity="0.7" />}
-      {hero && (
-        <>
-          <path d="M21 5.6C25 7 29 6.8 32 5.2C35 6.8 39 7 43 5.6" strokeWidth="0.4" />
-          <path d="M2.9 20V46M61.1 20V46" strokeWidth="0.9" strokeDasharray="12 2.5 1.2 2.5" />
-          <path d="M4.7 24V42M59.3 24V42" strokeWidth="0.25" opacity="0.8" />
-          {/* Reflejos sobre el filo */}
-          <path d="M9 4.9L17 3.2M55 81L47 83" stroke="#fff" strokeWidth="0.6" opacity="0.9" />
-          <path d="M3.4 62V72" stroke={look.rim[0]} strokeWidth="0.7" />
-          <path d="M60.6 18V28" stroke={look.rim[0]} strokeWidth="0.7" />
-        </>
-      )}
+      <path d="M21 5.6C25 7 29 6.8 32 5.2C35 6.8 39 7 43 5.6" strokeWidth="0.4" />
+      <path d="M2.9 20V46M61.1 20V46" strokeWidth="0.9" strokeDasharray="12 2.5 1.2 2.5" />
+      <path d="M4.7 24V42M59.3 24V42" strokeWidth="0.25" opacity="0.8" />
+      {/* Reflejos sobre el filo */}
+      <path d="M9 4.9L17 3.2M55 81L47 83" stroke="#fff" strokeWidth="0.6" opacity="0.9" />
+      <path d="M3.4 62V72" stroke={look.rim[0]} strokeWidth="0.7" />
+      <path d="M60.6 18V28" stroke={look.rim[0]} strokeWidth="0.7" />
     </g>
   );
 }

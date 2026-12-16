@@ -28,10 +28,10 @@ type Motif = 'frost' | 'blades' | 'sapphire' | 'aurora' | 'haunt';
 
 /** Cada categoría: el borde, el fondo de arriba a abajo, el brillo y la tinta */
 export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string, string, string]; shine: string; ink: string; /** El dibujo de las cartas de promo y su color */ art?: { motif: Motif; color: string }; /** Lo que engorda el borde */ edge?: number }> = {
-  bronze: { rim: ['#ffd9b0', '#a4602c', '#f0b583'], fill: ['#8a5730', '#5b361c', '#2a190d'], shine: '#ffcf9e', ink: '#ffe7d1' },
-  silver: { rim: ['#ffffff', '#7f8ea8', '#e6edf9'], fill: ['#8d9bb4', '#55627a', '#252d3d'], shine: '#e8f0ff', ink: '#ffffff' },
+  bronze: { rim: ['#ffe1c2', '#b06a35', '#f3b98a'], fill: ['#9a5e32', '#552e14', '#1a0d05'], shine: '#ffb878', ink: '#fff0e0' },
+  silver: { rim: ['#ffffff', '#8d9ab3', '#eef3fb'], fill: ['#9aa8bf', '#4d5a72', '#141a26'], shine: '#e8f0ff', ink: '#ffffff' },
   platinum: { rim: ['#d6ffee', '#149a72', '#a8ffdc'], fill: ['#14976f', '#0b5a45', '#052619'], shine: '#9dffd9', ink: '#eafff6' },
-  gold: { rim: ['#fff6cc', '#c8901c', '#ffe79a'], fill: ['#f3cf6c', '#b98a24', '#5c420c'], shine: '#fff2b8', ink: '#fffbea' },
+  gold: { rim: ['#fff7d6', '#d4a235', '#ffe9a0'], fill: ['#e9bf4f', '#8f6514', '#261904'], shine: '#ffe58a', ink: '#fffbea' },
   top: { rim: ['#ffe3e6', '#d02542', '#ffb0bb'], fill: ['#d42c4a', '#7c1128', '#2d050e'], shine: '#ffc2cb', ink: '#fff0f2' },
   idol: { rim: ['#fff1cf', '#ff6a1a', '#ffc04d'], fill: ['#a3211d', '#520a19', '#120207'], shine: '#ff6a2a', ink: '#fff3e0' },
   legend: { rim: ['#fff6d6', '#c9962a', '#ffe08a'], fill: ['#4a25b8', '#1d0c5c', '#07031c'], shine: '#a57bff', ink: '#ffeec2' },
@@ -325,7 +325,8 @@ export function CardShell({ metal, special, showcase, children }: {
                 {look.rim.map((c, i) => <stop key={i} offset={i / 2} stopColor={c} />)}
               </linearGradient>
               <radialGradient id={`${id}g`} cx="0.66" cy="0.3" r="0.55">
-                <stop offset="0" stopColor={look.shine} stopOpacity="0.75" />
+                {/* En bronce, plata y oro, más suave: que mande el color del metal */}
+                <stop offset="0" stopColor={look.shine} stopOpacity={brushed ? 0.45 : 0.75} />
                 <stop offset="1" stopColor={look.shine} stopOpacity="0" />
               </radialGradient>
               <clipPath id={`${id}c`}><path d={SHAPE} /></clipPath>
@@ -346,7 +347,7 @@ export function CardShell({ metal, special, showcase, children }: {
               {brushed && <Brushed id={id} />}
               <Reflection id={id} sway={showcase} />
             </g>
-            <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={metal === 'legend' || metal === 'idol' ? 2 : 1.5 * (look.edge ?? 1)} />
+            <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={look.art ? 1.5 * (look.edge ?? 1) : 2} />
             <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={0.5 * (look.edge ?? 1)} opacity="0.7" transform="translate(32 46) scale(0.925 0.945) translate(-32 -46)" />
             {!look.art && <CardFiligree metal={metal as PlainMetal} look={look} id={id} />}
             <Bevel id={id} shape={SHAPE} width={0.75 * (look.edge ?? 1)} />
