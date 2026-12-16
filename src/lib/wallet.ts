@@ -20,7 +20,15 @@ export interface Wallet {
   dailyPack?: string | null;
   /** Los sobres ganados y sin abrir: 'champion', 'runner', 'semi' y 'gift:<sobre>' */
   packs?: Record<string, number>;
+  /** Las repetidas guardadas: cuántas copias de más de cada carta */
+  dupes?: Record<string, number>;
+  /** Los SBC hechos hoy, cuántas veces cada uno */
+  sbc?: Record<string, number>;
 }
+
+/** Guardar las repetidas en vez de venderlas solas al abrir (por defecto, sí) */
+export const KEEP_KEY = 'repetidos-guardar';
+export const keepDupes = () => readStored<boolean>(KEEP_KEY, true);
 
 /** Por qué se ganan: el servidor pone a cada forma su tope */
 export type EarnReason = 'game' | 'online' | 'mission' | 'chain' | 'draft' | 'streak';
@@ -109,7 +117,22 @@ export async function earn(amount: number, reason: EarnReason = 'game') {
 export async function openOnServer(pack: string, cards: string[], back = 0, gift?: string) {
   const me = session();
   if (!me || !hasServer) throw new Error('Inicia sesión primero');
-  set(me.id, await rpc<Wallet>('botin_open', { p_token: me.token, p_pack: pack, p_cards: cards, p_back: Math.round(back), p_gift: gift ?? null }));
+  const keep = keepDupes();
+  set(me.id, await rpc<Wallet>('botin_open', { p_token: me.token, p_pack: pack, p_cards: cards, p_back: keep ? 0 : Math.round(back), p_gift: gift ?? null, p_keep: keep }));
+}
+
+/** Vende repetidas (una copia por cada vez que salga en la lista). Falla con el motivo. */
+export async function sellDupes(cards: string[], value: number) {
+  const me = session();
+  if (!me || !hasServer) throw new Error('Inicia sesión primero');
+  set(me.id, await rpc<Wallet>('botin_sell_dupes', { p_token: me.token, p_cards: cards, p_value: Math.round(value) }));
+}
+
+/** Entrega una plantilla a un SBC: se gastan las cartas (primero las repetidas) y el sobre va a Mis sobres. */
+export async function submitSbc(id: string, cards: string[]) {
+  const me = session();
+  if (!me || !hasServer) throw new Error('Inicia sesión primero');
+  set(me.id, await rpc<Wallet>('botin_sbc', { p_token: me.token, p_sbc: id, p_cards: cards }));
 }
 
 /** Lo que se gana en sobres va a la cuenta: el servidor lo apunta (con sus topes) */

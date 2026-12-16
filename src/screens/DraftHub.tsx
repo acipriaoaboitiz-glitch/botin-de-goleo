@@ -17,6 +17,9 @@ import { PackArt } from '../components/PackArt';
 import { fmtCoins } from '../logic/arcade';
 import { IconCards, CoinPill, IconCoin, IconTrophy, IconVersus } from '../components/draftIcons';
 import { PackOpening } from '../components/PackOpening';
+import { DupesTab, SbcTab } from '../components/Sbc';
+import { SBCS } from '../logic/sbc';
+import { useWallet } from '../lib/wallet';
 import { PROMO_SKINS } from '../components/promoSkins';
 import { Button, EmptyState, ICON, PageHeader, Sheet, SkeletonRows } from '../components/ui';
 import { COMPETITIONS } from '../data/competitions';
@@ -40,7 +43,7 @@ import { PROMOS } from '../logic/promo';
 import { chemistryOf, resolve, type MyTeam } from '../logic/squad';
 import { ratingsFor } from '../logic/ratings';
 
-type Tab = 'play' | 'packs' | 'cards';
+type Tab = 'play' | 'packs' | 'cards' | 'sbc' | 'dupes';
 
 export function DraftHub({ go }: ScreenProps) {
   useStadiumTint(TINTS.draft);
@@ -72,7 +75,7 @@ export function DraftHub({ go }: ScreenProps) {
       )}
       <div className="mt-4">
         {tab === 'play' ? <PlayTab go={go} setTab={setTab} pool={pool} rating={rating} />
-          : ready ? (tab === 'packs' ? <Store pool={pool} rating={rating} /> : <Album pool={pool} rating={rating} />)
+          : ready ? (tab === 'packs' ? <Store pool={pool} rating={rating} /> : tab === 'sbc' ? <SbcTab pool={pool} rating={rating} /> : tab === 'dupes' ? <DupesTab pool={pool} rating={rating} /> : <Album pool={pool} rating={rating} />)
           : data.error ? <EmptyState art="red" title={t('Sin jugadores')} text={t('No se pudo descargar la lista de jugadores. Revisa tu conexión.')} action={<Button onClick={data.reload}>{t('Reintentar')}</Button>} />
           : <SkeletonRows rows={4} />}
       </div>
@@ -225,6 +228,9 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
   const [saved] = useStored<SavedDraft | null>('draft-partida', null);
   const [collection] = useCollection();
   const unopened = usePackCount();
+  const { dupes = {}, sbc: sbcDone = {} } = useWallet();
+  const copies = Object.values(dupes).reduce((total, n) => total + Math.max(0, n), 0);
+  const sbcLeft = SBCS.reduce((total, s) => total + Math.max(0, s.perDay - (sbcDone[s.id] ?? 0)), 0);
   // Las tres mejores leyendas para la portada; y tus tres mejores cartas para la colección
   const mine = useMemo(() => {
     const owned = new Set(collection.cards);
@@ -312,6 +318,26 @@ function PlayTab({ go, setTab, pool, rating }: Pick<ScreenProps, 'go'> & { setTa
               </span>
             </span>
           }
+        />
+        <Panel
+          color={['#14b8a6', '#0b4a44']}
+          onClick={() => setTab('sbc')}
+          delay={0.2}
+          className="min-h-40"
+          badge={sbcLeft > 0 && <span className="display absolute right-2 top-2 z-10 grid h-8 min-w-8 place-items-center rounded-full border-2 border-white bg-[#14b8a6] px-1.5 text-lg leading-none shadow-[0_3px_0_#0b4a44]">{sbcLeft}</span>}
+          art={<IconSbc />}
+          title={t('SBC')}
+          sub={t('Entrega cartas y gana sobres')}
+        />
+        <Panel
+          color={['#38bdf8', '#0c3a63']}
+          onClick={() => setTab('dupes')}
+          delay={0.25}
+          className="min-h-40"
+          badge={copies > 0 && <span className="display absolute right-2 top-2 z-10 grid h-8 min-w-8 place-items-center rounded-full border-2 border-white bg-[#0ea5e9] px-1.5 text-lg leading-none shadow-[0_3px_0_#0c3a63]">{copies}</span>}
+          art={<IconDupes />}
+          title={t('Repetidos')}
+          sub={copies ? t('{n} para vender o usar en SBC', { n: copies }) : t('Las cartas que te salen otra vez')}
         />
       </div>
       <DraftMissions />
@@ -793,5 +819,28 @@ function Album({ pool, rating }: { pool: GamePlayer[]; rating: (p: GamePlayer) =
         </Sheet>
       )}
     </>
+  );
+}
+
+/** Dos plantillas que encajan: el dibujo de los SBC */
+function IconSbc() {
+  return (
+    <svg viewBox="0 0 64 64" className="size-20 pc:size-24" aria-hidden>
+      <defs><linearGradient id="sbc-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5eead4" /><stop offset="1" stopColor="#0d9488" /></linearGradient></defs>
+      <path d="M10 14h18v8a5 5 0 1 0 0 10v8H10z" fill="url(#sbc-g)" stroke="#ccfbf1" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M36 14h18v26H36v-8a5 5 0 1 1 0-10z" fill="#134e4a" stroke="#5eead4" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M18 48l6 6 12-12" fill="none" stroke="#ccfbf1" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Dos cartas iguales, una encima de otra: el dibujo de los repetidos */
+function IconDupes() {
+  return (
+    <svg viewBox="0 0 64 64" className="size-20 pc:size-24" aria-hidden>
+      <rect x="22" y="8" width="28" height="38" rx="5" fill="#0c3a63" stroke="#7dd3fc" strokeWidth="2" transform="rotate(10 36 27)" />
+      <rect x="14" y="14" width="28" height="38" rx="5" fill="#0ea5e9" stroke="#e0f2fe" strokeWidth="2" />
+      <text x="28" y="40" textAnchor="middle" fontSize="15" fontWeight="800" fill="#fff" fontFamily="Kanit, sans-serif">×2</text>
+    </svg>
   );
 }

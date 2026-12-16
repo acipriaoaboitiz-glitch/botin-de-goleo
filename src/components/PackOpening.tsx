@@ -10,6 +10,7 @@ import { spring } from '../lib/core';
 import { confetti, vibrate } from '../lib/fx';
 import { walkoutOf } from '../logic/draft';
 import { spare, type PackType } from '../logic/packs';
+import { keepDupes } from '../lib/wallet';
 import { PlayerCrest } from './club';
 import { originOf } from './origin';
 import { CardSpots, cardFlare, DraftCard } from './DraftCard';
@@ -32,7 +33,9 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
   const big = !!walkoutOf(rating(best), isTopCard(best));
   const [step, setStep] = useState<'tearing' | 'walkout' | 'cards'>(big ? 'tearing' : 'cards');
   const [seen, setSeen] = useState(best);
-  const back = cards.reduce((total, p) => total + (repeated.has(p.id) ? spare(rating(p), isTopCard(p)) : 0), 0);
+  // Las repetidas: guardadas en Repetidos o, si así lo has elegido, cambiadas por monedas
+  const [keep] = useState(keepDupes);
+  const back = keep ? 0 : cards.reduce((total, p) => total + (repeated.has(p.id) ? spare(rating(p), isTopCard(p)) : 0), 0);
 
   useEffect(() => {
     if (step !== 'tearing') return;
@@ -65,7 +68,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
                     <DraftCard player={p} rating={rating(p)} />
                   </button>
                   <span className={`display mt-1.5 block truncate rounded-full text-center text-[11px] uppercase leading-5 ${repeated.has(p.id) ? 'bg-white/10 text-muted' : 'bg-volt text-night'}`}>
-                    {repeated.has(p.id) ? `+${spare(rating(p), isTopCard(p))}` : t('Nueva')}
+                    {repeated.has(p.id) ? (keep ? t('Repetida') : `+${spare(rating(p), isTopCard(p))}`) : t('Nueva')}
                   </span>
                 </motion.li>
               ))}
@@ -81,6 +84,7 @@ export function PackOpening({ pack, cards, repeated, rating, onClose }: {
                 <RowStats player={seen} rating={rating(seen)} big />
               </span>
               {back > 0 && <p className="mt-3 text-sm font-bold text-gold">{t('Repetidas cambiadas por {n} monedas', { n: fmtCoins(back) })}</p>}
+              {keep && repeated.size > 0 && <p className="mt-3 text-sm font-bold text-[#7dd3fc]">{t('{n} repetidas guardadas en Repetidos', { n: repeated.size })}</p>}
               <button type="button" onClick={onClose} className="display mx-auto mt-4 flex min-h-12 w-full max-w-sm items-center justify-center rounded-2xl bg-volt text-xl uppercase text-night">
                 {t('Guardar en mi colección')}
               </button>
