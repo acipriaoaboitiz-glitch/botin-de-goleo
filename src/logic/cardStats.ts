@@ -6,6 +6,8 @@
 import type { Spot } from '../data/formations';
 import { m } from '../i18n';
 import { baseId } from '../data/promo';
+import { RETIRED_STATS, STAR_STATS } from '../data/realStats';
+import { normalize } from '../lib/core';
 
 export const FIELD_STATS = [m('RIT'), m('TIR'), m('PAS'), m('REG'), m('DEF'), m('FÍS')];
 export const KEEPER_STATS = [m('EST'), m('PAR'), m('SAQ'), m('REF'), m('VEL'), m('COL')];
@@ -33,10 +35,22 @@ function noise(id: string, i: number) {
   return ((h >>> 0) % 1000) / 1000;
 }
 
-export function statsOf(player: { id: string }, spot: Spot, rating: number): { labels: string[]; values: number[] } {
+const STARS = new Map(Object.entries(STAR_STATS).map(([name, stats]) => [normalize(name), stats]));
+
+/** Por encima de 90 cuesta cada punto: así no sale una carta llena de 99 */
+const soften = (v: number) => (v > 90 ? 90 + (v - 90) * 0.5 : v);
+const fit = (v: number) => Math.max(25, Math.min(99, Math.round(v)));
+
+export function statsOf(player: { id: string; name?: string }, spot: Spot, rating: number): { labels: string[]; values: number[] } {
   const id = baseId(player.id);
-  const values = PROFILE[spot].map((offset, i) => Math.max(25, Math.min(99, Math.round(rating + offset + (noise(id, i) - 0.5) * 9))));
-  return { labels: spot === 'POR' ? KEEPER_STATS : FIELD_STATS, values };
+  const labels = spot === 'POR' ? KEEPER_STATS : FIELD_STATS;
+  // Las conocidas, puestas a mano; las estrellas suben o bajan con su media (promos, ídolos)
+  const retired = /^(leg|ido):/.test(id) ? RETIRED_STATS[id.slice(4)] : undefined;
+  if (retired) return { labels, values: retired.map(fit) };
+  const star = player.name ? STARS.get(normalize(player.name)) : undefined;
+  if (star) return { labels, values: star.slice(1).map((v) => fit(v + rating - star[0])) };
+  const values = PROFILE[spot].map((offset, i) => fit(soften(rating + offset + (noise(id, i) - 0.5) * 9)));
+  return { labels, values };
 }
 
 /** Cada estadística de la carta, desglosada en sus atributos como en la ficha del FIFA */
