@@ -12,7 +12,7 @@ import { t } from '../i18n';
 import { spring } from '../lib/core';
 import { detailOf } from '../logic/cardStats';
 import { positionsOf } from '../logic/positions';
-import { Flag, TeamCrest } from './club';
+import { Flag, PlayerCrest } from './club';
 import { cardFlare, DraftCard } from './DraftCard';
 import { originOf } from './origin';
 import { ICON } from './ui';
@@ -93,7 +93,7 @@ export function PlayerStats({ player, rating, onClose, actions }: { player: Game
             <div className="min-w-0 flex-1 space-y-2">
               <p className="display line-clamp-2 text-2xl uppercase italic leading-none [overflow-wrap:anywhere] pc:text-3xl">{player.name}</p>
               <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
-                <TeamCrest team={player.team} size={18} />
+                <PlayerCrest player={player} size={18} />
                 <span className="truncate">{originOf(player)}</span>
               </p>
               {player.nation && (

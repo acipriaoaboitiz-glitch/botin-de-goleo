@@ -14,7 +14,8 @@ import { GameShell } from '../../components/arcade';
 import { DraftBoard } from '../../components/DraftBoard';
 import { grantPrize } from '../../lib/wallet';
 import { CardBack, cardFlare, DraftCard } from '../../components/DraftCard';
-import { Flag, TeamCrest } from '../../components/club';
+import { Flag, PlayerCrest } from '../../components/club';
+import { originOf } from '../../components/origin';
 import { countryEs } from '../../data/countries';
 import { RowStats } from '../../components/RowStats';
 import { PlayerStats } from '../../components/PlayerStats';
@@ -246,8 +247,8 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                           {!taken && wanted?.(p) && <Target {...ICON} size={16} aria-label={t('Cuenta para la misión de hoy')} className="shrink-0 text-gold" />}
                         </span>
                         <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-muted">
-                          <TeamCrest team={p.team} size={16} />
-                          <span className="truncate">{teamById(p.team).name}</span>
+                          <PlayerCrest player={p} size={16} />
+                          <span className="truncate">{originOf(p)}</span>
                           {p.nation && <Flag nation={p.nation} size={16} />}
                           {p.nation && <span className="truncate">{countryEs(p.nation)}</span>}
                         </span>
@@ -354,8 +355,8 @@ function PackOverlay({ kicker, title, count, total, pack, revealed, taken, torn,
                     )}
                   </span>
                   <span className="mt-1 flex min-w-0 items-center gap-2 text-sm font-bold text-muted">
-                    <TeamCrest team={lit.team} size={20} />
-                    <span className="truncate">{teamById(lit.team).name}</span>
+                    <PlayerCrest player={lit} size={20} />
+                    <span className="truncate">{originOf(lit)}</span>
                     {lit.nation && <Flag nation={lit.nation} size={20} />}
                     {lit.nation && <span className="truncate">{countryEs(lit.nation)}</span>}
                   </span>
