@@ -96,7 +96,26 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
   const nation = player.nation ? countryEs(player.nation) : undefined;
   const stats = statsOf(player, positions.main, rating);
   return (
-    <CardShell metal={metal} showcase={showcase} plate={false} special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}>
+    <CardShell
+      metal={metal}
+      showcase={showcase}
+      plate={false}
+      special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}
+      // Los otros puestos que juega: hexágonos del metal de la carta, asomando por el borde derecho para no tapar la cara
+      outside={others.length > 0 && (
+          <span className="absolute flex flex-col gap-[2.5px]" style={{ right: -3.6, top: 22.5 }}>
+            {others.map((spot) => (
+              <b
+                key={spot}
+                className="card-font grid h-[9.6px] w-[13.6px] place-items-center text-[5.6px] font-bold uppercase leading-none"
+                style={{ clipPath: HEX, background: `linear-gradient(180deg, ${look.rim[0]}, ${look.rim[2]})`, color: look.dark ? look.ink : '#1a1206', filter: 'drop-shadow(0 0.5px 0.6px rgb(0 0 0 / 0.45))' }}
+              >
+                <span className="grid size-full place-items-center" style={{ clipPath: HEX, background: look.dark ? `linear-gradient(180deg, ${look.fill[0]}, ${look.fill[1]})` : `linear-gradient(180deg, ${look.rim[2]}, ${look.rim[1]})`, transform: 'scale(0.86)' }}>{t(SPOT_LABEL[spot])}</span>
+              </b>
+            ))}
+          </span>
+      )}
+    >
       {/* La cara, fundida por abajo bajo el nombre (leyendas e ídolos, como en el EA FC: sin difuminar, cortada en seco justo encima de la placa del nombre). Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
       <span className={`absolute block ${legend ? 'mix-blend-multiply ' : ''}${legend || idol ? '[clip-path:inset(0_0_9.2%_0)]' : '[mask-image:linear-gradient(to_bottom,black_76%,transparent_96%)]'}`} style={{ left: FACE.x, top: FACE.y, width: FACE.size, height: FACE.size }}>
         {/* Las leyendas, como los Iconos: la foto en blanco y negro; los ídolos, más actuales, en color */}
@@ -111,20 +130,6 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         <b className="card-font mt-[1px] text-[8.4px] font-semibold uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
 
-      {/* Los otros puestos que juega: hexágonos del metal de la carta, en columna a la derecha de la cara */}
-      {others.length > 0 && (
-        <span className="absolute z-10 flex flex-col gap-[2px]" style={{ right: 1.4, top: 20 }}>
-          {others.map((spot) => (
-            <b
-              key={spot}
-              className="card-font grid h-[9.5px] w-[13.5px] place-items-center text-[5.6px] font-bold uppercase leading-none"
-              style={{ clipPath: HEX, background: `linear-gradient(180deg, ${look.rim[0]}, ${look.rim[2]})`, color: look.dark ? look.ink : '#1a1206', filter: 'drop-shadow(0 0.5px 0.6px rgb(0 0 0 / 0.45))' }}
-            >
-              <span className="grid size-full place-items-center" style={{ clipPath: HEX, background: look.dark ? `linear-gradient(180deg, ${look.fill[0]}, ${look.fill[1]})` : `linear-gradient(180deg, ${look.rim[2]}, ${look.rim[1]})`, transform: 'scale(0.86)' }}>{t(SPOT_LABEL[spot])}</span>
-            </b>
-          ))}
-        </span>
-      )}
 
       {/* El nombre, limpio, justo bajo la cara */}
       <span className="absolute inset-x-[6px] block text-center" style={{ top: 55 }}>

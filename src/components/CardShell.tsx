@@ -304,8 +304,10 @@ export function useScale() {
   return [ref, scale] as const;
 }
 
-export function CardShell({ metal, special, showcase, plate = true, children }: {
+export function CardShell({ metal, special, showcase, plate = true, outside, children }: {
   metal: Metal;
+  /** Lo que asoma por fuera del borde (los otros puestos, como en las cartas del FUT): sin recortar y por encima de todo */
+  outside?: ReactNode;
   /** La placa oscura detrás del nombre (las del draft van sin ella: el nombre sobre el metal) */
   plate?: boolean;
   /** Con rayos detrás y un destello de vez en cuando */
@@ -404,6 +406,7 @@ export function CardShell({ metal, special, showcase, plate = true, children }: 
             </svg>
           )}
           {showcase && <Glare shape={SHAPE} />}
+          {outside && <span className="pointer-events-none absolute inset-0 z-30 block">{outside}</span>}
         </span>
       </span>
     </span>
