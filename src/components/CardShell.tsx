@@ -304,8 +304,10 @@ export function useScale() {
   return [ref, scale] as const;
 }
 
-export function CardShell({ metal, special, showcase, children }: {
+export function CardShell({ metal, special, showcase, plate = true, children }: {
   metal: Metal;
+  /** La placa oscura detrás del nombre (las del draft van sin ella: el nombre sobre el metal) */
+  plate?: boolean;
   /** Con rayos detrás y un destello de vez en cuando */
   special?: boolean;
   /** Se enseña en grande y sola: la luz se mece y, con ratón, se inclina */
@@ -352,7 +354,7 @@ export function CardShell({ metal, special, showcase, children }: {
               )}
               {look.art ? <Back motif={look.art.motif} color={look.art.color} id={id} /> : <CardTexture metal={metal as PlainMetal} look={look} id={id} />}
               {brushed && <Brushed id={id} />}
-              <CardPlate look={look} id={id} dark={look.dark ? 0.5 : metal === 'idol' || look.art ? 0.52 : 0.4} thin={metal === 'bronze'} />
+              {plate && <CardPlate look={look} id={id} dark={look.dark ? 0.5 : metal === 'idol' || look.art ? 0.52 : 0.4} thin={metal === 'bronze'} />}
               <Reflection id={id} sway={showcase} />
             </g>
             <path d={SHAPE} fill="none" stroke={`url(#${id}r)`} strokeWidth={Math.max(2, 1.5 * (look.edge ?? 1))} />

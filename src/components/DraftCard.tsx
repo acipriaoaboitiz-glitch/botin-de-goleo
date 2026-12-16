@@ -74,6 +74,8 @@ export function CardBack() {
 
 /** Dónde va la cara: grande, como en el FIFA, con los hombros hasta el nombre y el centro de la cabeza donde la aureola del fondo */
 const FACE = { x: 12.5, y: 3.5, size: 53 };
+/** El hexágono de los otros puestos */
+const HEX = 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)';
 
 /** El color de la luz de una carta, como el destello de los sobres del EA FC: bronce, plata, oro, ídolo, leyenda… */
 export function cardFlare(player: GamePlayer, rating: number) {
@@ -93,9 +95,8 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
   const name = cardName(player.name);
   const nation = player.nation ? countryEs(player.nation) : undefined;
   const stats = statsOf(player, positions.main, rating);
-  const line = { background: `linear-gradient(90deg, transparent, ${look.rim[2]}, transparent)` };
   return (
-    <CardShell metal={metal} showcase={showcase} special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}>
+    <CardShell metal={metal} showcase={showcase} plate={false} special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}>
       {/* La cara, fundida por abajo bajo el nombre (leyendas e ídolos, como en el EA FC: sin difuminar, cortada en seco justo encima de la placa del nombre). Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
       <span className={`absolute block ${legend ? 'mix-blend-multiply ' : ''}${legend || idol ? '[clip-path:inset(0_0_9.2%_0)]' : '[mask-image:linear-gradient(to_bottom,black_76%,transparent_96%)]'}`} style={{ left: FACE.x, top: FACE.y, width: FACE.size, height: FACE.size }}>
         {/* Las leyendas, como los Iconos: la foto en blanco y negro; los ídolos, más actuales, en color */}
@@ -104,49 +105,52 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         </span>
       </span>
 
-      <span className="absolute flex w-[20px] flex-col items-center leading-none" style={{ left: 6.2, top: 12.6, color: look.ink, textShadow: look.dark ? '0 0.5px 0 rgb(255 255 255 / 0.7)' : '0 1px 2px rgb(0 0 0 / 0.65)' }}>
-        <b className="card-font text-[19px] leading-[0.95] tracking-[-0.03em]">{rating}</b>
-        <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
-        <b className="card-font text-[8px] font-semibold uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
+      {/* La media grande y, justo debajo, su puesto */}
+      <span className="absolute flex w-[21px] flex-col items-center leading-none" style={{ left: 5.6, top: 11.6, color: look.ink, textShadow: look.dark ? '0 0.5px 0 rgb(255 255 255 / 0.7)' : '0 1px 2px rgb(0 0 0 / 0.65)' }}>
+        <b className="card-font text-[21px] leading-[0.92] tracking-[-0.04em]">{rating}</b>
+        <b className="card-font mt-[1px] text-[8.4px] font-semibold uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
 
-      {/* Los otros puestos que juega, en columna abajo a la derecha, justo encima del nombre, para no tapar la cara: en cualquiera de ellos va en verde */}
+      {/* Los otros puestos que juega: hexágonos del metal de la carta, en columna a la derecha de la cara */}
       {others.length > 0 && (
-        <span className="absolute z-10 flex flex-col gap-[1.5px]" style={{ right: 1.8, bottom: 41.5 }}>
+        <span className="absolute z-10 flex flex-col gap-[2px]" style={{ right: 1.4, top: 20 }}>
           {others.map((spot) => (
-            <b key={spot} className="card-font block min-w-[13px] rounded-[2.5px] border font-bold bg-[#04060a]/85 px-px text-center text-[7px] uppercase leading-[8.5px] text-white" style={{ borderColor: look.rim[2] }}>{t(SPOT_LABEL[spot])}</b>
+            <b
+              key={spot}
+              className="card-font grid h-[9.5px] w-[13.5px] place-items-center text-[5.6px] font-bold uppercase leading-none"
+              style={{ clipPath: HEX, background: `linear-gradient(180deg, ${look.rim[0]}, ${look.rim[2]})`, color: look.dark ? look.ink : '#1a1206', filter: 'drop-shadow(0 0.5px 0.6px rgb(0 0 0 / 0.45))' }}
+            >
+              <span className="grid size-full place-items-center" style={{ clipPath: HEX, background: look.dark ? `linear-gradient(180deg, ${look.fill[0]}, ${look.fill[1]})` : `linear-gradient(180deg, ${look.rim[2]}, ${look.rim[1]})`, transform: 'scale(0.86)' }}>{t(SPOT_LABEL[spot])}</span>
+            </b>
           ))}
         </span>
       )}
 
-      {/* El nombre, entre dos filetes */}
-      <span className="absolute inset-x-[6px] block text-center" style={{ top: 51.5 }}>
-        <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
+      {/* El nombre, limpio, justo bajo la cara */}
+      <span className="absolute inset-x-[6px] block text-center" style={{ top: 55 }}>
         <Name name={name} color={look.ink} light={look.dark} />
-        <span aria-hidden className="mx-auto block h-px w-[46px]" style={line} />
       </span>
 
       {/* Las seis estadísticas. En SVG, que no tiene tamaño mínimo de letra */}
       <svg className="absolute" style={{ left: 6.5, top: 67.4, width: 51, height: 9 }} viewBox="0 0 51 9" role="img" aria-label={stats.labels.map((l, i) => `${t(l)} ${stats.values[i]}`).join(', ')}>
-        {/* Como en el EA FC: la sigla fina encima, el número grueso debajo y finas rayas entre columnas */}
-        {stats.values.slice(1).map((_, i) => <path key={i} d={`M${8.5 * (i + 1)} 1.2V8.2`} stroke={look.rim[2]} strokeWidth={0.15} opacity={0.35} />)}
+        {/* La sigla encima y el número grueso debajo */}
         {stats.values.map((value, i) => (
           <g key={i} fill={look.ink} textAnchor="middle" style={{ fontFamily: 'var(--font-card)' }}>
-            <text x={4.25 + i * 8.5} y={3} fontSize={2.4} fontWeight={500} opacity={0.72} letterSpacing={0.18}>{t(stats.labels[i])}</text>
+            <text x={4.25 + i * 8.5} y={3.1} fontSize={3} fontWeight={500} opacity={0.85} letterSpacing={0.05}>{t(stats.labels[i])}</text>
             <text x={4.25 + i * 8.5} y={8.3} fontSize={5.4} fontWeight={600} letterSpacing={-0.1} style={{ paintOrder: 'stroke' }} stroke={look.dark ? 'rgb(255 255 255 / 0.35)' : 'rgb(0 0 0 / 0.3)'} strokeWidth={0.3}>{value}</text>
           </g>
         ))}
       </svg>
 
       {/* País, liga y club, pequeños y juntos en el centro: lejos de los lados del pico, que se estrecha. Leyendas e ídolos, el país y su escudo propio */}
-      <span aria-hidden className="absolute flex items-center justify-center gap-[1.6px]" style={{ left: 20, right: 20, top: 77, height: 6.5 }}>
-        {nation && <Flag nation={nation} size={8} />}
+      <span aria-hidden className="absolute flex items-center justify-center gap-[2.2px]" style={{ left: 16, right: 16, top: 77.2, height: 8 }}>
+        {nation && <Flag nation={nation} size={9.5} />}
         {legend || idol ? (
-          <PlayerCrest player={player} size={8.2} />
+          <PlayerCrest player={player} size={9} />
         ) : (
           <>
-            {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={6.2} />}
-            <PlayerCrest player={player} size={6.8} />
+            {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={7.4} />}
+            <PlayerCrest player={player} size={8} />
           </>
         )}
       </span>
