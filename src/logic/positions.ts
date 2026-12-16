@@ -27,7 +27,7 @@ const LEGENDS: Record<string, string> = {
   maldini: 'DFC,LI', robertocarlos: 'LI', beckham: 'MD,MC', kaka: 'MCO', casillas: 'POR', buffon: 'POR', zlatan: 'DC',
   drogba: 'DC', robben: 'ED,MD', ozil: 'MCO,MC', baggio: 'MCO,DC', matthaus: 'MC,DFC,MCD', rivaldo: 'MCO,EI', figo: 'MD,ED', raul: 'DC', puyol: 'DFC,LD', pique: 'DFC',
   pirlo: 'MC,MCD', totti: 'MCO,DC', delpiero: 'DC,MCO', seedorf: 'MC', cafu: 'LD,MD', etoo: 'DC', rooney: 'DC',
-  gerrard: 'MC', lampard: 'MC,MCO', vieira: 'MCD,MC', vanbasten: 'DC', gullit: 'MCO,DC', beckenbauer: 'DFC,MCD',
+  gerrard: 'MC', lampard: 'MC,MCO', rijkaard: 'MCD,DFC,MC', vieira: 'MCD,MC', vanbasten: 'DC', gullit: 'MCO,DC', beckenbauer: 'DFC,MCD',
   distefano: 'DC,MCO', kahn: 'POR', torres: 'DC', villa: 'DC,EI', cantona: 'DC',
   bergkamp: 'DC,MCO', nesta: 'DFC', ribery: 'EI,MI', hazard: 'EI,MCO', aguero: 'DC', davidsilva: 'MCO,MD,MI',
   lahm: 'LD/LI,MCD', vandersar: 'POR', zanetti: 'LD,MCD,MC,LI', vannistelrooy: 'DC', bale: 'ED,EI', xabialonso: 'MCD,MC',
