@@ -1,6 +1,6 @@
 /*
- * Los dos escudos propios. Leyenda: escudo heráldico violeta con corona, estrella y laurel.
- * Ídolo: blasón de fuego con doble llama y chispas. En SVG de 24×24, se leen igual de pequeños.
+ * Los dos escudos propios. Leyenda: escudo heráldico violeta noche con corona, estrella y laurel de oro.
+ * Ídolo: blasón carmesí con filo dorado, doble llama y chispas. En SVG de 24×24, se leen igual de pequeños.
  */
 import { useId } from 'react';
 import type { Special } from '../logic/special';
@@ -39,33 +39,33 @@ export function SpecialBadge({ kind, size }: { kind: Special; size: number }) {
       {kind === 'legend' ? (
         <>
           <defs>
-            {paint('f', ['#8a5cff', '#3a1aa8', '#0b0533'])}
-            {paint('r', ['#ffffff', '#8ff4ff', '#7d4dff', '#6ef6ff'])}
-            {paint('g', ['#ffffff', '#c9fbff', '#6ef6ff'], true)}
+            {paint('f', ['#6a3cf0', '#2a1180', '#090322'])}
+            {paint('r', ['#fff8dc', '#ffd76a', '#a8761c', '#ffe9a0'])}
+            {paint('g', ['#fffbe8', '#ffe08a', '#d49a2a'], true)}
             <radialGradient id={`${id}h`} cx="0.5" cy="0.45" r="0.5">
-              <stop offset="0" stopColor="#8ff4ff" stopOpacity="0.55" />
-              <stop offset="1" stopColor="#8ff4ff" stopOpacity="0" />
+              <stop offset="0" stopColor="#b48cff" stopOpacity="0.6" />
+              <stop offset="1" stopColor="#b48cff" stopOpacity="0" />
             </radialGradient>
           </defs>
           <path d={SHIELD} fill={url('f')} stroke={url('r')} strokeWidth="1.5" strokeLinejoin="round" />
-          <path d={SHIELD_IN} fill="none" stroke="#8ff4ff" strokeWidth="0.35" opacity="0.7" />
+          <path d={SHIELD_IN} fill="none" stroke="#ffe08a" strokeWidth="0.35" opacity="0.7" />
           <circle cx="12" cy="11.6" r="6.5" fill={url('h')} />
           <path d={LAUREL} fill={url('g')} opacity="0.9" />
-          <path d={STAR} fill={url('g')} stroke="#ffffff" strokeWidth="0.3" strokeLinejoin="round" />
-          <path d={CROWN} fill={url('g')} stroke="#2a127a" strokeWidth="0.25" strokeLinejoin="round" />
+          <path d={STAR} fill={url('g')} stroke="#fff8dc" strokeWidth="0.3" strokeLinejoin="round" />
+          <path d={CROWN} fill={url('g')} stroke="#5a3a08" strokeWidth="0.25" strokeLinejoin="round" />
           {/* Brillo del esmalte */}
           <path d="M4 5.6 11.2 3.3V7.8C8.5 8.4 6 9.6 4 11.5Z" fill="#fff" opacity="0.13" />
         </>
       ) : (
         <>
           <defs>
-            {paint('f', ['#ff4f6e', '#9e1460', '#1e0420'])}
-            {paint('r', ['#fff2c7', '#ff9a2e', '#ff3d7a', '#ffd27a'])}
-            {paint('o', ['#ffd25a', '#ff7a1f', '#e8235f'], true)}
+            {paint('f', ['#c4281f', '#5c0a1c', '#140208'])}
+            {paint('r', ['#fff4d6', '#ffc04d', '#c9561a', '#ffe08a'])}
+            {paint('o', ['#ffe07a', '#ff8a1f', '#e0401a'], true)}
             {paint('c', ['#ffffff', '#fff2b8', '#ffc04d'], true)}
           </defs>
           <path d={CREST} fill={url('f')} stroke={url('r')} strokeWidth="1.5" strokeLinejoin="round" />
-          <path d={CREST_IN} fill="none" stroke="#ffd29a" strokeWidth="0.35" opacity="0.7" />
+          <path d={CREST_IN} fill="none" stroke="#ffc04d" strokeWidth="0.35" opacity="0.7" />
           <path d={FLAME} fill={url('o')} stroke="#ffe9c7" strokeWidth="0.3" strokeLinejoin="round" />
           <path d={CORE} fill={url('c')} />
           {/* Chispas */}

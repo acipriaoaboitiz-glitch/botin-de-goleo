@@ -33,7 +33,7 @@ function texture(style: Style, c: string) {
     case 'top':
       return { w: 3.4, h: 3.4, seen: 0.16, turn: -35, art: <path d="M.5 0V3.4" {...line} /> };
     case 'idol':
-      return { w: 2.6, h: 2.6, seen: 0.34, turn: 30, art: <circle cx="1.3" cy="1.3" r=".5" fill={c} /> };
+      return { w: 2.6, h: 2.6, seen: 0.16, turn: 30, art: <circle cx="1.3" cy="1.3" r=".5" fill={c} /> };
     case 'legend':
       return { w: 4.6, h: 7, seen: 0.17, art: <path d="M2.3 0L4.6 3.5L2.3 7L0 3.5Z" {...line} /> };
   }

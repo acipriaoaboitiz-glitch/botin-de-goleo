@@ -19,7 +19,7 @@ import { LeagueLogo } from './LeagueCarousel';
 import { PROMO_SKINS } from './promoSkins';
 
 /** El tamaño de la letra para que el nombre quepa entero */
-export const nameSize = (name: string) => (name.length > 13 ? 7.5 : name.length > 10 ? 9 : name.length > 8 ? 11 : 12.5);
+export const nameSize = (name: string) => (name.length > 13 ? 6.8 : name.length > 10 ? 8 : name.length > 8 ? 9.4 : 10.5);
 
 /** El nombre, encogido lo justo si aún así se sale: nunca con puntos suspensivos */
 export function Name({ name, color }: { name: string; color: string }) {
@@ -37,7 +37,7 @@ export function Name({ name, color }: { name: string; color: string }) {
     void document.fonts?.ready.then(fit);
   }, [name]);
   return (
-    <span ref={ref} className="display block overflow-hidden whitespace-nowrap px-0.5 uppercase italic leading-[12.5px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color, fontSize: nameSize(name) }}>
+    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 uppercase leading-[12.5px] tracking-[0.01em] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color, fontSize: nameSize(name) }}>
       {name}
     </span>
   );
@@ -78,7 +78,7 @@ const FACE = { x: 12.5, y: 3.5, size: 53 };
 /** El color de la luz de una carta, como el destello de los sobres del EA FC: bronce, plata, oro, ídolo, leyenda… */
 export function cardFlare(player: GamePlayer, rating: number) {
   const metal = isTopCard(player) ? 'legend' : player.idol ? 'idol' : player.promo ? PROMO_SKINS[player.promo].metal : levelOf(rating);
-  return metal === 'silver' ? '#dfe8f7' : metal === 'bronze' ? '#d0874a' : metal === 'gold' ? '#f2b630' : LOOKS[metal].rim[1];
+  return metal === 'silver' ? '#dfe8f7' : metal === 'bronze' ? '#d0874a' : metal === 'gold' ? '#f2b630' : metal === 'legend' ? LOOKS.legend.shine : LOOKS[metal].rim[1];
 }
 
 export function DraftCard({ player, rating, showcase }: { player: GamePlayer; rating: number; /** En grande y sola: con la luz viva */ showcase?: boolean }) {
@@ -105,16 +105,16 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
       </span>
 
       <span className="absolute flex w-[20px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 6.2, top: 12.6, color: look.ink }}>
-        <b className="display text-[18.5px] italic leading-[0.95] tracking-[-0.02em]">{rating}</b>
+        <b className="card-font text-[19px] leading-[0.95] tracking-[-0.03em]">{rating}</b>
         <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
-        <b className="display text-[9px] uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
+        <b className="card-font text-[8.5px] font-bold uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
 
       {/* Los otros puestos que juega, en columna abajo a la derecha, justo encima del nombre, para no tapar la cara: en cualquiera de ellos va en verde */}
       {others.length > 0 && (
         <span className="absolute z-10 flex flex-col gap-[1.5px]" style={{ right: 1.8, bottom: 41.5 }}>
           {others.map((spot) => (
-            <b key={spot} className="display block min-w-[13px] rounded-[2.5px] border bg-[#04060a]/85 px-px text-center text-[7px] uppercase leading-[8.5px] text-white" style={{ borderColor: look.rim[2] }}>{t(SPOT_LABEL[spot])}</b>
+            <b key={spot} className="card-font block min-w-[13px] rounded-[2.5px] border font-bold bg-[#04060a]/85 px-px text-center text-[7px] uppercase leading-[8.5px] text-white" style={{ borderColor: look.rim[2] }}>{t(SPOT_LABEL[spot])}</b>
           ))}
         </span>
       )}
@@ -131,8 +131,8 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         <rect x="1" y="0" width="48" height="8" rx="2" fill="rgb(0 0 0 / 0.22)" />
         {stats.values.map((value, i) => (
           <g key={i} fill={look.ink} textAnchor="middle" style={{ paintOrder: 'stroke' }} stroke="rgb(0 0 0 / 0.35)" strokeWidth={0.35}>
-            <text x={4.17 + i * 8.33} y={2.95} fontSize={2.7} fontWeight={800} opacity={0.82} letterSpacing={0.1} style={{ fontFamily: 'var(--font-sans)' }}>{t(stats.labels[i])}</text>
-            <text x={4.17 + i * 8.33} y={7.45} fontSize={5} fontWeight={700} style={{ fontFamily: 'var(--font-display)' }}>{value}</text>
+            <text x={4.17 + i * 8.33} y={2.95} fontSize={2.6} fontWeight={600} opacity={0.8} letterSpacing={0.12} style={{ fontFamily: 'var(--font-card)' }}>{t(stats.labels[i])}</text>
+            <text x={4.17 + i * 8.33} y={7.45} fontSize={4.6} fontWeight={700} style={{ fontFamily: 'var(--font-card)' }}>{value}</text>
           </g>
         ))}
       </svg>
