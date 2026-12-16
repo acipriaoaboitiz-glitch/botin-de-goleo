@@ -243,7 +243,7 @@ export function PlayerPortrait({ player, size = 52, bare, faceOnly, quiet, studi
             onError={() => setFailed(url)}
             onLoad={() => setLoaded(url)}
             // La imagen llega de cintura para arriba: se encuadra cabeza y hombros
-            className={`absolute max-w-none ${box ? (shot?.cut && !studio ? 'drop-shadow-[0_6px_12px_rgb(0_0_0/0.6)]' : '') : `object-contain drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)] ${place ? 'h-auto' : frame(url)}`} ${closeUp ? '[mask-image:linear-gradient(to_bottom,black_72%,transparent_98%)]' : ''}`}
+            className={`absolute max-w-none ${box ? (shot?.cut && !studio ? 'drop-shadow-[0_6px_12px_rgb(0_0_0/0.6)]' : '') : `object-contain ${studio ? '' : 'drop-shadow-[0_8px_16px_rgb(0_0_0/0.65)]'} ${place ? 'h-auto' : frame(url)}`} ${closeUp ? '[mask-image:linear-gradient(to_bottom,black_72%,transparent_98%)]' : ''}`}
             // Con su proporción ya puesta: sin alto, una foto que empieza por encima del cuadro no llega a pedirse nunca
             style={place ? { width: `${place.width}%`, left: `${place.left}%`, top: `${place.top}%`, aspectRatio: measured![3] } : box && shot ? {
               height: `${100 / box.side}%`,
