@@ -8,8 +8,6 @@
  */
 import { useEffect, useSyncExternalStore } from 'react';
 import { hasServer, rpc } from './server';
-import { toast } from './fx';
-import { t } from '../i18n';
 import type { Session } from './session';
 import { onStored, readStored, writeStored } from './storage';
 
@@ -92,19 +90,16 @@ export function useWallet() {
   return { ...now.wallet, ready: now.ready, signedIn: !!session() };
 }
 
-/** Suma monedas. Se ve al momento y el servidor confirma (con sus límites) */
+/** Suma monedas. Se ve al momento y el servidor las guarda, sin topes */
 export async function earn(amount: number, reason: EarnReason = 'game') {
   const me = session();
   const n = Math.round(amount);
   if (!me || !hasServer || n <= 0) return;
-  const before = state.wallet.earned;
   state = { ...state, wallet: { ...state.wallet, coins: state.wallet.coins + n, earned: state.wallet.earned + n } };
   emit();
   try {
     const w = await rpc<Wallet>('botin_earn', { p_token: me.token, p_amount: n, p_reason: reason });
     set(me.id, w);
-    // Si el servidor no las ha sumado todas es que van demasiado rápido: se avisa en vez de no hacer nada
-    if (w.earned - before < n) toast(t('Demasiadas monedas de golpe'), t('Espera un poco y sigue jugando: las monedas vuelven a sumar enseguida.'), 'gold');
   } catch {
     void refreshWallet();
   }

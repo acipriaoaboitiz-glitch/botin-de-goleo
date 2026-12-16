@@ -37,7 +37,7 @@ export const LOOKS: Record<Metal, { rim: [string, string, string]; fill: [string
   legend: { rim: ['#fff6d6', '#c9962a', '#ffe08a'], fill: ['#4a25b8', '#1d0c5c', '#07031c'], shine: '#a57bff', ink: '#ffeec2' },
   xmas: { rim: ['#ffffff', '#7cc9f0', '#ffffff'], fill: ['#7fd3f5', '#1d5f9e', '#061a38'], shine: '#e6f8ff', ink: '#ffffff', art: { motif: 'frost', color: '#ffffff' } },
   scorer: { rim: ['#ffffff', '#ff2d8f', '#ffc4e6'], fill: ['#3b0a2a', '#16040f', '#040104'], shine: '#b3125f', ink: '#ffffff', art: { motif: 'blades', color: '#ff7cc6' } },
-  once: { rim: ['#fff3b0', '#e3a30f', '#ffe27a'], fill: ['#1d3fae', '#0a1a5e', '#030824'], shine: '#5d8bff', ink: '#ffe9a0', art: { motif: 'sapphire', color: '#ffd35a' }, edge: 1.35 },
+  once: { rim: ['#fff3b0', '#e3a30f', '#ffe27a'], fill: ['#12287a', '#060f3d', '#010312'], shine: '#3f6dff', ink: '#ffe9a0', art: { motif: 'sapphire', color: '#ffd35a' }, edge: 1.35 },
   young: { rim: ['#ff6ad5', '#ffe66b', '#4de8ff'], fill: ['#33238a', '#150f45', '#05040f'], shine: '#9fe9ff', ink: '#ffffff', art: { motif: 'aurora', color: '#ffffff' } },
   spooky: { rim: ['#ffd08a', '#ff6a00', '#b56bff'], fill: ['#3a1257', '#16061f', '#050107'], shine: '#ff8a1f', ink: '#ffe2bd', art: { motif: 'haunt', color: '#ff8a1f' } },
   onyx: { rim: ['#fff2b8', '#b8860b', '#ffe27a'], fill: ['#453a28', '#1b150b', '#050402'], shine: '#ffd766', ink: '#ffe9a8' },
@@ -132,11 +132,11 @@ function Sapphire({ color, id }: { color: string; id: string }) {
         <stop offset="1" stopColor="#d99a12" />
       </linearGradient>
       <radialGradient id={`${id}t`} gradientUnits="userSpaceOnUse" cx="32" cy="-2" r="30">
-        <stop offset="0" stopColor={color} stopOpacity="0.5" />
+        <stop offset="0" stopColor={color} stopOpacity="0.38" />
         <stop offset="1" stopColor={color} stopOpacity="0" />
       </radialGradient>
       <g mask={`url(#${id}m)`}>
-        {FACETS.map(({ d, light }) => <path key={d} d={d} fill={light > 0 ? '#8fb4ff' : '#000'} fillOpacity={Math.abs(light) * 0.62} stroke="#a9c4ff" strokeWidth="0.18" strokeOpacity="0.3" />)}
+        {FACETS.map(({ d, light }) => <path key={d} d={d} fill={light > 0 ? '#6f95ff' : '#000'} fillOpacity={Math.abs(light) * (light > 0 ? 0.4 : 0.75)} stroke="#a9c4ff" strokeWidth="0.18" strokeOpacity="0.3" />)}
         <rect width={CARD_W} height="34" fill={`url(#${id}t)`} />
         {['', 'matrix(-1 0 0 1 64 0)'].map((mirror) => (
           <g key={mirror} transform={`${mirror} translate(0 3)`} fill="none" strokeLinecap="round">
@@ -326,7 +326,7 @@ export function CardShell({ metal, special, showcase, children }: {
               </linearGradient>
               <radialGradient id={`${id}g`} cx="0.66" cy="0.3" r="0.55">
                 {/* En bronce, plata y oro, más suave: que mande el color del metal */}
-                <stop offset="0" stopColor={look.shine} stopOpacity={brushed ? 0.45 : 0.75} />
+                <stop offset="0" stopColor={look.shine} stopOpacity={brushed ? 0.45 : metal === 'once' ? 0.5 : 0.75} />
                 <stop offset="1" stopColor={look.shine} stopOpacity="0" />
               </radialGradient>
               <clipPath id={`${id}c`}><path d={SHAPE} /></clipPath>
