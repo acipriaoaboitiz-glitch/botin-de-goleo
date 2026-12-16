@@ -274,6 +274,37 @@ function Frost({ color, id }: { color: string; id: string }) {
   );
 }
 
+/** Rayos finos desde el centro de la cara */
+const BEAMS = Array.from({ length: 24 }, (_, i) => {
+  const a = (i * 2 * Math.PI) / 24;
+  const at = (r: number, d: number) => `${(39 + Math.cos(a + d) * r).toFixed(2)} ${(29 + Math.sin(a + d) * r).toFixed(2)}`;
+  return `M${at(8, 0)}L${at(58, -0.05)}L${at(58, 0.05)}Z`;
+}).join('');
+
+/** Lo que hace brillar a las promos: luz tras la cara, rayos, una aureola doble y las esquinas en sombra */
+function Spotlight({ color, rim, id }: { color: string; rim: string; id: string }) {
+  return (
+    <g>
+      <radialGradient id={`${id}sl`} gradientUnits="userSpaceOnUse" cx="39" cy="28" r="26">
+        <stop offset="0" stopColor={color} stopOpacity="0.5" />
+        <stop offset="0.55" stopColor={color} stopOpacity="0.14" />
+        <stop offset="1" stopColor={color} stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id={`${id}vg`} gradientUnits="userSpaceOnUse" cx="34" cy="40" r="52">
+        <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+        <stop offset="1" stopColor="#000" stopOpacity="0.55" />
+      </radialGradient>
+      <rect width={CARD_W} height={CARD_H} fill={`url(#${id}vg)`} />
+      <g mask={`url(#${id}m)`}>
+        <path d={BEAMS} fill={color} opacity="0.16" />
+        <circle cx="39" cy="28" r="26" fill={`url(#${id}sl)`} />
+        <circle cx="39" cy="29" r="19.5" fill="none" stroke={rim} strokeWidth="0.8" opacity="0.75" />
+        <circle cx="39" cy="29" r="22" fill="none" stroke={color} strokeWidth="0.3" strokeDasharray="0.7 1.2" opacity="0.8" />
+      </g>
+    </g>
+  );
+}
+
 /** El dibujo de cada promo, detrás de la cara */
 function Back({ motif, color, id }: { motif: Motif; color: string; id: string }) {
   if (motif === 'blades') return <Blades id={id} />;
@@ -350,7 +381,12 @@ export function CardShell({ metal, special, showcase, children }: {
                   <path d="M14 66L66 -2h4L19 66Z" fill="#fff" opacity="0.06" />
                 </>
               )}
-              {look.art ? <Back motif={look.art.motif} color={look.art.color} id={id} /> : <CardTexture metal={metal as PlainMetal} look={look} id={id} />}
+              {look.art ? (
+                <>
+                  <Back motif={look.art.motif} color={look.art.color} id={id} />
+                  <Spotlight color={look.art.color} rim={look.rim[1]} id={id} />
+                </>
+              ) : <CardTexture metal={metal as PlainMetal} look={look} id={id} />}
               {brushed && <Brushed id={id} />}
               <CardPlate look={look} id={id} dark={look.dark ? 0.5 : metal === 'idol' || look.art ? 0.52 : 0.4} thin={metal === 'bronze'} />
               <Reflection id={id} sway={showcase} />

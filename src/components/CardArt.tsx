@@ -40,19 +40,6 @@ function texture(style: Style, c: string) {
   }
 }
 
-/** Una lengua de fuego: sale de la base (x, y), ancha w, sube h y se tuerce `lean` */
-const tongue = (x: number, y: number, w: number, h: number, lean: number) =>
-  `M${x - w / 2} ${y}C${x - w / 2} ${y - h * 0.45} ${x + lean - w * 0.3} ${y - h * 0.6} ${x + lean} ${y - h}C${x + lean * 0.4 + w * 0.15} ${y - h * 0.62} ${x + w / 2} ${y - h * 0.4} ${x + w / 2} ${y}Z`;
-/** El fuego de los ídolos: varias lenguas a cada lado, que se abren hacia fuera */
-const FLAMES = [
-  tongue(0, 82, 12, 58, -4), tongue(7, 84, 9, 44, 3), tongue(-2, 66, 8, 36, 3), tongue(13, 86, 8, 28, 4), tongue(3, 50, 5, 20, -1),
-  tongue(64, 82, 12, 58, 4), tongue(57, 84, 9, 44, -3), tongue(66, 66, 8, 36, -3), tongue(51, 86, 8, 28, -4), tongue(61, 50, 5, 20, 1),
-].join('');
-/** [x, y, radio, cuánto se ve] */
-const EMBERS: [number, number, number, number][] = [
-  [6, 30, 0.45, 0.9], [10, 22, 0.3, 0.6], [3.5, 40, 0.35, 0.7], [58, 36, 0.45, 0.9], [61, 26, 0.3, 0.7], [55, 20, 0.25, 0.5], [13, 44, 0.25, 0.55], [52, 46, 0.3, 0.6],
-];
-
 /** El sol de las leyendas: cuñas finas desde el centro de la cara */
 const SUN = Array.from({ length: 28 }, (_, i) => {
   const a = (i * 2 * Math.PI) / 28;
@@ -143,29 +130,25 @@ export function CardTexture({ metal, look, id }: { metal: PlainMetal; look: Look
 
       {style === 'idol' && (
         <>
-          <defs>
-            {/* El fuego: amarillo en la raíz, rojo y nada en la punta */}
-            <linearGradient id={`${id}fl`} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="#ffe07a" stopOpacity="1" />
-              <stop offset="0.4" stopColor="#ff7a1a" stopOpacity="0.85" />
-              <stop offset="1" stopColor="#c4161c" stopOpacity="0" />
-            </linearGradient>
-            <radialGradient id={`${id}em`} cx="39" cy="29" r="24" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#ffb347" stopOpacity="0.55" />
-              <stop offset="1" stopColor="#ff4d1a" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          {/* La brasa tras la cara y dos aros partidos */}
-          <circle cx="39" cy="29" r="24" fill={`url(#${id}em)`} />
+          {/* Focos desde arriba y dos aros partidos tras la cara */}
+          <path d="M-3 -2L33 40L12 52ZM67 -2L45 40L67 52Z" fill={look.shine} opacity="0.14" />
           <g fill="none">
-            <circle cx="39" cy="29" r="19" stroke={light} strokeWidth="1.2" strokeDasharray="22 6 8 6" opacity="0.55" />
+            <circle cx="39" cy="29" r="19" stroke={light} strokeWidth="1.3" strokeDasharray="22 6 8 6" opacity="0.6" />
             <circle cx="39" cy="29" r="22.5" stroke={accent} strokeWidth="0.6" strokeDasharray="40 12" strokeDashoffset="16" opacity="0.85" />
+            <circle cx="39" cy="29" r="26" stroke={light} strokeWidth="0.3" strokeDasharray="3 2.4" opacity="0.55" />
           </g>
-          {/* Lenguas de fuego que suben por los dos costados */}
-          <path d={FLAMES} fill={`url(#${id}fl)`} />
-          <path d={FLAMES} fill="none" stroke="#ffd25a" strokeWidth="0.25" opacity="0.6" />
-          {/* Brasas que saltan */}
-          {EMBERS.map(([x, y, r, o]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={o > 0.6 ? '#fff1b8' : '#ffb347'} opacity={o} />)}
+          {/* Cintas que barren la carta de lado a lado */}
+          <path d="M-3 63C14 49 30 76 67 39V47C34 81 15 58 -3 74Z" fill={`url(#${id}s)`} opacity="0.62" />
+          <path d="M-3 78C18 61 38 91 67 56V61C40 95 20 69 -3 84Z" fill={`url(#${id}s)`} opacity="0.45" />
+          <g fill="none" stroke={`url(#${id}s)`}>
+            <path d="M-3 58C14 44 30 71 67 34" strokeWidth="0.6" />
+            <path d="M-3 78C16 63 32 88 67 52" strokeWidth="0.35" />
+            <path d="M-3 87C20 73 40 97 67 67" strokeWidth="0.7" />
+            <path d="M-3 44C8 36 12 40 22 31" strokeWidth="0.45" />
+          </g>
+          {/* Astillas de color en las esquinas */}
+          <path d="M-2 18L9 33L-2 40ZM66 46L55 56L66 66Z" fill={accent} opacity="0.42" />
+          <path d="M-2 30L5 40L-2 46ZM66 38L58 47L66 52Z" fill={light} opacity="0.3" />
         </>
       )}
 
