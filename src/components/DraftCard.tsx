@@ -19,7 +19,7 @@ import { LeagueLogo } from './LeagueCarousel';
 import { PROMO_SKINS } from './promoSkins';
 
 /** El tamaño de la letra para que el nombre quepa entero */
-export const nameSize = (name: string) => (name.length > 13 ? 6.8 : name.length > 10 ? 8 : name.length > 8 ? 9.4 : 10.5);
+export const nameSize = (name: string) => (name.length > 13 ? 6 : name.length > 10 ? 7 : name.length > 8 ? 8.2 : 9.2);
 
 /** El nombre, encogido lo justo si aún así se sale: nunca con puntos suspensivos */
 export function Name({ name, color }: { name: string; color: string }) {
@@ -37,7 +37,7 @@ export function Name({ name, color }: { name: string; color: string }) {
     void document.fonts?.ready.then(fit);
   }, [name]);
   return (
-    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 uppercase leading-[12.5px] tracking-[0.01em] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]" style={{ color, fontSize: nameSize(name) }}>
+    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 font-bold uppercase leading-[12.5px] tracking-[0.04em] [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]" style={{ color, fontSize: nameSize(name) }}>
       {name}
     </span>
   );
