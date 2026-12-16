@@ -72,6 +72,9 @@ export function CardBack() {
   );
 }
 
+/** Dónde va la cara: grande, como en el FIFA, con los hombros hasta el nombre y el centro de la cabeza donde la aureola del fondo */
+const FACE = { x: 12.5, y: 3.5, size: 53 };
+
 /** El color de la luz de una carta, como el destello de los sobres del EA FC: bronce, plata, oro, ídolo, leyenda… */
 export function cardFlare(player: GamePlayer, rating: number) {
   const metal = isTopCard(player) ? 'legend' : player.idol ? 'idol' : player.promo ? PROMO_SKINS[player.promo].metal : levelOf(rating);
@@ -94,10 +97,10 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
   return (
     <CardShell metal={metal} showcase={showcase} special={(metal === 'gold' && rating >= 86) || idol || legend || !!player.promo}>
       {/* La cara, fundida por abajo bajo el nombre. Ningún dato va encima: a su izquierda la media y, por debajo de la barbilla, el resto */}
-      <span className="absolute block [mask-image:linear-gradient(to_bottom,black_80%,transparent_99%)]" style={{ left: 15, top: 7, width: 48, height: 48 }}>
+      <span className="absolute block [mask-image:linear-gradient(to_bottom,black_76%,transparent_96%)]" style={{ left: FACE.x, top: FACE.y, width: FACE.size, height: FACE.size }}>
         {/* Algunas fotos antiguas acaban en un corte recto: los lados se funden */}
         <span className={`block ${legend || idol ? '[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]' : ''}`}>
-          <PlayerPortrait player={art(player)} size={48} bare studio />
+          <PlayerPortrait player={art(player)} size={FACE.size} bare studio />
         </span>
       </span>
 
@@ -134,10 +137,12 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         ))}
       </svg>
 
-      {/* País, liga y club, pequeños y juntos en el centro: lejos de los lados del pico, que se estrecha. Leyendas e ídolos, solo el país */}
+      {/* País, liga y club, pequeños y juntos en el centro: lejos de los lados del pico, que se estrecha. Leyendas e ídolos, el país y su escudo propio */}
       <span aria-hidden className="absolute flex items-center justify-center gap-[1.6px]" style={{ left: 20, right: 20, top: 77, height: 6.5 }}>
         {nation && <Flag nation={nation} size={8} />}
-        {!legend && !idol && (
+        {legend || idol ? (
+          <PlayerCrest player={player} size={8.2} />
+        ) : (
           <>
             {league && <LeagueLogo competition={competitionByCode(groupOf(player))} size={6.2} />}
             <PlayerCrest player={player} size={6.8} />
