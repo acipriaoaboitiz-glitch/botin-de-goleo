@@ -14,8 +14,8 @@
   --color-faint: #475569;
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Oswald', system-ui, sans-serif;
-  /* La de las cartas: recta y de curvas algo cuadradas, la más parecida a la del EA FC */
-  --font-card: 'Barlow Semi Condensed', 'Barlow Condensed', system-ui, sans-serif;
+  /* La de las cartas: geométrica, la más parecida a la del EA FC */
+  --font-card: 'Kanit', 'Barlow Condensed', system-ui, sans-serif;
 }
 
 /* `pc`: pantalla ancha. `grande` y `ancho`: caben más columnas */
@@ -287,7 +287,7 @@ body::after {
 @utility card-font {
   font-family: var(--font-card);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
   font-style: normal;
 }
 

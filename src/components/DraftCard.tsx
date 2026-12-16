@@ -37,7 +37,7 @@ export function Name({ name, color }: { name: string; color: string }) {
     void document.fonts?.ready.then(fit);
   }, [name]);
   return (
-    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 font-bold uppercase leading-[12.5px] tracking-[0.04em] [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]" style={{ color, fontSize: nameSize(name) }}>
+    <span ref={ref} className="card-font block overflow-hidden whitespace-nowrap px-0.5 font-semibold uppercase leading-[12.5px] tracking-[0.02em] [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]" style={{ color, fontSize: nameSize(name) }}>
       {name}
     </span>
   );
@@ -107,7 +107,7 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
       <span className="absolute flex w-[20px] flex-col items-center leading-none [text-shadow:0_1px_2px_rgb(0_0_0/0.65)]" style={{ left: 6.2, top: 12.6, color: look.ink }}>
         <b className="card-font text-[19px] leading-[0.95] tracking-[-0.03em]">{rating}</b>
         <span aria-hidden className="my-[2px] h-px w-[12px]" style={{ background: look.rim[2] }} />
-        <b className="card-font text-[8.5px] font-bold uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
+        <b className="card-font text-[8px] font-semibold uppercase leading-none tracking-wide">{t(SPOT_LABEL[positions.main])}</b>
       </span>
 
       {/* Los otros puestos que juega, en columna abajo a la derecha, justo encima del nombre, para no tapar la cara: en cualquiera de ellos va en verde */}
@@ -132,8 +132,8 @@ export function DraftCard({ player, rating, showcase }: { player: GamePlayer; ra
         {stats.values.slice(1).map((_, i) => <path key={i} d={`M${8.5 * (i + 1)} 1.2V8.2`} stroke={look.rim[2]} strokeWidth={0.15} opacity={0.35} />)}
         {stats.values.map((value, i) => (
           <g key={i} fill={look.ink} textAnchor="middle" style={{ fontFamily: 'var(--font-card)' }}>
-            <text x={4.25 + i * 8.5} y={3} fontSize={2.5} fontWeight={600} opacity={0.72} letterSpacing={0.18}>{t(stats.labels[i])}</text>
-            <text x={4.25 + i * 8.5} y={8.3} fontSize={5.4} fontWeight={800} letterSpacing={-0.1} style={{ paintOrder: 'stroke' }} stroke="rgb(0 0 0 / 0.3)" strokeWidth={0.3}>{value}</text>
+            <text x={4.25 + i * 8.5} y={3} fontSize={2.4} fontWeight={500} opacity={0.72} letterSpacing={0.18}>{t(stats.labels[i])}</text>
+            <text x={4.25 + i * 8.5} y={8.3} fontSize={5.4} fontWeight={600} letterSpacing={-0.1} style={{ paintOrder: 'stroke' }} stroke="rgb(0 0 0 / 0.3)" strokeWidth={0.3}>{value}</text>
           </g>
         ))}
       </svg>
